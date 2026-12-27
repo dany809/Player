@@ -1,4 +1,4 @@
-name: Build Player IPA
+name: Build Player 2.0 IPA
 
 on:
   workflow_dispatch:
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Extract source
-        run: unzip Player-Yattee-Redesign-source.zip
+        run: unzip -o Player-2.0-source.zip
 
       - name: Compile
         working-directory: Player-Yattee
@@ -37,5 +37,5 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release create "build-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Player.ipa \
-            --title "Player IPA" \
-            --notes "Player iOS build"
+            --title "Player 2.0" \
+            --notes "Player 2.0 iOS upgrade"
