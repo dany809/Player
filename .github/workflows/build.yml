@@ -1,0 +1,34 @@
+name: Build Player IPA
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Extract source
+        run: unzip Player-Yattee-Redesign-source.zip
+
+      - name: Compile
+        working-directory: Player-Yattee
+        run: |
+          xcodebuild -project Yattee.xcodeproj \
+            -scheme Yattee \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package IPA
+        run: |
+          mkdir Payload
+          cp -R Player-Yattee/build/Build/Products/Release-iphoneos/Yattee.app Payload/
+          zip -qry Player.ipa Payload
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Player
+          path: Player.ipa
