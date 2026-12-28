@@ -91,7 +91,7 @@ edit(svc,"""        // The opening owns the player from here, before the load ta
         playbackGeneration += 1""","""        // The opening owns the player from here, before the load task even runs
         streamRefreshAttempts = 0
         streamRefreshVideoID = video.id
-        playbackGeneration += 1""")
+        playbackGeneration += 1""",2)
 edit(svc,"""        // Check if we've exceeded refresh attempts
         streamRefreshAttempts += 1""","""        guard !streamRefreshInFlight else { return }
         streamRefreshInFlight = true
