@@ -1,4 +1,4 @@
-name: Build Player Music 3.0
+name: Build Player Music 3.1
 
 on:
   workflow_dispatch:
@@ -7,6 +7,7 @@ on:
     paths:
       - '.github/workflows/build.yml'
       - 'patches/music-player.py'
+      - 'patches/fast-start.py'
 
 permissions:
   contents: write
@@ -22,6 +23,8 @@ jobs:
           unzip -o Player-Ultimate-Undefeated-2-source.zip
       - name: Apply music-first update
         run: python3 patches/music-player.py
+      - name: Apply fast startup update
+        run: python3 patches/fast-start.py
       - name: Compile Player
         working-directory: Player-Yattee
         run: |
@@ -41,6 +44,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "music-3-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Player.ipa \
-            --title "Player Music 3.0" \
-            --notes "Music-first playback layout, mini-player tap, and lock-screen track controls."
+          gh release create "music-3.1-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Player.ipa \
+            --title "Player Music 3.1" \
+            --notes "Music-first playback layout, mini-player tap, lock-screen track controls, and faster startup."
