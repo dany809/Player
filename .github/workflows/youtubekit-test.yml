@@ -1,4 +1,4 @@
-name: Build Player Local 4.3 Experiment
+name: Build Player Local 4.4 Kit Performance Experiment
 
 on:
   workflow_dispatch:
@@ -12,6 +12,7 @@ on:
       - 'patches/foreground-and-recovery.py'
       - 'patches/audit-ipa.py'
       - 'patches/prepared-playback.py'
+      - 'patches/kit-performance.py'
 
 permissions:
   contents: write
@@ -41,6 +42,14 @@ jobs:
         run: python3 patches/foreground-and-recovery.py
       - name: Apply bounded search and queue warmup
         run: python3 patches/prepared-playback.py
+      - name: Fetch pinned YouTubeKit package
+        run: |
+          mkdir -p Player-Yattee/Vendor
+          git clone --quiet https://github.com/alexeichhorn/YouTubeKit.git Player-Yattee/Vendor/YouTubeKit
+          git -C Player-Yattee/Vendor/YouTubeKit checkout --quiet 90a6270e62b6db94340e7bd4b09d1280e6ea8073
+          test "$(git -C Player-Yattee/Vendor/YouTubeKit rev-parse HEAD)" = "90a6270e62b6db94340e7bd4b09d1280e6ea8073"
+      - name: Optimize pinned YouTubeKit
+        run: python3 patches/kit-performance.py
       - name: Compile Player
         working-directory: Player-Yattee
         run: |
@@ -62,6 +71,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "local-4.3-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Player.ipa \
-            --prerelease --title "Player Local 4.3 Experiment" \
-            --notes "Measured extraction bottleneck; bounded search and queue warmup, disabled legacy feed refresh. Cold playback latency is not guaranteed."
+          gh release create "local-4.4-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Player.ipa \
+            --prerelease --title "Player Local 4.4 Kit Performance Experiment" \
+            --notes "Pinned local YouTubeKit performance experiment: reuse parsed player code, remove duplicate format work, detailed extraction stage timing. Existing availability checks preserved."
