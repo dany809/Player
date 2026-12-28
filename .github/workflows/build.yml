@@ -1,7 +1,12 @@
-name: Build Player Ultimate Undefeated 2.0
+name: Build Player Music 3.0
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build.yml'
+      - 'patches/music-player.py'
 
 permissions:
   contents: write
@@ -9,22 +14,14 @@ permissions:
 jobs:
   build:
     runs-on: xcode-27
-
     steps:
       - uses: actions/checkout@v7
-
-      - name: Find and extract source
+      - name: Extract source
         run: |
-          ZIP=$(find . -type f -iname 'Player-Ultimate-Undefeated-2*.zip' -print -quit)
-          if [ -z "$ZIP" ]; then
-            echo "Source ZIP not found!"
-            ls -la
-            exit 1
-          fi
-          echo "Found: $ZIP"
-          unzip -t "$ZIP"
-          unzip -o "$ZIP"
-
+          unzip -t Player-Ultimate-Undefeated-2-source.zip
+          unzip -o Player-Ultimate-Undefeated-2-source.zip
+      - name: Apply music-first update
+        run: python3 patches/music-player.py
       - name: Compile Player
         working-directory: Player-Yattee
         run: |
@@ -35,17 +32,15 @@ jobs:
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             build
-
       - name: Package IPA
         run: |
           mkdir -p Payload
           cp -R Player-Yattee/build/Build/Products/Release-iphoneos/Yattee.app Payload/
           zip -qry Player.ipa Payload
-
       - name: Publish IPA
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "undefeated-2-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Player.ipa \
-            --title "Player Ultimate Undefeated 2.0" \
-            --notes "Unified player and faster playback"
+          gh release create "music-3-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Player.ipa \
+            --title "Player Music 3.0" \
+            --notes "Music-first playback layout, mini-player tap, and lock-screen track controls."
