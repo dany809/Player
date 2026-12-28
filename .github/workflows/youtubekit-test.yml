@@ -1,4 +1,4 @@
-name: Build Player Local 5.0 Performance and Reliability
+name: Build Player Local 5.0 Performance and Media Activation
 
 on:
   workflow_dispatch:
@@ -55,6 +55,8 @@ jobs:
         run: |
           cp validation/PlayerReadiness.swift Player-Yattee/Yattee/Services/Player/PlayerReadiness.swift
           python3 patches/readiness-validation.py
+      - name: Apply media activation restoration
+        run: python3 patches/media-activation.py
       - name: Run readiness logic regression tests
         run: |
           swiftc validation/PlayerReadiness.swift validation/ReadinessTests.swift -o /tmp/player-readiness-tests
@@ -83,4 +85,4 @@ jobs:
         run: |
           gh release create "local-5.0-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Player.ipa \
             --prerelease --title "Player Local 5.0 Performance and Reliability" \
-            --notes "Consolidates validated 4.8 readiness-aware scheduling, independent cache expiry, queue and playback generation fixes, and position-advance timing. All eight readiness tests are required before packaging. Physical iPhone latency and full-app behavior are not yet verified. Three seconds is a target, not a guarantee."
+            --notes "Adds UIKit and scene activation restoration plus installed bundle diagnostics. Consolidates validated 4.8 readiness-aware scheduling, independent cache expiry, queue and playback generation fixes, and position-advance timing. All eight readiness tests are required before packaging. Physical iPhone latency and full-app behavior are not yet verified. Three seconds is a target, not a guarantee."
