@@ -123,7 +123,7 @@ edit(service,"""        // Try to find the best video-only stream + audio (for M
            let combined = muxedStreams.filter({
                $0.isMuxed && $0.format.lowercased() == "mp4"
                    && ($0.resolution?.height ?? 0) > 0
-                   && ($0.resolution?.height ?? 0) <= min(maxResolution ?? 720, 720)
+                   && ($0.resolution?.height ?? 0) <= min(maxResolution?.height ?? 720, 720)
            }).max(by: { ($0.resolution?.height ?? 0) < ($1.resolution?.height ?? 0) }) {
             return (combined, nil)
         }

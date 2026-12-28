@@ -1,4 +1,4 @@
-name: Build Player Local 4.1 Experiment
+name: Build Player Local 4.2 Experiment
 
 on:
   workflow_dispatch:
@@ -9,6 +9,8 @@ on:
       - 'patches/youtubekit-test.py'
       - 'patches/local-discovery.py'
       - 'patches/local-speed-audit.py'
+      - 'patches/foreground-and-recovery.py'
+      - 'patches/audit-ipa.py'
 
 permissions:
   contents: write
@@ -34,6 +36,8 @@ jobs:
         run: python3 patches/local-discovery.py
       - name: Apply local speed and source cleanup
         run: python3 patches/local-speed-audit.py
+      - name: Apply foreground restoration and recovery fixes
+        run: python3 patches/foreground-and-recovery.py
       - name: Compile Player
         working-directory: Player-Yattee
         run: |
@@ -49,10 +53,12 @@ jobs:
           mkdir -p Payload
           cp -R Player-Yattee/build/Build/Products/Release-iphoneos/Yattee.app Payload/
           zip -qry Player.ipa Payload
+      - name: Audit compiled IPA
+        run: python3 patches/audit-ipa.py
       - name: Publish IPA
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "local-4.1-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Player.ipa \
-            --prerelease --title "Player Local 4.1 Experiment" \
-            --notes "Local-only music search and playback; expiry-aware shared cache; reduced backend retries; startup diagnostics. Experimental."
+          gh release create "local-4.2-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Player.ipa \
+            --prerelease --title "Player Local 4.2 Experiment" \
+            --notes "Local-only music, foreground Now Playing restoration, expiry-aware cache, bounded recovery, and static IPA audit. Experimental."
