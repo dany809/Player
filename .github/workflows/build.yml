@@ -1,4 +1,4 @@
-name: Build Player Music 3.2
+name: Build Player Music 3.3
 
 on:
   workflow_dispatch:
@@ -8,6 +8,7 @@ on:
       - '.github/workflows/build.yml'
       - 'patches/music-player.py'
       - 'patches/home-and-reliability.py'
+      - 'patches/request-recovery.py'
 
 permissions:
   contents: write
@@ -25,6 +26,8 @@ jobs:
         run: python3 patches/music-player.py
       - name: Apply Home and reliability update
         run: python3 patches/home-and-reliability.py
+      - name: Apply request recovery
+        run: python3 patches/request-recovery.py
       - name: Compile Player
         working-directory: Player-Yattee
         run: |
@@ -44,6 +47,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "music-3.2-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Player.ipa \
-            --title "Player Music 3.2" \
-            --notes "Simplified Home, related songs, and playback network priority."
+          gh release create "music-3.3-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Player.ipa \
+            --title "Player Music 3.3" \
+            --notes "Playback request recovery and configured backup source support."
