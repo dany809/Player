@@ -13,8 +13,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Extract source
-        run: unzip -o Player-Ultimate-Undefeated-2.zip
+      - name: Find and extract source
+        run: |
+          ZIP=$(find . -type f -iname 'Player-Ultimate-Undefeated-2*.zip' -print -quit)
+          if [ -z "$ZIP" ]; then
+            echo "Source ZIP not found!"
+            ls -la
+            exit 1
+          fi
+          echo "Found: $ZIP"
+          unzip -t "$ZIP"
+          unzip -o "$ZIP"
 
       - name: Compile Player
         working-directory: Player-Yattee
@@ -39,4 +48,4 @@ jobs:
         run: |
           gh release create "undefeated-2-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Player.ipa \
             --title "Player Ultimate Undefeated 2.0" \
-            --notes "Unified player and faster playback startup."
+            --notes "Unified player and faster playback"
