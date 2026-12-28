@@ -1,4 +1,4 @@
-name: Build Player Local 4.4 Kit Performance Experiment
+name: Build Player Local 4.5 Runtime Performance Experiment
 
 on:
   workflow_dispatch:
@@ -13,6 +13,7 @@ on:
       - 'patches/audit-ipa.py'
       - 'patches/prepared-playback.py'
       - 'patches/kit-performance.py'
+      - 'patches/kit-runtime-cache.py'
 
 permissions:
   contents: write
@@ -50,6 +51,8 @@ jobs:
           test "$(git -C Player-Yattee/Vendor/YouTubeKit rev-parse HEAD)" = "90a6270e62b6db94340e7bd4b09d1280e6ea8073"
       - name: Optimize pinned YouTubeKit
         run: python3 patches/kit-performance.py
+      - name: Reuse bounded JavaScript runtimes
+        run: python3 patches/kit-runtime-cache.py
       - name: Compile Player
         working-directory: Player-Yattee
         run: |
@@ -71,6 +74,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "local-4.4-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Player.ipa \
-            --prerelease --title "Player Local 4.4 Kit Performance Experiment" \
-            --notes "Pinned local YouTubeKit performance experiment: reuse parsed player code, remove duplicate format work, detailed extraction stage timing. Existing availability checks preserved."
+          gh release create "local-4.5-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Player.ipa \
+            --prerelease --title "Player Local 4.5 Runtime Performance Experiment" \
+            --notes "Bounded exact-revision runtime reuse, prepared-code LRU, solver timing. Access checks and stream availability preserved; device performance unverified."
