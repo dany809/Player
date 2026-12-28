@@ -1,0 +1,52 @@
+name: Build Player YouTubeKit Experiment
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/youtubekit-test.yml'
+      - 'patches/youtubekit-test.py'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v7
+      - name: Extract source
+        run: |
+          unzip -t Player-Ultimate-Undefeated-2-source.zip
+          unzip -o Player-Ultimate-Undefeated-2-source.zip
+      - name: Apply music-first update
+        run: python3 patches/music-player.py
+      - name: Apply Home and reliability update
+        run: python3 patches/home-and-reliability.py
+      - name: Apply multi-source failover
+        run: python3 patches/multi-source.py
+      - name: Apply YouTubeKit experiment
+        run: python3 patches/youtubekit-test.py
+      - name: Compile Player
+        working-directory: Player-Yattee
+        run: |
+          xcodebuild -project Yattee.xcodeproj \
+            -scheme Yattee \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R Player-Yattee/build/Build/Products/Release-iphoneos/Yattee.app Payload/
+          zip -qry Player.ipa Payload
+      - name: Publish IPA
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "youtubekit-test-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Player.ipa \
+            --prerelease --title "Player YouTubeKit Experiment" \
+            --notes "Experimental local-first playback. Existing server fallback retained. Not a stable release."
