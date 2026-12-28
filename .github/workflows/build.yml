@@ -1,4 +1,4 @@
-name: Build Player 2.0 IPA
+name: Build Player Ultimate Undefeated
 
 on:
   workflow_dispatch:
@@ -9,13 +9,14 @@ permissions:
 jobs:
   build:
     runs-on: xcode-27
+
     steps:
       - uses: actions/checkout@v7
 
       - name: Extract source
-        run: unzip -o Player-2.0-source.zip
+        run: unzip -o Player-Ultimate-Undefeated-source.zip
 
-      - name: Compile
+      - name: Compile Player
         working-directory: Player-Yattee
         run: |
           xcodebuild -project Yattee.xcodeproj \
@@ -36,6 +37,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "build-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Player.ipa \
-            --title "Player 2.0" \
-            --notes "Player 2.0 iOS upgrade"
+          gh release create "undefeated-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Player.ipa \
+            --title "Player Ultimate Undefeated" \
+            --notes "Ultimate Undefeated Edition"
