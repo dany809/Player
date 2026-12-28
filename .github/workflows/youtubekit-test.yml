@@ -1,4 +1,4 @@
-name: Build Player Local 4.5 Runtime Performance Experiment
+name: Build Player Local 4.6 Instant Track UI Experiment
 
 on:
   workflow_dispatch:
@@ -14,6 +14,7 @@ on:
       - 'patches/prepared-playback.py'
       - 'patches/kit-performance.py'
       - 'patches/kit-runtime-cache.py'
+      - 'patches/remote-track-transition.py'
 
 permissions:
   contents: write
@@ -53,6 +54,8 @@ jobs:
         run: python3 patches/kit-performance.py
       - name: Reuse bounded JavaScript runtimes
         run: python3 patches/kit-runtime-cache.py
+      - name: Apply immediate remote track metadata
+        run: python3 patches/remote-track-transition.py
       - name: Compile Player
         working-directory: Player-Yattee
         run: |
@@ -74,6 +77,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "local-4.5-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Player.ipa \
-            --prerelease --title "Player Local 4.5 Runtime Performance Experiment" \
-            --notes "Bounded exact-revision runtime reuse, prepared-code LRU, solver timing. Access checks and stream availability preserved; device performance unverified."
+          gh release create "local-4.6-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Player.ipa \
+            --prerelease --title "Player Local 4.6 Instant Track UI Experiment" \
+            --notes "Immediate system track metadata, guarded artwork, finite background transition task, and 4.5 runtime improvements. Device testing required."
