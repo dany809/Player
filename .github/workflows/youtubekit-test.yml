@@ -1,24 +1,12 @@
-name: Build Player Local 4.7 Startup Performance Experiment
+name: Player 4.8 Source Validation (No IPA)
 
 on:
-  workflow_dispatch:
   push:
-    branches: [main]
-    paths:
-      - '.github/workflows/youtubekit-test.yml'
-      - 'patches/youtubekit-test.py'
-      - 'patches/local-discovery.py'
-      - 'patches/local-speed-audit.py'
-      - 'patches/foreground-and-recovery.py'
-      - 'patches/audit-ipa.py'
-      - 'patches/prepared-playback.py'
-      - 'patches/kit-performance.py'
-      - 'patches/kit-runtime-cache.py'
-      - 'patches/remote-track-transition.py'
-      - 'patches/kit-startup-cache.py'
+    branches: [player-4.8-validation]
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -59,6 +47,14 @@ jobs:
         run: python3 patches/remote-track-transition.py
       - name: Apply exact-source startup cache
         run: python3 patches/kit-startup-cache.py
+      - name: Apply readiness and playback audit
+        run: |
+          cp validation/PlayerReadiness.swift Player-Yattee/Yattee/Services/Player/PlayerReadiness.swift
+          python3 patches/readiness-validation.py
+      - name: Run readiness logic regression tests
+        run: |
+          swiftc validation/PlayerReadiness.swift validation/ReadinessTests.swift -o /tmp/player-readiness-tests
+          /tmp/player-readiness-tests
       - name: Compile Player
         working-directory: Player-Yattee
         run: |
@@ -69,17 +65,3 @@ jobs:
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             build
-      - name: Package IPA
-        run: |
-          mkdir -p Payload
-          cp -R Player-Yattee/build/Build/Products/Release-iphoneos/Yattee.app Payload/
-          zip -qry Player.ipa Payload
-      - name: Audit compiled IPA
-        run: python3 patches/audit-ipa.py
-      - name: Publish IPA
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh release create "local-4.7-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Player.ipa \
-            --prerelease --title "Player Local 4.7 Startup Performance Experiment" \
-            --notes "Compiled factory reuse, bounded persistent prepared-code cache, corrected remote track transition patch. Availability checks unchanged. Device latency unverified."
