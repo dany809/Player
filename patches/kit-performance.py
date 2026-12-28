@@ -7,6 +7,9 @@ root=Path("Player-Yattee")
 vendor=root/"Vendor/YouTubeKit/Sources/YouTubeKit"
 def edit(path,old,new,count=1):
     s=path.read_text()
+    if s.count(old)!=count:
+        # Upstream contains whitespace-only blank lines; normalize only when needed.
+        s=re.sub(r"^[ \t]+$", "", s, flags=re.M)
     assert s.count(old)==count, f"{path}: expected {count}, found {s.count(old)}: {old[:100]}"
     path.write_text(s.replace(old,new))
 project=root/"Yattee.xcodeproj/project.pbxproj"
