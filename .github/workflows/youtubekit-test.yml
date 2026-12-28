@@ -1,4 +1,4 @@
-name: Build Player Local 4.6 Instant Track UI Experiment
+name: Build Player Local 4.7 Startup Performance Experiment
 
 on:
   workflow_dispatch:
@@ -15,6 +15,7 @@ on:
       - 'patches/kit-performance.py'
       - 'patches/kit-runtime-cache.py'
       - 'patches/remote-track-transition.py'
+      - 'patches/kit-startup-cache.py'
 
 permissions:
   contents: write
@@ -56,6 +57,8 @@ jobs:
         run: python3 patches/kit-runtime-cache.py
       - name: Apply immediate remote track metadata
         run: python3 patches/remote-track-transition.py
+      - name: Apply exact-source startup cache
+        run: python3 patches/kit-startup-cache.py
       - name: Compile Player
         working-directory: Player-Yattee
         run: |
@@ -77,6 +80,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "local-4.6-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Player.ipa \
-            --prerelease --title "Player Local 4.6 Instant Track UI Experiment" \
-            --notes "Immediate system track metadata, guarded artwork, finite background transition task, and 4.5 runtime improvements. Device testing required."
+          gh release create "local-4.7-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" Player.ipa \
+            --prerelease --title "Player Local 4.7 Startup Performance Experiment" \
+            --notes "Compiled factory reuse, bounded persistent prepared-code cache, corrected remote track transition patch. Availability checks unchanged. Device latency unverified."

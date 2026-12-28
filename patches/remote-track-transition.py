@@ -176,15 +176,26 @@ edit(svc,"""        // Set up audio session when playback actually starts (not a
 
         // Set up audio session when playback actually starts (not at app launch)
         setupAudioSession()""")
-edit(svc,"""        // Check if this is a media source video needing on-demand resolution
-        // Uses unified method that fetches folder contents dynamically""","""        #if os(iOS)
+# The same comment appears in two playback entry points. Apply only within Next.
+p=root/svc
+s=p.read_text()
+a=s.index("    func playNext() async {")
+import re
+m=re.search(r"^    (?:private )?func ",s[a+1:],flags=re.M)
+b=a+1+m.start() if m else len(s)
+segment=s[a:b]
+anchor="        // Check if this is a media source video needing on-demand resolution"
+if segment.count(anchor)==1:
+    segment=segment.replace(anchor,"""        #if os(iOS)
         publishPendingNowPlaying(queuedVideo.video)
         #endif
-        // Check if this is a media source video needing on-demand resolution
-        // Uses unified method that fetches folder contents dynamically""")
+"""+anchor)
+    p.write_text(s[:a]+segment+s[b:])
+# If the Next implementation has no such anchor, the common play entry below
+# already publishes the selected item before its stream fetch.
 edit(svc,"""            // Play the previous video, resuming from saved position
             await play(video: previous.video""","""            #if os(iOS)
-            publishPendingNowPlaying(previous.video, startTime: previous.startTime ?? 0)
+            publishPendingNowPlaying(previous.video)
             #endif
             // Play the previous video, resuming from saved position
             await play(video: previous.video""")
