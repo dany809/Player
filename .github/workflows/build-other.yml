@@ -1,0 +1,112 @@
+# The same as build-redesign.yml, on kinds of Mac that are often free when the
+# newer ones are not.
+name: Build Player 5.0 redesign (other Macs)
+on:
+  workflow_dispatch:
+  push:
+    branches: [redesign-5.0]
+    # Raise the number in ipa/BUILD-OTHER to make an IPA.
+    paths: ['ipa/BUILD-OTHER']
+concurrency:
+  group: build-redesign-other
+  cancel-in-progress: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    # Asks for several kinds of Mac. The first one that is free makes the app.
+    strategy:
+      fail-fast: false
+      matrix:
+        label: [macos-26-intel, macos-15]
+    runs-on: ${{ matrix.label }}
+    timeout-minutes: 60
+    steps:
+      - name: Take the job unless another Mac has it
+        id: claim
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The Mac that started first keeps the job, also when two start together.
+          first=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" \
+            --jq '[.jobs[]|select((.status=="in_progress" or .conclusion=="success") and (.name|contains("intel")|not))]|sort_by(.started_at,.name)|.[0].name')
+          # The Intel Mac is slow but starts at once, so it always works on it too.
+          [ "${{ matrix.label }}" != macos-26-intel ] || first="build (${{ matrix.label }})"
+          case "$first" in "build (${{ matrix.label }})"|""|null) mine=yes;; *) mine=no;; esac
+          echo "first=$first"; echo "mine=$mine" | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        if: steps.claim.outputs.mine == 'yes'
+        with:
+          # The newest code, also when this waited a long time for a Mac.
+          ref: redesign-5.0
+      - name: Verify toolchain
+        if: steps.claim.outputs.mine == 'yes'
+        run: |
+          newest=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)
+          [ "${{ matrix.label }}" = xcode-27 ] || sudo xcode-select -s "$newest"
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+      - name: Extract source
+        if: steps.claim.outputs.mine == 'yes'
+        run: |
+          unzip -tq Player-Ultimate-Undefeated-2-source.zip
+          unzip -q -o Player-Ultimate-Undefeated-2-source.zip
+      - name: Apply the 5.0 patches and the redesign
+        if: steps.claim.outputs.mine == 'yes'
+        run: |
+          set -euo pipefail
+          bash redesign/assemble.sh
+          [ "${{ matrix.label }}" = xcode-27 ] || python3 redesign/xcode26.py
+      - name: Run readiness logic regression tests
+        if: steps.claim.outputs.mine == 'yes'
+        run: |
+          set -euo pipefail
+          swiftc validation/PlayerReadiness.swift validation/ReadinessTests.swift -o /tmp/player-readiness-tests
+          /tmp/player-readiness-tests
+      - name: Run lyrics matching tests
+        if: steps.claim.outputs.mine == 'yes'
+        run: |
+          set -euo pipefail
+          swiftc redesign/new/Views/Components/PlayerLyricsMatcher.swift validation/LyricsTests.swift -o /tmp/player-lyrics-tests
+          /tmp/player-lyrics-tests
+      - name: Run song suggestion tests
+        if: steps.claim.outputs.mine == 'yes'
+        run: |
+          set -euo pipefail
+          swiftc -parse-as-library redesign/new/Services/Player/PlayerSongRadio.swift \
+            redesign/new/Views/Components/PlayerLyricsMatcher.swift validation/SongRadioTests.swift -o /tmp/player-song-tests
+          /tmp/player-song-tests
+      - name: Compile Player
+        if: steps.claim.outputs.mine == 'yes'
+        working-directory: Player-Yattee
+        run: |
+          set -o pipefail
+          # The libraries come from GitHub, which sometimes needs a second try.
+          for try in 1 2 3 4; do
+            xcodebuild -resolvePackageDependencies -project Yattee.xcodeproj -scheme Yattee -derivedDataPath build > ../packages.log 2>&1 && break
+            tail -3 ../packages.log; sleep $((try * 15))
+          done
+          xcodebuild -project Yattee.xcodeproj \
+            -scheme Yattee \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build > ../build.log 2>&1 \
+            || { grep -E 'error:|fatal' ../build.log | sort -u | head -60; tail -5 ../build.log; exit 1; }
+      - name: Package IPA
+        if: steps.claim.outputs.mine == 'yes'
+        run: |
+          set -euo pipefail
+          mkdir -p Payload
+          cp -R Player-Yattee/build/Build/Products/Release-iphoneos/Yattee.app Payload/
+          zip -qry Player.ipa Payload
+      - name: Audit compiled IPA
+        if: steps.claim.outputs.mine == 'yes'
+        run: python3 patches/audit-ipa.py
+      - uses: actions/upload-artifact@v4
+        if: steps.claim.outputs.mine == 'yes'
+        with:
+          name: Player-5.0-redesign-${{ matrix.label }}
+          path: Player.ipa
