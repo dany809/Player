@@ -1603,6 +1603,47 @@ index aca5b85..9e252f6 100644
              }
              return
          }
+diff --git a/Yattee/ViewModels/PlayerControls/PlayerControlsSettingsViewModel.swift b/Yattee/ViewModels/PlayerControls/PlayerControlsSettingsViewModel.swift
+index ac2bae0..f038ea0 100644
+--- a/Yattee/ViewModels/PlayerControls/PlayerControlsSettingsViewModel.swift
++++ b/Yattee/ViewModels/PlayerControls/PlayerControlsSettingsViewModel.swift
+@@ -254,6 +254,36 @@ final class PlayerControlsSettingsViewModel {
+         }
+     }
+ 
++    /// The controls the app came with.
++    var originalPreset: LayoutPreset? {
++        let id = LayoutPreset.defaultPreset().id
++        return presets.first { $0.id == id }
++    }
++
++    /// Changes a setting. The original controls stay as they are, so the first
++    /// change makes a copy of them and uses that from then on.
++    func change(_ mutation: (PlayerControlsSettingsViewModel) -> Void) {
++        guard !canEditActivePreset else { return mutation(self) }
++        let name = "My controls"
++        activePreset = LayoutPreset(
++            id: customPresets.first { $0.name == name }?.id ?? UUID(), name: name, isBuiltIn: false,
++            deviceClass: .current, layout: currentLayout
++        )
++        mutation(self)
++        // Saved at once and whole, instead of as a change to a copy that isn't there yet.
++        saveTask?.cancel()
++        guard let copy = activePreset else { return }
++        Task {
++            do {
++                try await layoutService.savePreset(copy)
++                await layoutService.setActivePresetID(copy.id)
++                await refreshPresets()
++            } catch {
++                self.error = error.localizedDescription
++            }
++        }
++    }
++
+     // MARK: - Layout Editing
+ 
+     /// Synchronously updates center settings with immediate UI feedback.
 diff --git a/Yattee/ViewModels/SearchViewModel.swift b/Yattee/ViewModels/SearchViewModel.swift
 index ae7104a..3f33504 100644
 --- a/Yattee/ViewModels/SearchViewModel.swift
@@ -6237,6 +6278,51 @@ index 9c0d192..9732ecc 100644
                      .imageScale(.large)
                      .accessibilityIdentifier(AccessibilityID.importedIndicator(playlist.id.playlistID))
              } else {
+diff --git a/Yattee/Views/Settings/LayoutNavigationSettingsView.swift b/Yattee/Views/Settings/LayoutNavigationSettingsView.swift
+index 1f6c72f..da5e672 100644
+--- a/Yattee/Views/Settings/LayoutNavigationSettingsView.swift
++++ b/Yattee/Views/Settings/LayoutNavigationSettingsView.swift
+@@ -26,11 +26,6 @@ struct LayoutNavigationSettingsView: View {
+                 SharingSection(settings: settings)
+                 ClipboardSection(settings: settings)
+                 #endif
+-                #if os(iOS)
+-                if #available(iOS 26, *) {
+-                    MiniPlayerMinimizeBehaviorSection(settings: settings)
+-                }
+-                #endif
+                 #if !os(tvOS)
+                 HandoffSection(settings: settings)
+                 #endif
+@@ -367,28 +362,6 @@ private struct TVVideoActionsSection: View {
+ }
+ #endif
+ 
+-// MARK: - Mini Player Minimize Behavior Section (iOS 26+)
+-
+-#if os(iOS)
+-@available(iOS 26, *)
+-private struct MiniPlayerMinimizeBehaviorSection: View {
+-    @Bindable var settings: SettingsManager
+-
+-    var body: some View {
+-        SettingsFormSection("settings.behavior.miniPlayer.header", footer: "settings.behavior.miniPlayer.minimizeBehavior.footer") {
+-            Picker(
+-                String(localized: "settings.behavior.miniPlayer.minimizeBehavior"),
+-                selection: $settings.miniPlayerMinimizeBehavior
+-            ) {
+-                ForEach(MiniPlayerMinimizeBehavior.allCases, id: \.self) { behavior in
+-                    Text(behavior.displayName).tag(behavior)
+-                }
+-            }
+-        }
+-    }
+-}
+-#endif
+-
+ // MARK: - Handoff Section
+ 
+ private struct HandoffSection: View {
 diff --git a/Yattee/Views/Settings/MacOSSettings.swift b/Yattee/Views/Settings/MacOSSettings.swift
 index 01f2646..d58f888 100644
 --- a/Yattee/Views/Settings/MacOSSettings.swift
@@ -6315,52 +6401,467 @@ index 8aca793..f64e4c9 100644
                          .foregroundStyle(.secondary)
                  }
              }
-diff --git a/Yattee/Views/Settings/PlayerControls/PlayerControlsSettingsView.swift b/Yattee/Views/Settings/PlayerControls/PlayerControlsSettingsView.swift
-index 752cfbd..6d0c8bb 100644
---- a/Yattee/Views/Settings/PlayerControls/PlayerControlsSettingsView.swift
-+++ b/Yattee/Views/Settings/PlayerControls/PlayerControlsSettingsView.swift
-@@ -92,8 +92,10 @@ private struct PlayerControlsSettingsContent: View {
-             LayoutSectionsSection(viewModel: viewModel)
-             #if os(iOS)
-             GesturesSectionsSection(viewModel: viewModel)
--            #endif
-+            LockScreenButtonsSection()
-+            #else
-             SystemControlsSection(viewModel: viewModel)
-+            #endif
-             VolumeSection(viewModel: viewModel)
-         }
-         #if os(macOS)
-@@ -508,6 +510,21 @@ private struct GesturesSectionsSection: View {
+diff --git a/Yattee/Views/Settings/PlayerControls/ButtonConfigurationView.swift b/Yattee/Views/Settings/PlayerControls/ButtonConfigurationView.swift
+index cd98ca4..4da5d38 100644
+--- a/Yattee/Views/Settings/PlayerControls/ButtonConfigurationView.swift
++++ b/Yattee/Views/Settings/PlayerControls/ButtonConfigurationView.swift
+@@ -5,6 +5,7 @@
+ //  View for configuring individual button settings.
+ //
  
- // MARK: - System Controls Section
++#if !os(iOS)
+ import SwiftUI
  
-+#if os(iOS)
-+/// Says what the buttons do. iPhone shows previous and next for music, so there
-+/// is nothing to choose here.
-+struct LockScreenButtonsSection: View {
-+    var body: some View {
-+        Section {
-+            LabeledContent("Buttons", value: String(localized: "Previous and next song"))
-+        } header: {
-+            Text("Lock screen and headphones")
-+        } footer: {
-+            Text("To jump within a song, drag its progress bar on the lock screen or in Control Center.")
-+        }
-+    }
-+}
-+#else
- private struct SystemControlsSection: View {
-     @Environment(\.appEnvironment) private var appEnvironment
-     @Bindable var viewModel: PlayerControlsSettingsViewModel
-@@ -577,6 +594,7 @@ private struct SystemControlsSection: View {
-         systemControlsSeekDuration = viewModel.systemControlsSeekDuration
+ /// View for configuring a single button's settings.
+@@ -395,3 +396,4 @@ struct ButtonConfigurationView: View {
+         )
      }
  }
 +#endif
+diff --git a/Yattee/Views/Settings/PlayerControls/CenterControlsSettingsView.swift b/Yattee/Views/Settings/PlayerControls/CenterControlsSettingsView.swift
+index 5de301f..484823e 100644
+--- a/Yattee/Views/Settings/PlayerControls/CenterControlsSettingsView.swift
++++ b/Yattee/Views/Settings/PlayerControls/CenterControlsSettingsView.swift
+@@ -5,6 +5,7 @@
+ //  View for configuring center section player controls.
+ //
  
- // MARK: - Volume Section
++#if !os(iOS)
+ import SwiftUI
  
+ /// View for configuring center section controls (play/pause, seek buttons).
+@@ -481,3 +482,4 @@ private struct CenterButtonPreview: View {
+         )
+     }
+ }
++#endif
+diff --git a/Yattee/Views/Settings/PlayerControls/CompactPreviewButtonView.swift b/Yattee/Views/Settings/PlayerControls/CompactPreviewButtonView.swift
+index a3f29bd..d22edd8 100644
+--- a/Yattee/Views/Settings/PlayerControls/CompactPreviewButtonView.swift
++++ b/Yattee/Views/Settings/PlayerControls/CompactPreviewButtonView.swift
+@@ -6,6 +6,7 @@
+ //  Renders icon buttons without complex features like sliders, title/author, or spacers.
+ //
+ 
++#if !os(iOS)
+ import SwiftUI
+ 
+ struct CompactPreviewButtonView: View {
+@@ -34,3 +35,4 @@ struct CompactPreviewButtonView: View {
+         configuration.buttonType == .playPause ? size * 0.9 : size * 0.7
+     }
+ }
++#endif
+diff --git a/Yattee/Views/Settings/PlayerControls/MiniPlayerEditorView.swift b/Yattee/Views/Settings/PlayerControls/MiniPlayerEditorView.swift
+index 22721ac..200e1d0 100644
+--- a/Yattee/Views/Settings/PlayerControls/MiniPlayerEditorView.swift
++++ b/Yattee/Views/Settings/PlayerControls/MiniPlayerEditorView.swift
+@@ -5,6 +5,7 @@
+ //  Settings editor for mini player behavior.
+ //
+ 
++#if !os(iOS)
+ import SwiftUI
+ 
+ struct MiniPlayerEditorView: View {
+@@ -389,3 +390,4 @@ struct MiniPlayerButtonConfigurationView: View {
+         viewModel.updateMiniPlayerButtonConfiguration(updated)
+     }
+ }
++#endif
+diff --git a/Yattee/Views/Settings/PlayerControls/PanelPageEditorView.swift b/Yattee/Views/Settings/PlayerControls/PanelPageEditorView.swift
+index 5bc0a7a..58d960c 100644
+--- a/Yattee/Views/Settings/PlayerControls/PanelPageEditorView.swift
++++ b/Yattee/Views/Settings/PlayerControls/PanelPageEditorView.swift
+@@ -5,6 +5,7 @@
+ //  Settings editor for a single details panel page.
+ //
+ 
++#if !os(iOS)
+ import SwiftUI
+ 
+ #if os(iOS) || os(macOS)
+@@ -368,3 +369,4 @@ struct PanelPageEditorView: View {
+ }
+ 
+ #endif
++#endif
+diff --git a/Yattee/Views/Settings/PlayerControls/PanelSettingsView.swift b/Yattee/Views/Settings/PlayerControls/PanelSettingsView.swift
+index 63a9259..c0c50c4 100644
+--- a/Yattee/Views/Settings/PlayerControls/PanelSettingsView.swift
++++ b/Yattee/Views/Settings/PlayerControls/PanelSettingsView.swift
+@@ -5,6 +5,7 @@
+ //  Settings editor for the player details panel pages.
+ //
+ 
++#if !os(iOS)
+ import SwiftUI
+ 
+ #if os(iOS) || os(macOS)
+@@ -433,3 +434,4 @@ private struct PanelLayoutSchematic: View {
+ }
+ 
+ #endif
++#endif
+diff --git a/Yattee/Views/Settings/PlayerControls/PlayerControlsSettingsView.swift b/Yattee/Views/Settings/PlayerControls/PlayerControlsSettingsView.swift
+index 752cfbd..de13615 100644
+--- a/Yattee/Views/Settings/PlayerControls/PlayerControlsSettingsView.swift
++++ b/Yattee/Views/Settings/PlayerControls/PlayerControlsSettingsView.swift
+@@ -2,9 +2,11 @@
+ //  PlayerControlsSettingsView.swift
+ //  Yattee
+ //
+-//  Main settings view for player controls customization.
++//  Player controls customization on the Mac. The iPhone has a page of its own,
++//  PlayerControlsPhoneSettingsView.
+ //
+ 
++#if !os(iOS)
+ import SwiftUI
+ 
+ /// Settings view for customizing player controls layout and presets.
+@@ -22,9 +24,6 @@ struct PlayerControlsSettingsView: View {
+             }
+         }
+         .navigationTitle(String(localized: "settings.playerControls.title"))
+-        #if os(iOS)
+-        .navigationBarTitleDisplayMode(.inline)
+-        #endif
+         .task {
+             if viewModel == nil, let appEnv = appEnvironment {
+                 let vm = PlayerControlsSettingsViewModel(
+@@ -63,21 +62,8 @@ private struct PlayerControlsSettingsContent: View {
+         let basePresetID: UUID?
+     }
+ 
+-    /// Layout with local settings override for immediate preview updates
+-    private var previewLayout: PlayerControlsLayout {
+-        var layout = viewModel.currentLayout
+-        layout.globalSettings.style = style
+-        layout.globalSettings.buttonSize = buttonSize
+-        layout.globalSettings.fontStyle = fontStyle
+-        return layout
+-    }
+-
+     var body: some View {
+         Form {
+-            // The phone-shaped preview and comments pill don't apply to the macOS player.
+-            #if os(iOS)
+-            PreviewSection(viewModel: viewModel, layout: previewLayout)
+-            #endif
+             PresetSection(
+                 viewModel: viewModel,
+                 trackedPresetName: $trackedActivePresetName,
+@@ -90,15 +76,10 @@ private struct PlayerControlsSettingsContent: View {
+                 fontStyle: $fontStyle
+             )
+             LayoutSectionsSection(viewModel: viewModel)
+-            #if os(iOS)
+-            GesturesSectionsSection(viewModel: viewModel)
+-            #endif
+             SystemControlsSection(viewModel: viewModel)
+             VolumeSection(viewModel: viewModel)
+         }
+-        #if os(macOS)
+         .formStyle(.grouped)
+-        #endif
+         .opaqueSettingsFormBackground()
+         .id(refreshID)
+         .alert(
+@@ -161,37 +142,6 @@ private struct PlayerControlsSettingsContent: View {
+     }
+ }
+ 
+-// MARK: - Preview Section
+-
+-private struct PreviewSection: View {
+-    @Bindable var viewModel: PlayerControlsSettingsViewModel
+-    let layout: PlayerControlsLayout
+-
+-    var body: some View {
+-        Section {
+-            PlayerControlsPreviewView(
+-                layout: layout,
+-                isLandscape: viewModel.isPreviewingLandscape
+-            )
+-            .frame(height: 200)
+-            .listRowInsets(EdgeInsets())
+-
+-            Picker(
+-                String(localized: "settings.playerControls.previewOrientation"),
+-                selection: $viewModel.isPreviewingLandscape
+-            ) {
+-                Text(String(localized: "settings.playerControls.portrait"))
+-                    .tag(false)
+-                Text(String(localized: "settings.playerControls.landscape"))
+-                    .tag(true)
+-            }
+-            .pickerStyle(.segmented)
+-            .padding(.horizontal)
+-            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+-        }
+-    }
+-}
+-
+ // MARK: - Preset Section
+ 
+ private struct PresetSection: View {
+@@ -243,23 +193,6 @@ private struct AppearanceSection: View {
+ 
+     var body: some View {
+         Section {
+-            // The macOS bar draws its own glass capsule; the per-button style has no effect there.
+-            #if os(iOS)
+-            Picker(
+-                String(localized: "settings.playerControls.style"),
+-                selection: $style
+-            ) {
+-                ForEach(ControlsStyle.allCases, id: \.self) { styleOption in
+-                    Text(styleOption.displayName).tag(styleOption)
+-                }
+-            }
+-            .disabled(!viewModel.canEditActivePreset)
+-            .onChange(of: style) { _, newStyle in
+-                guard newStyle != viewModel.currentLayout.globalSettings.style else { return }
+-                viewModel.updateGlobalSettingsSync { $0.style = newStyle }
+-            }
+-            #endif
+-
+             Picker(
+                 String(localized: "settings.playerControls.buttonSize"),
+                 selection: $buttonSize
+@@ -321,17 +254,10 @@ private struct LayoutSectionsSection: View {
+             NavigationLink {
+                 CenterControlsSettingsView(viewModel: viewModel)
+             } label: {
+-                #if os(macOS)
+                 Label(
+                     String(localized: "settings.playerControls.seekDurations", defaultValue: "Seek Durations"),
+                     systemImage: "arrow.trianglehead.clockwise"
+                 )
+-                #else
+-                Label(
+-                    String(localized: "settings.playerControls.centerControls"),
+-                    systemImage: "play.circle"
+-                )
+-                #endif
+             }
+             .disabled(!viewModel.canEditActivePreset)
+ 
+@@ -352,17 +278,10 @@ private struct LayoutSectionsSection: View {
+                 )
+             } label: {
+                 HStack {
+-                    #if os(macOS)
+                     Label(
+                         String(localized: "settings.playerControls.controlBar", defaultValue: "Control Bar"),
+                         systemImage: "rectangle.bottomthird.inset.filled"
+                     )
+-                    #else
+-                    Label(
+-                        String(localized: "settings.playerControls.bottomButtons"),
+-                        systemImage: "rectangle.bottomthird.inset.filled"
+-                    )
+-                    #endif
+                     Spacer()
+                     Text("\(viewModel.currentLayout.bottomSection.buttons.count)")
+                         .foregroundStyle(.secondary)
+@@ -370,24 +289,6 @@ private struct LayoutSectionsSection: View {
+             }
+             .disabled(!viewModel.canEditActivePreset)
+ 
+-            // The player pill only exists in the iOS player.
+-            #if os(iOS)
+-            NavigationLink {
+-                PlayerPillEditorView(viewModel: viewModel)
+-            } label: {
+-                HStack {
+-                    Label(
+-                        String(localized: "settings.playerControls.playerPill"),
+-                        systemImage: "capsule"
+-                    )
+-                    Spacer()
+-                    Text("\(viewModel.playerPillSettings.buttons.count)")
+-                        .foregroundStyle(.secondary)
+-                }
+-            }
+-            .disabled(!viewModel.canEditActivePreset)
+-            #endif
+-
+             NavigationLink {
+                 MiniPlayerEditorView(viewModel: viewModel)
+             } label: {
+@@ -398,8 +299,7 @@ private struct LayoutSectionsSection: View {
+             }
+             .disabled(!viewModel.canEditActivePreset)
+ 
+-            // The details panel exists in the iOS and macOS players.
+-            #if os(iOS) || os(macOS)
++            #if os(macOS)
+             NavigationLink {
+                 PanelSettingsView(viewModel: viewModel)
+             } label: {
+@@ -425,87 +325,6 @@ private struct LayoutSectionsSection: View {
+     }
+ }
+ 
+-// MARK: - Gestures Sections Section (iOS only)
+-
+-#if os(iOS)
+-private struct GesturesSectionsSection: View {
+-    @Bindable var viewModel: PlayerControlsSettingsViewModel
+-
+-    var body: some View {
+-        Section {
+-            NavigationLink {
+-                TapGesturesSettingsView(viewModel: viewModel)
+-            } label: {
+-                HStack {
+-                    Label(
+-                        String(localized: "gestures.tap.title", defaultValue: "Tap Gestures"),
+-                        systemImage: "hand.tap"
+-                    )
+-                    Spacer()
+-                    if viewModel.gesturesSettings.tapGestures.isEnabled {
+-                        Text(viewModel.gesturesSettings.tapGestures.layout.layoutDescription)
+-                            .foregroundStyle(.secondary)
+-                    } else {
+-                        Text(String(localized: "common.disabled", defaultValue: "Disabled"))
+-                            .foregroundStyle(.tertiary)
+-                    }
+-                }
+-            }
+-            .disabled(!viewModel.canEditActivePreset)
+-
+-            NavigationLink {
+-                SeekGestureSettingsView(viewModel: viewModel)
+-            } label: {
+-                HStack {
+-                    Label(
+-                        String(localized: "gestures.seek.title", defaultValue: "Seek Gesture"),
+-                        systemImage: "hand.draw"
+-                    )
+-                    Spacer()
+-                    if viewModel.gesturesSettings.seekGesture.isEnabled {
+-                        Text(viewModel.gesturesSettings.seekGesture.sensitivity.displayName)
+-                            .foregroundStyle(.secondary)
+-                    } else {
+-                        Text(String(localized: "common.disabled", defaultValue: "Disabled"))
+-                            .foregroundStyle(.tertiary)
+-                    }
+-                }
+-            }
+-            .disabled(!viewModel.canEditActivePreset)
+-
+-            NavigationLink {
+-                PanscanGestureSettingsView(viewModel: viewModel)
+-            } label: {
+-                HStack {
+-                    Label(
+-                        String(localized: "gestures.panscan.title", defaultValue: "Panscan Gesture"),
+-                        systemImage: "hand.pinch"
+-                    )
+-                    Spacer()
+-                    if viewModel.gesturesSettings.panscanGesture.isEnabled {
+-                        if viewModel.gesturesSettings.panscanGesture.snapToEnds {
+-                            Text(String(localized: "gestures.panscan.snap", defaultValue: "Snap"))
+-                                .foregroundStyle(.secondary)
+-                        } else {
+-                            Text(String(localized: "gestures.panscan.freeZoom", defaultValue: "Free Zoom"))
+-                                .foregroundStyle(.secondary)
+-                        }
+-                    } else {
+-                        Text(String(localized: "common.disabled", defaultValue: "Disabled"))
+-                            .foregroundStyle(.tertiary)
+-                    }
+-                }
+-            }
+-            .disabled(!viewModel.canEditActivePreset)
+-        } header: {
+-            Text(String(localized: "gestures.section.title", defaultValue: "Gestures"))
+-        } footer: {
+-            Text(String(localized: "gestures.section.footer", defaultValue: "Control playback with gestures when player controls are hidden."))
+-        }
+-    }
+-}
+-#endif
+-
+ // MARK: - System Controls Section
+ 
+ private struct SystemControlsSection: View {
+@@ -639,3 +458,4 @@ private struct VolumeSection: View {
+     }
+     .appEnvironment(.preview)
+ }
++#endif
+diff --git a/Yattee/Views/Settings/PlayerControls/PresetEditorView.swift b/Yattee/Views/Settings/PlayerControls/PresetEditorView.swift
+index 76459e0..78cc0d4 100644
+--- a/Yattee/Views/Settings/PlayerControls/PresetEditorView.swift
++++ b/Yattee/Views/Settings/PlayerControls/PresetEditorView.swift
+@@ -5,6 +5,7 @@
+ //  Sheet view for creating, renaming, or duplicating a preset.
+ //
+ 
++#if !os(iOS)
+ import SwiftUI
+ 
+ /// Mode for the preset editor.
+@@ -230,3 +231,4 @@ struct PresetEditorView: View {
+ #Preview("Rename") {
+     PresetEditorView(mode: .rename(currentName: "My Custom Preset")) { _, _ in }
+ }
++#endif
+diff --git a/Yattee/Views/Settings/PlayerControls/PresetSelectorView.swift b/Yattee/Views/Settings/PlayerControls/PresetSelectorView.swift
+index f722ae0..6cba90e 100644
+--- a/Yattee/Views/Settings/PlayerControls/PresetSelectorView.swift
++++ b/Yattee/Views/Settings/PlayerControls/PresetSelectorView.swift
+@@ -5,6 +5,7 @@
+ //  View for selecting and managing player controls presets.
+ //
+ 
++#if !os(iOS)
+ import SwiftUI
+ #if !os(tvOS)
+ import UniformTypeIdentifiers
+@@ -503,3 +504,4 @@ private struct PresetFilePickerView: UIViewControllerRepresentable {
+         )
+     }
+ }
++#endif
+diff --git a/Yattee/Views/Settings/PlayerControls/ProgressBarSettingsView.swift b/Yattee/Views/Settings/PlayerControls/ProgressBarSettingsView.swift
+index 9044b29..cfaa144 100644
+--- a/Yattee/Views/Settings/PlayerControls/ProgressBarSettingsView.swift
++++ b/Yattee/Views/Settings/PlayerControls/ProgressBarSettingsView.swift
+@@ -5,6 +5,7 @@
+ //  View for configuring progress bar appearance settings.
+ //
+ 
++#if !os(iOS)
+ import SwiftUI
+ 
+ /// View for configuring progress bar settings.
+@@ -197,3 +198,4 @@ struct ProgressBarSettingsView: View {
+         )
+     }
+ }
++#endif
+diff --git a/Yattee/Views/Settings/PlayerControls/SectionEditorView.swift b/Yattee/Views/Settings/PlayerControls/SectionEditorView.swift
+index 69e4006..9f325c0 100644
+--- a/Yattee/Views/Settings/PlayerControls/SectionEditorView.swift
++++ b/Yattee/Views/Settings/PlayerControls/SectionEditorView.swift
+@@ -5,6 +5,7 @@
+ //  View for editing buttons in a player controls section (top or bottom).
+ //
+ 
++#if !os(iOS)
+ import SwiftUI
+ 
+ /// View for editing buttons in a specific section of the player controls.
+@@ -537,3 +538,4 @@ private struct OptionalCapsuleGlassBackgroundModifier: ViewModifier {
+         )
+     }
+ }
++#endif
 diff --git a/Yattee/Views/Settings/SettingsView.swift b/Yattee/Views/Settings/SettingsView.swift
 index bc0e97b..99caf75 100644
 --- a/Yattee/Views/Settings/SettingsView.swift
