@@ -2269,7 +2269,7 @@ index 5bc30ac..fd6e7b1 100644
                      .foregroundStyle(.white.opacity(0.7))
                      .lineLimit(1)
 diff --git a/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift b/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift
-index c5036a3..1b7a1c8 100644
+index c5036a3..80ca890 100644
 --- a/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift
 +++ b/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift
 @@ -111,7 +111,13 @@ extension ExpandedPlayerSheet {
@@ -2463,6 +2463,71 @@ index c5036a3..1b7a1c8 100644
              }
  
              // Controls layer - covers full screen in fullscreen mode, fit size otherwise
+@@ -1516,7 +1593,11 @@ extension ExpandedPlayerSheet {
+ 
+         ZStack {
+             // Black background fills entire space (extends under safe areas)
++            #if os(iOS)
++            if showsSleeve { PlayerNowPlayingBackdrop() } else { Color.black }
++            #else
+             Color.black
++            #endif
+ 
+             // Content container - constrained by safe area padding
+             // Both video and controls share the same constrained space
+@@ -1541,10 +1622,20 @@ extension ExpandedPlayerSheet {
+                         FallbackLazyImage(urls: thumbnailURLs) { state in
+                             Color.clear
+                                 .onChange(of: state.image) { _, newImage in
+-                                    if let newImage { displayedThumbnailImage = newImage }
++                                    if let newImage {
++                                        #if os(iOS)
++                                        displayedArtworkIsLetterboxed = state.isLetterboxed
++                                        #endif
++                                        displayedThumbnailImage = newImage
++                                    }
+                                 }
+                                 .onAppear {
+-                                    if let image = state.image { displayedThumbnailImage = image }
++                                    if let image = state.image {
++                                        #if os(iOS)
++                                        displayedArtworkIsLetterboxed = state.isLetterboxed
++                                        #endif
++                                        displayedThumbnailImage = image
++                                    }
+                                 }
+                         }
+                         .frame(width: 1, height: 1)
+@@ -1554,22 +1645,15 @@ extension ExpandedPlayerSheet {
+                         Group {
+                             if let thumbnailImage = displayedThumbnailImage {
+                                 #if os(iOS)
+-                                if isAudioOnly {
+-                                ZStack {
+-                                    Color.playerInk
++                                if showsSleeve {
++                                    PlayerSleeve(
++                                        image: thumbnailImage,
++                                        isLetterboxed: displayedArtworkIsLetterboxed,
++                                        isPlaying: playerState?.playbackState != .paused
++                                    )
++                                } else {
+                                     thumbnailImage.resizable().aspectRatio(contentMode: .fill)
+-                                        .blur(radius: 24)
+-                                        .opacity(0.38)
+-                                        .clipped()
+-                                    thumbnailImage.resizable().aspectRatio(contentMode: .fit)
+-                                        .padding(18)
+-                                        .clipShape(RoundedRectangle(cornerRadius: 20))
+-                                        .shadow(color: .black.opacity(0.35), radius: 12, y: 6)
+                                 }
+-                                .clipped()
+-                            } else {
+-                                thumbnailImage.resizable().aspectRatio(contentMode: .fill)
+-                            }
+                                 #else
+                                 thumbnailImage.resizable().aspectRatio(contentMode: .fill)
+                                 #endif
 diff --git a/Yattee/Views/Player/ExpandedPlayerSheet.swift b/Yattee/Views/Player/ExpandedPlayerSheet.swift
 index 95ba43f..81e54e9 100644
 --- a/Yattee/Views/Player/ExpandedPlayerSheet.swift

@@ -3,7 +3,9 @@ on:
   workflow_dispatch:
   push:
     branches: [redesign-5.0]
-    paths: ['redesign/**', 'patches/**', 'validation/**', '.github/workflows/build-redesign.yml']
+    # Raise the number in redesign/BUILD to make an IPA. Design work in
+    # progress only runs the quicker preview job.
+    paths: ['redesign/BUILD']
 concurrency:
   group: build-redesign
   cancel-in-progress: true
