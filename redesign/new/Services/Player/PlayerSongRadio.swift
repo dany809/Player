@@ -205,9 +205,9 @@ enum PlayerSongRadio {
     static func fresh<Song>(_ songs: [Song], mark: (Song) -> PlayerSongMark, besides known: [PlayerSongMark]) -> [Song] {
         var known = known
         return songs.filter { song in
-            let mark = mark(song)
-            guard !known.contains(where: { $0.isSameSong(as: mark) }) else { return false }
-            known.append(mark)
+            let own = mark(song)
+            guard !known.contains(where: { $0.isSameSong(as: own) }) else { return false }
+            known.append(own)
             return true
         }
     }

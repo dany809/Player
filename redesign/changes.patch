@@ -735,7 +735,7 @@ index 7fb7b4e..efecbeb 100644
      func clearQueue() {
          queue.removeAll()
 diff --git a/Yattee/Services/Player/QueueManager.swift b/Yattee/Services/Player/QueueManager.swift
-index aca5b85..bf1806e 100644
+index aca5b85..c72f6ff 100644
 --- a/Yattee/Services/Player/QueueManager.swift
 +++ b/Yattee/Services/Player/QueueManager.swift
 @@ -54,6 +54,9 @@ final class QueueManager {
@@ -803,7 +803,7 @@ index aca5b85..bf1806e 100644
  
          // 5. Play the video
          let videoToPlay = videos[index]
-@@ -299,6 +328,135 @@ final class QueueManager {
+@@ -299,6 +328,136 @@ final class QueueManager {
          return source.supportsContinuation
      }
  
@@ -887,12 +887,13 @@ index aca5b85..bf1806e 100644
 +        let seed = shuffleSeed ?? song
 +        let upcoming = replacesList ? playerState.queue.filter { !fillers.contains($0.id) } : playerState.queue
 +        let coming = upcoming.map { Self.mark($0.video) } + [Self.mark(song)]
++        let past = heard
 +        shuffleTask?.cancel()
-+        shuffleTask = Task { [weak self, heard] in
-+            var next = await PlayerSongSuggestions.next(after: song, seed: seed, besides: coming + heard)
++        shuffleTask = Task { [weak self] in
++            var next = await PlayerSongSuggestions.next(after: song, seed: seed, besides: coming + past)
 +            // After hours of one style, the songs from the start may come again.
 +            if next.count < 5 {
-+                next = await PlayerSongSuggestions.next(after: song, seed: seed, besides: coming + heard.suffix(20))
++                next = await PlayerSongSuggestions.next(after: song, seed: seed, besides: coming + past.suffix(20))
 +            }
 +            guard !Task.isCancelled, let self else { return }
 +            defer { self.shuffleTask = nil }
@@ -939,7 +940,7 @@ index aca5b85..bf1806e 100644
      // MARK: - Proactive Continuation Loading
  
      /// Called when a video starts playing to trigger proactive loading.
-@@ -306,6 +464,10 @@ final class QueueManager {
+@@ -306,6 +465,10 @@ final class QueueManager {
      /// and preloads streams for the next video for seamless transitions.
      func onVideoStarted() {
          guard isQueueEnabled else { return }
@@ -950,7 +951,7 @@ index aca5b85..bf1806e 100644
  
          let queueCount = playerState?.queue.count ?? 0
  
-@@ -335,7 +497,13 @@ final class QueueManager {
+@@ -335,7 +498,13 @@ final class QueueManager {
  
          do {
              let result = try await loadVideosFromSource(source, instance: instance)
