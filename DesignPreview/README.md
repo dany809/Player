@@ -8,7 +8,7 @@ A standalone SwiftUI comparison of Home and Now Playing. The default compact tab
 
 ## Trying the designs
 
-Select A, B or C at the top, then tap a cover or the title in the mini player. The same comparison strip stays available in Now Playing. Tap the down arrow to return. Compare another track with next and previous, drag the position or volume, or toggle play and favorite. Reload to restore the initial sample state.
+Select a design, then tap a cover or the title in the mini player. The same comparison strip stays available in Now Playing. Tap the down arrow to return. Compare another track with next and previous, drag the position or volume, or toggle play and favorite. Reload to restore the initial sample state.
 
 The six tracks and their vector covers are original fixtures. Interaction is silent. Time and the waveform are illustrative. The other tabs, auxiliary icons and settings show placement only. This preview has no lyrics service, network access, persistence or connection to the app's playback state.
 

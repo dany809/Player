@@ -21,6 +21,7 @@ struct PlayerStudies: App {
 struct Study: View {
     let width: CGFloat
     let height: CGFloat
+    @State var choosing = true
     @State var style = 0
     @State var expanded = false
     @State var current = 0
@@ -52,7 +53,18 @@ struct Study: View {
     var radius: CGFloat { isPaper ? 2 : isSignal ? 5 : 14 }
 
     var body: some View {
-        return ZStack(alignment:.top) {
+        if choosing {
+            DirectionPicker(width:width,height:height) { selection in
+                style = selection
+                choosing = false
+            }
+        } else {
+            comparison
+        }
+    }
+
+    private var comparison: some View {
+        ZStack(alignment:.top) {
             bg.ignoresSafeArea()
             directions
             if expanded {
