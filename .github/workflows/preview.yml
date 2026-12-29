@@ -54,6 +54,11 @@ jobs:
         run: |
           set -o pipefail
           cd Player-Yattee
+          # The libraries come from GitHub, which sometimes needs a second try.
+          for try in 1 2 3 4; do
+            xcodebuild -resolvePackageDependencies -project Yattee.xcodeproj -scheme Yattee -derivedDataPath build > ../packages.log 2>&1 && break
+            tail -3 ../packages.log; sleep $((try * 15))
+          done
           xcodebuild -project Yattee.xcodeproj -scheme Yattee -configuration Debug \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
             ARCHS=$(uname -m) ONLY_ACTIVE_ARCH=YES COMPILER_INDEX_STORE_ENABLE=NO DEBUG_INFORMATION_FORMAT=dwarf \
