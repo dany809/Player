@@ -242,6 +242,15 @@ final class PlayerAmbience {
     /// The colors of a song that has been read before.
     func knownPalette(for video: Video) -> PlayerPalette? { cache[video.id.videoID] }
 
+    /// Loads the large cover and the colors of a song that plays next.
+    func prepare(_ video: Video) async {
+        _ = await palette(for: video)
+        for url in video.thumbnailURLsByQuality {
+            if Task.isCancelled { return }
+            if (try? await ImagePipeline.shared.image(for: ImageRequest(url: url))) != nil { return }
+        }
+    }
+
     /// The colors of any song's cover.
     func palette(for video: Video) async -> PlayerPalette? {
         let id = video.id.videoID
