@@ -546,7 +546,7 @@ private struct PlayerOrbitLook: View {
     }
 
     private static func draw(_ bars: [Double], progress: Double, time: Double, lit: Color, in context: GraphicsContext) {
-        let track: CGFloat = 121
+        let track = 121.0
         context.stroke(Path(ellipseIn: CGRect(x: -track, y: -track, width: track * 2, height: track * 2)), with: .color(.white.opacity(0.22)), lineWidth: 1.2)
         for (index, bar) in bars.enumerated() {
             let share = Double(index) / Double(bars.count)
