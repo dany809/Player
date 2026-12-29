@@ -115,6 +115,15 @@ enum DemoHarness {
         case "player-related": play(env, 4, audio: true); nav.expandPlayer(animated: false)
         case "player-video": play(env, 2, audio: false); nav.expandPlayer(animated: false)
         case "player-nolyrics": play(env, 3, audio: true); nav.expandPlayer(animated: false)
+        case "player-loading":
+            PlayerLookStore.shared.choose(.vinyl)
+            play(env, 6, audio: true, paused: true, at: 0)
+            env.playerService.state.setPlaybackState(.loading)
+            env.playerService.state.isBufferReady = false
+            nav.expandPlayer(animated: false)
+        case "home-loading":
+            play(env, 2, audio: true, paused: true, at: 0)
+            env.playerService.state.setPlaybackState(.loading)
         case "queue":
             play(env, 0, audio: true)
             nav.expandPlayer(animated: false)

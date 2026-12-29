@@ -8,7 +8,7 @@ on:
     # Raise the number in preview/RUN to take pictures.
     paths: ['preview/RUN']
 concurrency:
-  group: preview-shots
+  group: preview-${{ github.sha }}
   cancel-in-progress: true
 permissions:
   contents: write
@@ -79,7 +79,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout --orphan previews-new
           git rm -rfq --cached . || true
-          mkdir -p "$RUNNER_TEMP/p" && cp shots/*.jpg "$RUNNER_TEMP/p/"
+          # Adds to the pictures that are there already.
+          mkdir -p "$RUNNER_TEMP/p"
+          git fetch -q --depth 1 origin previews && git archive FETCH_HEAD | tar x -C "$RUNNER_TEMP/p" || true
+          cp shots/*.jpg "$RUNNER_TEMP/p/"
           GIT_WORK_TREE="$RUNNER_TEMP/p" git add -A
           GIT_WORK_TREE="$RUNNER_TEMP/p" git commit -qm "Screenshots of ${GITHUB_SHA::7}"
           git push -f origin HEAD:previews
