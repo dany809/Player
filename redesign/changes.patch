@@ -286,6 +286,53 @@ index 5bcc61b..5d2f5b3 100644
  
      if let identifier {
          button.accessibilityIdentifier(identifier)
+diff --git a/Yattee/Info.plist b/Yattee/Info.plist
+index d329e06..9e24d0a 100644
+--- a/Yattee/Info.plist
++++ b/Yattee/Info.plist
+@@ -29,10 +29,41 @@
+ 			</array>
+ 		</dict>
+ 	</array>
++	<!-- Sites have to use https. Only servers of one's own may use http: those in
++	     the home network, and those entered by their number, which can't have a
++	     certificate. From iOS 17 on, numbers need a rule here. -->
+ 	<key>NSAppTransportSecurity</key>
+ 	<dict>
+-		<key>NSAllowsArbitraryLoads</key>
++		<key>NSAllowsLocalNetworking</key>
+ 		<true/>
++		<key>NSExceptionDomains</key>
++		<dict>
++			<key>localhost</key>
++			<dict>
++				<key>NSExceptionAllowsInsecureHTTPLoads</key>
++				<true/>
++			</dict>
++			<key>0.0.0.0/1</key>
++			<dict>
++				<key>NSExceptionAllowsInsecureHTTPLoads</key>
++				<true/>
++			</dict>
++			<key>128.0.0.0/1</key>
++			<dict>
++				<key>NSExceptionAllowsInsecureHTTPLoads</key>
++				<true/>
++			</dict>
++			<key>::/1</key>
++			<dict>
++				<key>NSExceptionAllowsInsecureHTTPLoads</key>
++				<true/>
++			</dict>
++			<key>8000::/1</key>
++			<dict>
++				<key>NSExceptionAllowsInsecureHTTPLoads</key>
++				<true/>
++			</dict>
++		</dict>
+ 	</dict>
+ 	<key>NSBonjourServices</key>
+ 	<array>
 diff --git a/Yattee/Localizable.xcstrings b/Yattee/Localizable.xcstrings
 index 91e7df6..267ec27 100644
 --- a/Yattee/Localizable.xcstrings
@@ -670,6 +717,66 @@ index 630bf87..fbbde23 100644
  
          // Set as shared pipeline with a delegate that normalizes cache keys
          // so signed thumbnail URLs whose only difference is a rotating `token`
+diff --git a/Yattee/Services/MediaSources/WebDAVClient.swift b/Yattee/Services/MediaSources/WebDAVClient.swift
+index b07f299..b8f5df8 100644
+--- a/Yattee/Services/MediaSources/WebDAVClient.swift
++++ b/Yattee/Services/MediaSources/WebDAVClient.swift
+@@ -127,6 +127,8 @@ actor WebDAVClient {
+             return .noConnection
+         case .userAuthenticationRequired:
+             return .authenticationFailed
++        case .appTransportSecurityRequiresSecureConnection:
++            return .connectionFailed(URLError.needsHTTPS)
+         default:
+             return .connectionFailed(error.localizedDescription)
+         }
+diff --git a/Yattee/Services/Navigation/URLShortenerResolver.swift b/Yattee/Services/Navigation/URLShortenerResolver.swift
+index f607e54..a86ef4b 100644
+--- a/Yattee/Services/Navigation/URLShortenerResolver.swift
++++ b/Yattee/Services/Navigation/URLShortenerResolver.swift
+@@ -71,7 +71,10 @@ enum URLShortenerResolver {
+     }
+ 
+     private static func request(_ url: URL, method: String) async throws -> URL? {
+-        var request = URLRequest(url: url, timeoutInterval: 5)
++        // All of these services answer over https, also for links that say http.
++        var secure = URLComponents(url: url, resolvingAgainstBaseURL: false)
++        secure?.scheme = "https"
++        var request = URLRequest(url: secure?.url ?? url, timeoutInterval: 5)
+         request.httpMethod = method
+         // A plain browser-ish UA avoids bot-blocking on a couple of services.
+         request.setValue(
+diff --git a/Yattee/Services/Networking/APIError.swift b/Yattee/Services/Networking/APIError.swift
+index 42d7991..884584f 100644
+--- a/Yattee/Services/Networking/APIError.swift
++++ b/Yattee/Services/Networking/APIError.swift
+@@ -7,6 +7,13 @@
+ 
+ import Foundation
+ 
++extension URLError {
++    /// For addresses the system turns down because they aren't encrypted.
++    static var needsHTTPS: String {
++        String(localized: "This address isn't secure. Use one that starts with https://, or the number of a server in your home network.")
++    }
++}
++
+ /// Errors that can occur during API operations.
+ enum APIError: Error, LocalizedError, Equatable, Sendable {
+     /// The URL could not be constructed.
+diff --git a/Yattee/Services/Networking/HTTPClient.swift b/Yattee/Services/Networking/HTTPClient.swift
+index 6da1af6..f4c5e3f 100644
+--- a/Yattee/Services/Networking/HTTPClient.swift
++++ b/Yattee/Services/Networking/HTTPClient.swift
+@@ -290,6 +290,8 @@ actor HTTPClient {
+             // retry. It is not the same failure as a timeout, but it deserves
+             // the same treatment.
+             return .connectionFailed(error.localizedDescription)
++        case .appTransportSecurityRequiresSecureConnection:
++            return .connectionFailed(URLError.needsHTTPS)
+         case .cancelled:
+             return .cancelled
+         default:
 diff --git a/Yattee/Services/Player/LocalYouTubeKit.swift b/Yattee/Services/Player/LocalYouTubeKit.swift
 index c75cd3a..e3e5e37 100644
 --- a/Yattee/Services/Player/LocalYouTubeKit.swift

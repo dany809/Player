@@ -12,6 +12,8 @@ with zipfile.ZipFile(ipa) as z:
     assert "audio" in info.get("UIBackgroundModes", []), "Background audio capability missing"
     assert info.get("CFBundleIdentifier"), "Bundle identity missing"
     assert info.get("CFBundleURLTypes"), "URL registration missing"
+    security=info.get("NSAppTransportSecurity", {})
+    assert not security.get("NSAllowsArbitraryLoads"), "Insecure connections are allowed everywhere"
     print("Bundle:",info["CFBundleIdentifier"],"version:",info.get("CFBundleShortVersionString"))
     print("IPA integrity OK; executable, URL registration, and background audio present.")
     print("Bundle contains",len(z.namelist()),"entries")
