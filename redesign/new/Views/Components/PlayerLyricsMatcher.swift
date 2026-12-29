@@ -363,7 +363,7 @@ enum PlayerLyricsMatcher {
         return !a.isEmpty && !a.isDisjoint(with: b)
     }
 
-    private static func artistKeys(_ credit: String) -> Set<String> {
+    static func artistKeys(_ credit: String) -> Set<String> {
         let split = replace(credit, #"(?i)\s*(,|&|;|/|\+|\s+x\s+|\s+and\s+|\s+with\s+|\(?\bfeat\.?\s|\(?\bft\.?\s)\s*"#, "\u{1}")
         var keys = Set(split.components(separatedBy: "\u{1}").map(key).filter { !$0.isEmpty })
         let whole = key(credit)

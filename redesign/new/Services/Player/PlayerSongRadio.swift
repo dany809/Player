@@ -194,12 +194,20 @@ enum PlayerSongRadio {
         for start in stride(from: 0, to: songs.count, by: max(1, window)) {
             left += songs[start..<min(songs.count, start + max(1, window))].shuffled(using: &generator)
         }
+        // Each name is read once, because a playlist can be long.
+        var read: [String: Set<String>] = [:]
+        func names(_ credit: String) -> Set<String> {
+            if let known = read[credit] { return known }
+            let found = PlayerLyricsMatcher.artistKeys(credit)
+            read[credit] = found
+            return found
+        }
         var result: [Song] = []
-        var previous = last
+        var previous = names(last)
         while !left.isEmpty {
-            let next = left.prefix(12).firstIndex { !PlayerLyricsMatcher.sharesArtist(artist($0), previous) } ?? 0
+            let next = left.prefix(12).firstIndex { names(artist($0)).isDisjoint(with: previous) } ?? 0
             let song = left.remove(at: next)
-            previous = artist(song)
+            previous = names(artist(song))
             result.append(song)
         }
         return result
