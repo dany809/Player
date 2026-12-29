@@ -11,57 +11,33 @@ concurrency:
   cancel-in-progress: true
 permissions:
   contents: read
-  actions: read
 jobs:
   build:
-    # Macs with Xcode 27 are scarce, so this asks for two. The first one that
-    # is free does the work and the other one stops at once.
-    strategy:
-      fail-fast: false
-      matrix:
-        ask: [1, 2]
     runs-on: xcode-27
     timeout-minutes: 60
     steps:
-      - name: Take the job unless the other Mac has it
-        id: claim
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # The Mac that started first keeps the job, also when both start together.
-          first=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" \
-            --jq '[.jobs[]|select(.status=="in_progress" or .conclusion=="success")]|sort_by(.started_at,.name)|.[0].name')
-          case "$first" in "build (${{ matrix.ask }})"|""|null) mine=yes;; *) mine=no;; esac
-          echo "first=$first"; echo "mine=$mine" | tee -a "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
-        if: steps.claim.outputs.mine == 'yes'
       - name: Verify toolchain
-        if: steps.claim.outputs.mine == 'yes'
         run: |
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
       - name: Extract source
-        if: steps.claim.outputs.mine == 'yes'
         run: |
           unzip -tq Player-Ultimate-Undefeated-2-source.zip
           unzip -q -o Player-Ultimate-Undefeated-2-source.zip
       - name: Apply the 5.0 patches and the redesign
-        if: steps.claim.outputs.mine == 'yes'
         run: bash redesign/assemble.sh
       - name: Run readiness logic regression tests
-        if: steps.claim.outputs.mine == 'yes'
         run: |
           set -euo pipefail
           swiftc validation/PlayerReadiness.swift validation/ReadinessTests.swift -o /tmp/player-readiness-tests
           /tmp/player-readiness-tests
       - name: Run lyrics matching tests
-        if: steps.claim.outputs.mine == 'yes'
         run: |
           set -euo pipefail
           swiftc redesign/new/Views/Components/PlayerLyricsMatcher.swift validation/LyricsTests.swift -o /tmp/player-lyrics-tests
           /tmp/player-lyrics-tests
       - name: Compile Player
-        if: steps.claim.outputs.mine == 'yes'
         working-directory: Player-Yattee
         run: |
           set -o pipefail
@@ -74,17 +50,14 @@ jobs:
             build > ../build.log 2>&1 \
             || { grep -E 'error:|fatal' ../build.log | sort -u | head -60; tail -5 ../build.log; exit 1; }
       - name: Package IPA
-        if: steps.claim.outputs.mine == 'yes'
         run: |
           set -euo pipefail
           mkdir -p Payload
           cp -R Player-Yattee/build/Build/Products/Release-iphoneos/Yattee.app Payload/
           zip -qry Player.ipa Payload
       - name: Audit compiled IPA
-        if: steps.claim.outputs.mine == 'yes'
         run: python3 patches/audit-ipa.py
       - uses: actions/upload-artifact@v4
-        if: steps.claim.outputs.mine == 'yes'
         with:
           name: Player-5.0-redesign
           path: Player.ipa

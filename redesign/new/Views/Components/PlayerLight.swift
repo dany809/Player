@@ -104,11 +104,11 @@ enum PlayerBeamStyle: Equatable {
             PlayerShaft(x: 1.00, width: 0.14, top: 0, height: 0.95, alpha: 0.60)
         ]
         case .stage: [
-            PlayerShaft(x: 0.50, width: 1.10, top: -0.08, height: 1.00, alpha: 0.45),
-            PlayerShaft(x: 0.10, width: 0.62, top: -0.08, height: 1.05, alpha: 0.80, lean: -16),
-            PlayerShaft(x: 0.36, width: 0.46, top: -0.08, height: 0.95, alpha: 0.60, isSide: true, lean: -4),
-            PlayerShaft(x: 0.66, width: 0.50, top: -0.08, height: 1.00, alpha: 0.75, lean: 6),
-            PlayerShaft(x: 0.93, width: 0.64, top: -0.08, height: 1.05, alpha: 0.75, isSide: true, lean: 18)
+            PlayerShaft(x: 0.50, width: 1.50, top: -0.10, height: 1.00, alpha: 0.50),
+            PlayerShaft(x: 0.12, width: 1.15, top: -0.12, height: 1.10, alpha: 0.62, lean: 14),
+            PlayerShaft(x: 0.38, width: 0.90, top: -0.12, height: 1.00, alpha: 0.46, isSide: true, lean: 4),
+            PlayerShaft(x: 0.64, width: 0.95, top: -0.12, height: 1.02, alpha: 0.52, lean: -5),
+            PlayerShaft(x: 0.90, width: 1.15, top: -0.12, height: 1.10, alpha: 0.62, isSide: true, lean: -15)
         ]
         }
     }
@@ -158,6 +158,12 @@ final class PlayerBeamsView: UIView {
 
     func show(_ design: Design) {
         guard design != shown else { return }
+        if shown != nil, window != nil {
+            let fade = CATransition()
+            fade.type = .fade
+            fade.duration = 0.7
+            layer.add(fade, forKey: "fade")
+        }
         shown = design
         let isCone = design.style == .stage
         let main = Self.picture(design.palette.main.uiColor(luminance: design.luminance), isCone: isCone)
@@ -257,8 +263,8 @@ final class PlayerBeamsView: UIView {
             let v = (Double(y) + 0.5) / Double(height)
             let fade: Double, spread: Double
             if isCone {
-                spread = 0.018 + 0.19 * v
-                fade = pow(1 - v, 1.25)
+                spread = 0.055 + 0.20 * v
+                fade = pow(1 - v, 1.15) * (1 - 0.35 * exp(-pow(v / 0.10, 2)))
             } else {
                 spread = 0.17
                 fade = smooth(0, 0.16, v) * (1 - smooth(0.28, 1, v))
@@ -331,40 +337,34 @@ struct PlayerNowPlayingBackdrop: View {
     @Environment(\.appEnvironment) private var appEnvironment
 
     var body: some View {
-        let ambience = PlayerAmbience.shared
-        let palette = ambience.palette, depth = palette.depth
+        let palette = PlayerAmbience.shared.palette, depth = palette.depth
         let isPlaying = appEnvironment?.playerService.state.playbackState == .playing
         ZStack {
-            ZStack {
-                if style == .stage {
-                    LinearGradient(
-                        colors: [
-                            palette.main.color(luminance: 0.034 * depth), palette.main.color(luminance: 0.017 * depth),
-                            palette.main.color(luminance: 0.007 * depth)
-                        ],
-                        startPoint: .top, endPoint: .bottom
-                    )
-                    PlayerBeams(palette: palette, style: .stage, luminance: 0.34 * depth, strength: 0.85, isMoving: isPlaying)
-                } else {
-                    MeshGradient(
-                        width: 3, height: 3,
-                        points: [
-                            [0, 0], [0.55, 0], [1, 0],
-                            [0, 0.45], [0.42, 0.52], [1, 0.38],
-                            [0, 1], [0.5, 1], [1, 1]
-                        ],
-                        colors: [
-                            palette.main.color(luminance: 0.082 * depth), palette.main.color(luminance: 0.070 * depth), palette.side.color(luminance: 0.092 * depth),
-                            palette.main.color(luminance: 0.044 * depth), palette.main.color(luminance: 0.036 * depth), palette.side.color(luminance: 0.042 * depth),
-                            palette.side.color(luminance: 0.012 * depth), palette.main.color(luminance: 0.008 * depth), palette.main.color(luminance: 0.010 * depth)
-                        ]
-                    )
-                    PlayerBeams(palette: palette, luminance: 0.22 * depth, strength: 0.80, isMoving: isPlaying)
-                }
+            if style == .stage {
+                LinearGradient(
+                    colors: [
+                        palette.main.color(luminance: 0.034 * depth), palette.main.color(luminance: 0.017 * depth),
+                        palette.main.color(luminance: 0.007 * depth)
+                    ],
+                    startPoint: .top, endPoint: .bottom
+                )
+                PlayerBeams(palette: palette, style: .stage, luminance: 0.30 * depth, strength: 0.95, isMoving: isPlaying)
+            } else {
+                MeshGradient(
+                    width: 3, height: 3,
+                    points: [
+                        [0, 0], [0.55, 0], [1, 0],
+                        [0, 0.45], [0.42, 0.52], [1, 0.38],
+                        [0, 1], [0.5, 1], [1, 1]
+                    ],
+                    colors: [
+                        palette.main.color(luminance: 0.082 * depth), palette.main.color(luminance: 0.070 * depth), palette.side.color(luminance: 0.092 * depth),
+                        palette.main.color(luminance: 0.044 * depth), palette.main.color(luminance: 0.036 * depth), palette.side.color(luminance: 0.042 * depth),
+                        palette.side.color(luminance: 0.012 * depth), palette.main.color(luminance: 0.008 * depth), palette.main.color(luminance: 0.010 * depth)
+                    ]
+                )
+                PlayerBeams(palette: palette, luminance: 0.22 * depth, strength: 0.80, isMoving: isPlaying)
             }
-            // A new song fades in rather than sliding between hues.
-            .id(ambience.videoID)
-            .transition(.opacity)
             PlayerGrain()
         }
         .background(Color.black)
@@ -378,33 +378,23 @@ struct PlayerPageBackground: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        let ambience = PlayerAmbience.shared
-        let palette = ambience.palette
+        let palette = PlayerAmbience.shared.palette
         let dark = colorScheme == .dark
         let depth = dark ? palette.depth : 1
-        ZStack {
-            ZStack(alignment: .top) {
-                LinearGradient(
-                    stops: [
-                        .init(color: palette.main.color(luminance: dark ? 0.066 * depth : 0.62), location: 0),
-                        .init(color: palette.main.color(luminance: dark ? 0.032 * depth : 0.76), location: 0.36),
-                        .init(color: palette.main.color(luminance: dark ? 0.017 * depth : 0.86), location: 0.72),
-                        .init(color: palette.main.color(luminance: dark ? 0.011 * depth : 0.90), location: 1)
-                    ],
-                    startPoint: .top, endPoint: .bottom
-                )
-                RadialGradient(
-                    colors: [
-                        palette.side.color(luminance: dark ? 0.10 * depth : 0.62).opacity(0.6),
-                        palette.side.color(luminance: dark ? 0.10 * depth : 0.62).opacity(0)
-                    ],
-                    center: UnitPoint(x: 0.95, y: 0), startRadius: 0, endRadius: 320
-                )
-                PlayerBeams(palette: palette, luminance: dark ? 0.17 * depth : 0.88, strength: dark ? 0.50 : 0.55)
-                    .frame(height: 540)
-            }
-            .id(ambience.videoID)
-            .transition(.opacity)
+        let corner = palette.side.color(luminance: dark ? 0.10 * depth : 0.62)
+        ZStack(alignment: .top) {
+            LinearGradient(
+                stops: [
+                    .init(color: palette.main.color(luminance: dark ? 0.066 * depth : 0.62), location: 0),
+                    .init(color: palette.main.color(luminance: dark ? 0.032 * depth : 0.76), location: 0.36),
+                    .init(color: palette.main.color(luminance: dark ? 0.017 * depth : 0.86), location: 0.72),
+                    .init(color: palette.main.color(luminance: dark ? 0.011 * depth : 0.90), location: 1)
+                ],
+                startPoint: .top, endPoint: .bottom
+            )
+            RadialGradient(colors: [corner.opacity(0.6), corner.opacity(0)], center: UnitPoint(x: 0.95, y: 0), startRadius: 0, endRadius: 320)
+            PlayerBeams(palette: palette, luminance: dark ? 0.17 * depth : 0.88, strength: dark ? 0.50 : 0.55)
+                .frame(height: 540)
             PlayerGrain()
         }
         .ignoresSafeArea()

@@ -57,7 +57,15 @@ private struct PlayerKaraokeRenderer: TextRenderer {
     }
 
     /// Room for the glow and the dot around the text.
-    var displayPadding: EdgeInsets { EdgeInsets(top: 40, leading: 40, bottom: 40, trailing: 40) }
+    private static let room: CGFloat = 40
+    var displayPadding: EdgeInsets { EdgeInsets(top: Self.room, leading: Self.room, bottom: Self.room, trailing: Self.room) }
+
+    /// iOS counts that room as part of the line when text is centered or runs
+    /// right to left, which pushes it sideways. The widest line belongs at zero.
+    private static func slip(of layout: Text.Layout) -> CGFloat {
+        let left = layout.map { $0.typographicBounds.rect.minX }.min() ?? 0
+        return (left / room).rounded() * room
+    }
 
     private struct Frame {
         var rect: CGRect
@@ -65,7 +73,9 @@ private struct PlayerKaraokeRenderer: TextRenderer {
         var top: CGFloat
     }
 
-    func draw(layout: Text.Layout, in context: inout GraphicsContext) {
+    func draw(layout: Text.Layout, in target: inout GraphicsContext) {
+        var context = target
+        context.translateBy(x: -Self.slip(of: layout), y: 0)
         var quiet = context
         quiet.opacity = dim
         for line in layout { quiet.draw(line) }
@@ -206,8 +216,9 @@ struct PlayerKaraokeText: View {
     private var words: Text {
         guard !line.words.isEmpty else { return Text(verbatim: line.text) }
         return line.words.enumerated().reduce(Text(verbatim: "")) { text, item in
-            text + Text(verbatim: item.element.text).customAttribute(PlayerWordMark(index: item.offset))
-                + Text(verbatim: item.element.hasSpace ? " " : "")
+            let isLast = item.offset == line.words.count - 1
+            return text + Text(verbatim: item.element.text).customAttribute(PlayerWordMark(index: item.offset))
+                + Text(verbatim: item.element.hasSpace && !isLast ? " " : "")
         }
     }
 }

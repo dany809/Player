@@ -463,6 +463,8 @@ struct PlayerLyricsView: View {
                     dotSize: 10, dotRim: isPaper ? ink : nil
                 )
                 .font(lineFont)
+                // The dot needs room between the rows of a long line.
+                .lineSpacing(isPaper ? 7 : 4)
                 .multilineTextAlignment(.leading)
             }
         }
@@ -502,6 +504,7 @@ struct PlayerLyricsView: View {
                         glow: PlayerAccent(palette, .dark).bottom, glowRadius: 20, dotSize: 13
                     )
                     .font(stageFont(line.text))
+                    .lineSpacing(6)
                     .multilineTextAlignment(.center)
                 } else {
                     PlayerMark(isPlaying: player.state.playbackState == .playing, height: 84)
