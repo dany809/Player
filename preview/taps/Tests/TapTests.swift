@@ -17,9 +17,9 @@ final class TapTests: XCTestCase {
 
     override func setUp() async throws { continueAfterFailure = true }
 
-    private func start(_ screen: String, old: Bool = false) {
+    private func start(_ screen: String, old: String = "") {
         app = XCUIApplication(bundleIdentifier: "stream.yattee.app")
-        app.launchEnvironment = ["PLAYER_DEMO": screen, "PLAYER_THEME": "dark", "PLAYER_OLD": old ? "1" : "", "PLAYER_REPORT": folder.appendingPathComponent("state.json").path]
+        app.launchEnvironment = ["PLAYER_DEMO": screen, "PLAYER_THEME": "dark", "PLAYER_OLD": old, "PLAYER_REPORT": folder.appendingPathComponent("state.json").path]
         try? FileManager.default.removeItem(at: folder.appendingPathComponent("state.json"))
         app.launch()
     }
@@ -65,7 +65,7 @@ final class TapTests: XCTestCase {
     }
 
     /// Where every button of the row takes its taps: in the middle and near its top and bottom.
-    private func tapRow(_ screen: String, old: Bool = false, edges: Bool = false) -> [String] {
+    private func tapRow(_ screen: String, old: String = "", edges: Bool = false) -> [String] {
         var wrong: [String] = []
         for name in Self.row {
             for (place, share) in edges ? [("middle", 0.5), ("top", 0.1), ("bottom", 0.9)] : [("middle", 0.5)] {
@@ -84,8 +84,8 @@ final class TapTests: XCTestCase {
                 case "Share": if app.otherElements["ActivityListView"].exists || app.navigationBars["UIActivityContentView"].exists { opened = "share sheet" }
                 default: break
                 }
-                note("\(old ? "before" : "now") \(screen) \(name) \(place) \(NSCoder.string(for: frame)) -> \(opened)")
-                if place == "middle" { picture("tap-\(old ? "old-" : "")\(screen)-\(name.lowercased().replacingOccurrences(of: " ", with: "-"))") }
+                note("\(old.isEmpty ? "now" : "old " + old) \(screen) \(name) \(place) \(NSCoder.string(for: frame)) -> \(opened)")
+                if place == "middle" { picture("tap-\(old.isEmpty ? "" : "old-" + old + "-")\(screen)-\(name.lowercased().replacingOccurrences(of: " ", with: "-"))") }
                 if lyrics != (name == "Lyrics") { wrong.append("\(name) (\(place)) opened \(opened)") }
                 app.terminate()
             }
@@ -103,7 +103,8 @@ final class TapTests: XCTestCase {
 
     /// The layout before the fix. Shows whether these taps can find the bug at all.
     func testLayoutBeforeTheFix() {
-        note("before the fix, wrong: \(tapRow("player", old: true))")
+        note("before the fix, wrong: \(tapRow("player", old: "all"))")
+        note("only the glass from before, wrong: \(tapRow("player", old: "glass"))")
     }
 
     func testLyricsCardAndSwitch() {

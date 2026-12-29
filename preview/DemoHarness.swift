@@ -13,7 +13,9 @@ enum DemoHarness {
     static let screen = ProcessInfo.processInfo.environment["PLAYER_DEMO"] ?? ""
     private static let theme = ProcessInfo.processInfo.environment["PLAYER_THEME"] ?? "dark"
     /// The player's button row and lyrics card as they were when their taps got mixed up.
-    nonisolated static let usesOldLayout = ProcessInfo.processInfo.environment["PLAYER_OLD"] == "1"
+    nonisolated static let usesOldLayout = ProcessInfo.processInfo.environment["PLAYER_OLD"] == "all"
+    /// Only the glass as it was: around the buttons instead of behind them.
+    nonisolated static let usesOldGlass = usesOldLayout || ProcessInfo.processInfo.environment["PLAYER_OLD"] == "glass"
 
     private static let songs: [(title: String, channel: String, length: Double)] = [
         ("Nova Lane - Paper Moon (Official Audio)", "Nova Lane", 214),
@@ -207,7 +209,7 @@ struct DemoStrip: View {
 /// The glass of the button row, as it is or as it was.
 struct DemoRowGlass: ViewModifier {
     func body(content: Content) -> some View {
-        if DemoHarness.usesOldLayout {
+        if DemoHarness.usesOldGlass {
             content.glassBackground(.regular, in: .capsule, fallback: .ultraThinMaterial)
         } else {
             content.background { Color.clear.glassBackground(.regular, in: .capsule, fallback: .ultraThinMaterial).allowsHitTesting(false) }
