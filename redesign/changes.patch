@@ -5387,7 +5387,7 @@ index d2c74e8..7f4ce8a 100644
              .menuIndicator(.hidden)
              #if os(macOS)
 diff --git a/Yattee/Views/Search/SearchView.swift b/Yattee/Views/Search/SearchView.swift
-index 24fd09e..42beb69 100644
+index 24fd09e..15cfb9b 100644
 --- a/Yattee/Views/Search/SearchView.swift
 +++ b/Yattee/Views/Search/SearchView.swift
 @@ -28,8 +28,6 @@ struct SearchView: View {
@@ -5399,7 +5399,7 @@ index 24fd09e..42beb69 100644
      #endif
      @State private var selectedSearchInstance: Instance?
      @State private var searchViewModel: SearchViewModel?
-@@ -121,23 +119,10 @@ struct SearchView: View {
+@@ -121,31 +119,12 @@ struct SearchView: View {
      var body: some View {
          tvOSOrDefaultContent
          #if os(iOS)
@@ -5426,8 +5426,16 @@ index 24fd09e..42beb69 100644
 +        })
          #endif
          #if !os(macOS)
-         .sheet(isPresented: $showFilterSheet) {
-@@ -306,24 +291,15 @@ struct SearchView: View {
+-        .sheet(isPresented: $showFilterSheet) {
+-            searchFiltersSheetContent
+-            #if !os(tvOS)
+-            .presentationDetents([.medium, .large])
+-            #endif
+-        }
+         .sheet(isPresented: $showViewOptions) {
+             viewOptionsSheetContent
+             #if !os(tvOS)
+@@ -306,24 +285,15 @@ struct SearchView: View {
          #else
          VStack(spacing: 8) {
              #if os(iOS)
@@ -5456,7 +5464,7 @@ index 24fd09e..42beb69 100644
          #endif
          .navigationTitle(String(localized: "tabs.search"))
          .toolbarTitleDisplayMode(.inlineLarge)
-@@ -335,6 +311,7 @@ struct SearchView: View {
+@@ -335,6 +305,7 @@ struct SearchView: View {
                  } label: {
                      Label(String(localized: "viewOptions.title"), systemImage: "slider.horizontal.3")
                  }
@@ -5464,7 +5472,7 @@ index 24fd09e..42beb69 100644
                  .liquidGlassTransitionSource(id: "searchViewOptions", in: sheetTransition)
                  #if os(macOS)
                  .popover(isPresented: $showViewOptions, arrowEdge: .bottom) {
-@@ -399,6 +376,9 @@ struct SearchView: View {
+@@ -399,6 +370,9 @@ struct SearchView: View {
                  emptySearchView
              } else if let vm = searchViewModel {
                  if !vm.hasSearched {
@@ -5474,7 +5482,7 @@ index 24fd09e..42beb69 100644
                      if !vm.suggestions.isEmpty && !hasResults {
                          suggestionsView
                      } else if vm.isFetchingSuggestions && !hasResults {
-@@ -408,8 +388,13 @@ struct SearchView: View {
+@@ -408,8 +382,13 @@ struct SearchView: View {
                          Spacer()
                              .frame(maxWidth: .infinity, maxHeight: .infinity)
                      }
@@ -5488,7 +5496,32 @@ index 24fd09e..42beb69 100644
                  } else if let error = vm.errorMessage, !hasResults {
                      errorView(error)
                  } else if hasResults {
-@@ -716,9 +701,62 @@ struct SearchView: View {
+@@ -584,24 +563,6 @@ struct SearchView: View {
+     }
+     #endif
+ 
+-    #if os(iOS)
+-    private var searchFiltersStrip: some View {
+-        HStack(spacing: 12) {
+-            // Filter button
+-            Button {
+-                showFilterSheet = true
+-            } label: {
+-                Image(systemName: filtersIconName)
+-                    .font(.title2)
+-            }
+-
+-            contentTypePicker
+-        }
+-        .padding(.horizontal)
+-        .padding(.vertical, 8)
+-    }
+-    #endif
+-
+     #if os(tvOS)
+     private func filterMenu<T: Hashable & Identifiable & CaseIterable>(
+         title: String,
+@@ -716,9 +677,62 @@ struct SearchView: View {
          searchHistory.count > 5
      }
  
@@ -5552,7 +5585,7 @@ index 24fd09e..42beb69 100644
                  // Empty state with icon
                  VStack(spacing: 24) {
                      Spacer(minLength: 60)
-@@ -740,7 +778,9 @@ struct SearchView: View {
+@@ -740,7 +754,9 @@ struct SearchView: View {
                  // Recent searches, channels, and playlists in scrollable view
                  ScrollView {
                      LazyVStack(alignment: .leading, spacing: 24, pinnedViews: []) {
@@ -5563,7 +5596,7 @@ index 24fd09e..42beb69 100644
                          instancePickerView
                          #endif
  
-@@ -767,7 +807,11 @@ struct SearchView: View {
+@@ -767,7 +783,11 @@ struct SearchView: View {
                                  } label: {
                                      HStack {
                                          Text(String(localized: "search.recentSearches.title"))
@@ -5575,7 +5608,7 @@ index 24fd09e..42beb69 100644
                                              .foregroundStyle(.primary)
                                          Spacer()
                                          if hasMoreSearchHistory {
-@@ -958,7 +1002,9 @@ struct SearchView: View {
+@@ -958,7 +978,9 @@ struct SearchView: View {
                  #if os(tvOS)
                  .scrollClipDisabled()
                  #endif
@@ -5585,7 +5618,7 @@ index 24fd09e..42beb69 100644
                  .accessibilityLabel("search.recents")
                  .confirmationDialog(
                      String(localized: "search.clearAllRecents.confirm"),
-@@ -975,6 +1021,51 @@ struct SearchView: View {
+@@ -975,6 +997,51 @@ struct SearchView: View {
          }
      }
  
@@ -5637,7 +5670,7 @@ index 24fd09e..42beb69 100644
      @ViewBuilder
      private var suggestionsView: some View {
          if let vm = searchViewModel {
-@@ -1005,6 +1096,9 @@ struct SearchView: View {
+@@ -1005,6 +1072,9 @@ struct SearchView: View {
                  }
              }
              .listStyle(.plain)
@@ -5647,7 +5680,7 @@ index 24fd09e..42beb69 100644
          }
      }
  
-@@ -1102,6 +1196,7 @@ struct SearchView: View {
+@@ -1102,6 +1172,7 @@ struct SearchView: View {
          }
      }
  
@@ -5655,7 +5688,7 @@ index 24fd09e..42beb69 100644
      @ViewBuilder
      private var resultsViewWithLoading: some View {
          if searchViewModel != nil {
-@@ -1111,27 +1206,19 @@ struct SearchView: View {
+@@ -1111,27 +1182,19 @@ struct SearchView: View {
                  .frame(maxWidth: .infinity)
                  .padding(.top, 40)
              #else
@@ -5689,7 +5722,7 @@ index 24fd09e..42beb69 100644
  
      @ViewBuilder
      private var resultsView: some View {
-@@ -1158,8 +1245,7 @@ struct SearchView: View {
+@@ -1158,8 +1221,7 @@ struct SearchView: View {
                  }
              )
              #else
@@ -5699,6 +5732,49 @@ index 24fd09e..42beb69 100644
                  .overlay(
                      ScrollView {
                          if layout == .list {
+@@ -1200,13 +1262,6 @@ struct SearchView: View {
+     private var insetListContent: some View {
+         if let vm = searchViewModel {
+             VStack(spacing: 0) {
+-                // Filter strip at top (only for instances that support search filters)
+-                #if os(iOS)
+-                if searchInstance?.supportsSearchFilters == true {
+-                    searchFiltersStrip
+-                }
+-                #endif
+-
+                 // Card container
+                 VideoListContent(listStyle: .inset) {
+                     ForEach(Array(unifiedResults.enumerated()), id: \.element.id) { resultIndex, item in
+@@ -1228,13 +1283,6 @@ struct SearchView: View {
+     private var plainListContent: some View {
+         if let vm = searchViewModel {
+             VStack(spacing: 0) {
+-                // Filter strip at top (only for instances that support search filters)
+-                #if os(iOS)
+-                if searchInstance?.supportsSearchFilters == true {
+-                    searchFiltersStrip
+-                }
+-                #endif
+-
+                 VideoListContent(listStyle: .plain) {
+                     ForEach(Array(unifiedResults.enumerated()), id: \.element.id) { resultIndex, item in
+                         searchResultRow(item: item, resultIndex: resultIndex, vm: vm)
+@@ -1319,14 +1367,6 @@ struct SearchView: View {
+     private var gridResultsContent: some View {
+         if let vm = searchViewModel {
+             LazyVStack(spacing: 16) {
+-                // Filter strip at top (only for instances that support search filters)
+-                #if os(iOS)
+-                if searchInstance?.supportsSearchFilters == true {
+-                    searchFiltersStrip
+-                        .padding(.bottom, 8)
+-                }
+-                #endif
+-
+                 // Single grid with mixed content preserving order
+                 VideoGridContent(columns: gridConfig.effectiveColumns) {
+                     ForEach(Array(unifiedResults.enumerated()), id: \.element.id) { resultIndex, item in
 diff --git a/Yattee/Views/Settings/AppearanceSettingsView.swift b/Yattee/Views/Settings/AppearanceSettingsView.swift
 index 77ae9f5..435fe12 100644
 --- a/Yattee/Views/Settings/AppearanceSettingsView.swift
