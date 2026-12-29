@@ -1,74 +1,159 @@
-name: Player Afterglow IPA
+workflows:
+  player-afterglow:
+    name: Player Afterglow IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 45
 
-on:
-  push:
-    branches: [design/album-first]
-    paths:
-      - 'afterglow/**'
-      - 'patches/afterglow.py'
-      - 'validation/LyricsTests.swift'
+    environment:
+      xcode: "27.2"
 
-permissions:
-  contents: read
+    scripts:
+      - name: Verify toolchain
+        script: |
+          set -euo pipefail
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
 
-jobs:
-  build:
-    runs-on: xcode-27
-    steps:
-      - uses: actions/checkout@v7
       - name: Extract source
-        run: |
+        script: |
+          set -euo pipefail
           unzip -t Player-Ultimate-Undefeated-2-source.zip
           unzip -o Player-Ultimate-Undefeated-2-source.zip
+
       - name: Apply music-first update
-        run: python3 patches/music-player.py
+        script: |
+          set -euo pipefail
+          python3 patches/music-player.py
+
       - name: Apply Home and reliability update
-        run: python3 patches/home-and-reliability.py
+        script: |
+          set -euo pipefail
+          python3 patches/home-and-reliability.py
+
       - name: Apply multi-source failover
-        run: python3 patches/multi-source.py
+        script: |
+          set -euo pipefail
+          python3 patches/multi-source.py
+
       - name: Apply YouTubeKit experiment
-        run: python3 patches/youtubekit-test.py
+        script: |
+          set -euo pipefail
+          python3 patches/youtubekit-test.py
+
       - name: Apply local discovery and transitions
-        run: python3 patches/local-discovery.py
+        script: |
+          set -euo pipefail
+          python3 patches/local-discovery.py
+
       - name: Apply local speed and source cleanup
-        run: python3 patches/local-speed-audit.py
+        script: |
+          set -euo pipefail
+          python3 patches/local-speed-audit.py
+
       - name: Apply foreground restoration and recovery fixes
-        run: python3 patches/foreground-and-recovery.py
+        script: |
+          set -euo pipefail
+          python3 patches/foreground-and-recovery.py
+
       - name: Apply bounded search and queue warmup
-        run: python3 patches/prepared-playback.py
+        script: |
+          set -euo pipefail
+          python3 patches/prepared-playback.py
+
       - name: Fetch pinned YouTubeKit package
-        run: |
+        script: |
+          set -euo pipefail
           mkdir -p Player-Yattee/Vendor
           git clone --quiet https://github.com/alexeichhorn/YouTubeKit.git Player-Yattee/Vendor/YouTubeKit
           git -C Player-Yattee/Vendor/YouTubeKit checkout --quiet 90a6270e62b6db94340e7bd4b09d1280e6ea8073
           test "$(git -C Player-Yattee/Vendor/YouTubeKit rev-parse HEAD)" = "90a6270e62b6db94340e7bd4b09d1280e6ea8073"
+
       - name: Optimize pinned YouTubeKit
-        run: python3 patches/kit-performance.py
+        script: |
+          set -euo pipefail
+          python3 patches/kit-performance.py
+
       - name: Reuse bounded JavaScript runtimes
-        run: python3 patches/kit-runtime-cache.py
+        script: |
+          set -euo pipefail
+          python3 patches/kit-runtime-cache.py
+
       - name: Apply immediate remote track metadata
-        run: python3 patches/remote-track-transition.py
+        script: |
+          set -euo pipefail
+          python3 patches/remote-track-transition.py
+
       - name: Apply exact-source startup cache
-        run: python3 patches/kit-startup-cache.py
+        script: |
+          set -euo pipefail
+          python3 patches/kit-startup-cache.py
+
       - name: Apply readiness and playback audit
-        run: |
+        script: |
+          set -euo pipefail
           cp validation/PlayerReadiness.swift Player-Yattee/Yattee/Services/Player/PlayerReadiness.swift
           python3 patches/readiness-validation.py
+
       - name: Apply media activation restoration
-        run: python3 patches/media-activation.py
-      - name: Apply Afterglow to the assembled iOS app
-        run: python3 patches/afterglow.py
-      - name: Check song matching and line timing
-        run: |
+        script: |
+          set -euo pipefail
+          python3 patches/media-activation.py
+
+      - name: Apply Afterglow redesign
+        script: |
+          set -euo pipefail
+          python3 patches/afterglow.py
+
+      - name: Fix missing NukeUI imports
+        script: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path("Player-Yattee/Yattee")
+
+          targets = [
+              "Views/Home/BookmarksListView.swift",
+              "Views/Player/SongWords.swift",
+          ]
+
+          for target in targets:
+              path = root / target
+
+              if not path.is_file():
+                  raise FileNotFoundError(path)
+
+              source = path.read_text(encoding="utf-8")
+
+              if not re.search(r"(?m)^\s*import\s+NukeUI\s*$", source):
+                  path.write_text(
+                      "import NukeUI\n" + source,
+                      encoding="utf-8"
+                  )
+                  print(f"Fixed: {path}")
+              else:
+                  print(f"Already fixed: {path}")
+
+          print("NukeUI import checks completed.")
+          PY
+
+      - name: Check song matching and lyrics timing
+        script: |
+          set -euo pipefail
           swiftc afterglow/LyricsCore.swift validation/LyricsTests.swift -o /tmp/player-lyrics-tests
           /tmp/player-lyrics-tests
+
       - name: Run readiness logic regression tests
-        run: |
+        script: |
+          set -euo pipefail
           swiftc validation/PlayerReadiness.swift validation/ReadinessTests.swift -o /tmp/player-readiness-tests
           /tmp/player-readiness-tests
+
       - name: Compile Player
-        working-directory: Player-Yattee
-        run: |
+        script: |
+          set -euo pipefail
+          cd Player-Yattee
           xcodebuild -project Yattee.xcodeproj \
             -scheme Yattee \
             -configuration Release \
@@ -78,16 +163,17 @@ jobs:
             build
 
       - name: Package IPA
-        run: |
+        script: |
+          set -euo pipefail
           mkdir -p Payload
           cp -R Player-Yattee/build/Build/Products/Release-iphoneos/Yattee.app Payload/
           zip -qry Player.ipa Payload
+          test -s Player.ipa
+
       - name: Audit compiled IPA
-        run: python3 patches/audit-ipa.py
-      - name: Store unsigned device build
-        uses: actions/upload-artifact@v6
-        with:
-          name: Player-Afterglow
-          path: Player.ipa
-          compression-level: 0
-          if-no-files-found: error
+        script: |
+          set -euo pipefail
+          python3 patches/audit-ipa.py
+
+    artifacts:
+      - Player.ipa
