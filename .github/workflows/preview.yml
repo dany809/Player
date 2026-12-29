@@ -15,11 +15,11 @@ permissions:
   actions: read
 jobs:
   preview:
-    # Asks for two kinds of Mac. The first one that is free does the work.
+    # Asks for four kinds of Mac. The first one that is free does the work.
     strategy:
       fail-fast: false
       matrix:
-        label: [xcode-27, macos-26]
+        label: [xcode-27, macos-26, macos-15, macos-latest]
     runs-on: ${{ matrix.label }}
     timeout-minutes: 90
     steps:
