@@ -28767,10 +28767,30 @@ index c75cd3a..e3e5e37 100644
              let start = Date()
              try await Task.sleep(for: .seconds(wait))
 diff --git a/Yattee/Services/Player/MPVBackend.swift b/Yattee/Services/Player/MPVBackend.swift
-index 83effe7..7a194e4 100644
+index 83effe7..b859223 100644
 --- a/Yattee/Services/Player/MPVBackend.swift
 +++ b/Yattee/Services/Player/MPVBackend.swift
-@@ -832,7 +832,7 @@ final class MPVBackend: PlayerBackend {
+@@ -483,6 +483,9 @@ final class MPVBackend: PlayerBackend {
+ 
+         // Reset state (but keep videoWidth/videoHeight for smooth aspect ratio transition)
+         isReady = false
++        #if os(iOS)
++        isPictureReturning = false
++        #endif
+         isInitialLoading = true
+         loadFailedDuringWait = false
+         lastLoadErrorDetail = nil
+@@ -809,6 +812,9 @@ final class MPVBackend: PlayerBackend {
+         bufferedTime = 0
+         currentStream = nil
+         loadedStreamHasVideo = false
++        #if os(iOS)
++        isPictureReturning = false
++        #endif
+         resetHwdecFallbackTracking()
+         #if os(tvOS)
+         videoGamma = ""
+@@ -832,7 +838,7 @@ final class MPVBackend: PlayerBackend {
          hasReachedEOF = false
  
          // For initial resume seeks (before playback has really started),
@@ -28779,7 +28799,96 @@ index 83effe7..7a194e4 100644
          // reset ready state so we keep showing loading until video at new position is visible
          let shouldShowLoading = !hasStartedPlayback || showLoading
  
-@@ -2007,7 +2007,15 @@ extension MPVBackend: MPVClientDelegate {
+@@ -1072,6 +1078,15 @@ final class MPVBackend: PlayerBackend {
+     private static let backgroundVideoDisableDelay: TimeInterval = 5
+ 
+     private var backgroundVideoDisableWork: DispatchWorkItem?
++
++    /// Whether the picture is loading again after the app was away.
++    private var isPictureReturning = false {
++        didSet {
++            guard isPictureReturning != oldValue else { return }
++            delegate?.backend(self, isBringingBackPicture: isPictureReturning)
++        }
++    }
++    private var pictureReturnTask: Task<Void, Never>?
+     #endif
+ 
+     /// Video decoding is off (`vid=no`) because the app is in the background
+@@ -1098,6 +1113,7 @@ final class MPVBackend: PlayerBackend {
+         backgroundVideoDisableWork = nil
+         guard !isVideoDisabledForBackground, !isPiPActive, loadedStreamHasVideo else { return }
+         isVideoDisabledForBackground = true
++        isPictureReturning = false
+         LoggingService.shared.info("MPV: Disabling video decoding in background", category: .mpv)
+         mpvClient?.setProperty("vid", "no")
+     }
+@@ -1111,23 +1127,39 @@ final class MPVBackend: PlayerBackend {
+         guard loadedStreamHasVideo else { return }
+ 
+         LoggingService.shared.info("MPV: Re-enabling video decoding at \(String(format: "%.2f", currentTime))s", category: .mpv)
++        // The sound goes on by itself. mpv loads the picture again and starts it
++        // where the sound is by then. A seek here loaded both again, and the
++        // player was black and silent for as long as that took.
++        renderView?.resetFirstFrameTracking()
++        isPictureReturning = true
+         mpvClient?.setProperty("vid", "auto")
+-        // Video re-enabled live starts behind the audio (see
+-        // handlePlayerSheetVisibility); an exact seek to the current position
+-        // restarts both in sync.
+-        mpvClient?.seekAsync(to: currentTime, mode: "absolute+exact")
++        pictureReturnTask?.cancel()
++        pictureReturnTask = Task { @MainActor [weak self] in await self?.followReturningPicture() }
++    }
+ 
+-        // Report how well audio and video line up once playback settles
+-        Task { @MainActor [weak self] in
+-            try? await Task.sleep(for: .seconds(3))
+-            guard let client = self?.mpvClient else { return }
+-            let avsync = await client.getDoubleAsync("avsync")
+-            let drops = await client.getDoubleAsync("frame-drop-count")
+-            LoggingService.shared.info(
+-                "MPV: Video resynced after background - avsync=\(avsync.map { String(format: "%.3f", $0) } ?? "n/a")s, dropped=\(drops.map { String(Int($0)) } ?? "n/a")",
+-                category: .mpv
+-            )
+-        }
++    /// Checks that the picture came back, and in step with the sound.
++    private func followReturningPicture() async {
++        let loadingID = currentLoadingID
++        let start = Date()
++        while isPictureReturning {
++            // The picture's address stops working after some hours. Ask for a new one.
++            if Date().timeIntervalSince(start) > 12, isReady, isPlaying {
++                LoggingService.shared.warning("MPV: The picture didn't come back, asking for the streams again", category: .mpv)
++                delegate?.backend(self, didRequestStreamRefresh: currentTime)
++                return
++            }
++            try? await Task.sleep(for: .milliseconds(200))
++            guard !Task.isCancelled, currentLoadingID == loadingID, !isVideoDisabledForBackground else { return }
++        }
++        let wait = Date().timeIntervalSince(start)
++        try? await Task.sleep(for: .seconds(1.5))
++        guard !Task.isCancelled, currentLoadingID == loadingID, !isVideoDisabledForBackground, isPlaying,
++              let client = mpvClient, let offset = await client.getDoubleAsync("avsync") else { return }
++        LoggingService.shared.info(
++            "MPV: Picture back after \(String(format: "%.1f", wait))s, avsync=\(String(format: "%.3f", offset))s", category: .mpv
++        )
++        // Both are in memory by now, so this doesn't have to load anything.
++        if abs(offset) > 0.25 { client.seekAsync(to: currentTime, mode: "absolute+exact") }
+     }
+     #endif
+ 
+@@ -1489,6 +1521,9 @@ final class MPVBackend: PlayerBackend {
+         }
+ 
+         hasDisplayedVideo = true
++        #if os(iOS)
++        isPictureReturning = false
++        #endif
+         LoggingService.shared.debug("MPV: First frame rendered, hasDisplayedVideo = true, pendingInitialSeek = \(pendingInitialSeek), cacheTime = \(demuxerCacheTime)s", category: .mpv)
+ 
+         // If we're waiting to mark ready after a resume seek, do it now
+@@ -2007,7 +2042,15 @@ extension MPVBackend: MPVClientDelegate {
      private func reactivateAudioSession() {
          do {
              let session = AVAudioSession.sharedInstance()
@@ -28874,10 +28983,19 @@ index 2874b8b..96e43ec 100644
          guard generation == artworkGeneration, !Task.isCancelled else { return }
          // 1. Try local path first (for offline playback of downloaded videos)
 diff --git a/Yattee/Services/Player/PlayerBackend.swift b/Yattee/Services/Player/PlayerBackend.swift
-index bd1c6b2..84c947d 100644
+index bd1c6b2..dd7c13c 100644
 --- a/Yattee/Services/Player/PlayerBackend.swift
 +++ b/Yattee/Services/Player/PlayerBackend.swift
-@@ -162,7 +162,7 @@ protocol PlayerBackend: AnyObject {
+@@ -113,6 +113,8 @@ protocol PlayerBackendDelegate: AnyObject {
+     func backend(_ backend: any PlayerBackend, didRequestStreamRefresh atTime: TimeInterval?)
+     func backend(_ backend: any PlayerBackend, didUpdateTracks tracks: [MPVTrack])
+     func backendDidBecomeReady(_ backend: any PlayerBackend)
++    /// The picture was off while the app was in the background and loads again.
++    func backend(_ backend: any PlayerBackend, isBringingBackPicture: Bool)
+     func backendDidFinishPlaying(_ backend: any PlayerBackend)
+     /// Hardware decoding stopped mid-playback for a file that was hardware decoded.
+     /// Only reported while "Enable Logging" is on, and only once the app is active.
+@@ -162,7 +164,7 @@ protocol PlayerBackend: AnyObject {
      /// Seek to a specific time.
      /// - Parameters:
      ///   - time: The time to seek to in seconds
@@ -28887,7 +29005,7 @@ index bd1c6b2..84c947d 100644
  
      /// Signal that an initial seek will be performed after load completes.
 diff --git a/Yattee/Services/Player/PlayerService.swift b/Yattee/Services/Player/PlayerService.swift
-index efa5f7c..ba639cc 100644
+index efa5f7c..4b0ecce 100644
 --- a/Yattee/Services/Player/PlayerService.swift
 +++ b/Yattee/Services/Player/PlayerService.swift
 @@ -16,7 +16,6 @@ protocol PlayerServiceDelegate: AnyObject {
@@ -29522,7 +29640,19 @@ index efa5f7c..ba639cc 100644
  
          // Update Now Playing time once per 5-second bucket. Time updates arrive
          // every frame, so a plain `Int(time) % 5 == 0` check would fire for every
-@@ -3495,9 +3550,13 @@ extension PlayerService: PlayerBackendDelegate {
+@@ -3452,6 +3507,11 @@ extension PlayerService: PlayerBackendDelegate {
+         state.isFirstFrameReady = true
+     }
+ 
++    func backend(_ backend: any PlayerBackend, isBringingBackPicture: Bool) {
++        guard let currentBackend, currentBackend === backend else { return }
++        state.isPictureReturning = isBringingBackPicture
++    }
++
+     func backendDidFallBackToSoftwareDecoding(_ backend: any PlayerBackend) {
+         toastManager?.show(
+             category: .playerStatus,
+@@ -3495,9 +3555,13 @@ extension PlayerService: PlayerBackendDelegate {
          // Repeat one: restart immediately - no countdown, independent of queue contents
          // and the auto-play-next setting (that setting governs advancing to the next video)
          if state.queueMode == .repeatOne {
@@ -29536,7 +29666,7 @@ index efa5f7c..ba639cc 100644
              return
          }
  
-@@ -3511,10 +3570,21 @@ extension PlayerService: PlayerBackendDelegate {
+@@ -3511,10 +3575,21 @@ extension PlayerService: PlayerBackendDelegate {
              let isInBackground = currentScenePhase == .background
              let isPiPActive = state.pipState == .active
  
@@ -29558,7 +29688,7 @@ index efa5f7c..ba639cc 100644
              } else {
                  // UI will handle countdown - allow sleep while waiting
                  // (preventSleep will be called again when next video starts)
-@@ -3526,6 +3596,27 @@ extension PlayerService: PlayerBackendDelegate {
+@@ -3526,6 +3601,27 @@ extension PlayerService: PlayerBackendDelegate {
          }
      }
  
@@ -29586,7 +29716,7 @@ index efa5f7c..ba639cc 100644
      /// Called when a video starts playing to trigger proactive continuation loading.
      func notifyVideoStarted() {
          queueManager?.onVideoStarted()
-@@ -3543,6 +3634,20 @@ extension PlayerService: PlayerBackendDelegate {
+@@ -3543,6 +3639,20 @@ extension PlayerService: PlayerBackendDelegate {
          let isInBackground = currentScenePhase == .background
          let isPiPActive = state.pipState == .active
  
@@ -29608,7 +29738,7 @@ index efa5f7c..ba639cc 100644
          if isSheetCollapsed || isInBackground || isPiPActive {
              // Show toast notification
 diff --git a/Yattee/Services/Player/PlayerState.swift b/Yattee/Services/Player/PlayerState.swift
-index 7fb7b4e..3149c10 100644
+index 7fb7b4e..b84e603 100644
 --- a/Yattee/Services/Player/PlayerState.swift
 +++ b/Yattee/Services/Player/PlayerState.swift
 @@ -227,7 +227,15 @@ final class PlayerState {
@@ -29639,17 +29769,21 @@ index 7fb7b4e..3149c10 100644
  
      /// `currentTime` without observing it, for views that are hidden: they
      /// show the latest value whenever they render for another reason but are
-@@ -339,6 +351,9 @@ final class PlayerState {
+@@ -339,6 +351,13 @@ final class PlayerState {
      /// Current playback rate.
      var rate: PlaybackRate = .x1
  
 +    /// Whether the sound is playing while the picture is still on its way.
 +    var isAwaitingVideo: Bool = false
 +
++    /// Whether the picture loads again after the app was away. The sound goes on,
++    /// and the cover is there instead of a black player.
++    var isPictureReturning: Bool = false
++
      /// Whether playback is muted.
      var isMuted: Bool = false
  
-@@ -371,24 +386,12 @@ final class PlayerState {
+@@ -371,24 +390,12 @@ final class PlayerState {
      var queueMode: QueueMode = .loadSaved() {
          didSet {
              queueMode.save()
@@ -29677,7 +29811,19 @@ index 7fb7b4e..3149c10 100644
  
      // MARK: - Return YouTube Dislike
  
-@@ -585,8 +588,6 @@ final class PlayerState {
+@@ -480,6 +487,11 @@ final class PlayerState {
+     /// Reset when a new video loads, set when backendDidBecomeReady is called.
+     var isFirstFrameReady: Bool = false
+ 
++    /// Whether there is a picture to look at. The cover shows when there isn't.
++    var showsPicture: Bool {
++        isFirstFrameReady && isBufferReady && !isPictureReturning && currentStream?.isAudioOnly != true
++    }
++
+     /// Whether the buffer is ready and playback can start smoothly.
+     /// This is set after waiting for sufficient buffer before calling play().
+     /// Used to keep thumbnail visible until video is truly ready to play.
+@@ -585,8 +597,6 @@ final class PlayerState {
          duration = 0
          bufferedTime = 0
          isDurationLockedFromAPI = false
@@ -29686,7 +29832,15 @@ index 7fb7b4e..3149c10 100644
          dislikeCount = nil
          chapters = []
          storyboards = []
-@@ -727,6 +728,11 @@ final class PlayerState {
+@@ -596,6 +606,7 @@ final class PlayerState {
+         videoAspectRatio = nil
+         isFirstFrameReady = false
+         isBufferReady = false
++        isPictureReturning = false
+         bufferProgress = nil
+         videoDetailsState = .idle
+         comments = []
+@@ -727,6 +738,11 @@ final class PlayerState {
          queue.insert(item, at: adjustedDestination)
      }
  
@@ -30556,7 +30710,7 @@ index 00f084f..ea853bd 100644
              Color(nsColor: .windowBackgroundColor)
              #else
 diff --git a/Yattee/Views/Components/PlayerVisualStyle.swift b/Yattee/Views/Components/PlayerVisualStyle.swift
-index 9c3966c..b8c5dcb 100644
+index 9c3966c..ecfe044 100644
 --- a/Yattee/Views/Components/PlayerVisualStyle.swift
 +++ b/Yattee/Views/Components/PlayerVisualStyle.swift
 @@ -1,167 +1,158 @@
@@ -31415,7 +31569,7 @@ index 9c3966c..b8c5dcb 100644
 +
 +    private var tools: some View {
 +        HStack(spacing: 0) {
-+            PlayerModeSwitch(isAudio: audioOnly, isWaiting: state.isAwaitingVideo) {
++            PlayerModeSwitch(isAudio: audioOnly, isWaiting: state.isAwaitingVideo || state.isPictureReturning) {
 +                changingMode = true
 +                UISelectionFeedbackGenerator().selectionChanged()
 +                Task { @MainActor in
@@ -34816,10 +34970,21 @@ index 5bc30ac..35f6494 100644
                      .foregroundStyle(.white.opacity(0.7))
                      .lineLimit(1)
 diff --git a/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift b/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift
-index c5036a3..7beb8e9 100644
+index c5036a3..729a19e 100644
 --- a/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift
 +++ b/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift
-@@ -111,7 +111,13 @@ extension ExpandedPlayerSheet {
+@@ -46,9 +46,7 @@ extension ExpandedPlayerSheet {
+     private var showsTabletopReflection: Bool {
+         guard appEnvironment?.settingsManager.tabletopReflection ?? true,
+               let playerState else { return false }
+-        return playerState.isFirstFrameReady && playerState.isBufferReady
+-            && playerState.currentStream?.isAudioOnly != true
+-            && playerState.pipState != .active
++        return playerState.showsPicture && playerState.pipState != .active
+     }
+ 
+     /// Mirrored video frames sized like the fitted video, fading out downwards.
+@@ -111,7 +109,13 @@ extension ExpandedPlayerSheet {
      @ViewBuilder
      func standardPlayerContent(geometry: GeometryProxy) -> some View {
          // Ensure valid aspect ratio (avoid division by zero)
@@ -34833,7 +34998,7 @@ index c5036a3..7beb8e9 100644
          let aspectRatio = rawAspectRatio > 0 ? rawAspectRatio : (16.0 / 9.0)
          // Content area size (excludes safe areas)
          let contentHeight = max(1, geometry.size.height)
-@@ -150,7 +156,12 @@ extension ExpandedPlayerSheet {
+@@ -150,7 +154,12 @@ extension ExpandedPlayerSheet {
              !pillSettings.buttons.isEmpty &&
              !commentsPillMode.alwaysCollapsed
  
@@ -34846,7 +35011,7 @@ index c5036a3..7beb8e9 100644
          // When compact panel but expanded comments pill visible, need taller panel (~250pt)
          let maxPanelHeight: CGFloat = .infinity
  
-@@ -284,9 +295,19 @@ extension ExpandedPlayerSheet {
+@@ -284,9 +293,19 @@ extension ExpandedPlayerSheet {
              activeLayout: playerControlsLayout
          )
          .frame(width: screenWidth, height: playerHeight)
@@ -34867,7 +35032,7 @@ index c5036a3..7beb8e9 100644
          .geometryGroup()
          .id("player") // Stable identity for aspect ratio animations
  
-@@ -337,8 +358,34 @@ extension ExpandedPlayerSheet {
+@@ -337,8 +356,34 @@ extension ExpandedPlayerSheet {
  
          ZStack {
              // Black background - clear during dismiss to avoid black bar in safe area
@@ -34902,7 +35067,7 @@ index c5036a3..7beb8e9 100644
  
              // Player positioned based on panel state
              playerView
-@@ -382,6 +429,9 @@ extension ExpandedPlayerSheet {
+@@ -382,6 +427,9 @@ extension ExpandedPlayerSheet {
                          .position(x: screenWidth / 2 + fullscreenPlayerXOffset, y: fullScreenHeight / 2 + fullscreenPlayerOffset)
                  }
              }
@@ -34912,7 +35077,7 @@ index c5036a3..7beb8e9 100644
              // Reveal gesture - swipe up to show panel when hidden (simultaneous so taps still work for controls)
              #if !os(tvOS)
              .simultaneousGesture(
-@@ -477,7 +527,7 @@ extension ExpandedPlayerSheet {
+@@ -477,7 +525,7 @@ extension ExpandedPlayerSheet {
  
                          PortraitDetailsPanel(
                              onChannelTap: video.author.hasRealChannelInfo ? {
@@ -34921,7 +35086,7 @@ index c5036a3..7beb8e9 100644
                              } : nil,
                              playerControlsLayout: playerControlsLayout,
                              onFullscreen: { [self] in toggleFullscreen() },
-@@ -690,6 +740,21 @@ extension ExpandedPlayerSheet {
+@@ -690,6 +738,21 @@ extension ExpandedPlayerSheet {
          }
      }
  
@@ -34943,7 +35108,7 @@ index c5036a3..7beb8e9 100644
      /// Toggle floating panel visibility (for tall videos only)
      private func toggleFloatingPanelVisibility() {
          let newValue = !isPortraitPanelVisible
-@@ -745,7 +810,13 @@ extension ExpandedPlayerSheet {
+@@ -745,7 +808,13 @@ extension ExpandedPlayerSheet {
              // Hidden during PiP (so system placeholder is visible) UNLESS dismissing (to prevent content leak)
              let isPiPActive = playerState?.pipState == .active
              let isDismissing = appEnvironment?.navigationCoordinator.isPlayerDismissGestureActive == true
@@ -34958,7 +35123,16 @@ index c5036a3..7beb8e9 100644
                  Color.black
                      .frame(width: safeScreenWidth, height: containerHeight)
              }
-@@ -766,10 +837,20 @@ extension ExpandedPlayerSheet {
+@@ -758,7 +827,7 @@ extension ExpandedPlayerSheet {
+                     let isFirstFrameReady = playerState?.isFirstFrameReady ?? false
+                     let isBufferReady = playerState?.isBufferReady ?? false
+                     let isAudioOnly = playerState?.currentStream?.isAudioOnly == true
+-                    let showThumbnail = !info.hasBackend || !isFirstFrameReady || !isBufferReady || isAudioOnly
++                    let showThumbnail = !info.hasBackend || !(playerState?.showsPicture ?? false)
+                     // Use frozen URL during transition, otherwise current video's thumbnail chain
+                     let thumbnailURLs = isThumbnailFrozen ? [displayedThumbnailURL].compactMap { $0 } : video.thumbnailURLsByQuality
+ 
+@@ -766,10 +835,20 @@ extension ExpandedPlayerSheet {
                      FallbackLazyImage(urls: thumbnailURLs) { state in
                          Color.clear
                              .onChange(of: state.image) { _, newImage in
@@ -34981,7 +35155,7 @@ index c5036a3..7beb8e9 100644
                              }
                      }
                      .frame(width: 1, height: 1)
-@@ -777,30 +858,27 @@ extension ExpandedPlayerSheet {
+@@ -777,30 +856,27 @@ extension ExpandedPlayerSheet {
  
                      // Stable display - @State image never flashes during re-renders
                      Group {
@@ -35028,7 +35202,18 @@ index c5036a3..7beb8e9 100644
                      }
                      .frame(width: safeVideoWidth, height: safeVideoHeight)
                      .opacity(showThumbnail ? 1 : 0)
-@@ -848,7 +926,16 @@ extension ExpandedPlayerSheet {
+@@ -826,8 +902,8 @@ extension ExpandedPlayerSheet {
+                     // Only show video when both first frame is ready AND buffer is ready
+                     // This prevents showing a frozen frame before playback can start smoothly
+                     // Hide for audio-only streams - show thumbnail instead
+-                    .opacity(info.hasBackend && playerState.isFirstFrameReady && playerState.isBufferReady && !isAudioOnlyStream ? 1 : 0)
+-                    .animation(.easeInOut(duration: 0.2), value: info.hasBackend && playerState.isFirstFrameReady && playerState.isBufferReady && !isAudioOnlyStream)
++                    .opacity(info.hasBackend && playerState.showsPicture ? 1 : 0)
++                    .animation(.easeInOut(duration: 0.2), value: info.hasBackend && playerState.showsPicture)
+                 }
+ 
+                 // Fallback when no video is set
+@@ -848,7 +924,16 @@ extension ExpandedPlayerSheet {
                      isFailed: info.isFailed,
                      isLoading: info.isLoading || isWaitingForBuffer
                  )
@@ -35045,7 +35230,7 @@ index c5036a3..7beb8e9 100644
              }
  
              // Controls layer - covers full screen in fullscreen mode, fit size otherwise
-@@ -1353,7 +1440,7 @@ extension ExpandedPlayerSheet {
+@@ -1353,7 +1438,7 @@ extension ExpandedPlayerSheet {
                  )
              },
              onChannelTap: video.author.hasRealChannelInfo ? {
@@ -35054,7 +35239,7 @@ index c5036a3..7beb8e9 100644
              } : nil,
              onFullscreen: {
                  #if os(iOS)
-@@ -1411,7 +1498,7 @@ extension ExpandedPlayerSheet {
+@@ -1411,7 +1496,7 @@ extension ExpandedPlayerSheet {
                  #endif
              },
              onChannelTap: video.author.hasRealChannelInfo ? {
@@ -35063,7 +35248,7 @@ index c5036a3..7beb8e9 100644
              } : nil,
              onFullscreen: {
                  #if os(iOS)
-@@ -1516,7 +1603,11 @@ extension ExpandedPlayerSheet {
+@@ -1516,7 +1601,11 @@ extension ExpandedPlayerSheet {
  
          ZStack {
              // Black background fills entire space (extends under safe areas)
@@ -35075,7 +35260,16 @@ index c5036a3..7beb8e9 100644
  
              // Content container - constrained by safe area padding
              // Both video and controls share the same constrained space
-@@ -1541,10 +1632,20 @@ extension ExpandedPlayerSheet {
+@@ -1533,7 +1622,7 @@ extension ExpandedPlayerSheet {
+                         let isFirstFrameReady = playerState?.isFirstFrameReady ?? false
+                         let isBufferReady = playerState?.isBufferReady ?? false
+                         let isAudioOnly = playerState?.currentStream?.isAudioOnly == true
+-                        let showThumbnail = !info.hasBackend || !isFirstFrameReady || !isBufferReady || isAudioOnly
++                        let showThumbnail = !info.hasBackend || !(playerState?.showsPicture ?? false)
+                         // Use frozen URL during transition, otherwise current video's thumbnail chain
+                         let thumbnailURLs = isThumbnailFrozen ? [displayedThumbnailURL].compactMap { $0 } : video.thumbnailURLsByQuality
+ 
+@@ -1541,10 +1630,20 @@ extension ExpandedPlayerSheet {
                          FallbackLazyImage(urls: thumbnailURLs) { state in
                              Color.clear
                                  .onChange(of: state.image) { _, newImage in
@@ -35098,7 +35292,7 @@ index c5036a3..7beb8e9 100644
                                  }
                          }
                          .frame(width: 1, height: 1)
-@@ -1552,30 +1653,26 @@ extension ExpandedPlayerSheet {
+@@ -1552,30 +1651,26 @@ extension ExpandedPlayerSheet {
  
                          // Stable display - @State image never flashes during re-renders
                          Group {
@@ -35143,6 +35337,17 @@ index c5036a3..7beb8e9 100644
                          }
                          .frame(width: videoWidth, height: videoHeight)
                          .opacity(showThumbnail ? 1 : 0)
+@@ -1604,8 +1699,8 @@ extension ExpandedPlayerSheet {
+                         // Only show video when both first frame is ready AND buffer is ready
+                         // This prevents showing a frozen frame before playback can start smoothly
+                         // Hide for audio-only streams - show thumbnail instead
+-                        .opacity(info.hasBackend && playerState.isFirstFrameReady && playerState.isBufferReady && !isAudioOnlyStream ? 1 : 0)
+-                        .animation(.easeInOut(duration: 0.2), value: info.hasBackend && playerState.isFirstFrameReady && playerState.isBufferReady && !isAudioOnlyStream)
++                        .opacity(info.hasBackend && playerState.showsPicture ? 1 : 0)
++                        .animation(.easeInOut(duration: 0.2), value: info.hasBackend && playerState.showsPicture)
+                     }
+ 
+                     // Fallback when no video is set
 diff --git a/Yattee/Views/Player/ExpandedPlayerSheet+Overlays.swift b/Yattee/Views/Player/ExpandedPlayerSheet+Overlays.swift
 index b4e9f4a..0fd5edb 100644
 --- a/Yattee/Views/Player/ExpandedPlayerSheet+Overlays.swift
@@ -35282,7 +35487,7 @@ index 3332787..69bbe89 100644
          if aspect > 0 {
              if renderRect.width / renderRect.height > aspect {
 diff --git a/Yattee/Views/Player/MiniPlayerView.swift b/Yattee/Views/Player/MiniPlayerView.swift
-index f2e2bfb..d7a00a7 100644
+index f2e2bfb..e0f4cdd 100644
 --- a/Yattee/Views/Player/MiniPlayerView.swift
 +++ b/Yattee/Views/Player/MiniPlayerView.swift
 @@ -13,6 +13,9 @@ import UIKit
@@ -35295,7 +35500,24 @@ index f2e2bfb..d7a00a7 100644
      @Environment(\.appEnvironment) private var appEnvironment
      @Environment(\.presentAppSheet) private var presentAppSheet
  
-@@ -198,50 +201,92 @@ struct MiniPlayerView: View {
+@@ -47,14 +50,11 @@ struct MiniPlayerView: View {
+         guard let nav = navigationCoordinator else { return false }
+         // Check if video preview is enabled in settings
+         guard miniPlayerSettings.showVideo else { return false }
+-        // Don't show video preview for audio-only streams - keep thumbnail visible
+-        let isAudioOnly = state.currentStream?.isAudioOnly == true
+-        guard !isAudioOnly else { return false }
+-        let isVideoReady = state.isFirstFrameReady && state.isBufferReady
+         // Don't show video preview when player is expanded or expanding (but OK during collapse)
+         // This prevents stealing the MPV player view from the expanded player during expand
+         let isPlayerActive = nav.isPlayerExpanded || nav.isPlayerExpanding
+-        return isVideoReady && !isPlayerActive
++        // Not for audio, or before there is a picture: the thumbnail stays then.
++        return state.showsPicture && !isPlayerActive
+     }
+ 
+     /// Whether the thumbnail is hidden: live video shows instead, or the
+@@ -198,50 +198,92 @@ struct MiniPlayerView: View {
  
      // MARK: - Tab Accessory Layout (iOS 26+)
  
@@ -35425,7 +35647,7 @@ index f2e2bfb..d7a00a7 100644
      // MARK: - Capsule Layout (macOS + iOS 18 overlay)
  
      /// Preview size for the capsule: slightly larger on iOS for touch.
-@@ -249,7 +294,7 @@ struct MiniPlayerView: View {
+@@ -249,7 +291,7 @@ struct MiniPlayerView: View {
          #if os(macOS)
          CGSize(width: 44, height: 26)
          #else
@@ -35434,7 +35656,7 @@ index f2e2bfb..d7a00a7 100644
          #endif
      }
  
-@@ -258,36 +303,11 @@ struct MiniPlayerView: View {
+@@ -258,36 +300,11 @@ struct MiniPlayerView: View {
      /// it floats above the tab bar with the same width limit.
      private var capsuleLayout: some View {
          HStack(spacing: 10) {
@@ -35473,7 +35695,7 @@ index f2e2bfb..d7a00a7 100644
  
              // Safety net: keep a way to close when the preset has no close button
              if !miniPlayerSettings.buttons.contains(where: { $0.buttonType == .close }) {
-@@ -299,13 +319,12 @@ struct MiniPlayerView: View {
+@@ -299,13 +316,12 @@ struct MiniPlayerView: View {
          .frame(maxWidth: 420)
          #if os(iOS)
          .glassBackground(.regular, in: .capsule, fallback: .regularMaterial)
@@ -35488,7 +35710,7 @@ index f2e2bfb..d7a00a7 100644
          .clipShape(Capsule())
          .shadow(color: .black.opacity(0.25), radius: 8, y: 4)
      }
-@@ -353,11 +372,7 @@ struct MiniPlayerView: View {
+@@ -353,11 +369,7 @@ struct MiniPlayerView: View {
          if playerState?.isLive != true {
              GeometryReader { geo in
                  Rectangle()
@@ -35500,7 +35722,7 @@ index f2e2bfb..d7a00a7 100644
                      .frame(width: geo.size.width * (playerState?.progress ?? 0), height: 2)
              }
              .frame(height: 2)
-@@ -420,6 +435,9 @@ struct MiniPlayerView: View {
+@@ -420,6 +432,9 @@ struct MiniPlayerView: View {
                  image
                      .resizable()
                      .aspectRatio(contentMode: .fill)
@@ -35510,7 +35732,7 @@ index f2e2bfb..d7a00a7 100644
              } else {
                  Rectangle()
                      .fill(.quaternary)
-@@ -435,8 +453,8 @@ struct MiniPlayerView: View {
+@@ -435,8 +450,8 @@ struct MiniPlayerView: View {
  
      /// Renders buttons from miniPlayerSettings.buttons
      @ViewBuilder
@@ -35521,7 +35743,7 @@ index f2e2bfb..d7a00a7 100644
              miniPlayerButton(for: config)
          }
      }
-@@ -482,8 +500,15 @@ struct MiniPlayerView: View {
+@@ -482,8 +497,15 @@ struct MiniPlayerView: View {
              playerService?.togglePlayPause()
          } label: {
              Image(systemName: playPauseIcon)
@@ -35537,7 +35759,7 @@ index f2e2bfb..d7a00a7 100644
                  .contentShape(Rectangle())
                  .contentTransition(.symbolEffect(.replace, options: .speed(2)))
          }
-@@ -734,6 +759,37 @@ struct MiniPlayerView: View {
+@@ -734,6 +756,37 @@ struct MiniPlayerView: View {
      }
  }
  
