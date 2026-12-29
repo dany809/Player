@@ -67,7 +67,7 @@ jobs:
           python3 preview/make_art.py art
           python3 preview/server.py art > server.log 2>&1 &
           sleep 1
-          [ ! -f preview/TAPS ] || bash preview/taps.sh Player-Yattee/build/Build/Products/Debug-iphonesimulator/Yattee.app shots
+          ! grep -q "^TAPS=yes" preview/screens.env || bash preview/taps.sh Player-Yattee/build/Build/Products/Debug-iphonesimulator/Yattee.app shots
           bash preview/shoot.sh Player-Yattee/build/Build/Products/Debug-iphonesimulator/Yattee.app shots
           sort server.log | uniq -c | sort -rn | head -40
       - name: Save the pictures

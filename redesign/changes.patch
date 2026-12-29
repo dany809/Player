@@ -431,7 +431,7 @@ index c75cd3a..e3e5e37 100644
              let start = Date()
              try await Task.sleep(for: .seconds(wait))
 diff --git a/Yattee/Services/Player/PlayerService.swift b/Yattee/Services/Player/PlayerService.swift
-index efa5f7c..87a7962 100644
+index efa5f7c..282a759 100644
 --- a/Yattee/Services/Player/PlayerService.swift
 +++ b/Yattee/Services/Player/PlayerService.swift
 @@ -162,6 +162,10 @@ final class PlayerService {
@@ -549,7 +549,7 @@ index efa5f7c..87a7962 100644
 +        guard case .global(let provider) = video.id.source,
 +              provider == ContentSource.youtubeProvider, !video.isLive else { return nil }
 +        return try? await LocalYouTubeKit.resolve(videoID: video.id.videoID, foreground: true, canPlay: { candidates in
-+            self.selectStreamAndBackend(from: candidates).stream?.isAudioOnly == false
++            self.selectStreamAndBackend(from: candidates, sharp: true).stream?.isAudioOnly == false
 +        })
 +    }
 +
@@ -569,7 +569,7 @@ index efa5f7c..87a7962 100644
 +            }
 +            if self.state.currentVideo?.id == video.id { self.state.isAwaitingVideo = false }
 +            guard let streams, self.wantsPicture(for: video) else { return }
-+            let selection = self.selectStreamAndBackend(from: streams)
++            let selection = self.selectStreamAndBackend(from: streams, sharp: true)
 +            guard let stream = selection.stream, !stream.isAudioOnly else { return }
 +            self.availableStreams = streams
 +            LoggingService.shared.logPlayer("Video mode: the picture is ready, joining at \(self.state.currentTime)s")
@@ -606,7 +606,7 @@ index efa5f7c..87a7962 100644
          } else {
              // Re-run normal selection with the mode now off
 +            #if os(iOS)
-+            var selection = selectStreamAndBackend(from: availableStreams)
++            var selection = selectStreamAndBackend(from: availableStreams, sharp: true)
 +            if selection.stream?.isAudioOnly != false, state.currentStream?.isAudioOnly == true {
 +                // Audio mode starts a song as soon as its sound is ready, which can
 +                // be before its picture is. Get the picture while the sound goes on.
@@ -624,7 +624,7 @@ index efa5f7c..87a7962 100644
 +                    return
 +                }
 +                availableStreams = streams
-+                selection = selectStreamAndBackend(from: streams)
++                selection = selectStreamAndBackend(from: streams, sharp: true)
 +            }
 +            let currentTime = state.currentTime
 +            #else
@@ -646,6 +646,54 @@ index efa5f7c..87a7962 100644
                  try Task.checkCancellation()
                  guard generation == playbackGeneration else { throw CancellationError() }
                  guard selectStreamAndBackend(from: streams).stream != nil else {
+@@ -2514,15 +2626,17 @@ final class PlayerService {
+         )
+     }
+ 
+-    private func selectStreamAndBackend(from streams: [Stream]) -> (stream: Stream?, audioStream: Stream?, backend: PlayerBackendType) {
++    /// - Parameter sharp: With automatic quality, takes the clearest picture up
++    ///   to 1080p instead of the small one that starts fastest.
++    private func selectStreamAndBackend(from streams: [Stream], sharp: Bool = false) -> (stream: Stream?, audioStream: Stream?, backend: PlayerBackendType) {
+         // Try preferred backend first
+-        if let (stream, audioStream) = selectStreams(for: preferredBackendType, from: streams) {
++        if let (stream, audioStream) = selectStreams(for: preferredBackendType, from: streams, sharp: sharp) {
+             return (stream, audioStream, preferredBackendType)
+         }
+ 
+         // Fallback to any available backend
+         for backendType in backendFactory.availableBackends {
+-            if let (stream, audioStream) = selectStreams(for: backendType, from: streams) {
++            if let (stream, audioStream) = selectStreams(for: backendType, from: streams, sharp: sharp) {
+                 return (stream, audioStream, backendType)
+             }
+         }
+@@ -2536,7 +2650,7 @@ final class PlayerService {
+         return (result.stream, result.audioStream)
+     }
+ 
+-    private func selectStreams(for backendType: PlayerBackendType, from streams: [Stream]) -> (video: Stream, audio: Stream?)? {
++    private func selectStreams(for backendType: PlayerBackendType, from streams: [Stream], sharp: Bool = false) -> (video: Stream, audio: Stream?)? {
+         let supportedFormats = backendType.supportedFormats
+ 
+         // Get user's original quality preference (before network adjustments)
+@@ -2604,7 +2718,7 @@ final class PlayerService {
+         }
+ 
+         // Get the maximum resolution based on effective quality preference
+-        let maxResolution = effectiveQuality.maxResolution
++        let maxResolution = effectiveQuality.maxResolution ?? (sharp ? StreamResolution.p1080 : nil)
+ 
+         // For live streams, always prefer HLS/DASH (designed for live streaming)
+         // Live streams with direct MP4 URLs (live=1&hang=1) don't work reliably
+@@ -2626,7 +2740,7 @@ final class PlayerService {
+         // Live streams are already handled above with HLS/DASH preference.
+ 
+         #if os(iOS)
+-        if userPreferredQuality == .auto, !isLiveStream,
++        if userPreferredQuality == .auto, !isLiveStream, !sharp,
+            let combined = muxedStreams.filter({
+                $0.isMuxed && $0.format.lowercased() == "mp4"
+                    && ($0.resolution?.height ?? 0) > 0
 diff --git a/Yattee/Services/Player/PlayerState.swift b/Yattee/Services/Player/PlayerState.swift
 index 7fb7b4e..efecbeb 100644
 --- a/Yattee/Services/Player/PlayerState.swift
