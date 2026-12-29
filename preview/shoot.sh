@@ -35,20 +35,19 @@ print(found[-1] if found else "")' "$device")
       limit 90 xcrun simctl launch --terminate-running-process "$udid" "$bundle" >/dev/null || echo "launch failed: $screen"
     sleep "$pause"; pause=$next
     limit 60 xcrun simctl io "$udid" screenshot "$out/$prefix$screen.png" >/dev/null 2>&1 || echo "no picture: $screen"
+    # Saved one by one, so a run that stops early still leaves its pictures.
+    [ ! -f "$out/$prefix$screen.png" ] || { sips --resampleWidth 640 -s format jpeg -s formatOptions 82 "$out/$prefix$screen.png" --out "$out/$prefix$screen.jpg" >/dev/null && rm "$out/$prefix$screen.png"; }
     limit 60 xcrun simctl terminate "$udid" "$bundle" >/dev/null 2>&1 || echo "NOT RUNNING at the end: $screen"
     date +"%T $screen"
   done
   xcrun simctl shutdown "$udid" || true
 }
 
-pro=$(xcrun simctl list devices available | grep -oE 'iPhone 1[0-9] Pro \(' | sed 's/ ($//' | sort -V | tail -1)
-small=$(xcrun simctl list devices available | grep -oE 'iPhone (SE[^(]*|1[0-9]e|Air) \(' | sed 's/ ($//' | sort -V | head -1)
+pro=$(xcrun simctl list devices available | grep -oE 'iPhone [12][0-9] Pro \(' | sed 's/ ($//' | sort -V | tail -1)
+small=$(xcrun simctl list devices available | grep -oE 'iPhone (SE[^(]*|[12][0-9]e|Air) \(' | sed 's/ ($//' | sort -V | head -1)
 echo "Large: $pro. Small: $small."
 shoot "$pro" dark "" ${SCREENS:-empty home home-playing search favorites playlists playlist history downloads settings player player-vinyl player-orbit player-poster player-tape player-vinyl-red player-gray player-paused player-related player-video player-nolyrics queue lyrics lyrics-stage lyrics-booklet lyrics-plain lyrics-hebrew lyrics-none}
 shoot "$pro" light "light-" ${LIGHT_SCREENS-home-playing search player playlist}
 TEXT_SIZE=accessibility-large shoot "$pro" dark "bigtext-" ${BIG_SCREENS-home player lyrics}
 [ -z "$small" ] || shoot "$small" dark "small-" ${SMALL_SCREENS-player home lyrics}
-for picture in "$out"/*.png; do
-  sips --resampleWidth 640 -s format jpeg -s formatOptions 82 "$picture" --out "${picture%.png}.jpg" >/dev/null && rm "$picture"
-done
 ls -la "$out"

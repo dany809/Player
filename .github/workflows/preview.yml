@@ -7,18 +7,18 @@ on:
     branches: [redesign-5.0]
     paths: ['redesign/**', 'patches/**', 'preview/**', '.github/workflows/preview.yml']
 concurrency:
-  group: preview
+  group: preview-shots
   cancel-in-progress: true
 permissions:
   contents: write
   actions: read
 jobs:
   preview:
-    # Asks for two kinds of Mac. The first one that is free does the work.
+    # Asks for three kinds of Mac. The first one that is free does the work.
     strategy:
       fail-fast: false
       matrix:
-        label: [macos-26, macos-26-intel]
+        label: [macos-26, xcode-27, macos-26-intel]
     runs-on: ${{ matrix.label }}
     timeout-minutes: 90
     steps:
@@ -39,8 +39,10 @@ jobs:
       - name: Choose the newest Xcode
         if: steps.claim.outputs.mine == 'yes'
         run: |
-          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          newest=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)
+          [ "${{ matrix.label }}" = xcode-27 ] || sudo xcode-select -s "$newest"
           xcodebuild -version
+          xcrun simctl list runtimes | grep iOS
       - name: Rebuild the 5.0 source with the redesign
         if: steps.claim.outputs.mine == 'yes'
         run: |
