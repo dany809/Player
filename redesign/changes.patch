@@ -1038,7 +1038,7 @@ index 00f084f..ea853bd 100644
              Color(nsColor: .windowBackgroundColor)
              #else
 diff --git a/Yattee/Views/Components/PlayerVisualStyle.swift b/Yattee/Views/Components/PlayerVisualStyle.swift
-index 9c3966c..0c5d8a5 100644
+index 9c3966c..ad5fffa 100644
 --- a/Yattee/Views/Components/PlayerVisualStyle.swift
 +++ b/Yattee/Views/Components/PlayerVisualStyle.swift
 @@ -1,167 +1,158 @@
@@ -1422,7 +1422,7 @@ index 9c3966c..0c5d8a5 100644
  /// A single app-session timer, independent of the lifetime of the player panel.
  @MainActor @Observable
  final class PlayerSleepTimer {
-@@ -219,215 +269,476 @@ final class PlayerSleepTimer {
+@@ -219,215 +269,477 @@ final class PlayerSleepTimer {
      }
  }
  
@@ -1820,7 +1820,15 @@ index 9c3966c..0c5d8a5 100644
 -                    }
 +                if !currentVideo.isFromLocalFolder {
 +                    PlayerFavoriteButton(video: currentVideo)
-+                }
+                 }
+-                .disabled(changingMode || isBusy)
+-                .frame(maxWidth: .infinity)
+-                AirPlayButton(tintColor: .label)
+-                    .frame(width: 44, height: 44)
+-                    .frame(maxWidth: .infinity)
+-                    .accessibilityLabel("AirPlay")
+-                control("Queue", icon: "list.bullet") {
+-                    appEnvironment?.navigationCoordinator.presenter.present(.queue(halfHeight: true))
 +            }
 +        }
 +    }
@@ -1836,7 +1844,6 @@ index 9c3966c..0c5d8a5 100644
 +                    await player.setAudioMode(!audioOnly)
 +                    changingMode = false
                  }
--                .disabled(changingMode || isBusy)
 +            }
 +            // While the picture is on its way, a tap goes back to audio.
 +            .disabled((changingMode || isBusy) && !state.isAwaitingVideo)
@@ -1846,34 +1853,27 @@ index 9c3966c..0c5d8a5 100644
 +            AirPlayButton(tintColor: .label)
 +                .frame(width: Self.toolWidth, height: 44)
                  .frame(maxWidth: .infinity)
--                AirPlayButton(tintColor: .label)
--                    .frame(width: 44, height: 44)
+-                Menu {
+-                    ForEach([5, 10, 15, 30, 45, 60, 90, 120], id: \.self) { minutes in
+-                        Button("\(minutes) minutes") { timer.start(minutes: minutes, player: player) }
 +                .accessibilityLabel("AirPlay")
 +            if let currentVideo, !currentVideo.isFromLocalFolder {
-+                tool("Lyrics", icon: "quote.bubble", width: Self.toolWidth) { showsLyrics = true }
-                     .frame(maxWidth: .infinity)
--                    .accessibilityLabel("AirPlay")
--                control("Queue", icon: "list.bullet") {
--                    appEnvironment?.navigationCoordinator.presenter.present(.queue(halfHeight: true))
++                tool("Lyrics", icon: "quote.bubble", width: nil) { showsLyrics = true }
 +            }
-+            tool("Queue", icon: "list.bullet", width: Self.toolWidth) {
++            tool("Queue", icon: "list.bullet", width: nil) {
 +                appEnvironment?.navigationCoordinator.presenter.present(.queue(halfHeight: true))
 +            }
-+            .frame(maxWidth: .infinity)
 +            // A sheet, because a system menu froze the app when it opened from here.
-+            tool("Sleep timer", icon: timer.deadline == nil ? "moon" : "moon.fill", width: Self.toolWidth) { showsTimer = true }
-+                .frame(maxWidth: .infinity)
++            tool("Sleep timer", icon: timer.deadline == nil ? "moon" : "moon.fill", width: nil) { showsTimer = true }
 +            if let currentVideo {
 +                ShareLink(item: appEnvironment?.shareURL(for: currentVideo) ?? currentVideo.shareURL) {
 +                    Image(systemName: "square.and.arrow.up")
 +                        .font(.system(size: 19, weight: .medium))
 +                        .foregroundStyle(.primary)
-+                        .frame(width: Self.toolWidth, height: 44)
-                 }
-                 .frame(maxWidth: .infinity)
--                Menu {
--                    ForEach([5, 10, 15, 30, 45, 60, 90, 120], id: \.self) { minutes in
--                        Button("\(minutes) minutes") { timer.start(minutes: minutes, player: player) }
++                        .frame(minWidth: Self.toolWidth, maxWidth: .infinity)
++                        .frame(height: 44)
++                        .contentShape(Rectangle())
++                }
 +                .accessibilityLabel("Share")
 +            }
 +        }
@@ -1883,11 +1883,14 @@ index 9c3966c..0c5d8a5 100644
 +        .glassBackground(.regular, in: .capsule, fallback: .ultraThinMaterial)
 +    }
 +
-+    private func tool(_ title: String, icon: String, width: CGFloat = 44, action: @escaping () -> Void) -> some View {
++    /// Without a width it takes taps in all of its share of the row, so that a
++    /// finger that is a little off still gets the button it meant.
++    private func tool(_ title: String, icon: String, width: CGFloat? = 44, action: @escaping () -> Void) -> some View {
 +        Button(action: action) {
 +            Image(systemName: icon).font(.system(size: 19, weight: .medium))
 +                .contentTransition(.symbolEffect(.replace))
-+                .frame(width: width, height: 44)
++                .frame(minWidth: width ?? Self.toolWidth, maxWidth: width ?? .infinity)
++                .frame(height: 44)
 +                .foregroundStyle(Color.primary)
 +                .contentShape(Rectangle())
 +        }

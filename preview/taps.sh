@@ -3,6 +3,7 @@
 set -uo pipefail
 app="$1"; mkdir -p "$2"; out="$(cd "$2" && pwd)"
 here="$(cd "$(dirname "$0")" && pwd)"
+if [ -f "$here/screens.env" ]; then . "$here/screens.env"; fi
 limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
 device=$(xcrun simctl list devices available | grep -oE 'iPhone [12][0-9] Pro \(' | sed 's/ ($//' | sort -V | tail -1)
 udid=$(xcrun simctl list devices available -j | python3 -c '
@@ -21,7 +22,8 @@ cd "$here/taps"
     count=$(ls "$folder"/busy-*.txt 2>/dev/null | wc -l); [ "$count" -lt 14 ] || continue
     sample "$pid" 2 -mayDie -file "$folder/busy-$(date +%H%M%S).txt" >/dev/null 2>&1
   done ) & looker=$!
-limit 1500 xcodebuild test -project Taps.xcodeproj -scheme Taps -destination "id=$udid" \
+only=""; for name in ${ONLY:-}; do only="$only -only-testing:TapTests/TapTests/$name"; done
+limit 1500 xcodebuild test -project Taps.xcodeproj -scheme Taps -destination "id=$udid" $only \
   -derivedDataPath "${RUNNER_TEMP:-/tmp}/taps" > "$out/taps.log" 2>&1
 echo "xcodebuild: $?"
 kill $looker 2>/dev/null

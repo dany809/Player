@@ -64,24 +64,25 @@ final class TapTests: XCTestCase {
     }
 
     /// Taps the place where a button is, as a finger would, whatever is on top of it.
-    private func tap(_ name: String, at share: Double = 0.5) {
+    private func tap(_ name: String, at share: Double = 0.5, across: Double = 0.5) {
         // The lyrics card is called Lyrics too. The one in the row is the small one.
         let found = app.buttons.matching(NSPredicate(format: "label == %@", name)).allElementsBoundByIndex
         guard let frame = found.map(\.frame).min(by: { $0.width < $1.width }) else { return XCTFail("no button \(name)") }
         app.coordinate(withNormalizedOffset: .zero)
-            .withOffset(CGVector(dx: frame.midX, dy: frame.minY + frame.height * share)).tap()
+            .withOffset(CGVector(dx: frame.minX + frame.width * across, dy: frame.minY + frame.height * share)).tap()
     }
 
     // MARK: The button row
 
     private func check(_ name: String, opens expected: @autoclosure () -> Bool, on screen: String = "player") {
-        for (place, share) in [("middle", 0.5), ("top", 0.1), ("bottom", 0.9)] {
+        for (place, share, across) in [("middle", 0.5, 0.5), ("top left", 0.08, 0.08), ("bottom right", 0.92, 0.92)] {
             start(screen)
-            tap(name, at: share)
+            let size = app.buttons.matching(NSPredicate(format: "label == %@", name)).allElementsBoundByIndex.map(\.frame).min { $0.width < $1.width }
+            tap(name, at: share, across: across)
             let opened = wait(8) { expected() }
             rest(1)
             let lyrics = app.buttons["Close lyrics"].exists
-            note("\(name) \(place) on \(screen): \(opened ? "opens" : "DOES NOT OPEN"), lyrics: \(lyrics)")
+            note("\(name) \(NSCoder.string(for: size ?? .zero)) \(place): \(opened ? "opens" : "DOES NOT OPEN"), lyrics: \(lyrics)")
             if place == "middle" { picture("tap-\(name.lowercased().replacingOccurrences(of: " ", with: "-"))") }
             XCTAssertTrue(opened && lyrics == (name == "Lyrics"), "\(name) at its \(place)")
             app.terminate()
@@ -146,7 +147,8 @@ final class TapTests: XCTestCase {
 
     func testMenuOfASong() {
         start("player-video")
-        app.staticTexts["Slow Harbour"].firstMatch.press(forDuration: 1.3)
+        let song = app.staticTexts["Slow Harbour"].firstMatch.frame
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: song.midX, dy: song.midY)).press(forDuration: 1.3)
         let opens = app.buttons["Play Next"].waitForExistence(timeout: 10)
         note("menu of a song: \(opens ? "opens" : "DOES NOT OPEN")")
         picture("menu-song")
@@ -171,7 +173,10 @@ final class TapTests: XCTestCase {
         picture("video-on")
         XCTAssertTrue(isPlaying && time > before, "it goes on from the same place")
         app.buttons["Audio only"].tap()
+        let place = time
         XCTAssertTrue(wait(15) { stream == "audio" && isPlaying }, "it goes back to sound only")
+        rest(3)
+        XCTAssertTrue(time > place, "it goes on from the same place, not from the start")
         note("after a tap on Audio: \(summary)")
     }
 
