@@ -1,0 +1,24 @@
+name: Lyrics sources check
+
+# Asks the lyrics databases for real songs, to see how many each one has.
+on:
+  push:
+    branches: [redesign-5.0]
+    paths: ["validation/LyricsSources.swift"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+      - name: Ask for real songs
+        run: |
+          set -euo pipefail
+          swiftc -parse-as-library redesign/new/Services/Player/PlayerSongRadio.swift \
+            redesign/new/Views/Components/PlayerLyricsMatcher.swift validation/LyricsSources.swift -o /tmp/lyrics-sources
+          /tmp/lyrics-sources "Central Cee BAND4BAND" "עדן חסון" "עומר אדם" "The Weeknd Blinding Lights"
