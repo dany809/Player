@@ -1506,7 +1506,7 @@ index aca5b85..9e252f6 100644
              return
          }
 diff --git a/Yattee/ViewModels/SearchViewModel.swift b/Yattee/ViewModels/SearchViewModel.swift
-index ae7104a..fcd5efb 100644
+index ae7104a..7c19291 100644
 --- a/Yattee/ViewModels/SearchViewModel.swift
 +++ b/Yattee/ViewModels/SearchViewModel.swift
 @@ -160,8 +160,7 @@ final class SearchViewModel {
@@ -1519,6 +1519,36 @@ index ae7104a..fcd5efb 100644
                      let songs = try await PlayerDirectCatalog.search(trimmedQuery, library: library)
                      result = SearchResult(videos: songs, channels: [], playlists: [],
                                            orderedItems: songs.map { .video($0) }, nextPage: nil)
+@@ -315,7 +314,14 @@ final class SearchViewModel {
+         suggestionsTask?.cancel()
+ 
+         let trimmedQuery = query.trimmingCharacters(in: .whitespaces)
+-        guard !trimmedQuery.isEmpty else {
++        #if os(iOS)
++        // On-device search has no suggestions of its own. The search page shows
++        // recent searches instead.
++        let hasSuggestions = !trimmedQuery.isEmpty && instance.id != PlayerDirectCatalog.source.id
++        #else
++        let hasSuggestions = !trimmedQuery.isEmpty
++        #endif
++        guard hasSuggestions else {
+             suggestions = []
+             isFetchingSuggestions = false
+             return
+@@ -328,13 +334,6 @@ final class SearchViewModel {
+             guard !Task.isCancelled else { return }
+ 
+             do {
+-                #if os(iOS)
+-                if instance.id == PlayerDirectCatalog.source.id {
+-                    suggestions = [trimmedQuery]
+-                    isFetchingSuggestions = false
+-                    return
+-                }
+-                #endif
+                 let results = try await contentService.searchSuggestions(
+                     query: trimmedQuery,
+                     instance: instance
 diff --git a/Yattee/Views/Components/BookmarkRowView.swift b/Yattee/Views/Components/BookmarkRowView.swift
 index 1965ed7..f45e9b7 100644
 --- a/Yattee/Views/Components/BookmarkRowView.swift
@@ -5357,7 +5387,7 @@ index d2c74e8..7f4ce8a 100644
              .menuIndicator(.hidden)
              #if os(macOS)
 diff --git a/Yattee/Views/Search/SearchView.swift b/Yattee/Views/Search/SearchView.swift
-index 24fd09e..1bac924 100644
+index 24fd09e..070f446 100644
 --- a/Yattee/Views/Search/SearchView.swift
 +++ b/Yattee/Views/Search/SearchView.swift
 @@ -28,8 +28,6 @@ struct SearchView: View {
@@ -5434,7 +5464,25 @@ index 24fd09e..1bac924 100644
                  .liquidGlassTransitionSource(id: "searchViewOptions", in: sheetTransition)
                  #if os(macOS)
                  .popover(isPresented: $showViewOptions, arrowEdge: .bottom) {
-@@ -716,9 +693,62 @@ struct SearchView: View {
+@@ -399,6 +376,9 @@ struct SearchView: View {
+                 emptySearchView
+             } else if let vm = searchViewModel {
+                 if !vm.hasSearched {
++                    #if os(iOS)
++                    recentsWhileTyping
++                    #else
+                     if !vm.suggestions.isEmpty && !hasResults {
+                         suggestionsView
+                     } else if vm.isFetchingSuggestions && !hasResults {
+@@ -408,6 +388,7 @@ struct SearchView: View {
+                         Spacer()
+                             .frame(maxWidth: .infinity, maxHeight: .infinity)
+                     }
++                    #endif
+                 } else if vm.isSearching && !hasResults {
+                     resultsViewWithLoading
+                 } else if let error = vm.errorMessage, !hasResults {
+@@ -716,9 +697,62 @@ struct SearchView: View {
          searchHistory.count > 5
      }
  
@@ -5498,7 +5546,7 @@ index 24fd09e..1bac924 100644
                  // Empty state with icon
                  VStack(spacing: 24) {
                      Spacer(minLength: 60)
-@@ -740,7 +770,9 @@ struct SearchView: View {
+@@ -740,7 +774,9 @@ struct SearchView: View {
                  // Recent searches, channels, and playlists in scrollable view
                  ScrollView {
                      LazyVStack(alignment: .leading, spacing: 24, pinnedViews: []) {
@@ -5509,7 +5557,7 @@ index 24fd09e..1bac924 100644
                          instancePickerView
                          #endif
  
-@@ -767,7 +799,11 @@ struct SearchView: View {
+@@ -767,7 +803,11 @@ struct SearchView: View {
                                  } label: {
                                      HStack {
                                          Text(String(localized: "search.recentSearches.title"))
@@ -5521,7 +5569,7 @@ index 24fd09e..1bac924 100644
                                              .foregroundStyle(.primary)
                                          Spacer()
                                          if hasMoreSearchHistory {
-@@ -958,7 +994,9 @@ struct SearchView: View {
+@@ -958,7 +998,9 @@ struct SearchView: View {
                  #if os(tvOS)
                  .scrollClipDisabled()
                  #endif
@@ -5531,7 +5579,59 @@ index 24fd09e..1bac924 100644
                  .accessibilityLabel("search.recents")
                  .confirmationDialog(
                      String(localized: "search.clearAllRecents.confirm"),
-@@ -1005,6 +1043,9 @@ struct SearchView: View {
+@@ -975,6 +1017,51 @@ struct SearchView: View {
+         }
+     }
+ 
++    #if os(iOS)
++    /// While typing: the recent searches that fit, or the latest ones when none does.
++    private var recentsWhileTyping: some View {
++        let recents = PlayerRecentSearches.fitting(searchTextBinding.wrappedValue, in: searchHistory.map(\.query))
++        return List {
++            if !recents.isEmpty {
++                Text(String(localized: "search.recentSearches.title"))
++                    .font(.playerDisplay(.headline))
++                    .accessibilityAddTraits(.isHeader)
++                    .listRowBackground(Color.clear)
++                    .listRowSeparator(.hidden)
++            }
++            ForEach(recents, id: \.self) { query in
++                Button {
++                    executeSearch(query)
++                } label: {
++                    HStack(spacing: 14) {
++                        Image(systemName: "clock.arrow.circlepath")
++                            .foregroundStyle(.secondary)
++                            .frame(width: 24)
++                        Text(query).lineLimit(2)
++                        Spacer(minLength: 0)
++                    }
++                    .frame(minHeight: 32)
++                    .contentShape(Rectangle())
++                }
++                .buttonStyle(.plain)
++                .accessibilityIdentifier("search.recent")
++                .listRowBackground(Color.clear)
++                .swipeActions {
++                    Button(role: .destructive) {
++                        searchHistory.filter { $0.query == query }.forEach(deleteHistory)
++                    } label: {
++                        Label(String(localized: "common.delete"), systemImage: "trash")
++                    }
++                }
++            }
++        }
++        .listStyle(.plain)
++        .scrollContentBackground(.hidden)
++        .scrollDismissesKeyboard(.interactively)
++        .accessibilityLabel("search.recents")
++    }
++    #endif
++
+     @ViewBuilder
+     private var suggestionsView: some View {
+         if let vm = searchViewModel {
+@@ -1005,6 +1092,9 @@ struct SearchView: View {
                  }
              }
              .listStyle(.plain)
@@ -5541,7 +5641,7 @@ index 24fd09e..1bac924 100644
          }
      }
  
-@@ -1111,8 +1152,7 @@ struct SearchView: View {
+@@ -1111,8 +1201,7 @@ struct SearchView: View {
                  .frame(maxWidth: .infinity)
                  .padding(.top, 40)
              #else
@@ -5551,7 +5651,7 @@ index 24fd09e..1bac924 100644
                  .overlay(
                      ScrollView {
                          VStack(spacing: 16) {
-@@ -1158,8 +1198,7 @@ struct SearchView: View {
+@@ -1158,8 +1247,7 @@ struct SearchView: View {
                  }
              )
              #else

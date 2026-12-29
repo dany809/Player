@@ -26,6 +26,14 @@ struct TextTests {
         check("Tom & Jerry &amp; Co &".decodingHTMLEntities, "Tom & Jerry & Co &", "both kinds, and one at the end")
         check("&#0;&#xFFFFFFFF;&#;".decodingHTMLEntities, "&#0;&#xFFFFFFFF;&#;", "numbers that are no letter stay")
         check("".decodingHTMLEntities, "", "nothing")
+
+        // While typing a search
+        let recents = ["omer adam", "Central Cee", "עומר אדם", "The Weeknd", "central park mix"]
+        check(PlayerRecentSearches.fitting("cent", in: recents).joined(separator: ", "), "Central Cee, central park mix", "recent searches that fit")
+        check(PlayerRecentSearches.fitting("עומר", in: recents).joined(separator: ", "), "עומר אדם", "in Hebrew too")
+        check(PlayerRecentSearches.fitting("adam omer", in: recents).joined(separator: ", "), "omer adam", "words in any order")
+        check(PlayerRecentSearches.fitting("beyonce", in: recents, limit: 2).joined(separator: ", "), "omer adam, Central Cee", "the latest when none fits")
+        check(PlayerRecentSearches.fitting("beyonce", in: []).joined(separator: ", "), "", "nothing without recent searches")
         print("\(passed) text checks passed.")
     }
 }
