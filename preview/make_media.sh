@@ -4,14 +4,14 @@ set -euo pipefail
 out="$1"
 python3 - "$out/tone.wav" <<'PY'
 import array, math, sys, wave
-rate = 22050
+rate = 44100
 with wave.open(sys.argv[1], "wb") as file:
     file.setnchannels(1); file.setsampwidth(2); file.setframerate(rate)
     for second in range(180):
         pitch = 220 * 2 ** ([0, 3, 7, 12][second % 4] / 12)
         file.writeframes(array.array("h", (int(6000 * math.sin(2 * math.pi * pitch * n / rate)) for n in range(rate))).tobytes())
 PY
-afconvert -f m4af -d aac -b 96000 "$out/tone.wav" "$out/tone.m4a"
+afconvert -f m4af -d aac "$out/tone.wav" "$out/tone.m4a"
 rm "$out/tone.wav"
 swiftc -parse-as-library "$(dirname "$0")/make_clip.swift" -o /tmp/make-clip
 /tmp/make-clip "$out/clip.mp4"
