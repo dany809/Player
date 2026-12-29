@@ -259,11 +259,79 @@ index 4cafbc5..8444bae 100644
 +    var playlistSide: CGFloat { coverSide + 10 }
 +    #endif
  }
+diff --git a/Yattee/Services/Player/LocalYouTubeKit.swift b/Yattee/Services/Player/LocalYouTubeKit.swift
+index c75cd3a..e3e5e37 100644
+--- a/Yattee/Services/Player/LocalYouTubeKit.swift
++++ b/Yattee/Services/Player/LocalYouTubeKit.swift
+@@ -87,8 +87,11 @@ enum LocalYouTubeKit {
+         }
+     }
+ 
++    /// - Parameter prefers: A better set, such as one with a picture. It may
++    ///   hold up the start for a moment, because changing streams later is audible.
+     static func resolve(videoID: String, foreground: Bool = false,
+-                        canPlay: ([Stream]) -> Bool = { !$0.isEmpty }) async throws -> [Stream] {
++                        canPlay: ([Stream]) -> Bool = { !$0.isEmpty },
++                        prefers: (([Stream]) -> Bool)? = nil) async throws -> [Stream] {
+         let items = try await candidates(videoID: videoID, foreground: foreground)
+         let now = Date()
+         if !foreground {
+@@ -102,7 +105,17 @@ enum LocalYouTubeKit {
+         ) else {
+             throw APIError.noStreams
+         }
+-        let wait = max(0, plan.time.timeIntervalSinceNow)
++        var start = plan.time
++        if let prefers, let better = PlayerReadiness.earliest(
++            items, now: now, availableAt: { $0.availableAt }, expiresAt: { $0.expiresAt },
++            playable: { set in
++                let streams = set.map(\.stream)
++                return canPlay(streams) && prefers(streams)
++            }
++        ), better.time.timeIntervalSinceNow <= 1.5 {
++            start = better.time
++        }
++        let wait = max(0, start.timeIntervalSinceNow)
+         if wait > 0 {
+             let start = Date()
+             try await Task.sleep(for: .seconds(wait))
 diff --git a/Yattee/Services/Player/PlayerService.swift b/Yattee/Services/Player/PlayerService.swift
-index efa5f7c..147a7c8 100644
+index efa5f7c..fba32d1 100644
 --- a/Yattee/Services/Player/PlayerService.swift
 +++ b/Yattee/Services/Player/PlayerService.swift
-@@ -501,7 +501,8 @@ final class PlayerService {
+@@ -162,6 +162,10 @@ final class PlayerService {
+     private var playbackGeneration = 0
+ 
+     /// Current playback task - cancelled when video is closed or new video is opened.
++    #if os(iOS)
++    /// Waits for the picture of a song that started with its sound.
++    private var pictureTask: Task<Void, Never>?
++    #endif
+     private var currentPlayTask: Task<Void, Never>?
+ 
+     /// Video ID that we're currently loading - used to ignore stale time updates from previous video.
+@@ -327,6 +331,10 @@ final class PlayerService {
+         // full stream list kept around for the picker survives the switch.
+         if isNewVideo {
+             availableStreams = []
++            #if os(iOS)
++            pictureTask?.cancel()
++            state.isAwaitingVideo = false
++            #endif
+         }
+ 
+         // Embedded-track state: the mpv-reported list always refreshes on load,
+@@ -447,6 +455,9 @@ final class PlayerService {
+                 CachedChannelData.cacheAuthor(fullVideo.author)
+                 state.videoDetailsState = .loaded
+                 lockDurationIfNeeded(for: fullVideo, stream: selectedStream)
++                #if os(iOS)
++                if selected.isAudioOnly { bringInVideo(for: fullVideo) }
++                #endif
+ 
+                 // Notify observers that full video details are now available
+                 NotificationCenter.default.post(name: .videoDetailsDidLoad, object: nil)
+@@ -501,7 +512,8 @@ final class PlayerService {
                  } else {
                      seekTime = startTime
                  }
@@ -273,7 +341,7 @@ index efa5f7c..147a7c8 100644
                  // No explicit startTime - use saved progress if video wasn't completed
                  seekTime = savedProgress
              } else {
-@@ -1310,9 +1311,20 @@ final class PlayerService {
+@@ -1310,9 +1322,20 @@ final class PlayerService {
              if !mpvPiPActive {
                  navigationCoordinator?.expandPlayer()
              }
@@ -294,7 +362,7 @@ index efa5f7c..147a7c8 100644
              return
          }
  
-@@ -1441,7 +1453,9 @@ final class PlayerService {
+@@ -1441,7 +1464,9 @@ final class PlayerService {
  
      /// Refreshes stream URLs and resumes playback at the specified time.
      /// Called when mid-playback failure is detected (e.g., expired stream URLs).
@@ -305,6 +373,115 @@ index efa5f7c..147a7c8 100644
          guard let video = state.currentVideo else {
              LoggingService.shared.logPlayerError("Cannot refresh streams: no current video")
              return
+@@ -1885,6 +1910,50 @@ final class PlayerService {
+         return (stream, audioStream)
+     }
+ 
++    #if os(iOS)
++    /// Streams of a YouTube song that include a picture. YouTube often serves
++    /// the sound first, so this waits until the picture can be asked for.
++    private func streamsWithVideo(for video: Video) async -> [Stream]? {
++        guard case .global(let provider) = video.id.source,
++              provider == ContentSource.youtubeProvider, !video.isLive else { return nil }
++        return try? await LocalYouTubeKit.resolve(videoID: video.id.videoID, foreground: true, canPlay: { candidates in
++            self.selectStreamAndBackend(from: candidates).stream?.isAudioOnly == false
++        })
++    }
++
++    /// In video mode, a song whose sound is ready first starts with the sound,
++    /// and the picture joins as soon as YouTube serves it.
++    private func bringInVideo(for video: Video) {
++        pictureTask?.cancel()
++        guard settingsManager?.audioOnlyModeEnabled != true else { return }
++        state.isAwaitingVideo = true
++        pictureTask = Task { @MainActor [weak self] in
++            guard let self else { return }
++            let streams = await self.streamsWithVideo(for: video)
++            // Not while the song is still starting, is paused, or plays in the background.
++            while self.wantsPicture(for: video), streams != nil,
++                  self.state.playbackState != .playing || UIApplication.shared.applicationState != .active {
++                try? await Task.sleep(for: .milliseconds(400))
++            }
++            if self.state.currentVideo?.id == video.id { self.state.isAwaitingVideo = false }
++            guard let streams, self.wantsPicture(for: video) else { return }
++            let selection = self.selectStreamAndBackend(from: streams)
++            guard let stream = selection.stream, !stream.isAudioOnly else { return }
++            self.availableStreams = streams
++            LoggingService.shared.logPlayer("Video mode: the picture is ready, joining at \(self.state.currentTime)s")
++            await self.play(
++                video: self.state.currentVideo ?? video, stream: stream, audioStream: selection.audioStream,
++                startTime: self.state.currentTime
++            )
++        }
++    }
++
++    private func wantsPicture(for video: Video) -> Bool {
++        !Task.isCancelled && state.currentVideo?.id == video.id && state.currentStream?.isAudioOnly == true
++            && settingsManager?.audioOnlyModeEnabled != true
++    }
++    #endif
++
+     /// Toggles global audio-only ("music") mode. If an online video is playing,
+     /// reloads it at the current position (same mechanism as a quality switch).
+     func setAudioMode(_ enabled: Bool) async {
+@@ -1926,7 +1995,30 @@ final class PlayerService {
+             await play(video: video, stream: bestAudio, audioStream: nil, startTime: currentTime)
+         } else {
+             // Re-run normal selection with the mode now off
++            #if os(iOS)
++            var selection = selectStreamAndBackend(from: availableStreams)
++            if selection.stream?.isAudioOnly != false, state.currentStream?.isAudioOnly == true {
++                // Audio mode starts a song as soon as its sound is ready, which can
++                // be before its picture is. Get the picture while the sound goes on.
++                state.isAwaitingVideo = true
++                let streams = await streamsWithVideo(for: video)
++                guard state.currentVideo?.id == video.id else { return }
++                state.isAwaitingVideo = false
++                guard settingsManager?.audioOnlyModeEnabled == false else { return }
++                guard let streams else {
++                    toastManager?.show(
++                        category: .playerStatus, title: "No video for this song", icon: "video.slash",
++                        iconColor: .secondary, autoDismissDelay: 3.0
++                    )
++                    return
++                }
++                availableStreams = streams
++                selection = selectStreamAndBackend(from: streams)
++            }
++            let currentTime = state.currentTime
++            #else
+             let selection = selectStreamAndBackend(from: availableStreams)
++            #endif
+             guard let stream = selection.stream else { return }
+             // Audio-only content still selects audio - no reload needed
+             if stream.isAudioOnly, state.currentStream?.isAudioOnly == true { return }
+@@ -2272,9 +2364,10 @@ final class PlayerService {
+             let generation = playbackGeneration
+             let started = Date()
+             do {
+-                let streams = try await LocalYouTubeKit.resolve(videoID: video.id.videoID, foreground: true) { candidates in
++                let wantsVideo = settingsManager?.audioOnlyModeEnabled != true
++                let streams = try await LocalYouTubeKit.resolve(videoID: video.id.videoID, foreground: true, canPlay: { candidates in
+                     self.selectStreamAndBackend(from: candidates).stream != nil
+-                }
++                }, prefers: wantsVideo ? { candidates in candidates.contains { !$0.isAudioOnly } } : nil)
+                 try Task.checkCancellation()
+                 guard generation == playbackGeneration else { throw CancellationError() }
+                 guard selectStreamAndBackend(from: streams).stream != nil else {
+diff --git a/Yattee/Services/Player/PlayerState.swift b/Yattee/Services/Player/PlayerState.swift
+index 7fb7b4e..a0af2f1 100644
+--- a/Yattee/Services/Player/PlayerState.swift
++++ b/Yattee/Services/Player/PlayerState.swift
+@@ -339,6 +339,9 @@ final class PlayerState {
+     /// Current playback rate.
+     var rate: PlaybackRate = .x1
+ 
++    /// Whether the sound is playing while the picture is still on its way.
++    var isAwaitingVideo: Bool = false
++
+     /// Whether playback is muted.
+     var isMuted: Bool = false
+ 
 diff --git a/Yattee/Views/Components/BookmarkRowView.swift b/Yattee/Views/Components/BookmarkRowView.swift
 index 1965ed7..f45e9b7 100644
 --- a/Yattee/Views/Components/BookmarkRowView.swift

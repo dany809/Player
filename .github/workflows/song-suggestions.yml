@@ -1,0 +1,28 @@
+name: Song suggestions check
+
+# Asks YouTube Music which songs go with a song, the way the app does, to see
+# whether it still answers in the shape the app expects.
+on:
+  push:
+    branches: [redesign-5.0]
+    paths: ["validation/radio_probe.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ask for songs like these
+        run: |
+          python3 validation/radio_probe.py \
+            dQw4w9WgXcQ \
+            "the weeknd blinding lights lyrics" \
+            "omer adam song" \
+            "עדן חסון שיר" \
+            "chill rap mix 1 hour" \
+            "fairuz song"
