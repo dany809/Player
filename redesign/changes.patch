@@ -300,7 +300,7 @@ index 91e7df6..267ec27 100644
          }
        }
 diff --git a/Yattee/Models/Video.swift b/Yattee/Models/Video.swift
-index c095a52..e1e8050 100644
+index c095a52..61662bb 100644
 --- a/Yattee/Models/Video.swift
 +++ b/Yattee/Models/Video.swift
 @@ -409,7 +409,7 @@ struct Thumbnail: Codable, Hashable, Sendable {
@@ -326,7 +326,7 @@ index c095a52..e1e8050 100644
 +        let text = url.absoluteString
 +        if let slash = text.lastIndex(of: "/"), text[..<slash].contains("/vi/"),
 +           let current = variants.first(where: { text[text.index(after: slash)...] == $0.suffix }) {
-+            let base = text[...slash]
++            let base = String(text[...slash])
 +            return variants.compactMap { variant in
 +                guard variant.quality <= current.quality else { return nil }
 +                return URL(string: base + variant.suffix).map { Thumbnail(url: $0, quality: variant.quality) }
@@ -3142,7 +3142,7 @@ index 20c2302..74cafb9 100644
      }
  }
 diff --git a/Yattee/Views/Home/BookmarksListView.swift b/Yattee/Views/Home/BookmarksListView.swift
-index 8cb551a..7b37bc5 100644
+index 8cb551a..51228cc 100644
 --- a/Yattee/Views/Home/BookmarksListView.swift
 +++ b/Yattee/Views/Home/BookmarksListView.swift
 @@ -11,6 +11,9 @@ struct BookmarksListView: View {
@@ -3267,7 +3267,7 @@ index 8cb551a..7b37bc5 100644
      private var listContent: some View {
 -        VideoListContainer(listStyle: listStyle, rowStyle: rowStyle) {
 +        let list = filteredBookmarks
-+        let songs = songs(list)
++        let songs = self.songs(list)
 +        return VideoListContainer(listStyle: listStyle, rowStyle: rowStyle) {
 +            #if os(iOS)
 +            favoritesHeader
@@ -3300,7 +3300,7 @@ index 8cb551a..7b37bc5 100644
      private var gridContent: some View {
 -        ScrollView {
 +        let list = filteredBookmarks
-+        let songs = songs(list)
++        let songs = self.songs(list)
 +        return ScrollView {
 +            #if os(iOS)
 +            favoritesHeader
@@ -3403,7 +3403,7 @@ index 247561f..c5c2e4f 100644
          #else
          return .list
 diff --git a/Yattee/Views/Home/HomeView.swift b/Yattee/Views/Home/HomeView.swift
-index 1c2c13c..a4256a0 100644
+index 1c2c13c..40ad03e 100644
 --- a/Yattee/Views/Home/HomeView.swift
 +++ b/Yattee/Views/Home/HomeView.swift
 @@ -28,6 +28,15 @@ struct HomeView: View {
@@ -3624,7 +3624,7 @@ index 1c2c13c..a4256a0 100644
 +            history = historySongs
          }
 -        return (history + recentBookmarks.map { $0.toVideo() }).first { isMusicCandidate($0) }
-+        return history.first(where: isMusicCandidate) ?? savedSongs.first(where: isMusicCandidate)
++        return history.first { isMusicCandidate($0) } ?? savedSongs.first { isMusicCandidate($0) }
      }
  
      private var recommendationTaskKey: String {
