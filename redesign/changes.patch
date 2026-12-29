@@ -1,3 +1,15 @@
+diff --git a/Yattee/AppDelegate.swift b/Yattee/AppDelegate.swift
+index eefb141..de40fde 100644
+--- a/Yattee/AppDelegate.swift
++++ b/Yattee/AppDelegate.swift
+@@ -44,6 +44,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
+         )
+         YatteeApp.configureTips()
+         AppEnvironment.shared.dataManager.openStore(trigger: "didFinishLaunching")
++        AppEnvironment.shared.settingsManager.startWithAudioOnce()
+         if storeTask != .invalid {
+             application.endBackgroundTask(storeTask)
+             storeTask = .invalid
 diff --git a/Yattee/ContentView.swift b/Yattee/ContentView.swift
 index b27cb7c..e527422 100644
 --- a/Yattee/ContentView.swift
@@ -83,10 +95,44 @@ index 549c571..04d8888 100644
      var homeSectionItemsLimit: Int {
          get {
 diff --git a/Yattee/Core/Settings/SettingsManager+Playback.swift b/Yattee/Core/Settings/SettingsManager+Playback.swift
-index 226d723..32c242d 100644
+index 226d723..967b321 100644
 --- a/Yattee/Core/Settings/SettingsManager+Playback.swift
 +++ b/Yattee/Core/Settings/SettingsManager+Playback.swift
-@@ -146,8 +146,13 @@ extension SettingsManager {
+@@ -83,10 +83,15 @@ extension SettingsManager {
+ 
+     /// Audio-only ("music") mode: when enabled, only the audio track is loaded
+     /// for every video until turned off. Persisted per platform.
++    /// On iPhone this is how the player starts out, because it is for music.
+     var audioOnlyModeEnabled: Bool {
+         get {
+             if let cached = _audioOnlyModeEnabled { return cached }
++            #if os(iOS)
++            return bool(for: .audioOnlyMode, default: true)
++            #else
+             return bool(for: .audioOnlyMode, default: false)
++            #endif
+         }
+         set {
+             _audioOnlyModeEnabled = newValue
+@@ -94,6 +99,17 @@ extension SettingsManager {
+         }
+     }
+ 
++    #if os(iOS)
++    /// Once, for a player that was left on video by an earlier version. What is
++    /// chosen after that stays.
++    func startWithAudioOnce() {
++        let key = "player.startsWithAudio"
++        guard !localDefaults.bool(forKey: key) else { return }
++        localDefaults.set(true, forKey: key)
++        audioOnlyModeEnabled = true
++    }
++    #endif
++
+     /// Preferred audio language code (e.g., "en", "de", "ja").
+     /// When set, audio streams in this language will be auto-selected and shown first.
+     /// nil means no preference (use original/default audio).
+@@ -146,8 +162,13 @@ extension SettingsManager {
      /// Default is `.continueWatching` to maintain existing behavior.
      var resumeAction: ResumeAction {
          get {
