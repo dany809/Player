@@ -431,7 +431,7 @@ index c75cd3a..e3e5e37 100644
              let start = Date()
              try await Task.sleep(for: .seconds(wait))
 diff --git a/Yattee/Services/Player/PlayerService.swift b/Yattee/Services/Player/PlayerService.swift
-index efa5f7c..b715b2b 100644
+index efa5f7c..87a7962 100644
 --- a/Yattee/Services/Player/PlayerService.swift
 +++ b/Yattee/Services/Player/PlayerService.swift
 @@ -162,6 +162,10 @@ final class PlayerService {
@@ -512,7 +512,22 @@ index efa5f7c..b715b2b 100644
              return
          }
  
-@@ -1441,7 +1470,9 @@ final class PlayerService {
+@@ -1429,7 +1458,13 @@ final class PlayerService {
+             publishPendingNowPlaying(previous.video)
+             #endif
+             // Play the previous video, resuming from saved position
+-            await play(video: previous.video, stream: stream, audioStream: audioStream, startTime: previous.startTime)
++            #if os(iOS)
++            // Songs always start from the beginning.
++            let startTime: TimeInterval? = 0
++            #else
++            let startTime = previous.startTime
++            #endif
++            await play(video: previous.video, stream: stream, audioStream: audioStream, startTime: startTime)
+         } else {
+             // No history, just restart current video
+             await seek(to: 0)
+@@ -1441,7 +1476,9 @@ final class PlayerService {
  
      /// Refreshes stream URLs and resumes playback at the specified time.
      /// Called when mid-playback failure is detected (e.g., expired stream URLs).
@@ -523,7 +538,7 @@ index efa5f7c..b715b2b 100644
          guard let video = state.currentVideo else {
              LoggingService.shared.logPlayerError("Cannot refresh streams: no current video")
              return
-@@ -1885,6 +1916,50 @@ final class PlayerService {
+@@ -1885,12 +1922,62 @@ final class PlayerService {
          return (stream, audioStream)
      }
  
@@ -574,7 +589,19 @@ index efa5f7c..b715b2b 100644
      /// Toggles global audio-only ("music") mode. If an online video is playing,
      /// reloads it at the current position (same mechanism as a quality switch).
      func setAudioMode(_ enabled: Bool) async {
-@@ -1926,7 +2001,30 @@ final class PlayerService {
+         guard settingsManager?.audioOnlyModeEnabled != enabled else { return }
+         settingsManager?.audioOnlyModeEnabled = enabled
+         LoggingService.shared.logPlayer("Audio mode \(enabled ? "enabled" : "disabled")")
++        #if os(iOS)
++        if enabled {
++            pictureTask?.cancel()
++            state.isAwaitingVideo = false
++        }
++        #endif
+ 
+         // Nothing playing: just persist the setting.
+         guard state.currentVideo != nil else { return }
+@@ -1926,7 +2013,31 @@ final class PlayerService {
              await play(video: video, stream: bestAudio, audioStream: nil, startTime: currentTime)
          } else {
              // Re-run normal selection with the mode now off
@@ -586,8 +613,9 @@ index efa5f7c..b715b2b 100644
 +                state.isAwaitingVideo = true
 +                let streams = await streamsWithVideo(for: video)
 +                guard state.currentVideo?.id == video.id else { return }
++                // Not when it went back to audio, or when the picture is there by now.
++                guard settingsManager?.audioOnlyModeEnabled == false, state.currentStream?.isAudioOnly == true else { return }
 +                state.isAwaitingVideo = false
-+                guard settingsManager?.audioOnlyModeEnabled == false else { return }
 +                guard let streams else {
 +                    toastManager?.show(
 +                        category: .playerStatus, title: "No video for this song", icon: "video.slash",
@@ -605,7 +633,7 @@ index efa5f7c..b715b2b 100644
              guard let stream = selection.stream else { return }
              // Audio-only content still selects audio - no reload needed
              if stream.isAudioOnly, state.currentStream?.isAudioOnly == true { return }
-@@ -2272,9 +2370,10 @@ final class PlayerService {
+@@ -2272,9 +2383,10 @@ final class PlayerService {
              let generation = playbackGeneration
              let started = Date()
              do {
@@ -659,7 +687,7 @@ index 7fb7b4e..efecbeb 100644
      func clearQueue() {
          queue.removeAll()
 diff --git a/Yattee/Services/Player/QueueManager.swift b/Yattee/Services/Player/QueueManager.swift
-index aca5b85..7441a8e 100644
+index aca5b85..515716c 100644
 --- a/Yattee/Services/Player/QueueManager.swift
 +++ b/Yattee/Services/Player/QueueManager.swift
 @@ -54,6 +54,9 @@ final class QueueManager {
@@ -686,7 +714,18 @@ index aca5b85..7441a8e 100644
      }
  
      // MARK: - Play from List
-@@ -206,7 +216,12 @@ final class QueueManager {
+@@ -187,6 +197,10 @@ final class QueueManager {
+         }
+ 
+         // 1. Clear queue
++        #if os(iOS)
++        // Skipping ahead in Up Next keeps the songs that Shuffle has found.
++        let keptLabel = sourceLabel == "Up Next" && hasMatchingSongs ? currentQueueSourceLabel : nil
++        #endif
+         clearQueue()
+ 
+         // 2. Populate history with preceding videos (skip if incognito or history disabled)
+@@ -206,7 +220,12 @@ final class QueueManager {
          }
  
          // 3. Queue subsequent videos
@@ -699,19 +738,24 @@ index aca5b85..7441a8e 100644
          for video in subsequentVideos {
              if let provider = streamProvider, let result = provider(video) {
                  playerState?.addToQueue(video, stream: result.stream, audioStream: result.audioStream, captions: result.captions, queueSource: queueSource)
-@@ -218,6 +233,11 @@ final class QueueManager {
+@@ -218,6 +237,16 @@ final class QueueManager {
          // 4. Set queue source for continuation
          currentQueueSource = queueSource
          currentQueueSourceLabel = sourceLabel
 +        #if os(iOS)
 +        listOrder = playerState?.queue.map(\.id) ?? []
 +        fillers = Set(listOrder)
-+        if playerState?.queueMode == .shuffle { shuffleUpcoming() }
++        if let keptLabel {
++            hasMatchingSongs = true
++            currentQueueSourceLabel = keptLabel
++        } else if playerState?.queueMode == .shuffle {
++            shuffleUpcoming()
++        }
 +        #endif
  
          // 5. Play the video
          let videoToPlay = videos[index]
-@@ -299,6 +319,135 @@ final class QueueManager {
+@@ -299,6 +328,135 @@ final class QueueManager {
          return source.supportsContinuation
      }
  
@@ -847,7 +891,7 @@ index aca5b85..7441a8e 100644
      // MARK: - Proactive Continuation Loading
  
      /// Called when a video starts playing to trigger proactive loading.
-@@ -306,6 +455,10 @@ final class QueueManager {
+@@ -306,6 +464,10 @@ final class QueueManager {
      /// and preloads streams for the next video for seamless transitions.
      func onVideoStarted() {
          guard isQueueEnabled else { return }
@@ -858,7 +902,7 @@ index aca5b85..7441a8e 100644
  
          let queueCount = playerState?.queue.count ?? 0
  
-@@ -335,7 +488,13 @@ final class QueueManager {
+@@ -335,7 +497,13 @@ final class QueueManager {
  
          do {
              let result = try await loadVideosFromSource(source, instance: instance)
@@ -918,7 +962,7 @@ index 00f084f..ea853bd 100644
              Color(nsColor: .windowBackgroundColor)
              #else
 diff --git a/Yattee/Views/Components/PlayerVisualStyle.swift b/Yattee/Views/Components/PlayerVisualStyle.swift
-index 9c3966c..5c95555 100644
+index 9c3966c..ff7fa4e 100644
 --- a/Yattee/Views/Components/PlayerVisualStyle.swift
 +++ b/Yattee/Views/Components/PlayerVisualStyle.swift
 @@ -1,167 +1,158 @@
@@ -1302,7 +1346,7 @@ index 9c3966c..5c95555 100644
  /// A single app-session timer, independent of the lifetime of the player panel.
  @MainActor @Observable
  final class PlayerSleepTimer {
-@@ -219,215 +269,419 @@ final class PlayerSleepTimer {
+@@ -219,215 +269,424 @@ final class PlayerSleepTimer {
      }
  }
  
@@ -1705,7 +1749,7 @@ index 9c3966c..5c95555 100644
 +
 +    private var tools: some View {
 +        HStack(spacing: 0) {
-+            PlayerModeSwitch(isAudio: audioOnly) {
++            PlayerModeSwitch(isAudio: audioOnly, isWaiting: state.isAwaitingVideo) {
 +                changingMode = true
 +                UISelectionFeedbackGenerator().selectionChanged()
 +                Task { @MainActor in
@@ -1714,7 +1758,8 @@ index 9c3966c..5c95555 100644
                  }
 -                .disabled(changingMode || isBusy)
 +            }
-+            .disabled(changingMode || isBusy)
++            // While the picture is on its way, a tap goes back to audio.
++            .disabled((changingMode || isBusy) && !state.isAwaitingVideo)
 +            .padding(.trailing, 2)
 +            // Measured first, so it shows its name wherever that fits.
 +            .layoutPriority(1)
@@ -1822,6 +1867,8 @@ index 9c3966c..5c95555 100644
 +/// Audio or video, with the one in use lit and named. A tap changes to the other.
 +private struct PlayerModeSwitch: View {
 +    let isAudio: Bool
++    /// The sound plays, and the picture is on its way.
++    var isWaiting = false
 +    let change: () -> Void
 +    @Namespace private var space
  
@@ -1852,6 +1899,8 @@ index 9c3966c..5c95555 100644
 +    private func side(_ name: LocalizedStringKey, icon: String, isOn: Bool, showsName: Bool, accent: PlayerAccent) -> some View {
 +        HStack(spacing: 5) {
 +            Image(systemName: icon).font(.system(size: 14, weight: .semibold))
++                .opacity(isOn && isWaiting ? 0 : 1)
++                .overlay { if isOn, isWaiting { ProgressView().controlSize(.mini).tint(accent.ink) } }
 +            if isOn, showsName {
 +                Text(name).font(.system(size: 13, weight: .bold)).fixedSize()
 +            }
@@ -3886,10 +3935,10 @@ index 564ee37..5209ce8 100644
                  view.listStyle(.plain)
              }, else: { view in
 diff --git a/Yattee/Views/Player/PortraitDetailsPanel.swift b/Yattee/Views/Player/PortraitDetailsPanel.swift
-index 3c2ab4d..8a63cf1 100644
+index 3c2ab4d..70f015a 100644
 --- a/Yattee/Views/Player/PortraitDetailsPanel.swift
 +++ b/Yattee/Views/Player/PortraitDetailsPanel.swift
-@@ -159,7 +159,7 @@ struct PortraitDetailsPanel: View {
+@@ -159,36 +159,46 @@ struct PortraitDetailsPanel: View {
      var body: some View {
          if onMusicDeckVisibilityChanged != nil, let playerService, video != nil {
              ScrollView {
@@ -3898,15 +3947,20 @@ index 3c2ab4d..8a63cf1 100644
                      PlayerMusicDeck(
                          player: playerService,
                          audioOnly: appEnvironment?.settingsManager.audioOnlyModeEnabled ?? false
-@@ -168,27 +168,35 @@ struct PortraitDetailsPanel: View {
+                     )
+                     let related = playerService.state.currentVideo?.relatedVideos ?? []
                      let queued = playerService.state.queue.map { $0.video }
-                     let songs = related.isEmpty ? queued : related
+-                    let songs = related.isEmpty ? queued : related
++                    // With Shuffle on, what it picked is the list to see.
++                    let showsQueue = related.isEmpty || (playerService.state.queueMode == .shuffle && !queued.isEmpty)
++                    let songs = showsQueue ? queued : related
                      if !songs.isEmpty {
 -                        Divider().padding(.horizontal, 20)
-                         Text(related.isEmpty ? "Up Next" : "Related Songs")
+-                        Text(related.isEmpty ? "Up Next" : "Related Songs")
 -                            .font(.title3.weight(.bold))
 -                            .padding(.horizontal, 20)
 -                        LazyVStack(spacing: 10) {
++                        Text(showsQueue ? "Up Next" : "Related Songs")
 +                            .font(.playerDisplay(.headline))
 +                            .padding(.horizontal, PlayerSleeve.inset)
 +                            .padding(.top, 10)
@@ -3914,7 +3968,8 @@ index 3c2ab4d..8a63cf1 100644
                              ForEach(Array(songs.enumerated()), id: \.offset) { index, song in
                                  VideoRowView(video: song, style: .regular, disableInternalTapHandling: true)
                                      .tappableVideo(song, queueSource: .manual,
-                                                    sourceLabel: related.isEmpty ? "Up Next" : "Related Songs",
+-                                                   sourceLabel: related.isEmpty ? "Up Next" : "Related Songs",
++                                                   sourceLabel: showsQueue ? "Up Next" : "Related Songs",
                                                     videoList: songs, videoIndex: index, loadMoreVideos: nil)
 -                                if index < songs.count - 1 { Divider().padding(.leading, 100) }
                              }

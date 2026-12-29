@@ -37,6 +37,12 @@ jobs:
           set -euo pipefail
           swiftc redesign/new/Views/Components/PlayerLyricsMatcher.swift validation/LyricsTests.swift -o /tmp/player-lyrics-tests
           /tmp/player-lyrics-tests
+      - name: Run song suggestion tests
+        run: |
+          set -euo pipefail
+          swiftc -parse-as-library redesign/new/Services/Player/PlayerSongRadio.swift \
+            redesign/new/Views/Components/PlayerLyricsMatcher.swift validation/SongRadioTests.swift -o /tmp/player-song-tests
+          /tmp/player-song-tests
       - name: Compile Player
         working-directory: Player-Yattee
         run: |

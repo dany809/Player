@@ -67,6 +67,8 @@ struct SongRadioTests {
         check(songs[1].duration == 208 && songs[5].duration == 3617, "lengths are read")
         check(songs[0].isOfficial && !songs[2].isOfficial, "releases are told from uploads")
         check(PlayerSongRadio.songs(in: Data("nothing".utf8)).isEmpty, "a broken answer gives nothing")
+        check(PlayerSongRadio.seconds(iso: "PT3M28S") == 208 && PlayerSongRadio.seconds(iso: "PT1H17S") == 3617, "search lengths are read")
+        check(PlayerSongRadio.seconds(iso: "P1DT2H") == 93600 && PlayerSongRadio.seconds(iso: "") == 0, "odd search lengths are read")
 
         // Choosing
         let few = PlayerSongRadio.suggestions(from: songs, for: "seed0000001")
