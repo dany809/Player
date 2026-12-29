@@ -26,9 +26,10 @@ text, a = re.subn(r"    @available\(iOS 27\.1, \*\)\n    override var preferredV
 assert a == 1
 window.write_text(text)
 
-feed = root / "Views/Subscriptions/SubscriptionsView.swift"
-text = feed.read_text()
-text, a = re.subn(r"        guard #available\(iOS 27\.1, \*\) else \{ return \[\] \}.*?\n    \}\n", "        []\n    }\n", text, count=1, flags=re.S)
-assert a == 1
-feed.write_text(text)
+feed = root / "Views/Subscriptions/SubscriptionsView.swift"  # gone since the channels were removed
+text = feed.read_text() if feed.exists() else None
+if text:
+    text, a = re.subn(r"        guard #available\(iOS 27\.1, \*\) else \{ return \[\] \}.*?\n    \}\n", "        []\n    }\n", text, count=1, flags=re.S)
+    assert a == 1
+    feed.write_text(text)
 print("Ready for Xcode 26.")
