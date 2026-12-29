@@ -5621,6 +5621,52 @@ index 8aca793..f64e4c9 100644
                          .foregroundStyle(.secondary)
                  }
              }
+diff --git a/Yattee/Views/Settings/PlayerControls/PlayerControlsSettingsView.swift b/Yattee/Views/Settings/PlayerControls/PlayerControlsSettingsView.swift
+index 752cfbd..6d0c8bb 100644
+--- a/Yattee/Views/Settings/PlayerControls/PlayerControlsSettingsView.swift
++++ b/Yattee/Views/Settings/PlayerControls/PlayerControlsSettingsView.swift
+@@ -92,8 +92,10 @@ private struct PlayerControlsSettingsContent: View {
+             LayoutSectionsSection(viewModel: viewModel)
+             #if os(iOS)
+             GesturesSectionsSection(viewModel: viewModel)
+-            #endif
++            LockScreenButtonsSection()
++            #else
+             SystemControlsSection(viewModel: viewModel)
++            #endif
+             VolumeSection(viewModel: viewModel)
+         }
+         #if os(macOS)
+@@ -508,6 +510,21 @@ private struct GesturesSectionsSection: View {
+ 
+ // MARK: - System Controls Section
+ 
++#if os(iOS)
++/// Says what the buttons do. iPhone shows previous and next for music, so there
++/// is nothing to choose here.
++struct LockScreenButtonsSection: View {
++    var body: some View {
++        Section {
++            LabeledContent("Buttons", value: String(localized: "Previous and next song"))
++        } header: {
++            Text("Lock screen and headphones")
++        } footer: {
++            Text("To jump within a song, drag its progress bar on the lock screen or in Control Center.")
++        }
++    }
++}
++#else
+ private struct SystemControlsSection: View {
+     @Environment(\.appEnvironment) private var appEnvironment
+     @Bindable var viewModel: PlayerControlsSettingsViewModel
+@@ -577,6 +594,7 @@ private struct SystemControlsSection: View {
+         systemControlsSeekDuration = viewModel.systemControlsSeekDuration
+     }
+ }
++#endif
+ 
+ // MARK: - Volume Section
+ 
 diff --git a/Yattee/Views/Settings/SettingsView.swift b/Yattee/Views/Settings/SettingsView.swift
 index bc0e97b..330070c 100644
 --- a/Yattee/Views/Settings/SettingsView.swift
