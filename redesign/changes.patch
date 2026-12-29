@@ -5357,10 +5357,47 @@ index d2c74e8..7f4ce8a 100644
              .menuIndicator(.hidden)
              #if os(macOS)
 diff --git a/Yattee/Views/Search/SearchView.swift b/Yattee/Views/Search/SearchView.swift
-index 24fd09e..2def0a9 100644
+index 24fd09e..1bac924 100644
 --- a/Yattee/Views/Search/SearchView.swift
 +++ b/Yattee/Views/Search/SearchView.swift
-@@ -306,24 +306,15 @@ struct SearchView: View {
+@@ -28,8 +28,6 @@ struct SearchView: View {
+     @State private var showFilterSheet = false
+     #if os(iOS)
+     @State private var showCatalogKey = false
+-    @State private var catalogKey = ""
+-    @State private var catalogKeyError = false
+     #endif
+     @State private var selectedSearchInstance: Instance?
+     @State private var searchViewModel: SearchViewModel?
+@@ -121,23 +119,10 @@ struct SearchView: View {
+     var body: some View {
+         tvOSOrDefaultContent
+         #if os(iOS)
+-        .alert("YouTube search API key", isPresented: $showCatalogKey) {
+-            SecureField("Paste your key", text: $catalogKey)
+-            Button("Save") {
+-                if PlayerDirectCatalog.saveKey(catalogKey) {
+-                    catalogKey = ""
+-                    if !searchTextBinding.wrappedValue.isEmpty {
+-                        Task { await searchViewModel?.search(query: searchTextBinding.wrappedValue) }
+-                    }
+-                } else { catalogKeyError = true }
+-            }
+-            Button("Cancel", role: .cancel) { catalogKey = "" }
+-        } message: {
+-            Text("Optional for saved songs and links. A YouTube Data API v3 key enables full music search and recommendations without Oracle. Stored only on this device.")
+-        }
+-        .alert("Could not save the key", isPresented: $catalogKeyError) {
+-            Button("OK", role: .cancel) {}
+-        }
++        .modifier(PlayerSearchKeyPrompt(isPresented: $showCatalogKey) {
++            guard !searchTextBinding.wrappedValue.isEmpty else { return }
++            Task { await searchViewModel?.search(query: searchTextBinding.wrappedValue) }
++        })
+         #endif
+         #if !os(macOS)
+         .sheet(isPresented: $showFilterSheet) {
+@@ -306,24 +291,15 @@ struct SearchView: View {
          #else
          VStack(spacing: 8) {
              #if os(iOS)
@@ -5389,7 +5426,7 @@ index 24fd09e..2def0a9 100644
          #endif
          .navigationTitle(String(localized: "tabs.search"))
          .toolbarTitleDisplayMode(.inlineLarge)
-@@ -335,6 +326,7 @@ struct SearchView: View {
+@@ -335,6 +311,7 @@ struct SearchView: View {
                  } label: {
                      Label(String(localized: "viewOptions.title"), systemImage: "slider.horizontal.3")
                  }
@@ -5397,15 +5434,15 @@ index 24fd09e..2def0a9 100644
                  .liquidGlassTransitionSource(id: "searchViewOptions", in: sheetTransition)
                  #if os(macOS)
                  .popover(isPresented: $showViewOptions, arrowEdge: .bottom) {
-@@ -716,9 +708,64 @@ struct SearchView: View {
+@@ -716,9 +693,62 @@ struct SearchView: View {
          searchHistory.count > 5
      }
  
 +    #if os(iOS)
-+    /// Opens the search key prompt. Loud while search is not set up, quiet after.
++    /// Opens the search key prompt while search is not set up. After that, the
++    /// key is in Settings.
 +    private var catalogKeyRow: some View {
-+        let isSetUp = PlayerDirectCatalog.hasKey
-+        return Button {
++        Button {
 +            showCatalogKey = true
 +        } label: {
 +            HStack(spacing: 14) {
@@ -5414,19 +5451,18 @@ index 24fd09e..2def0a9 100644
 +                    .frame(width: 40, height: 40)
 +                    .background(Color.primary.opacity(0.10), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
 +                VStack(alignment: .leading, spacing: 2) {
-+                    Text(isSetUp ? "Search API key" : "Set up full music search")
++                    Text("Set up full music search")
 +                        .font(.callout.weight(.medium))
-+                    if !isSetUp {
-+                        Text("Add a YouTube API key to search every song.")
-+                            .font(.footnote)
-+                            .foregroundStyle(.secondary)
-+                    }
++                    Text("Add a YouTube API key to search every song.")
++                        .font(.footnote)
++                        .foregroundStyle(.secondary)
 +                }
++                .multilineTextAlignment(.leading)
 +                Spacer(minLength: 0)
 +                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
 +            }
 +            .padding(12)
-+            .background(Color.primary.opacity(isSetUp ? 0.05 : 0.09), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
++            .background(Color.primary.opacity(0.09), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
 +            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
 +        }
 +        .buttonStyle(PlayerPressStyle(scale: 0.98))
@@ -5438,7 +5474,6 @@ index 24fd09e..2def0a9 100644
 +        VStack(alignment: .leading, spacing: 20) {
 +            if !PlayerDirectCatalog.hasKey { catalogKeyRow }
 +            PlayerDiscoveryChips(onSearch: executeSearch)
-+            if PlayerDirectCatalog.hasKey { catalogKeyRow }
 +        }
 +        .padding(.top, 8)
 +    }
@@ -5463,7 +5498,7 @@ index 24fd09e..2def0a9 100644
                  // Empty state with icon
                  VStack(spacing: 24) {
                      Spacer(minLength: 60)
-@@ -740,7 +787,9 @@ struct SearchView: View {
+@@ -740,7 +770,9 @@ struct SearchView: View {
                  // Recent searches, channels, and playlists in scrollable view
                  ScrollView {
                      LazyVStack(alignment: .leading, spacing: 24, pinnedViews: []) {
@@ -5474,7 +5509,7 @@ index 24fd09e..2def0a9 100644
                          instancePickerView
                          #endif
  
-@@ -767,7 +816,11 @@ struct SearchView: View {
+@@ -767,7 +799,11 @@ struct SearchView: View {
                                  } label: {
                                      HStack {
                                          Text(String(localized: "search.recentSearches.title"))
@@ -5486,7 +5521,7 @@ index 24fd09e..2def0a9 100644
                                              .foregroundStyle(.primary)
                                          Spacer()
                                          if hasMoreSearchHistory {
-@@ -958,7 +1011,9 @@ struct SearchView: View {
+@@ -958,7 +994,9 @@ struct SearchView: View {
                  #if os(tvOS)
                  .scrollClipDisabled()
                  #endif
@@ -5496,7 +5531,7 @@ index 24fd09e..2def0a9 100644
                  .accessibilityLabel("search.recents")
                  .confirmationDialog(
                      String(localized: "search.clearAllRecents.confirm"),
-@@ -1005,6 +1060,9 @@ struct SearchView: View {
+@@ -1005,6 +1043,9 @@ struct SearchView: View {
                  }
              }
              .listStyle(.plain)
@@ -5506,7 +5541,7 @@ index 24fd09e..2def0a9 100644
          }
      }
  
-@@ -1111,8 +1169,7 @@ struct SearchView: View {
+@@ -1111,8 +1152,7 @@ struct SearchView: View {
                  .frame(maxWidth: .infinity)
                  .padding(.top, 40)
              #else
@@ -5516,7 +5551,7 @@ index 24fd09e..2def0a9 100644
                  .overlay(
                      ScrollView {
                          VStack(spacing: 16) {
-@@ -1158,8 +1215,7 @@ struct SearchView: View {
+@@ -1158,8 +1198,7 @@ struct SearchView: View {
                  }
              )
              #else
@@ -5668,10 +5703,19 @@ index 752cfbd..6d0c8bb 100644
  // MARK: - Volume Section
  
 diff --git a/Yattee/Views/Settings/SettingsView.swift b/Yattee/Views/Settings/SettingsView.swift
-index bc0e97b..330070c 100644
+index bc0e97b..99caf75 100644
 --- a/Yattee/Views/Settings/SettingsView.swift
 +++ b/Yattee/Views/Settings/SettingsView.swift
-@@ -251,6 +251,7 @@ struct SettingsView: View {
+@@ -14,6 +14,8 @@ struct SettingsView: View {
+     var showCloseButton: Bool = true
+     #if os(iOS)
+     @AppStorage("player.instantPlay") private var instantPlay = true
++    @State private var showsSearchKey = false
++    @State private var hasSearchKey = PlayerDirectCatalog.hasKey
+     #endif
+ 
+     #if os(macOS)
+@@ -251,6 +253,7 @@ struct SettingsView: View {
      private var iOSSettings: some View {
          NavigationStack {
              List {
@@ -5679,7 +5723,7 @@ index bc0e97b..330070c 100644
                  if let appEnvironment {
                      Section {
                          HStack(spacing: 14) {
-@@ -258,9 +259,9 @@ struct SettingsView: View {
+@@ -258,9 +261,9 @@ struct SettingsView: View {
                                  .resizable().scaledToFit().frame(width: 60, height: 60)
                                  .clipShape(RoundedRectangle(cornerRadius: 15))
                              VStack(alignment: .leading, spacing: 4) {
@@ -5692,7 +5736,24 @@ index bc0e97b..330070c 100644
                              }
                              Spacer()
                          }
-@@ -353,7 +354,10 @@ struct SettingsView: View {
+@@ -274,6 +277,16 @@ struct SettingsView: View {
+                                     .font(.caption).foregroundStyle(.secondary)
+                             }
+                         }
++                        Button { showsSearchKey = true } label: {
++                            HStack {
++                                Label("Search API key", systemImage: "key")
++                                Spacer()
++                                Text(hasSearchKey ? "Added" : "Not set").foregroundStyle(.secondary)
++                            }
++                            .contentShape(Rectangle())
++                        }
++                        .buttonStyle(.plain)
++                        .accessibilityIdentifier("settings.row.searchKey")
+                         NavigationLink { AppearanceSettingsView() } label: { Label("Appearance & app icons", systemImage: "paintbrush") }
+                         NavigationLink { PlaybackSettingsView() } label: { Label("Playback & audio", systemImage: "headphones") }
+                         NavigationLink { DownloadSettingsView() } label: { Label("Downloads & mobile data", systemImage: "arrow.down.circle") }
+@@ -353,7 +366,10 @@ struct SettingsView: View {
                          .listRowBackground(Color.clear)
                      }
                  }
@@ -5703,6 +5764,14 @@ index bc0e97b..330070c 100644
              .navigationTitle(String(localized: "settings.title"))
              .navigationBarTitleDisplayMode(.inline)
              .toolbar {
+@@ -362,6 +378,7 @@ struct SettingsView: View {
+                 }
+             }
+             .accessibilityIdentifier("settings.view")
++            .modifier(PlayerSearchKeyPrompt(isPresented: $showsSearchKey) { hasSearchKey = PlayerDirectCatalog.hasKey })
+         }
+     }
+     #endif
 diff --git a/Yattee/YatteeApp.swift b/Yattee/YatteeApp.swift
 index 5bbb42e..a4d80e1 100644
 --- a/Yattee/YatteeApp.swift
