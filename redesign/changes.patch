@@ -146,6 +146,19 @@ index 226d723..967b321 100644
          }
          set {
              _resumeAction = newValue
+diff --git a/Yattee/Core/Settings/SettingsManager+Player.swift b/Yattee/Core/Settings/SettingsManager+Player.swift
+index 4518496..c56d6f1 100644
+--- a/Yattee/Core/Settings/SettingsManager+Player.swift
++++ b/Yattee/Core/Settings/SettingsManager+Player.swift
+@@ -148,7 +148,7 @@ extension SettingsManager {
+             if let cached = _miniPlayerMinimizeBehavior as? MiniPlayerMinimizeBehavior { return cached }
+             guard let rawValue = localDefaults.string(forKey: "miniPlayerMinimizeBehavior"),
+                   let behavior = MiniPlayerMinimizeBehavior(rawValue: rawValue) else {
+-                return .never // Default
++                return .onScrollDown // Default
+             }
+             return behavior
+         }
 diff --git a/Yattee/Data/Bookmark.swift b/Yattee/Data/Bookmark.swift
 index 2d5aee1..44e9833 100644
 --- a/Yattee/Data/Bookmark.swift
