@@ -1716,7 +1716,7 @@ index 70ab8c5..19b9bec 100644
              // Info
              VStack(alignment: .leading, spacing: 2) {
 diff --git a/Yattee/Views/Downloads/DownloadsView.swift b/Yattee/Views/Downloads/DownloadsView.swift
-index 20c2302..10e5149 100644
+index 20c2302..74cafb9 100644
 --- a/Yattee/Views/Downloads/DownloadsView.swift
 +++ b/Yattee/Views/Downloads/DownloadsView.swift
 @@ -115,8 +115,7 @@ struct DownloadsView: View {
@@ -1762,7 +1762,12 @@ index 20c2302..10e5149 100644
                  .accessibilityHidden(true)
              VStack(alignment: .leading, spacing: 4) {
                  Text("Mobile data")
-@@ -288,8 +287,7 @@ private struct DownloadNetworkCard: View {
+@@ -283,13 +282,11 @@ private struct DownloadNetworkCard: View {
+                 }
+             ))
+             .labelsHidden()
+-            .tint(Color.playerCobalt)
+             .disabled(manager.isUpdatingDownloadNetwork)
          }
          .padding(14)
          .frame(maxWidth: .infinity, alignment: .leading)
@@ -2710,10 +2715,20 @@ index 3332787..69bbe89 100644
          if aspect > 0 {
              if renderRect.width / renderRect.height > aspect {
 diff --git a/Yattee/Views/Player/MiniPlayerView.swift b/Yattee/Views/Player/MiniPlayerView.swift
-index f2e2bfb..f349cad 100644
+index f2e2bfb..a577122 100644
 --- a/Yattee/Views/Player/MiniPlayerView.swift
 +++ b/Yattee/Views/Player/MiniPlayerView.swift
-@@ -198,50 +198,92 @@ struct MiniPlayerView: View {
+@@ -13,6 +13,9 @@ import UIKit
+ 
+ #if os(iOS) || os(macOS)
+ struct MiniPlayerView: View {
++    #if os(iOS)
++    @Environment(\.colorScheme) private var colorScheme
++    #endif
+     @Environment(\.appEnvironment) private var appEnvironment
+     @Environment(\.presentAppSheet) private var presentAppSheet
+ 
+@@ -198,50 +201,92 @@ struct MiniPlayerView: View {
  
      // MARK: - Tab Accessory Layout (iOS 26+)
  
@@ -2843,7 +2858,7 @@ index f2e2bfb..f349cad 100644
      // MARK: - Capsule Layout (macOS + iOS 18 overlay)
  
      /// Preview size for the capsule: slightly larger on iOS for touch.
-@@ -249,7 +291,7 @@ struct MiniPlayerView: View {
+@@ -249,7 +294,7 @@ struct MiniPlayerView: View {
          #if os(macOS)
          CGSize(width: 44, height: 26)
          #else
@@ -2852,7 +2867,7 @@ index f2e2bfb..f349cad 100644
          #endif
      }
  
-@@ -258,36 +300,11 @@ struct MiniPlayerView: View {
+@@ -258,36 +303,11 @@ struct MiniPlayerView: View {
      /// it floats above the tab bar with the same width limit.
      private var capsuleLayout: some View {
          HStack(spacing: 10) {
@@ -2891,7 +2906,7 @@ index f2e2bfb..f349cad 100644
  
              // Safety net: keep a way to close when the preset has no close button
              if !miniPlayerSettings.buttons.contains(where: { $0.buttonType == .close }) {
-@@ -299,13 +316,12 @@ struct MiniPlayerView: View {
+@@ -299,13 +319,12 @@ struct MiniPlayerView: View {
          .frame(maxWidth: 420)
          #if os(iOS)
          .glassBackground(.regular, in: .capsule, fallback: .regularMaterial)
@@ -2906,7 +2921,7 @@ index f2e2bfb..f349cad 100644
          .clipShape(Capsule())
          .shadow(color: .black.opacity(0.25), radius: 8, y: 4)
      }
-@@ -353,11 +369,7 @@ struct MiniPlayerView: View {
+@@ -353,11 +372,7 @@ struct MiniPlayerView: View {
          if playerState?.isLive != true {
              GeometryReader { geo in
                  Rectangle()
@@ -2918,7 +2933,7 @@ index f2e2bfb..f349cad 100644
                      .frame(width: geo.size.width * (playerState?.progress ?? 0), height: 2)
              }
              .frame(height: 2)
-@@ -420,6 +432,9 @@ struct MiniPlayerView: View {
+@@ -420,6 +435,9 @@ struct MiniPlayerView: View {
                  image
                      .resizable()
                      .aspectRatio(contentMode: .fill)
@@ -2928,7 +2943,7 @@ index f2e2bfb..f349cad 100644
              } else {
                  Rectangle()
                      .fill(.quaternary)
-@@ -435,8 +450,8 @@ struct MiniPlayerView: View {
+@@ -435,8 +453,8 @@ struct MiniPlayerView: View {
  
      /// Renders buttons from miniPlayerSettings.buttons
      @ViewBuilder
@@ -2939,42 +2954,44 @@ index f2e2bfb..f349cad 100644
              miniPlayerButton(for: config)
          }
      }
-@@ -482,8 +497,15 @@ struct MiniPlayerView: View {
+@@ -482,8 +500,15 @@ struct MiniPlayerView: View {
              playerService?.togglePlayPause()
          } label: {
              Image(systemName: playPauseIcon)
 +                #if os(iOS)
-+                .font(.system(size: 15, weight: .bold))
++                .font(.system(size: 14, weight: .bold))
++                .foregroundStyle(PlayerAccent(PlayerAmbience.shared.palette, colorScheme).ink)
++                .frame(width: 36, height: 36)
++                .background { if let playerState { PlayerProgressRing(state: playerState) } }
 +                #else
                  .font(isTabAccessory ? .title3 : .title2)
-+                #endif
                  .frame(width: 32, height: 32)
-+                #if os(iOS)
-+                .background { if let playerState { PlayerProgressRing(state: playerState) } }
 +                #endif
                  .contentShape(Rectangle())
                  .contentTransition(.symbolEffect(.replace, options: .speed(2)))
          }
-@@ -734,6 +756,35 @@ struct MiniPlayerView: View {
+@@ -734,6 +759,37 @@ struct MiniPlayerView: View {
      }
  }
  
 +#if os(iOS)
-+/// Progress around the play button, in the playhead's amber.
++/// The play button's face, with progress around it in the playhead's amber.
 +private struct PlayerProgressRing: View {
 +    let state: PlayerState
++    @Environment(\.colorScheme) private var colorScheme
 +
 +    var body: some View {
-+        if !state.isLive {
-+            Circle().stroke(Color.primary.opacity(0.16), lineWidth: 2)
-+                .overlay {
-+                    Circle().trim(from: 0, to: min(1, max(0, state.progress)))
-+                        .stroke(Color.playerAmber, style: StrokeStyle(lineWidth: 2, lineCap: .round))
-+                        .rotationEffect(.degrees(-90))
-+                }
-+                .padding(1)
-+                .accessibilityHidden(true)
++        ZStack {
++            Circle().fill(PlayerAccent(PlayerAmbience.shared.palette, colorScheme).fill).padding(4)
++            if !state.isLive {
++                Circle().stroke(Color.primary.opacity(0.16), lineWidth: 2).padding(1)
++                Circle().trim(from: 0, to: min(1, max(0, state.progress)))
++                    .stroke(Color.playerAmber, style: StrokeStyle(lineWidth: 2, lineCap: .round))
++                    .rotationEffect(.degrees(-90))
++                    .padding(1)
++            }
 +        }
++        .accessibilityHidden(true)
 +    }
 +}
 +
@@ -3506,11 +3523,62 @@ index 24fd09e..2def0a9 100644
                  .overlay(
                      ScrollView {
                          if layout == .list {
+diff --git a/Yattee/Views/Settings/MacOSSettings.swift b/Yattee/Views/Settings/MacOSSettings.swift
+index 01f2646..d58f888 100644
+--- a/Yattee/Views/Settings/MacOSSettings.swift
++++ b/Yattee/Views/Settings/MacOSSettings.swift
+@@ -34,6 +34,7 @@ struct SettingsFormContainer<Content: View>: View {
+         Form {
+             content()
+         }
++        .playerFormPage()
+         #endif
+     }
+ }
+@@ -44,12 +45,12 @@ extension View {
+     /// On macOS those containers draw their own translucent scroll background
+     /// (wallpaper-tinted) on top of any background placed behind them, so it
+     /// has to be hidden before the opaque window background can show through.
+-    /// No-op on iOS/tvOS.
++    /// On iOS the page takes the light of the song. No-op on tvOS.
+     func opaqueSettingsFormBackground() -> some View {
+         #if os(macOS)
+         return scrollContentBackground(.hidden).opaqueWindowBackground()
+         #else
+-        return self
++        return playerFormPage()
+         #endif
+     }
+ }
+@@ -110,6 +111,15 @@ struct SettingsFormSection<Content: View, Footer: View>: View {
+     #else
+     @ViewBuilder
+     private var platformSection: some View {
++        #if os(iOS)
++        section.listRowBackground(Color.playerCard)
++        #else
++        section
++        #endif
++    }
++
++    @ViewBuilder
++    private var section: some View {
+         if let header {
+             Section {
+                 content()
 diff --git a/Yattee/Views/Settings/SettingsView.swift b/Yattee/Views/Settings/SettingsView.swift
-index bc0e97b..79bc647 100644
+index bc0e97b..330070c 100644
 --- a/Yattee/Views/Settings/SettingsView.swift
 +++ b/Yattee/Views/Settings/SettingsView.swift
-@@ -258,9 +258,8 @@ struct SettingsView: View {
+@@ -251,6 +251,7 @@ struct SettingsView: View {
+     private var iOSSettings: some View {
+         NavigationStack {
+             List {
++                Group {
+                 if let appEnvironment {
+                     Section {
+                         HStack(spacing: 14) {
+@@ -258,9 +259,9 @@ struct SettingsView: View {
                                  .resizable().scaledToFit().frame(width: 60, height: 60)
                                  .clipShape(RoundedRectangle(cornerRadius: 15))
                              VStack(alignment: .leading, spacing: 4) {
@@ -3518,10 +3586,22 @@ index bc0e97b..79bc647 100644
 -                                Text("Ultimate Undefeated").font(.caption.weight(.semibold)).foregroundStyle(Color.playerReadableAccent)
 -                                Text("Make it yours.").font(.caption).foregroundStyle(.secondary)
 +                                Text("Player").font(.playerDisplay(.title3))
-+                                Text("Ultimate Undefeated").font(.subheadline).foregroundStyle(.secondary)
++                                Text("Ultimate Undefeated").font(.subheadline.weight(.medium)).foregroundStyle(.tint)
++                                Text("Make it yours.").font(.footnote).foregroundStyle(.secondary)
                              }
                              Spacer()
                          }
+@@ -353,7 +354,10 @@ struct SettingsView: View {
+                         .listRowBackground(Color.clear)
+                     }
+                 }
++                }
++                .listRowBackground(Color.playerCard)
+             }
++            .playerFormPage()
+             .navigationTitle(String(localized: "settings.title"))
+             .navigationBarTitleDisplayMode(.inline)
+             .toolbar {
 diff --git a/Yattee/YatteeApp.swift b/Yattee/YatteeApp.swift
 index 5bbb42e..a4d80e1 100644
 --- a/Yattee/YatteeApp.swift

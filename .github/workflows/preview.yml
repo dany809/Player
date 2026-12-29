@@ -11,33 +11,52 @@ concurrency:
   cancel-in-progress: true
 permissions:
   contents: write
+  actions: read
 jobs:
   preview:
-    runs-on: macos-26
-    timeout-minutes: 70
+    # Asks for two kinds of Mac. The first one that is free does the work.
+    strategy:
+      fail-fast: false
+      matrix:
+        label: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.label }}
+    timeout-minutes: 90
     steps:
+      - name: Take the job unless the other Mac has it
+        id: claim
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          taken=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" \
+            --jq '[.jobs[]|select(.name!="preview (${{ matrix.label }})" and (.status=="in_progress" or .conclusion=="success"))]|length')
+          echo "mine=$([ "$taken" = 0 ] && echo yes || echo no)" | tee -a "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
+        if: steps.claim.outputs.mine == 'yes'
       - name: Choose the newest Xcode
+        if: steps.claim.outputs.mine == 'yes'
         run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
           xcodebuild -version
       - name: Rebuild the 5.0 source with the redesign
+        if: steps.claim.outputs.mine == 'yes'
         run: |
           set -euo pipefail
           unzip -q -o Player-Ultimate-Undefeated-2-source.zip
           bash redesign/assemble.sh
           python3 preview/apply.py
       - name: Compile for the simulator
+        if: steps.claim.outputs.mine == 'yes'
         run: |
           set -o pipefail
           cd Player-Yattee
           xcodebuild -project Yattee.xcodeproj -scheme Yattee -configuration Debug \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
-            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES COMPILER_INDEX_STORE_ENABLE=NO DEBUG_INFORMATION_FORMAT=dwarf \
+            ARCHS=$(uname -m) ONLY_ACTIVE_ARCH=YES COMPILER_INDEX_STORE_ENABLE=NO DEBUG_INFORMATION_FORMAT=dwarf \
             CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO build > ../build.log 2>&1 \
             || { grep -E 'error:|fatal' ../build.log | sort -u | head -60; tail -5 ../build.log; exit 1; }
-          grep -E 'warning:' ../build.log | grep -E 'Player(Lyrics|Ambience|Visual|Home)' | sort -u | head -20 || true
+          grep -E 'warning:' ../build.log | grep -E 'Player(Lyrics|Karaoke|Ambience|Light|Looks|Visual|Home)' | sort -u | head -20 || true
       - name: Take the pictures
+        if: steps.claim.outputs.mine == 'yes'
         run: |
           python3 -m pip install --quiet --break-system-packages pillow || python3 -m pip install --quiet pillow
           python3 preview/make_art.py art
@@ -46,7 +65,7 @@ jobs:
           bash preview/shoot.sh Player-Yattee/build/Build/Products/Debug-iphonesimulator/Yattee.app shots
           sort server.log | uniq -c | sort -rn | head -40
       - name: Save the pictures
-        if: always()
+        if: always() && steps.claim.outputs.mine == 'yes'
         run: |
           [ -d shots ] || exit 0
           git config user.name "github-actions[bot]"

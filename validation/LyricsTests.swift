@@ -57,6 +57,22 @@ struct LyricsTests {
         check(M.parse("[00:01.00] a\n[00:02.00]\n[00:03.00] b").map(\.text) == ["a", "b"], "a short pause is dropped")
         check(M.parse("[00:01.00][00:09.00] hook\n[00:05.00] verse").map(\.text) == ["hook", "verse", "hook"], "repeated times are expanded in order")
         check(M.parse("[ar: Nova]\nno time here").isEmpty, "untimed text is not timed")
+        // Words
+        let paired = M.parse("[00:10.00] Paper moon, hold on a little longer\n[00:14.00] next")
+        let sung = paired[0].words
+        check(sung.map(\.text) == ["Paper", "moon,", "hold", "on", "a", "little", "longer"], "a line is split into words")
+        check(sung.first?.start == 10 && (sung.last?.end ?? 99) <= 14, "words fit between two lines")
+        check(zip(sung, sung.dropFirst()).allSatisfy { $0.end <= $1.start + 0.001 && $0.start < $0.end }, "words follow each other")
+        check(sung[2].start - sung[1].end > 0.05, "a comma leaves a breath")
+        let slow = M.estimatedWords("hold on", from: 0, to: 30)
+        check((slow.last?.end ?? 99) < 4, "a long gap after a short line is not filled")
+        let tagged = M.parse("[00:01.00] <00:01.20> Paper <00:01.80> moon <00:02.50>\n[00:05.00] b")
+        check(tagged[0].text == "Paper moon" && tagged[0].words.map(\.start) == [1.2, 1.8] && tagged[0].words[1].end == 2.5, "word times in a record are used")
+        check(M.estimatedWords("春の夜", from: 0, to: 3).map(\.text) == ["春", "の", "夜"], "scripts without spaces are split")
+        check(M.estimatedWords("ירח מלא", from: 0, to: 3).allSatisfy(\.isRightToLeft), "Hebrew words read right to left")
+        check(M.parse("[00:01.00] a\n[00:01.00] b\n[00:03.00] c")[0].words.last?.end ?? 0 > 1.1, "two lines at one time still get a length")
+        check(M.beats("beautiful") == 3 && M.beats("hold") == 1 && M.beats("little") == 2, "syllables are counted")
+
         check(M.activeLine(in: lines, at: 0) == nil, "nothing is active before the first line")
         check(M.activeLine(in: lines, at: 3.4) == 1, "the line is active as it starts")
         check(M.activeLine(in: lines, at: 500) == 3, "the last line stays active")

@@ -56,7 +56,7 @@ enum DemoHarness {
         for query in ["the lanterns live", "nova lane", "rainy day mix"] { data.addSearchQuery(query) }
     }
 
-    private static func play(_ env: AppEnvironment, _ index: Int, audio: Bool, paused: Bool = false) {
+    private static func play(_ env: AppEnvironment, _ index: Int, audio: Bool, paused: Bool = false, at start: Double = 84) {
         env.settingsManager.audioOnlyModeEnabled = audio
         let state = env.playerService.state
         state.setCurrentVideo(
@@ -64,7 +64,7 @@ enum DemoHarness {
             stream: Stream(url: URL(string: "http://127.0.0.1:8123/none.m4a")!, format: "m4a", audioCodec: "mp4a.40.2", isAudioOnly: audio)
         )
         state.duration = songs[index].length
-        state.currentTime = 84
+        state.currentTime = start
         state.isFirstFrameReady = audio
         state.isBufferReady = true
         state.setPlaybackState(paused ? .paused : .playing)
@@ -83,6 +83,8 @@ enum DemoHarness {
         env.settingsManager.onboardingCompleted = true
         env.settingsManager.theme = theme == "light" ? .light : .dark
         let nav = env.navigationCoordinator
+        UserDefaults.standard.removeObject(forKey: PlayerLyricStyle.key)
+        PlayerLookStore.shared.choose(.cover)
         if screen != "empty" { seed(env) }
         await PlayerAmbience.shared.follow(env.dataManager.watchHistory(limit: 1).first?.toVideo())
         try? await Task.sleep(for: .milliseconds(600))
@@ -100,6 +102,12 @@ enum DemoHarness {
         case "downloads": nav.navigate(to: .downloads)
         case "settings": nav.navigate(to: .settings)
         case "player": play(env, 0, audio: true); nav.expandPlayer(animated: false)
+        case "player-vinyl", "player-orbit", "player-poster", "player-tape":
+            let look = PlayerLook(rawValue: String(screen.dropFirst(7))) ?? .cover
+            PlayerLookStore.shared.choose(look)
+            play(env, [.vinyl: 6, .orbit: 1, .poster: 2, .tape: 7][look] ?? 0, audio: true)
+            nav.expandPlayer(animated: false)
+        case "player-vinyl-red": PlayerLookStore.shared.choose(.vinyl); play(env, 9, audio: true); nav.expandPlayer(animated: false)
         case "player-warm": play(env, 7, audio: true); nav.expandPlayer(animated: false)
         case "player-gray": play(env, 11, audio: true); nav.expandPlayer(animated: false)
         case "player-paused": play(env, 6, audio: true, paused: true); nav.expandPlayer(animated: false)
@@ -112,6 +120,10 @@ enum DemoHarness {
             try? await Task.sleep(for: .seconds(2))
             nav.presenter.present(.queue(halfHeight: false))
         case "lyrics": play(env, 0, audio: true); showLyrics.wrappedValue = true
+        case "lyrics-stage", "lyrics-booklet":
+            UserDefaults.standard.set(String(screen.dropFirst(7)), forKey: PlayerLyricStyle.key)
+            play(env, 0, audio: true)
+            showLyrics.wrappedValue = true
         case "lyrics-plain": play(env, 4, audio: true); showLyrics.wrappedValue = true
         case "lyrics-hebrew": play(env, 5, audio: true); showLyrics.wrappedValue = true
         case "lyrics-none": play(env, 3, audio: true); showLyrics.wrappedValue = true
