@@ -431,7 +431,7 @@ index c75cd3a..e3e5e37 100644
              let start = Date()
              try await Task.sleep(for: .seconds(wait))
 diff --git a/Yattee/Services/Player/PlayerService.swift b/Yattee/Services/Player/PlayerService.swift
-index efa5f7c..282a759 100644
+index efa5f7c..9960bf0 100644
 --- a/Yattee/Services/Player/PlayerService.swift
 +++ b/Yattee/Services/Player/PlayerService.swift
 @@ -162,6 +162,10 @@ final class PlayerService {
@@ -601,7 +601,33 @@ index efa5f7c..282a759 100644
  
          // Nothing playing: just persist the setting.
          guard state.currentVideo != nil else { return }
-@@ -1926,7 +2013,31 @@ final class PlayerService {
+@@ -1903,12 +1990,20 @@ final class PlayerService {
+                   let downloadManager,
+                   let (downloadedVideo, localStream, localAudio, captionURL, _) = downloadManager.videoAndStream(for: currentDownload)
+             else { return }
+-            let currentTime = state.currentTime
+-            await play(video: downloadedVideo, stream: localStream, audioStream: localAudio, startTime: currentTime)
+-            if let captionURL {
+-                loadLocalCaption(url: captionURL)
++            #if os(iOS)
++            // A song that was downloaded without its picture gets that online.
++            let needsPicture = !enabled && localStream.isAudioOnly
++            #else
++            let needsPicture = false
++            #endif
++            if !needsPicture {
++                let currentTime = state.currentTime
++                await play(video: downloadedVideo, stream: localStream, audioStream: localAudio, startTime: currentTime)
++                if let captionURL {
++                    loadLocalCaption(url: captionURL)
++                }
++                return
+             }
+-            return
+         }
+ 
+         // No stream list to reselect from (e.g. still loading): just persist.
+@@ -1926,7 +2021,32 @@ final class PlayerService {
              await play(video: video, stream: bestAudio, audioStream: nil, startTime: currentTime)
          } else {
              // Re-run normal selection with the mode now off
@@ -616,6 +642,7 @@ index efa5f7c..282a759 100644
 +                // Not when it went back to audio, or when the picture is there by now.
 +                guard settingsManager?.audioOnlyModeEnabled == false, state.currentStream?.isAudioOnly == true else { return }
 +                state.isAwaitingVideo = false
++                if streams != nil { currentDownload = nil }
 +                guard let streams else {
 +                    toastManager?.show(
 +                        category: .playerStatus, title: "No video for this song", icon: "video.slash",
@@ -633,7 +660,7 @@ index efa5f7c..282a759 100644
              guard let stream = selection.stream else { return }
              // Audio-only content still selects audio - no reload needed
              if stream.isAudioOnly, state.currentStream?.isAudioOnly == true { return }
-@@ -2272,9 +2383,10 @@ final class PlayerService {
+@@ -2272,9 +2392,10 @@ final class PlayerService {
              let generation = playbackGeneration
              let started = Date()
              do {
@@ -646,7 +673,7 @@ index efa5f7c..282a759 100644
                  try Task.checkCancellation()
                  guard generation == playbackGeneration else { throw CancellationError() }
                  guard selectStreamAndBackend(from: streams).stream != nil else {
-@@ -2514,15 +2626,17 @@ final class PlayerService {
+@@ -2514,15 +2635,17 @@ final class PlayerService {
          )
      }
  
@@ -667,7 +694,7 @@ index efa5f7c..282a759 100644
                  return (stream, audioStream, backendType)
              }
          }
-@@ -2536,7 +2650,7 @@ final class PlayerService {
+@@ -2536,7 +2659,7 @@ final class PlayerService {
          return (result.stream, result.audioStream)
      }
  
@@ -676,7 +703,7 @@ index efa5f7c..282a759 100644
          let supportedFormats = backendType.supportedFormats
  
          // Get user's original quality preference (before network adjustments)
-@@ -2604,7 +2718,7 @@ final class PlayerService {
+@@ -2604,7 +2727,7 @@ final class PlayerService {
          }
  
          // Get the maximum resolution based on effective quality preference
@@ -685,7 +712,7 @@ index efa5f7c..282a759 100644
  
          // For live streams, always prefer HLS/DASH (designed for live streaming)
          // Live streams with direct MP4 URLs (live=1&hang=1) don't work reliably
-@@ -2626,7 +2740,7 @@ final class PlayerService {
+@@ -2626,7 +2749,7 @@ final class PlayerService {
          // Live streams are already handled above with HLS/DASH preference.
  
          #if os(iOS)

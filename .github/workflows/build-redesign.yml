@@ -17,6 +17,9 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The newest code, also when this waited a long time for a Mac.
+          ref: redesign-5.0
       - name: Verify toolchain
         run: |
           xcodebuild -version
