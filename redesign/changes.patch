@@ -260,7 +260,7 @@ index 4cafbc5..8444bae 100644
 +    #endif
  }
 diff --git a/Yattee/Services/Player/PlayerService.swift b/Yattee/Services/Player/PlayerService.swift
-index efa5f7c..a269b92 100644
+index efa5f7c..147a7c8 100644
 --- a/Yattee/Services/Player/PlayerService.swift
 +++ b/Yattee/Services/Player/PlayerService.swift
 @@ -501,7 +501,8 @@ final class PlayerService {
@@ -273,7 +273,28 @@ index efa5f7c..a269b92 100644
                  // No explicit startTime - use saved progress if video wasn't completed
                  seekTime = savedProgress
              } else {
-@@ -1441,7 +1442,9 @@ final class PlayerService {
+@@ -1310,9 +1311,20 @@ final class PlayerService {
+             if !mpvPiPActive {
+                 navigationCoordinator?.expandPlayer()
+             }
++            #if os(iOS)
++            // A tapped song always starts over.
++            let wasPaused = state.playbackState == .paused
++            Task { @MainActor in
++                await seek(to: 0)
++                if wasPaused || state.playbackState == .paused {
++                    resume()
++                }
++            }
++            #else
+             if state.playbackState == .paused {
+                 resume()
+             }
++            #endif
+             return
+         }
+ 
+@@ -1441,7 +1453,9 @@ final class PlayerService {
  
      /// Refreshes stream URLs and resumes playback at the specified time.
      /// Called when mid-playback failure is detected (e.g., expired stream URLs).
