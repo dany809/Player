@@ -64,7 +64,7 @@ enum DemoHarness {
             stream: Stream(url: URL(string: "http://127.0.0.1:8123/none.m4a")!, format: "m4a", audioCodec: "mp4a.40.2", isAudioOnly: audio)
         )
         state.duration = songs[index].length
-        state.currentTime = 74
+        state.currentTime = 84
         state.isFirstFrameReady = audio
         state.isBufferReady = true
         state.setPlaybackState(paused ? .paused : .playing)
@@ -84,6 +84,7 @@ enum DemoHarness {
         env.settingsManager.theme = theme == "light" ? .light : .dark
         let nav = env.navigationCoordinator
         if screen != "empty" { seed(env) }
+        await PlayerAmbience.shared.follow(env.dataManager.watchHistory(limit: 1).first?.toVideo())
         try? await Task.sleep(for: .milliseconds(600))
 
         switch screen {

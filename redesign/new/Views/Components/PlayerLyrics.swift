@@ -142,12 +142,10 @@ struct PlayerLyricStrip: View {
 
     var body: some View {
         Button(action: open) {
-            VStack(alignment: .leading, spacing: 6) {
-                content
-            }
-            .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
-            .padding(.horizontal, 18)
-            .padding(.vertical, 14)
+            content
+                .frame(maxWidth: .infinity, minHeight: hasWords ? 58 : 22, alignment: .leading)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 14)
             .background(Color.primary.opacity(0.09), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
@@ -158,6 +156,13 @@ struct PlayerLyricStrip: View {
         .loadsLyrics(for: player)
         .accessibilityLabel("Lyrics")
         .accessibilityHint("Opens the lyrics")
+    }
+
+    private var hasWords: Bool {
+        switch store.status(for: video) {
+        case .loaded(.synced), .loaded(.plain): true
+        default: false
+        }
     }
 
     @ViewBuilder

@@ -234,9 +234,9 @@ struct PlayerNowPlayingBackdrop: View {
                     [0, 1], [0.5, 1], [1, 1]
                 ],
                 colors: [
-                    palette.main.color(luminance: 0.115), palette.main.color(luminance: 0.095), palette.side.color(luminance: 0.13),
-                    palette.main.color(luminance: 0.055), palette.main.color(luminance: 0.045), palette.side.color(luminance: 0.05),
-                    palette.side.color(luminance: 0.012), palette.main.color(luminance: 0.007), palette.main.color(luminance: 0.010)
+                    palette.main.color(luminance: 0.095), palette.main.color(luminance: 0.078), palette.side.color(luminance: 0.11),
+                    palette.main.color(luminance: 0.046), palette.main.color(luminance: 0.036), palette.side.color(luminance: 0.042),
+                    palette.side.color(luminance: 0.011), palette.main.color(luminance: 0.007), palette.main.color(luminance: 0.009)
                 ]
             )
             // A new song fades in rather than sliding between hues.
@@ -260,7 +260,12 @@ struct PlayerPageBackground: View {
             Color.playerPage
             ZStack {
                 LinearGradient(
-                    colors: [palette.main.color(luminance: dark ? 0.07 : 0.62), palette.main.color(luminance: dark ? 0.018 : 0.86), Color.playerPage],
+                    stops: [
+                        .init(color: palette.main.color(luminance: dark ? 0.062 : 0.60), location: 0),
+                        .init(color: palette.main.color(luminance: dark ? 0.026 : 0.76), location: 0.4),
+                        .init(color: palette.main.color(luminance: dark ? 0.007 : 0.90), location: 0.75),
+                        .init(color: Color.playerPage, location: 1)
+                    ],
                     startPoint: .top, endPoint: .bottom
                 )
                 RadialGradient(
@@ -268,8 +273,8 @@ struct PlayerPageBackground: View {
                     center: UnitPoint(x: 0.92, y: 0), startRadius: 0, endRadius: 300
                 )
             }
-            .mask(LinearGradient(colors: [.black, .black.opacity(0.7), .clear], startPoint: .top, endPoint: .bottom))
-            .frame(height: 380)
+            .mask { LinearGradient(colors: [.black, .black, .clear], startPoint: .top, endPoint: .bottom) }
+            .frame(height: 560)
             .id(ambience.videoID)
             .transition(.opacity)
         }

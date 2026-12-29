@@ -36,7 +36,7 @@ struct PlayerCoverShelf: View {
             }
             .scrollTargetLayout()
         }
-        .contentMargins(.horizontal, 20, for: .scrollContent)
+        .contentMargins(.horizontal, PlayerLayout.margin, for: .scrollContent)
         .scrollTargetBehavior(.viewAligned)
         .scrollIndicators(.hidden)
         .scrollClipDisabled()
@@ -92,7 +92,7 @@ struct PlayerSongGrid: View {
             .scrollTargetLayout()
             .frame(height: CGFloat(rows) * rowHeight + CGFloat(rows - 1) * 4)
         }
-        .contentMargins(.horizontal, 20, for: .scrollContent)
+        .contentMargins(.horizontal, PlayerLayout.margin, for: .scrollContent)
         .scrollTargetBehavior(.viewAligned)
         .scrollIndicators(.hidden)
         .scrollClipDisabled()
@@ -209,8 +209,8 @@ struct PlayerHomeWelcome: View {
             .buttonStyle(PlayerPillStyle(isProminent: true))
             .padding(.top, 28)
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 96)
+        .padding(.horizontal, PlayerLayout.margin)
+        .padding(.top, 88)
         .frame(maxWidth: 460, alignment: .leading)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
