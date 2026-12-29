@@ -18,13 +18,13 @@ final class TapTests: XCTestCase {
 
     // MARK: Helpers
 
-    private func start(_ screen: String) {
+    private func start(_ screen: String, opensPlayer: Bool = true) {
         app = XCUIApplication(bundleIdentifier: "stream.yattee.app")
         app.launchEnvironment = ["PLAYER_DEMO": screen, "PLAYER_THEME": "dark", "PLAYER_REPORT": folder.appendingPathComponent("state.json").path]
         try? FileManager.default.removeItem(at: folder.appendingPathComponent("state.json"))
         app.launch()
-        XCTAssertTrue(app.buttons["Queue"].waitForExistence(timeout: 40), "the player opens")
-        rest(2.2)
+        if opensPlayer { XCTAssertTrue(app.buttons["Queue"].waitForExistence(timeout: 40), "the player opens") }
+        rest(opensPlayer ? 2.2 : 7)
     }
 
     private func rest(_ seconds: Double) { RunLoop.current.run(until: Date().addingTimeInterval(seconds)) }
@@ -152,6 +152,75 @@ final class TapTests: XCTestCase {
         let opens = app.buttons["Play Next"].waitForExistence(timeout: 10)
         note("menu of a song: \(opens ? "opens" : "DOES NOT OPEN")")
         picture("menu-song")
+    }
+
+    // MARK: Smoothness
+
+    /// Marks the time, so that the samples of what the app was doing can be told apart.
+    private func step(_ name: String, _ work: () -> Void) {
+        let clock = DateFormatter()
+        clock.dateFormat = "HH:mm:ss"
+        let from = clock.string(from: Date())
+        work()
+        let file = folder.appendingPathComponent("steps.txt")
+        let old = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
+        try? (old + "\(from) \(clock.string(from: Date())) \(name)\n").write(to: file, atomically: true, encoding: .utf8)
+    }
+
+    /// Flings a page up and down without asking the app anything, which would slow it.
+    private func fling(_ times: Int, from low: Double = 0.78, to high: Double = 0.30) {
+        let page = app.coordinate(withNormalizedOffset: .zero)
+        let size = UIScreen.main.bounds.size
+        func place(_ share: Double) -> XCUICoordinate { page.withOffset(CGVector(dx: size.width * 0.5, dy: size.height * share)) }
+        for turn in 0..<times {
+            let up = turn < times / 2 + 1
+            place(up ? low : high).press(forDuration: 0.02, thenDragTo: place(up ? high : low), withVelocity: .fast, thenHoldForDuration: 0)
+        }
+    }
+
+    func testSmoothLists() {
+        for screen in ["big-home", "big-favorites", "big-history"] {
+            start(screen, opensPlayer: false)
+            picture(screen)
+            step("scroll \(screen)") { fling(10) }
+            step("rest \(screen)") { rest(4) }
+            app.terminate()
+        }
+    }
+
+    func testSmoothPlayer() {
+        start("big-player")
+        step("player playing") { rest(5) }
+        let size = UIScreen.main.bounds.size
+        let page = app.coordinate(withNormalizedOffset: .zero)
+        step("swipe looks") {
+            for _ in 0..<5 {
+                page.withOffset(CGVector(dx: size.width * 0.8, dy: size.height * 0.28))
+                    .press(forDuration: 0.02, thenDragTo: page.withOffset(CGVector(dx: size.width * 0.15, dy: size.height * 0.28)), withVelocity: .fast, thenHoldForDuration: 0)
+                rest(1.2)
+            }
+        }
+        step("scroll player") { fling(8, from: 0.9, to: 0.55) }
+        app.terminate()
+        start("big-player")
+        step("open lyrics") { tap("Lyrics"); rest(2) }
+        step("lyrics playing") { rest(6) }
+        step("scroll lyrics") { fling(8) }
+        app.terminate()
+        start("big-player")
+        step("open queue") { tap("Queue"); rest(2) }
+        step("scroll queue") { fling(8) }
+        picture("big-queue")
+    }
+
+    func testSmoothSearch() {
+        start("big-search", opensPlayer: false)
+        let field = app.searchFields.firstMatch
+        guard field.waitForExistence(timeout: 10) else { return note("no search field") }
+        step("open keyboard") { field.tap(); rest(1.5) }
+        step("type") { field.typeText("paper moon") }
+        rest(1)
+        picture("big-search")
     }
 
     // MARK: Sound and picture

@@ -83,6 +83,50 @@ enum DemoHarness {
         )
     }
 
+    /// One of hundreds of songs, each with its own picture address.
+    private static func many(_ index: Int) -> Video {
+        let song = songs[index % songs.count]
+        return Video(
+            id: .global("many\(String(format: "%07d", index))"), title: "\(song.title) \(index)", description: nil,
+            author: Author(id: "demo\(index % 40)", name: song.channel), duration: song.length, publishedAt: nil, publishedText: nil,
+            viewCount: nil, likeCount: nil,
+            thumbnails: [Thumbnail(url: URL(string: "http://127.0.0.1:8123/art\(index % songs.count).jpg?song=\(index)")!, quality: .maxres)],
+            isLive: false, isUpcoming: false, scheduledStartTime: nil, isShort: false
+        )
+    }
+
+    private static func seedMany(_ env: AppEnvironment) {
+        let data = env.dataManager
+        guard data.bookmarksCount() < 100 else { return }
+        for index in 0..<220 { data.addBookmark(for: many(index)) }
+        for index in 0..<260 { data.updateWatchProgressLocal(for: many(index + 100), seconds: 150, duration: 200) }
+    }
+
+    /// Notes every moment in which the app doesn't answer, as a finger would feel it.
+    private static func watchForStalls() {
+        guard let path = ProcessInfo.processInfo.environment["PLAYER_REPORT"], !path.isEmpty else { return }
+        let file = URL(fileURLWithPath: path).deletingLastPathComponent().appendingPathComponent("stalls.txt")
+        let screen = self.screen
+        Thread.detachNewThread {
+            let clock = DateFormatter()
+            clock.dateFormat = "HH:mm:ss.SSS"
+            while true {
+                let asked = Date()
+                let answered = DispatchSemaphore(value: 0)
+                DispatchQueue.main.async { answered.signal() }
+                answered.wait()
+                let wait = Date().timeIntervalSince(asked)
+                if wait > 0.1 {
+                    let line = "\(clock.string(from: asked)) \(screen) \(Int(wait * 1000)) ms\n"
+                    if let handle = try? FileHandle(forWritingTo: file) {
+                        handle.seekToEndOfFile(); handle.write(Data(line.utf8)); try? handle.close()
+                    } else { try? Data(line.utf8).write(to: file) }
+                }
+                Thread.sleep(forTimeInterval: 0.012)
+            }
+        }
+    }
+
     private static func seed(_ env: AppEnvironment) {
         let data = env.dataManager
         guard data.bookmarksCount() == 0 else { return }
@@ -123,6 +167,7 @@ enum DemoHarness {
         guard !screen.isEmpty else { return }
         env.settingsManager.onboardingCompleted = true
         report(env)
+        if screen.hasPrefix("big-") { watchForStalls(); seedMany(env) }
         env.settingsManager.theme = theme == "light" ? .light : .dark
         let nav = env.navigationCoordinator
         UserDefaults.standard.removeObject(forKey: PlayerLyricStyle.key)
@@ -132,6 +177,13 @@ enum DemoHarness {
         try? await Task.sleep(for: .milliseconds(600))
 
         switch screen {
+        case "big-home", "big-search": play(env, 2, audio: true); if screen == "big-search" { nav.router.select(.search) }
+        case "big-favorites": play(env, 2, audio: true); nav.navigate(to: .bookmarks)
+        case "big-history": play(env, 2, audio: true); nav.navigate(to: .history)
+        case "big-player":
+            play(env, 0, audio: true)
+            env.playerService.state.addToQueue((0..<60).map { many($0) }, queueSource: .manual)
+            nav.expandPlayer(animated: false)
         case "home-playing": play(env, 2, audio: true)
         case "search": nav.router.select(.search)
         case "favorites": nav.navigate(to: .bookmarks)
