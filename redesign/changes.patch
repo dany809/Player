@@ -413,7 +413,7 @@ index 4cafbc5..8444bae 100644
 +    #endif
  }
 diff --git a/Yattee/Services/API/PlayerDirectCatalog.swift b/Yattee/Services/API/PlayerDirectCatalog.swift
-index 22d5b2d..d238dbc 100644
+index 22d5b2d..4f0302b 100644
 --- a/Yattee/Services/API/PlayerDirectCatalog.swift
 +++ b/Yattee/Services/API/PlayerDirectCatalog.swift
 @@ -80,10 +80,39 @@ enum PlayerDirectCatalog {
@@ -479,7 +479,7 @@ index 22d5b2d..d238dbc 100644
              if http.statusCode == 429 { throw CatalogError.quota }
              if http.statusCode == 403 && String(decoding: data, as: UTF8.self).contains("quotaExceeded") {
                  throw CatalogError.quota
-@@ -115,25 +143,49 @@ enum PlayerDirectCatalog {
+@@ -115,25 +143,55 @@ enum PlayerDirectCatalog {
              throw CatalogError.rejected
          }
          let decoded = try JSONDecoder().decode(Response.self, from: data)
@@ -504,6 +504,12 @@ index 22d5b2d..d238dbc 100644
          }
 -        if cache.count >= 40, let oldest = cache.min(by: { $0.value.date < $1.value.date }) {
 -            cache.removeValue(forKey: oldest.key)
++    }
++
++    /// How long these songs are, for up to 50 of them. Empty without a key.
++    static func lengths(of ids: [String]) async -> [String: Double] {
++        guard let key = credentials.value(forKey: "api-key"), !key.isEmpty else { return [:] }
++        return await lengths(of: ids, key: key)
 +    }
 +
 +    /// Search doesn't say how long a video is. This costs 1 unit of the key's
@@ -537,7 +543,7 @@ index 22d5b2d..d238dbc 100644
      }
  
      static func unique(_ videos: [Video]) -> [Video] {
-@@ -141,9 +193,14 @@ enum PlayerDirectCatalog {
+@@ -141,9 +199,14 @@ enum PlayerDirectCatalog {
          return videos.filter { seen.insert($0.id).inserted }
      }
  
@@ -3400,7 +3406,7 @@ index 20c2302..74cafb9 100644
      }
  }
 diff --git a/Yattee/Views/Home/BookmarksListView.swift b/Yattee/Views/Home/BookmarksListView.swift
-index 8cb551a..51228cc 100644
+index 8cb551a..ce2680e 100644
 --- a/Yattee/Views/Home/BookmarksListView.swift
 +++ b/Yattee/Views/Home/BookmarksListView.swift
 @@ -11,6 +11,9 @@ struct BookmarksListView: View {
@@ -3455,11 +3461,17 @@ index 8cb551a..51228cc 100644
                  .liquidGlassTransitionSource(id: "bookmarksViewOptions", in: sheetTransition)
                  #if os(macOS)
                  .popover(isPresented: $showViewOptions, arrowEdge: .bottom) {
-@@ -203,46 +214,42 @@ struct BookmarksListView: View {
+@@ -203,46 +214,48 @@ struct BookmarksListView: View {
          .onReceive(NotificationCenter.default.publisher(for: .watchHistoryDidChange)) { _ in
              loadWatchEntries()
          }
 +        .onChange(of: hideWatched) { loadWatchEntries() }
++        #if os(iOS)
++        .task {
++            // The list reloads by itself when a length is found.
++            if let dataManager { await PlayerSongLengths.fillIn(dataManager) }
++        }
++        #endif
      }
  
      #if os(iOS)
@@ -3519,7 +3531,7 @@ index 8cb551a..51228cc 100644
          env.queueManager.playFromList(videos: shuffle ? videos.shuffled() : videos, index: 0, queueSource: .manual, sourceLabel: "Favorites")
      }
      #endif
-@@ -267,21 +274,27 @@ struct BookmarksListView: View {
+@@ -267,21 +280,27 @@ struct BookmarksListView: View {
      // MARK: - List Layout
  
      private var listContent: some View {
@@ -3552,7 +3564,7 @@ index 8cb551a..51228cc 100644
                      fixedActions: [
                          SwipeAction(
                              symbolImage: "trash.fill",
-@@ -301,25 +314,30 @@ struct BookmarksListView: View {
+@@ -301,25 +320,30 @@ struct BookmarksListView: View {
      // MARK: - Grid Layout
  
      private var gridContent: some View {
@@ -3588,7 +3600,7 @@ index 8cb551a..51228cc 100644
                          customActions: [
                              VideoContextAction(
                                  String(localized: "home.bookmarks.remove"),
-@@ -341,7 +359,7 @@ struct BookmarksListView: View {
+@@ -341,7 +365,7 @@ struct BookmarksListView: View {
      // MARK: - Helper Views
  
      @ViewBuilder
@@ -3597,7 +3609,7 @@ index 8cb551a..51228cc 100644
          BookmarkRowView(
              bookmark: bookmark,
              style: rowStyle,
-@@ -349,7 +367,7 @@ struct BookmarksListView: View {
+@@ -349,7 +373,7 @@ struct BookmarksListView: View {
              onRemove: { removeBookmark(bookmark) },
              queueSource: bookmarksQueueSource,
              sourceLabel: String(localized: "queue.source.bookmarks"),
@@ -3606,7 +3618,7 @@ index 8cb551a..51228cc 100644
              videoIndex: index,
              loadMoreVideos: loadMoreBookmarksCallback
          )
-@@ -357,9 +375,14 @@ struct BookmarksListView: View {
+@@ -357,9 +381,14 @@ struct BookmarksListView: View {
  
      private func loadBookmarks() {
          bookmarks = dataManager?.bookmarks(limit: 10000) ?? []
@@ -5220,10 +5232,20 @@ index 9ac5a9d..ec3b158 100644
          #if os(macOS)
          // Default Menu style stretches full-width on macOS; keep the button
 diff --git a/Yattee/Views/Playlist/UnifiedPlaylistDetailView.swift b/Yattee/Views/Playlist/UnifiedPlaylistDetailView.swift
-index d2c74e8..7f4ce8a 100644
+index d2c74e8..f0d243b 100644
 --- a/Yattee/Views/Playlist/UnifiedPlaylistDetailView.swift
 +++ b/Yattee/Views/Playlist/UnifiedPlaylistDetailView.swift
-@@ -387,8 +387,10 @@ struct UnifiedPlaylistDetailView: View {
+@@ -312,6 +312,9 @@ struct UnifiedPlaylistDetailView: View {
+         .presentationCompactAdaptation(.sheet)
+         .task {
+             await loadPlaylist()
++            #if os(iOS)
++            if case .local = source, let dataManager, await PlayerSongLengths.fillIn(dataManager) { loadLocalPlaylist() }
++            #endif
+         }
+         .onReceive(NotificationCenter.default.publisher(for: .watchHistoryDidChange)) { _ in
+             loadWatchEntries()
+@@ -387,8 +390,10 @@ struct UnifiedPlaylistDetailView: View {
              LazyVStack(alignment: .leading, spacing: 0) {
                  playlistHeader()
  
@@ -5234,7 +5256,7 @@ index d2c74e8..7f4ce8a 100644
  
                  playlistBody
              }
-@@ -398,6 +400,9 @@ struct UnifiedPlaylistDetailView: View {
+@@ -398,6 +403,9 @@ struct UnifiedPlaylistDetailView: View {
                  await loadPlaylist()
              }
          }
@@ -5244,7 +5266,7 @@ index d2c74e8..7f4ce8a 100644
      }
  
      @ViewBuilder
-@@ -417,6 +422,9 @@ struct UnifiedPlaylistDetailView: View {
+@@ -417,6 +425,9 @@ struct UnifiedPlaylistDetailView: View {
              }
          } else {
              videoList
@@ -5254,7 +5276,7 @@ index d2c74e8..7f4ce8a 100644
          }
      }
  
-@@ -510,7 +518,16 @@ struct UnifiedPlaylistDetailView: View {
+@@ -510,7 +521,16 @@ struct UnifiedPlaylistDetailView: View {
              // An owned playlist keeps its row after the last video is removed:
              // renaming and deleting it are the only things left to do with it,
              // and the row is where both live.
@@ -5272,7 +5294,7 @@ index d2c74e8..7f4ce8a 100644
              if !videos.isEmpty || localPlaylist != nil || canEditRemotePlaylist {
                  playlistActionButtons
              }
-@@ -524,21 +541,40 @@ struct UnifiedPlaylistDetailView: View {
+@@ -524,21 +544,40 @@ struct UnifiedPlaylistDetailView: View {
      #if !os(tvOS)
      @ViewBuilder
      private var playlistActionButtons: some View {
@@ -5316,7 +5338,7 @@ index d2c74e8..7f4ce8a 100644
                      #if os(iOS)
                      Button {
                          appEnvironment?.playerService.state.queueMode = .shuffle
-@@ -546,7 +582,7 @@ struct UnifiedPlaylistDetailView: View {
+@@ -546,7 +585,7 @@ struct UnifiedPlaylistDetailView: View {
                      } label: {
                          Image(systemName: "shuffle").fontWeight(.semibold)
                      }
@@ -5325,7 +5347,7 @@ index d2c74e8..7f4ce8a 100644
                      .accessibilityLabel("Shuffle playlist")
                      #endif
                  }
-@@ -566,7 +602,12 @@ struct UnifiedPlaylistDetailView: View {
+@@ -566,7 +605,12 @@ struct UnifiedPlaylistDetailView: View {
                          }
                      }
                      .fontWeight(.semibold)
@@ -5338,7 +5360,7 @@ index d2c74e8..7f4ce8a 100644
                      .disabled(true)
                  } else if cachedAllVideosDownloaded {
                      Button {
-@@ -575,7 +616,11 @@ struct UnifiedPlaylistDetailView: View {
+@@ -575,7 +619,11 @@ struct UnifiedPlaylistDetailView: View {
                          Label(String(localized: "playlist.downloaded"), systemImage: "checkmark.circle.fill")
                      }
                      .fontWeight(.semibold)
@@ -5350,7 +5372,7 @@ index d2c74e8..7f4ce8a 100644
                      .disabled(true)
                  } else {
                      Button {
-@@ -584,11 +629,17 @@ struct UnifiedPlaylistDetailView: View {
+@@ -584,11 +632,17 @@ struct UnifiedPlaylistDetailView: View {
                          Label(String(localized: "playlist.downloadAll"), systemImage: "arrow.down.circle")
                      }
                      .fontWeight(.semibold)
@@ -5368,7 +5390,7 @@ index d2c74e8..7f4ce8a 100644
  
              // Menu button (circular with glass background)
              Menu {
-@@ -631,9 +682,17 @@ struct UnifiedPlaylistDetailView: View {
+@@ -631,9 +685,17 @@ struct UnifiedPlaylistDetailView: View {
                  }
              } label: {
                  Image(systemName: "ellipsis")
