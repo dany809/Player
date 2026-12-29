@@ -104,8 +104,9 @@ enum DemoHarness {
         case "player": play(env, 0, audio: true); nav.expandPlayer(animated: false)
         case "player-vinyl", "player-orbit", "player-poster", "player-tape":
             let look = PlayerLook(rawValue: String(screen.dropFirst(7))) ?? .cover
+            let songs: [PlayerLook: Int] = [.vinyl: 6, .orbit: 1, .poster: 2, .tape: 7]
             PlayerLookStore.shared.choose(look)
-            play(env, [.vinyl: 6, .orbit: 1, .poster: 2, .tape: 7][look] ?? 0, audio: true)
+            play(env, songs[look] ?? 0, audio: true)
             nav.expandPlayer(animated: false)
         case "player-vinyl-red": PlayerLookStore.shared.choose(.vinyl); play(env, 9, audio: true); nav.expandPlayer(animated: false)
         case "player-warm": play(env, 7, audio: true); nav.expandPlayer(animated: false)

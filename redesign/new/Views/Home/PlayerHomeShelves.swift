@@ -190,6 +190,7 @@ struct PlayerPictureDisc: View {
                 RadialGradient(colors: [glow.opacity(0.6), glow.opacity(0)], center: .center, startRadius: side * 0.3, endRadius: side * 0.68)
                     .frame(width: side * 1.36, height: side * 1.36)
                 ZStack {
+                    Circle().fill(.black).padding(1).shadow(color: .black.opacity(0.45), radius: 14, y: 9)
                     PlayerPlatter(isSpinning: isPlaying, period: 14) {
                         PlayerArtwork(urls: video.thumbnailURLsByQuality, cornerRadius: disc / 2)
                     }
@@ -201,7 +202,6 @@ struct PlayerPictureDisc: View {
                         .frame(width: disc * 0.115, height: disc * 0.115)
                 }
                 .frame(width: disc, height: disc)
-                .shadow(color: .black.opacity(0.45), radius: 14, y: 9)
                 PlayerDiscProgress(state: state).frame(width: side - 6, height: side - 6)
             }
             .frame(width: geometry.size.width, height: geometry.size.height)

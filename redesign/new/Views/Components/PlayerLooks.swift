@@ -412,6 +412,8 @@ private struct PlayerVinylLook: View {
                     ],
                     center: .center, startRadius: 0, endRadius: radius
                 ))
+                // Shadows belong to what stands still, so they are not redrawn on every turn.
+                .shadow(color: .black.opacity(0.5), radius: 22, y: 16)
                 PlayerGrooves()
                 PlayerSheen(color: palette.main.color(luminance: 0.7, gray: 0.25))
                     .mask { Circle().strokeBorder(.black, lineWidth: radius * 0.60) }
@@ -427,8 +429,6 @@ private struct PlayerVinylLook: View {
                 Circle().strokeBorder(.white.opacity(0.16), lineWidth: 1)
             }
             .frame(width: radius * 2, height: radius * 2)
-            .compositingGroup()
-            .shadow(color: .black.opacity(0.5), radius: 22, y: 16)
             .position(center)
             PlayerTonearm(player: player, unit: unit, center: center, radius: radius)
         }
@@ -614,8 +614,6 @@ private struct PlayerTapeLook: View {
                 .position(x: 201 * unit, y: 133 * unit)
             cassette(unit)
                 .frame(width: 336 * unit, height: 212 * unit)
-                .compositingGroup()
-                .shadow(color: .black.opacity(0.5), radius: 18, y: 14)
                 .rotationEffect(.degrees(3))
                 .position(x: 201 * unit, y: 260 * unit)
         }
@@ -631,6 +629,7 @@ private struct PlayerTapeLook: View {
                 context.scaleBy(x: unit, y: unit)
                 Self.drawShell(palette, in: context)
             }
+            .shadow(color: .black.opacity(0.5), radius: 18, y: 14)
             VStack(alignment: .leading, spacing: 1 * unit) {
                 Text(video?.songTitle(using: appEnvironment?.deArrowBrandingProvider) ?? "")
                     .font(.system(size: 17 * unit, weight: .heavy).width(.expanded))

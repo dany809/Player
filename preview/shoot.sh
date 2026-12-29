@@ -7,6 +7,10 @@ here="$(cd "$(dirname "$0")" && pwd)"
 if [ -f "$here/screens.env" ]; then . "$here/screens.env"; fi
 bundle=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")
 
+# Nothing here may hang the whole run.
+limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
+[ "$(uname -m)" = arm64 ] && first=14 next=8 || first=40 next=20
+
 shoot() { # device name, theme, file prefix, screens...
   local device="$1" theme="$2" prefix="$3"; shift 3
   [ $# -gt 0 ] || return 0
@@ -17,19 +21,22 @@ name = sys.argv[1]
 found = [d["udid"] for k, v in sorted(json.load(sys.stdin)["devices"].items()) if "iOS" in k for d in v if d["name"] == name]
 print(found[-1] if found else "")' "$device")
   [ -n "$udid" ] || { echo "No simulator called $device"; return 0; }
-  xcrun simctl bootstatus "$udid" -b >/dev/null
+  date +"%T booting $device ($theme)"
+  limit 600 xcrun simctl bootstatus "$udid" -b >/dev/null || echo "slow boot: $device"
+  date +"%T booted"
   xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
   xcrun simctl ui "$udid" appearance "$theme" || true
   xcrun simctl ui "$udid" content_size "${TEXT_SIZE:-large}" || true
   xcrun simctl uninstall "$udid" "$bundle" >/dev/null 2>&1 || true
-  xcrun simctl install "$udid" "$app"
-  local pause=14
+  limit 300 xcrun simctl install "$udid" "$app"
+  local pause=$first
   for screen in "$@"; do
     SIMCTL_CHILD_PLAYER_DEMO="$screen" SIMCTL_CHILD_PLAYER_THEME="$theme" \
-      xcrun simctl launch --terminate-running-process "$udid" "$bundle" >/dev/null || echo "launch failed: $screen"
-    sleep "$pause"; pause=8
-    xcrun simctl io "$udid" screenshot "$out/$prefix$screen.png" >/dev/null 2>&1 || echo "no picture: $screen"
-    xcrun simctl terminate "$udid" "$bundle" >/dev/null 2>&1 || echo "NOT RUNNING at the end: $screen"
+      limit 90 xcrun simctl launch --terminate-running-process "$udid" "$bundle" >/dev/null || echo "launch failed: $screen"
+    sleep "$pause"; pause=$next
+    limit 60 xcrun simctl io "$udid" screenshot "$out/$prefix$screen.png" >/dev/null 2>&1 || echo "no picture: $screen"
+    limit 60 xcrun simctl terminate "$udid" "$bundle" >/dev/null 2>&1 || echo "NOT RUNNING at the end: $screen"
+    date +"%T $screen"
   done
   xcrun simctl shutdown "$udid" || true
 }

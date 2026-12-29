@@ -28,9 +28,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          taken=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" \
-            --jq '[.jobs[]|select(.name!="build (${{ matrix.ask }})" and (.status=="in_progress" or .conclusion=="success"))]|length')
-          echo "mine=$([ "$taken" = 0 ] && echo yes || echo no)" | tee -a "$GITHUB_OUTPUT"
+          # The Mac that started first keeps the job, also when both start together.
+          first=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" \
+            --jq '[.jobs[]|select(.status=="in_progress" or .conclusion=="success")]|sort_by(.started_at,.name)|.[0].name')
+          case "$first" in "build (${{ matrix.ask }})"|""|null) mine=yes;; *) mine=no;; esac
+          echo "first=$first"; echo "mine=$mine" | tee -a "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
         if: steps.claim.outputs.mine == 'yes'
       - name: Verify toolchain
