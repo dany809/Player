@@ -354,10 +354,25 @@ index 91e7df6..267ec27 100644
          }
        }
 diff --git a/Yattee/Models/Video.swift b/Yattee/Models/Video.swift
-index c095a52..61662bb 100644
+index c095a52..b2bd2e1 100644
 --- a/Yattee/Models/Video.swift
 +++ b/Yattee/Models/Video.swift
-@@ -409,7 +409,7 @@ struct Thumbnail: Codable, Hashable, Sendable {
+@@ -166,7 +166,13 @@ struct Video: Identifiable, Codable, Sendable {
+     /// `maxres`/`sddefault` variants that don't actually exist for a given video
+     /// and 404. Consumers try these in order and drop to the next when one fails.
+     var thumbnailURLsByQuality: [URL] {
+-        thumbnails.sorted { $0.quality > $1.quality }.map(\.url)
++        let own = thumbnails.sorted { $0.quality > $1.quality }.map(\.url)
++        #if os(iOS)
++        guard case .global(let provider) = id.source, provider == ContentSource.youtubeProvider else { return own }
++        return PlayerCoverURLs.youTube(own, videoID: id.videoID)
++        #else
++        return own
++        #endif
+     }
+ 
+     /// Best thumbnail URL rewritten to the always-available `hqdefault` variant.
+@@ -409,7 +415,7 @@ struct Thumbnail: Codable, Hashable, Sendable {
      /// URLs are returned unchanged.
      static func reliableURL(for url: URL?) -> URL? {
          guard let url else { return nil }
@@ -366,7 +381,7 @@ index c095a52..61662bb 100644
          let path = url.path
          guard path.range(of: #"/vi/[^/]+/"#, options: .regularExpression) != nil,
                let match = variants.first(where: { path.hasSuffix($0) }),
-@@ -424,11 +424,22 @@ struct Thumbnail: Codable, Hashable, Sendable {
+@@ -424,11 +430,22 @@ struct Thumbnail: Codable, Hashable, Sendable {
          guard let url else { return [] }
          let variants: [(suffix: String, quality: Quality)] = [
              ("maxresdefault.jpg", .maxres),
@@ -578,6 +593,24 @@ index 7e2ffd7..6e313a5 100644
                  thumbnailURL: channelThumbnailURL,
                  subscriberCount: channelSubscriberCount,
                  url: channelURL
+diff --git a/Yattee/Services/ImageLoading/ImageLoadingService.swift b/Yattee/Services/ImageLoading/ImageLoadingService.swift
+index 630bf87..fbbde23 100644
+--- a/Yattee/Services/ImageLoading/ImageLoadingService.swift
++++ b/Yattee/Services/ImageLoading/ImageLoadingService.swift
+@@ -67,7 +67,12 @@ final class ImageLoadingService: Sendable {
+         config.imageCache = imageCache
+ 
+         // Use default URLSession-based data loader
+-        config.dataLoader = DataLoader(configuration: .default)
++        let connection = URLSessionConfiguration.default
++        #if os(iOS)
++        // A server that doesn't answer shouldn't keep a cover away for a minute.
++        connection.timeoutIntervalForRequest = 12
++        #endif
++        config.dataLoader = DataLoader(configuration: connection)
+ 
+         // Set as shared pipeline with a delegate that normalizes cache keys
+         // so signed thumbnail URLs whose only difference is a rotating `token`
 diff --git a/Yattee/Services/Player/LocalYouTubeKit.swift b/Yattee/Services/Player/LocalYouTubeKit.swift
 index c75cd3a..e3e5e37 100644
 --- a/Yattee/Services/Player/LocalYouTubeKit.swift
@@ -1512,7 +1545,7 @@ index aca5b85..9e252f6 100644
              return
          }
 diff --git a/Yattee/ViewModels/SearchViewModel.swift b/Yattee/ViewModels/SearchViewModel.swift
-index ae7104a..7c19291 100644
+index ae7104a..3f33504 100644
 --- a/Yattee/ViewModels/SearchViewModel.swift
 +++ b/Yattee/ViewModels/SearchViewModel.swift
 @@ -160,8 +160,7 @@ final class SearchViewModel {
@@ -1525,7 +1558,17 @@ index ae7104a..7c19291 100644
                      let songs = try await PlayerDirectCatalog.search(trimmedQuery, library: library)
                      result = SearchResult(videos: songs, channels: [], playlists: [],
                                            orderedItems: songs.map { .video($0) }, nextPage: nil)
-@@ -315,7 +314,14 @@ final class SearchViewModel {
+@@ -180,6 +179,9 @@ final class SearchViewModel {
+                 if resetResults {
+                     // Fresh results
+                     videos = filterHiddenVideos(result.videos)
++                    #if os(iOS)
++                    PlayerCoverURLs.prefetch(videos)
++                    #endif
+                     channels = result.channels
+                     playlists = result.playlists
+ 
+@@ -315,7 +317,14 @@ final class SearchViewModel {
          suggestionsTask?.cancel()
  
          let trimmedQuery = query.trimmingCharacters(in: .whitespaces)
@@ -1541,7 +1584,7 @@ index ae7104a..7c19291 100644
              suggestions = []
              isFetchingSuggestions = false
              return
-@@ -328,13 +334,6 @@ final class SearchViewModel {
+@@ -328,13 +337,6 @@ final class SearchViewModel {
              guard !Task.isCancelled else { return }
  
              do {
@@ -3109,7 +3152,7 @@ index 5630c54..0c32860 100644
                  
                  if showSourceBadge {
 diff --git a/Yattee/Views/Components/VideoThumbnailView.swift b/Yattee/Views/Components/VideoThumbnailView.swift
-index 0f15614..52c1804 100644
+index 0f15614..1bdbaa7 100644
 --- a/Yattee/Views/Components/VideoThumbnailView.swift
 +++ b/Yattee/Views/Components/VideoThumbnailView.swift
 @@ -6,6 +6,9 @@
@@ -3122,7 +3165,51 @@ index 0f15614..52c1804 100644
  import NukeUI
  
  /// A `LazyImage` that steps through candidate URLs, advancing to the next
-@@ -40,6 +43,50 @@ struct FallbackLazyImage<Content: View>: View {
+@@ -21,6 +24,9 @@ struct FallbackLazyImage<Content: View>: View {
+ 
+     /// Index into `urls` of the URL currently being attempted.
+     @State private var candidateIndex = 0
++    /// How often none of them could be loaded, and which try this is.
++    @State private var failures = 0
++    @State private var attempt = 0
+ 
+     private var currentURL: URL? {
+         guard urls.indices.contains(candidateIndex) else { return urls.last }
+@@ -32,14 +38,109 @@ struct FallbackLazyImage<Content: View>: View {
+             content(state)
+         }
+         .onCompletion { result in
+-            if case .failure = result, candidateIndex < urls.count - 1 {
++            guard case .failure(let error) = result else { return }
++            if candidateIndex < urls.count - 1 {
+                 candidateIndex += 1
++            } else if Self.mayWorkLater(error) {
++                failures += 1
+             }
+         }
+-        .onChange(of: urls) { candidateIndex = 0 }
++        .id(attempt)
++        .onChange(of: urls) {
++            candidateIndex = 0
++            failures = 0
++        }
++        .task(id: failures) {
++            // A cover that failed without a connection comes once there is one.
++            guard (1...4).contains(failures) else { return }
++            try? await Task.sleep(for: .seconds([2, 5, 12, 30][failures - 1]))
++            guard !Task.isCancelled else { return }
++            candidateIndex = 0
++            attempt += 1
++        }
++    }
++
++    /// Whether the connection was the problem, and not the picture.
++    private static func mayWorkLater(_ error: any Error) -> Bool {
++        #if os(iOS)
++        (error as? ImagePipeline.Error)?.dataLoadingError is URLError
++        #else
++        false
++        #endif
      }
  }
  
@@ -3139,6 +3226,33 @@ index 0f15614..52c1804 100644
 +            result.append(small)
 +        }
 +        return result + urls.filter { !result.contains($0) }
++    }
++
++    /// Where covers come from. A server of one's own may be gone by now.
++    private static let pictureHosts = ["ytimg.com", "googleusercontent.com", "ggpht.com"]
++
++    /// The covers of a YouTube song. Google's come first, and there is always
++    /// one, also for songs that were saved without a picture or with one from a
++    /// server that no longer answers.
++    static func youTube(_ own: [URL], videoID: String) -> [URL] {
++        let google = own.filter { url in
++            url.isFileURL || pictureHosts.contains { url.host()?.hasSuffix($0) == true }
++        }
++        if google.count == own.count, !own.isEmpty { return own }
++        guard videoID.count == 11 else { return own }
++        let always = ["hqdefault", "mqdefault"].compactMap { URL(string: "https://i.ytimg.com/vi/\(videoID)/\($0).jpg") }
++        return google + always.filter { !google.contains($0) } + own.filter { !google.contains($0) }
++    }
++
++    private static let prefetcher: ImagePrefetcher = {
++        let prefetcher = ImagePrefetcher(destination: .memoryCache, maxConcurrentRequestCount: 4)
++        prefetcher.priority = .low
++        return prefetcher
++    }()
++
++    /// Loads the covers of a list before it is scrolled into view.
++    static func prefetch(_ songs: some Sequence<Video>) {
++        prefetcher.startPrefetching(with: songs.prefix(24).compactMap { fitting(54, $0.thumbnailURLsByQuality).first })
 +    }
 +
 +    /// The sharpest picture of a song that needs no loading.
@@ -3173,7 +3287,7 @@ index 0f15614..52c1804 100644
  /// A reusable video thumbnail view with 16:9 aspect ratio.
  ///
  /// Supports optional overlays for:
-@@ -78,16 +125,64 @@ struct VideoThumbnailView: View {
+@@ -78,16 +179,68 @@ struct VideoThumbnailView: View {
      }
  
      var body: some View {
@@ -3228,7 +3342,11 @@ index 0f15614..52c1804 100644
 +                    #endif
              } else {
                  Rectangle()
++                    #if os(iOS)
++                    .fill(Color.primary.opacity(0.07))
++                    #else
                      .fill(.quaternary)
++                    #endif
                      .overlay {
 -                        if let title = placeholderTitle {
 +                        #if os(iOS)
@@ -3240,7 +3358,7 @@ index 0f15614..52c1804 100644
                              Text(title)
                                  .font(.caption)
                                  .fontWeight(.medium)
-@@ -99,30 +194,13 @@ struct VideoThumbnailView: View {
+@@ -99,30 +252,13 @@ struct VideoThumbnailView: View {
                      }
              }
          }
@@ -3272,7 +3390,7 @@ index 0f15614..52c1804 100644
          // Live streams have no fixed timeline, so a progress bar is meaningless
          if !isLive, let progress = watchProgress, progress > 0 && progress < 1 {
              GeometryReader { geo in
-@@ -132,6 +210,7 @@ struct VideoThumbnailView: View {
+@@ -132,6 +268,7 @@ struct VideoThumbnailView: View {
                      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
              }
          }
@@ -3280,7 +3398,7 @@ index 0f15614..52c1804 100644
      }
  
      @ViewBuilder
-@@ -189,7 +268,7 @@ struct VideoThumbnailView: View {
+@@ -189,7 +326,7 @@ struct VideoThumbnailView: View {
                  .padding(cornerRadius > 6 ? 4 : 2)
              #else
              Image(systemName: "checkmark.circle.fill")
@@ -3690,7 +3808,7 @@ index 247561f..c5c2e4f 100644
          #else
          return .list
 diff --git a/Yattee/Views/Home/HomeView.swift b/Yattee/Views/Home/HomeView.swift
-index 1c2c13c..40ad03e 100644
+index 1c2c13c..9dde1e3 100644
 --- a/Yattee/Views/Home/HomeView.swift
 +++ b/Yattee/Views/Home/HomeView.swift
 @@ -28,6 +28,15 @@ struct HomeView: View {
@@ -3935,7 +4053,13 @@ index 1c2c13c..40ad03e 100644
                  }
              } else {
                  let items = recommendations
-@@ -613,11 +682,10 @@ struct HomeView: View {
+@@ -608,17 +677,18 @@ struct HomeView: View {
+         guard let env = appEnvironment, let seed = recommendationSeed else { return }
+         // Reuse details from playback. Do not compete with an active stream lookup.
+         if let related = seed.relatedVideos {
++            PlayerCoverURLs.prefetch(related)
+             suggestedSeedID = seed.id
+             suggestedSongs = related
              return
          }
          guard env.playerService.state.currentVideo == nil, suggestedSeedID != seed.id else { return }
@@ -3946,9 +4070,11 @@ index 1c2c13c..40ad03e 100644
 -        let items = await PlayerDirectCatalog.recommendations(seed: seed, library: library)
 +        let items = await PlayerDirectCatalog.recommendations(seed: seed) { savedSongs + historySongs }
          guard !Task.isCancelled, recommendationTaskKey == key else { return }
++        PlayerCoverURLs.prefetch(items)
          suggestedSeedID = seed.id
          suggestedSongs = items
-@@ -633,21 +701,36 @@ struct HomeView: View {
+     }
+@@ -633,21 +703,36 @@ struct HomeView: View {
                  .fontWeight(.semibold)
              #else
              Button(action: action) {
@@ -3987,7 +4113,7 @@ index 1c2c13c..40ad03e 100644
          #else
          .padding(.bottom, 8)
          #endif
-@@ -1707,7 +1790,11 @@ struct HomeView: View {
+@@ -1707,7 +1792,11 @@ struct HomeView: View {
  
      private var bookmarksSection: some View {
          let limitedBookmarks = Array(recentBookmarks.prefix(sectionItemsLimit))
@@ -3999,7 +4125,7 @@ index 1c2c13c..40ad03e 100644
  
          return VStack(alignment: .leading, spacing: 0) {
              sectionHeader(title: "Favorites") {
-@@ -1715,12 +1802,27 @@ struct HomeView: View {
+@@ -1715,12 +1804,27 @@ struct HomeView: View {
              }
  
              if sectionLayout == .grid {
@@ -4027,7 +4153,7 @@ index 1c2c13c..40ad03e 100644
              } else {
              VideoListContent(listStyle: listStyle) {
                  ForEach(Array(limitedBookmarks.enumerated()), id: \.element.videoID) { index, bookmark in
-@@ -1765,8 +1867,14 @@ struct HomeView: View {
+@@ -1765,8 +1869,14 @@ struct HomeView: View {
      }
  
      private var historySection: some View {
@@ -4042,7 +4168,7 @@ index 1c2c13c..40ad03e 100644
  
          return VStack(alignment: .leading, spacing: 0) {
              sectionHeader(title: "History") {
-@@ -1774,12 +1882,27 @@ struct HomeView: View {
+@@ -1774,12 +1884,27 @@ struct HomeView: View {
              }
  
              if sectionLayout == .grid {
@@ -4070,7 +4196,7 @@ index 1c2c13c..40ad03e 100644
              } else {
              VideoListContent(listStyle: listStyle) {
                  ForEach(Array(limitedHistory.enumerated()), id: \.element.videoID) { index, entry in
-@@ -1834,12 +1957,21 @@ struct HomeView: View {
+@@ -1834,12 +1959,21 @@ struct HomeView: View {
              }
  
              if sectionLayout == .grid {
@@ -4092,7 +4218,7 @@ index 1c2c13c..40ad03e 100644
              } else {
                  VideoListContent(listStyle: listStyle) {
                      ForEach(Array(videos.enumerated()), id: \.element.id) { index, video in
-@@ -2061,6 +2193,9 @@ struct HomeView: View {
+@@ -2061,6 +2195,9 @@ struct HomeView: View {
      private func loadBookmarksData() {
          bookmarksCount = dataManager?.bookmarksCount() ?? 0
          recentBookmarks = dataManager?.bookmarks(limit: 50) ?? []
@@ -4102,7 +4228,7 @@ index 1c2c13c..40ad03e 100644
      }
  
      private func loadContinueWatchingData() {
-@@ -2080,8 +2215,25 @@ struct HomeView: View {
+@@ -2080,8 +2217,25 @@ struct HomeView: View {
      private func loadLocalHistoryData() {
          historyCount = dataManager?.watchHistoryCount() ?? 0
          recentHistory = dataManager?.watchHistory(limit: 50) ?? []
@@ -5058,7 +5184,7 @@ index 564ee37..5209ce8 100644
                  view.listStyle(.plain)
              }, else: { view in
 diff --git a/Yattee/Views/Player/PortraitDetailsPanel.swift b/Yattee/Views/Player/PortraitDetailsPanel.swift
-index 3c2ab4d..c778bf9 100644
+index 3c2ab4d..e4d7e60 100644
 --- a/Yattee/Views/Player/PortraitDetailsPanel.swift
 +++ b/Yattee/Views/Player/PortraitDetailsPanel.swift
 @@ -10,6 +10,24 @@ import SwiftUI
@@ -5086,7 +5212,17 @@ index 3c2ab4d..c778bf9 100644
  struct PortraitDetailsPanel: View {
      @Environment(\.appEnvironment) private var appEnvironment
  
-@@ -159,36 +177,49 @@ struct PortraitDetailsPanel: View {
+@@ -65,6 +83,9 @@ struct PortraitDetailsPanel: View {
+     // Queue helpers
+     private var queue: [QueuedVideo] { playerState?.queue ?? [] }
+ 
++    /// The songs listed under the controls, and those that are next.
++    private var comingSongs: [Video] { (video?.relatedVideos ?? []) + queue.prefix(16).map(\.video) }
++
+     // Player pill helpers
+     private var playerPillSettings: PlayerPillSettings {
+         playerControlsLayout.effectivePlayerPillSettings
+@@ -159,37 +180,52 @@ struct PortraitDetailsPanel: View {
      var body: some View {
          if onMusicDeckVisibilityChanged != nil, let playerService, video != nil {
              ScrollView {
@@ -5148,8 +5284,11 @@ index 3c2ab4d..c778bf9 100644
 +            }
 +            .environment(\.colorScheme, .dark)
              .onAppear { onMusicDeckVisibilityChanged?(true) }
++            // The covers under the controls are there before anybody scrolls down.
++            .task(id: comingSongs.first?.id) { PlayerCoverURLs.prefetch(comingSongs) }
          } else if let video {
              ZStack(alignment: .top) {
+                 // Unified page content (page bar + selected page)
 diff --git a/Yattee/Views/Player/QueueItemRow.swift b/Yattee/Views/Player/QueueItemRow.swift
 index e41a143..339de02 100644
 --- a/Yattee/Views/Player/QueueItemRow.swift

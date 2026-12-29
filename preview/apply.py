@@ -21,6 +21,9 @@ shutil.copy("preview/DemoHarness.swift", root / "Views/DemoHarness.swift")
 edit("ContentView.swift", (".playerAmbience(appEnvironment)", ".playerAmbience(appEnvironment)\n                    .modifier(DemoHarnessModifier(environment: appEnvironment))"))
 edit("Views/Components/PlayerLyrics.swift", ('"https://lrclib.net/api/"', '"http://127.0.0.1:8123/api/"'), ('"https://clashgram.org/v1/"', '"http://127.0.0.1:8123/v1/"'))
 
+# The made-up songs have covers of their own on this Mac
+edit("Views/Components/VideoThumbnailView.swift", ('["ytimg.com", "googleusercontent.com", "ggpht.com"]', '["ytimg.com", "googleusercontent.com", "ggpht.com", "127.0.0.1"]'))
+
 # The tap test plays sound and picture from this Mac
 edit("Services/Player/LocalYouTubeKit.swift", (
     "        let lookupStart = Date()\n        let source = YouTube(videoID: videoID, methods: [.local])",
