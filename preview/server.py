@@ -1,0 +1,82 @@
+"""Local stand-in for artwork and lyrics while screenshots are taken."""
+import http.server, json, pathlib, sys, urllib.parse
+
+ART = pathlib.Path(sys.argv[1])
+
+# Original words, written for these previews.
+MOON = """Streetlight hums above the station
+Rain is writing on the glass
+I keep a seat for your reflection
+Every window that I pass
+
+Paper moon, hold on a little longer
+Paper moon, the night is nearly through
+Fold me in the corner of the morning
+I'll be coming home to you
+
+Tickets fading in my pocket
+Names of cities I outgrew
+All the maps were only paper
+Every road was only you"""
+GARDEN = """Nothing here is made for keeping
+Still we water every pane
+Light comes in and light goes sleeping
+Leaves its fingerprints like rain
+
+In the glass garden
+We grow what we can"""
+YAREACH = """ירח מלא מעל העיר
+ואני עוד מחכה
+כל החלונות דולקים
+ורק שלך כבוי
+
+תגידי מה נשאר לי
+מהלילה הארוך"""
+
+
+def timed(text, start=62.0, step=4.2):
+    out, t = [], start
+    for line in text.split("\n"):
+        out.append("[%02d:%05.2f] %s" % (int(t // 60), t % 60, line))
+        t += step if line else 5.0
+    return "\n".join(out)
+
+
+SONGS = {
+    ("papermoon", "novalane"): dict(trackName="Paper Moon", artistName="Nova Lane", duration=214, plainLyrics=MOON, syncedLyrics=timed(MOON)),
+    ("glassgarden", "halden"): dict(trackName="Glass Garden", artistName="Halden", duration=199, plainLyrics=GARDEN, syncedLyrics=None),
+    ("ירחמלא", "נועהלב"): dict(trackName="ירח מלא", artistName="נועה לב", duration=224, plainLyrics=YAREACH, syncedLyrics=timed(YAREACH)),
+}
+
+
+def key(text):
+    return "".join(c for c in text.lower() if c.isalnum())
+
+
+class Handler(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        url = urllib.parse.urlparse(self.path)
+        query = {k: v[0] for k, v in urllib.parse.parse_qs(url.query).items()}
+        if url.path.startswith("/api/"):
+            song = SONGS.get((key(query.get("track_name", "")), key(query.get("artist_name", ""))))
+            if url.path == "/api/get":
+                close = song and abs(song["duration"] - float(query.get("duration", 0))) <= 2
+                return self.reply(200 if close else 404, json.dumps(song if close else {"code": 404, "name": "TrackNotFound"}).encode(), "application/json")
+            return self.reply(200, json.dumps([song] if song else []).encode(), "application/json")
+        file = ART / pathlib.Path(url.path).name
+        if file.is_file():
+            return self.reply(200, file.read_bytes(), "image/jpeg")
+        self.reply(404, b"", "text/plain")
+
+    def reply(self, status, body, kind):
+        self.send_response(status)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args):
+        print(self.path, args[1], flush=True)
+
+
+http.server.ThreadingHTTPServer(("127.0.0.1", 8123), Handler).serve_forever()

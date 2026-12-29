@@ -1,0 +1,59 @@
+# Photographs the redesign in an iPhone simulator with made-up songs, and puts
+# the pictures on the "previews" branch. Does not build or change the IPA.
+name: Preview screenshots
+on:
+  workflow_dispatch:
+  push:
+    branches: [redesign-5.0]
+    paths: ['redesign/**', 'patches/**', 'preview/**', '.github/workflows/preview.yml']
+concurrency:
+  group: preview
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  preview:
+    runs-on: macos-26
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v7
+      - name: Choose the newest Xcode
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          xcodebuild -version
+      - name: Rebuild the 5.0 source with the redesign
+        run: |
+          set -euo pipefail
+          unzip -q -o Player-Ultimate-Undefeated-2-source.zip
+          bash redesign/assemble.sh
+          python3 preview/apply.py
+      - name: Compile for the simulator
+        run: |
+          set -o pipefail
+          cd Player-Yattee
+          xcodebuild -project Yattee.xcodeproj -scheme Yattee -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES COMPILER_INDEX_STORE_ENABLE=NO DEBUG_INFORMATION_FORMAT=dwarf \
+            CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO build > ../build.log 2>&1 \
+            || { grep -E 'error:|fatal' ../build.log | sort -u | head -60; tail -5 ../build.log; exit 1; }
+          grep -E 'warning:' ../build.log | grep -E 'Player(Lyrics|Ambience|Visual|Home)' | sort -u | head -20 || true
+      - name: Take the pictures
+        run: |
+          python3 -m pip install --quiet --break-system-packages pillow || python3 -m pip install --quiet pillow
+          python3 preview/make_art.py art
+          python3 preview/server.py art > server.log 2>&1 &
+          sleep 1
+          bash preview/shoot.sh Player-Yattee/build/Build/Products/Debug-iphonesimulator/Yattee.app shots
+          sort server.log | uniq -c | sort -rn | head -40
+      - name: Save the pictures
+        if: always()
+        run: |
+          [ -d shots ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan previews-new
+          git rm -rfq --cached . || true
+          mkdir -p "$RUNNER_TEMP/p" && cp shots/*.jpg "$RUNNER_TEMP/p/"
+          GIT_WORK_TREE="$RUNNER_TEMP/p" git add -A
+          GIT_WORK_TREE="$RUNNER_TEMP/p" git commit -qm "Screenshots of ${GITHUB_SHA::7}"
+          git push -f origin HEAD:previews

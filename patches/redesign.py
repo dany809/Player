@@ -1,23 +1,18 @@
-# Visual redesign and lyrics. Runs after every other 5.0 patch.
-import pathlib, shutil
+"""Applies the redesign and the lyrics view. Runs after every other 5.0 patch.
 
-root = pathlib.Path('Player-Yattee/Yattee')
-shutil.copy('redesign/PlayerVisualStyle.swift', root / 'Views/Components/PlayerVisualStyle.swift')
-shutil.copy('redesign/PlayerLyrics.swift', root / 'Views/Components/PlayerLyrics.swift')
+New files are in redesign/new. Changes to existing files are in
+redesign/changes.patch, which fails loudly if the source underneath has moved.
+"""
+import pathlib, shutil, subprocess
 
-mini = root / 'Views/Player/MiniPlayerView.swift'
-text = mini.read_text()
-
-def swap(old, new):
-    global text
-    assert old in text, 'mini player changed: ' + old[:60]
-    text = text.replace(old, new)
-
-# Square-cornered artwork, softer bar, no accent outlines.
-swap('.frame(width: 64, height: 36)\n                        .clipShape(RoundedRectangle(cornerRadius: 6))',
-     '.frame(width: 64, height: 36)\n                        .clipShape(RoundedRectangle(cornerRadius: 8))')
-swap('.reportsMiniPlayerVideoFrame(cornerRadius: 6,', '.reportsMiniPlayerVideoFrame(cornerRadius: 8,')
-swap('.strokeBorder(Color.playerReadableAccent.opacity(0.14), lineWidth: 1)', '.strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)')
-swap('.strokeBorder(Color.playerReadableAccent.opacity(0.22), lineWidth: 1)', '.strokeBorder(Color.primary.opacity(0.10), lineWidth: 1)')
-mini.write_text(text)
-print('Redesign and lyrics applied.')
+app = pathlib.Path("Player-Yattee")
+new = pathlib.Path("redesign/new")
+for file in sorted(new.rglob("*.swift")):
+    target = app / "Yattee" / file.relative_to(new)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(file, target)
+subprocess.run(
+    ["patch", "-p1", "--forward", "--fuzz=0", "--no-backup-if-mismatch", "-i", str(pathlib.Path("redesign/changes.patch").resolve())],
+    cwd=app, check=True,
+)
+print("Redesign and lyrics applied.")

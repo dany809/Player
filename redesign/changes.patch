@@ -1,0 +1,2795 @@
+diff --git a/Yattee/ContentView.swift b/Yattee/ContentView.swift
+index b27cb7c..e527422 100644
+--- a/Yattee/ContentView.swift
++++ b/Yattee/ContentView.swift
+@@ -19,6 +19,7 @@ struct ContentView: View {
+             if let appEnvironment {
+                 #if os(iOS)
+                 AdaptiveTabView(appEnvironment: appEnvironment)
++                    .playerAmbience(appEnvironment)
+                 #elseif os(macOS)
+                 unifiedContentView(appEnvironment: appEnvironment)
+                 #elseif os(tvOS)
+diff --git a/Yattee/Core/Settings/SettingsManager+Home.swift b/Yattee/Core/Settings/SettingsManager+Home.swift
+index 549c571..04d8888 100644
+--- a/Yattee/Core/Settings/SettingsManager+Home.swift
++++ b/Yattee/Core/Settings/SettingsManager+Home.swift
+@@ -248,7 +248,12 @@ extension SettingsManager {
+     }
+ 
+     /// Number of items to show in each home section. Default is 5.
++    #if os(iOS)
++    /// Shelves scroll sideways, so they hold more than a list would.
++    static let defaultHomeSectionItemsLimit = 12
++    #else
+     static let defaultHomeSectionItemsLimit = 5
++    #endif
+ 
+     var homeSectionItemsLimit: Int {
+         get {
+diff --git a/Yattee/Models/VideoRowStyle.swift b/Yattee/Models/VideoRowStyle.swift
+index 4cafbc5..8444bae 100644
+--- a/Yattee/Models/VideoRowStyle.swift
++++ b/Yattee/Models/VideoRowStyle.swift
+@@ -61,4 +61,18 @@ enum VideoRowStyle: String {
+             #endif
+         }
+     }
++
++    #if os(iOS)
++    /// Side of the square cover in a song row.
++    var coverSide: CGFloat {
++        switch self {
++        case .large: 76
++        case .regular: 54
++        case .compact: 42
++        }
++    }
++
++    /// Playlists get a slightly larger cover than songs.
++    var playlistSide: CGFloat { coverSide + 10 }
++    #endif
+ }
+diff --git a/Yattee/Views/Components/BookmarkRowView.swift b/Yattee/Views/Components/BookmarkRowView.swift
+index 1965ed7..f45e9b7 100644
+--- a/Yattee/Views/Components/BookmarkRowView.swift
++++ b/Yattee/Views/Components/BookmarkRowView.swift
+@@ -52,10 +52,11 @@ struct BookmarkRowView: View {
+ 
+     /// Leading padding to align tags/notes with the text content (past thumbnail)
+     private var metadataLeadingPadding: CGFloat {
+-        let hstackSpacing: CGFloat = 12
+         #if os(iOS)
+-        return style.thumbnailHeight + hstackSpacing
++        let hstackSpacing: CGFloat = 14
++        return style.coverSide + hstackSpacing
+         #else
++        let hstackSpacing: CGFloat = 12
+         return style.thumbnailWidth + hstackSpacing
+         #endif
+     }
+diff --git a/Yattee/Views/Components/PlayerVisualStyle.swift b/Yattee/Views/Components/PlayerVisualStyle.swift
+index 9c3966c..2893f93 100644
+--- a/Yattee/Views/Components/PlayerVisualStyle.swift
++++ b/Yattee/Views/Components/PlayerVisualStyle.swift
+@@ -1,167 +1,124 @@
+-// Player-inspired visual system. Presentation only.
++//
++//  PlayerVisualStyle.swift
++//  Player
++//
++//  Player's visual system. Presentation only.
++//
++//  Two ideas hold it together:
++//  1. The artwork lights the app. Color comes from the song (PlayerAmbience).
++//  2. The amber dot from the Player mark is the playhead. It only ever means
++//     "you are here": on the scrubber, in the lyrics, and on the playing song.
++//
+ import SwiftUI
+ #if os(iOS)
+-import UIKit
+ import MediaPlayer
++import UIKit
++
++// MARK: - Color
+ 
+ extension Color {
+-    static let playerCobalt = Color(red: 22/255, green: 68/255, blue: 246/255)
+-    static let playerAmber = Color(red: 1, green: 168/255, blue: 65/255)
+-    static let playerInk = Color(red: 13/255, green: 17/255, blue: 40/255)
+-    static let playerPage = Color(uiColor: UIColor { traits in
+-        traits.userInterfaceStyle == .dark
+-            ? UIColor(red: 14/255, green: 15/255, blue: 19/255, alpha: 1)
+-            : UIColor(red: 248/255, green: 248/255, blue: 253/255, alpha: 1)
+-    })
+-    static let playerCard = Color(uiColor: UIColor { traits in
+-        traits.userInterfaceStyle == .dark
+-            ? UIColor(red: 29/255, green: 31/255, blue: 38/255, alpha: 1)
+-            : UIColor(red: 239/255, green: 241/255, blue: 246/255, alpha: 1)
+-    })
+-    static let playerReadableAccent = Color(uiColor: UIColor { traits in
+-        traits.userInterfaceStyle == .dark
+-            ? UIColor(red: 146/255, green: 164/255, blue: 1, alpha: 1)
+-            : UIColor(red: 22/255, green: 68/255, blue: 246/255, alpha: 1)
+-    })
++    private static func adaptive(dark: UInt32, light: UInt32) -> Color {
++        Color(uiColor: UIColor { traits in
++            let value = traits.userInterfaceStyle == .dark ? dark : light
++            return UIColor(
++                red: CGFloat((value >> 16) & 0xFF) / 255, green: CGFloat((value >> 8) & 0xFF) / 255,
++                blue: CGFloat(value & 0xFF) / 255, alpha: 1
++            )
++        })
++    }
++
++    /// From the Player mark.
++    static let playerCobalt = adaptive(dark: 0x2B57FF, light: 0x1644F6)
++    static let playerAmber = Color(red: 1, green: 168 / 255, blue: 65 / 255)
++
++    static let playerInk = Color.black
++    static let playerPage = adaptive(dark: 0x000000, light: 0xFFFFFF)
++    static let playerCard = adaptive(dark: 0x17171A, light: 0xF2F2F5)
++    /// Cobalt, light enough for text on black.
++    static let playerReadableAccent = adaptive(dark: 0x6C8AFF, light: 0x1644F6)
+ }
+ 
+-// Undefeated's visual system: native material where it matters, restrained color elsewhere.
+-struct PlayerHomeHero: View {
+-    let search: () -> Void
+-    let favorites: () -> Void
+-    let playlists: () -> Void
+-    let history: () -> Void
+-    let downloads: () -> Void
+-    let favoriteCount: Int
+-    @Environment(\.colorScheme) private var colorScheme
+-
+-    private var greeting: String {
+-        switch Calendar.current.component(.hour, from: Date()) {
+-        case 5..<12: return "Good morning"
+-        case 12..<18: return "Good afternoon"
+-        default: return "Good evening"
+-        }
++// MARK: - Type
++
++extension Font {
++    /// Titles use the wide cut of the system face, like the bars of the mark.
++    static func playerDisplay(_ style: Font.TextStyle, weight: Font.Weight = .bold) -> Font {
++        .system(style, weight: weight).width(.expanded)
+     }
++}
+ 
+-    var body: some View {
+-        VStack(alignment: .leading, spacing: 18) {
+-            VStack(alignment: .leading, spacing: 6) {
+-                HStack(spacing: 6) {
+-                    Image(systemName: "waveform").foregroundStyle(Color.playerReadableAccent)
+-                    Text("UNDEFEATED").tracking(2)
+-                }
+-                .font(.caption2.weight(.heavy))
+-                .foregroundStyle(.secondary)
+-                Text(greeting)
+-                    .font(.system(.largeTitle, design: .default, weight: .bold))
+-                    .tracking(-1.4)
+-                Text("Your music. Your mood.")
+-                    .font(.subheadline).foregroundStyle(.secondary)
+-            }
+-            Button(action: search) {
+-                HStack(spacing: 12) {
+-                    Image(systemName: "magnifyingglass").font(.title3.weight(.semibold))
+-                    Text("Find a song or artist").font(.body.weight(.medium))
+-                    Spacer(minLength: 0)
+-                    Image(systemName: "arrow.up.right").font(.caption.weight(.semibold))
+-                }
+-                .foregroundStyle(.primary)
+-                .padding(16)
+-                .glassBackground(.regular, in: .rect(cornerRadius: 20), fallback: .thinMaterial)
+-            }
+-            .buttonStyle(.plain)
+-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+-                tile("Favorites", subtitle: "\(favoriteCount) saved", icon: "heart.fill", color: .pink, action: favorites)
+-                tile("Playlists", subtitle: "Your collection", icon: "music.note.list", color: .indigo, action: playlists)
+-                tile("Recently played", subtitle: "Listen again", icon: "clock.arrow.circlepath", color: .orange, action: history)
+-                tile("Downloads", subtitle: "Offline library", icon: "arrow.down.circle.fill", color: .teal, action: downloads)
+-            }
+-        }
+-        .padding(18)
+-        .background {
+-            RoundedRectangle(cornerRadius: 28)
+-                .fill(LinearGradient(colors: [Color.playerReadableAccent.opacity(colorScheme == .dark ? 0.16 : 0.10), Color.playerCard.opacity(0.65), Color.playerPage], startPoint: .topLeading, endPoint: .bottomTrailing))
+-        }
+-        .overlay { RoundedRectangle(cornerRadius: 28).strokeBorder(Color.primary.opacity(0.06), lineWidth: 1).allowsHitTesting(false) }
++enum PlayerTypography {
++    /// Gives navigation titles the display face. Call once at launch.
++    @MainActor static func install() {
++        let large = UIFont.systemFont(ofSize: 29, weight: .bold, width: .expanded)
++        let small = UIFont.systemFont(ofSize: 16, weight: .semibold, width: .expanded)
++        let bar = UINavigationBar.appearance()
++        bar.largeTitleTextAttributes = [.font: UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: large)]
++        bar.titleTextAttributes = [.font: UIFontMetrics(forTextStyle: .headline).scaledFont(for: small, maximumPointSize: 22)]
+     }
++}
+ 
+-    private func tile(_ title: String, subtitle: String, icon: String, color: Color, action: @escaping () -> Void) -> some View {
+-        Button(action: action) {
+-            VStack(alignment: .leading, spacing: 9) {
+-                Image(systemName: icon)
+-                    .font(.system(size: 19, weight: .semibold))
+-                    .foregroundStyle(color)
+-                    .frame(width: 36, height: 36)
+-                    .background(color.opacity(0.13), in: RoundedRectangle(cornerRadius: 12))
+-                Text(title).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75)
+-                Text(subtitle).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+-            }
+-            .frame(maxWidth: .infinity, alignment: .leading)
+-            .padding(12)
+-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 19))
+-            .overlay { RoundedRectangle(cornerRadius: 19).strokeBorder(Color.primary.opacity(0.06), lineWidth: 1) }
+-            .foregroundStyle(.primary)
+-        }
+-        .buttonStyle(.plain)
+-        .accessibilityElement(children: .combine)
++extension Video {
++    /// The title without upload labels such as "(Official Video)".
++    @MainActor
++    func songTitle(using provider: DeArrowBrandingProvider?) -> String {
++        PlayerSongText.title(displayTitle(using: provider), channel: author.name)
+     }
++
++    /// The channel without "- Topic" or "VEVO".
++    var songArtist: String { PlayerSongText.artist(author.name) }
+ }
+ 
+-struct PlayerSearchHeader: View {
+-    var body: some View {
+-        HStack(alignment: .center) {
+-            VStack(alignment: .leading, spacing: 4) {
+-                Text("Explore your sound").font(.title2.weight(.bold)).tracking(-0.6)
+-                Text("Search anything or choose a mood.").font(.subheadline).foregroundStyle(.secondary)
+-            }
+-            Spacer(minLength: 0)
+-            Image(systemName: "sparkles").font(.title2.weight(.semibold))
+-                .foregroundStyle(Color.playerReadableAccent)
+-                .frame(width: 46, height: 46)
+-                .background(Color.playerReadableAccent.opacity(0.12), in: Circle())
+-                .accessibilityHidden(true)
+-        }
+-        .padding(16)
+-        .background(Color.playerCard.opacity(0.65), in: RoundedRectangle(cornerRadius: 22))
++/// Song wording for display. Cached, because lists ask on every redraw.
++enum PlayerSongText {
++    nonisolated(unsafe) private static let titles = NSCache<NSString, NSString>()
++    nonisolated(unsafe) private static let artists = NSCache<NSString, NSString>()
++
++    static func title(_ title: String, channel: String) -> String {
++        let key = "\(channel)\u{1}\(title)" as NSString
++        if let hit = titles.object(forKey: key) { return hit as String }
++        let text = PlayerLyricsMatcher.displayTitle(title: title, channel: channel)
++        titles.setObject(text as NSString, forKey: key)
++        return text
++    }
++
++    static func artist(_ channel: String) -> String {
++        let key = channel as NSString
++        if let hit = artists.object(forKey: key) { return hit as String }
++        let text = PlayerLyricsMatcher.cleanChannel(channel)
++        artists.setObject(text as NSString, forKey: key)
++        return text
+     }
+ }
+ 
+-struct PlayerDiscoveryChips: View {
+-    let onSearch: (String) -> Void
+-    private let genres: [(String, String, String, Color)] = [
+-        ("Hip-hop", "mic.fill", "hip hop music", .indigo),
+-        ("R&B", "heart.fill", "R&B music", .pink),
+-        ("Pop", "sparkles", "pop music", .purple),
+-        ("Chill", "moon.stars", "chill music mix", .teal),
+-        ("Workout", "bolt.fill", "workout music mix", .orange),
+-        ("Electronic", "waveform.path", "electronic dance music", .blue),
+-        ("Throwbacks", "clock.arrow.circlepath", "2000s 2010s music hits", .mint),
+-        ("Live", "music.mic", "live music performances", .red)
+-    ]
+-    var body: some View {
+-        ScrollView(.horizontal, showsIndicators: false) {
+-            LazyHGrid(rows: [GridItem(.fixed(58)), GridItem(.fixed(58))], spacing: 9) {
+-                ForEach(genres.indices, id: \.self) { index in
+-                    let genre = genres[index]
+-                    Button { onSearch(genre.2) } label: {
+-                        HStack(spacing: 9) {
+-                            Image(systemName: genre.1).font(.system(size: 17, weight: .semibold))
+-                            Text(genre.0).font(.subheadline.weight(.semibold))
+-                            Spacer(minLength: 0)
+-                        }
+-                        .foregroundStyle(.primary)
+-                        .padding(12)
+-                        .frame(width: 150, height: 58)
+-                        .background(genre.3.opacity(0.16), in: RoundedRectangle(cornerRadius: 16))
+-                        .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(genre.3.opacity(0.15), lineWidth: 1) }
+-                    }
+-                    .buttonStyle(.plain)
+-                }
+-            }
+-            .padding(.horizontal, 16)
+-        }
+-        .frame(height: 125)
+-        .accessibilityLabel("Music categories")
++// MARK: - Buttons
++
++/// Presses in slightly, so every tap is felt.
++struct PlayerPressStyle: ButtonStyle {
++    var scale: CGFloat = 0.95
++
++    func makeBody(configuration: Configuration) -> some View {
++        configuration.label
++            .scaleEffect(configuration.isPressed ? scale : 1)
++            .opacity(configuration.isPressed ? 0.7 : 1)
++            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
++    }
++}
++
++/// The one filled button on a page, and its quieter partner.
++struct PlayerPillStyle: ButtonStyle {
++    var isProminent = false
++
++    func makeBody(configuration: Configuration) -> some View {
++        configuration.label
++            .font(.body.weight(.semibold))
++            .frame(maxWidth: .infinity, minHeight: 50)
++            .foregroundStyle(isProminent ? AnyShapeStyle(Color.playerPage) : AnyShapeStyle(.primary))
++            .background(isProminent ? AnyShapeStyle(Color.primary) : AnyShapeStyle(Color.primary.opacity(0.10)), in: Capsule())
++            .contentShape(Capsule())
++            .scaleEffect(configuration.isPressed ? 0.97 : 1)
++            .opacity(configuration.isPressed ? 0.75 : 1)
++            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
+     }
+ }
+ 
+@@ -181,9 +138,10 @@ struct PlayerFavoriteButton: View {
+             UISelectionFeedbackGenerator().selectionChanged()
+         } label: {
+             Image(systemName: saved ? "heart.fill" : "heart")
+-                .font(.system(size: compact ? 17 : 21, weight: .semibold))
+-                .foregroundStyle(saved ? Color.pink : Color.secondary)
++                .font(.system(size: compact ? 16 : 21, weight: .medium))
++                .foregroundStyle(saved ? AnyShapeStyle(Color.pink) : AnyShapeStyle(.secondary))
+                 .contentTransition(.symbolEffect(.replace))
++                .symbolEffect(.bounce, value: saved)
+                 .frame(width: 44, height: 44)
+                 .contentShape(Rectangle())
+         }
+@@ -192,6 +150,64 @@ struct PlayerFavoriteButton: View {
+     }
+ }
+ 
++// MARK: - Search
++
++/// Ways into search, as solid color tiles.
++struct PlayerDiscoveryChips: View {
++    let onSearch: (String) -> Void
++    private struct Genre: Identifiable {
++        let id: String
++        let icon: String
++        let query: String
++        let color: UInt32
++    }
++    private let genres: [Genre] = [
++        Genre(id: "Hip-hop", icon: "mic.fill", query: "hip hop music", color: 0x1644F6),
++        Genre(id: "R&B", icon: "heart.fill", query: "R&B music", color: 0xB3245A),
++        Genre(id: "Pop", icon: "sparkles", query: "pop music", color: 0xD9480F),
++        Genre(id: "Chill", icon: "moon.stars.fill", query: "chill music mix", color: 0x12747A),
++        Genre(id: "Workout", icon: "bolt.fill", query: "workout music mix", color: 0xB07400),
++        Genre(id: "Electronic", icon: "waveform.path", query: "electronic dance music", color: 0x5B2BB5),
++        Genre(id: "Throwbacks", icon: "clock.arrow.circlepath", query: "2000s 2010s music hits", color: 0x2F7A3E),
++        Genre(id: "Live", icon: "music.mic", query: "live music performances", color: 0x8E1F2F)
++    ]
++
++    var body: some View {
++        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 12) {
++            ForEach(genres) { genre in
++                Button { onSearch(genre.query) } label: { tile(genre) }
++                    .buttonStyle(PlayerPressStyle(scale: 0.97))
++            }
++        }
++        .padding(.horizontal, 20)
++        .accessibilityElement(children: .contain)
++        .accessibilityLabel("Music categories")
++    }
++
++    private func tile(_ genre: Genre) -> some View {
++        Color(red: Double((genre.color >> 16) & 0xFF) / 255, green: Double((genre.color >> 8) & 0xFF) / 255, blue: Double(genre.color & 0xFF) / 255)
++            .overlay(alignment: .bottomTrailing) {
++                Image(systemName: genre.icon)
++                    .font(.system(size: 62, weight: .bold))
++                    .foregroundStyle(.white.opacity(0.22))
++                    .rotationEffect(.degrees(-14))
++                    .offset(x: 14, y: 16)
++                    .accessibilityHidden(true)
++            }
++            .overlay(alignment: .topLeading) {
++                Text(genre.id)
++                    .font(.playerDisplay(.subheadline))
++                    .foregroundStyle(.white)
++                    .lineLimit(1)
++                    .minimumScaleFactor(0.7)
++                    .padding(14)
++            }
++            .frame(height: 92)
++            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
++            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
++    }
++}
++
+ /// A single app-session timer, independent of the lifetime of the player panel.
+ @MainActor @Observable
+ final class PlayerSleepTimer {
+@@ -219,21 +235,112 @@ final class PlayerSleepTimer {
+     }
+ }
+ 
+-/// Extra music controls use the same live state and callbacks as the native player.
+-/// Existing video, queue, details and playback controls remain available.
+-struct PlayerMusicDeck: View {
+-    @Environment(\.appEnvironment) private var appEnvironment
++// MARK: - Now Playing
++
++/// Elapsed time and the amber playhead. Reads the clock on its own, so the
++/// rest of Now Playing is not redrawn several times a second.
++struct PlayerScrubber: View {
+     let player: PlayerService
+-    let audioOnly: Bool
+-    @State private var timer = PlayerSleepTimer.shared
+-    @State private var changingMode = false
++    var isEnabled: Bool
++    @State private var isDragging = false
+     @State private var isSeeking = false
+-    @State private var seekValue: Double = 0
++    @State private var dragStart: Double = 0
++    @State private var dragValue: Double = 0
++    @GestureState private var isTouching = false
++
++    private var state: PlayerState { player.state }
++    private var duration: Double { state.duration.isFinite ? max(0, state.duration) : 0 }
++    private var position: Double { state.currentTime.isFinite ? min(max(0, state.currentTime), duration) : 0 }
++    private var canSeek: Bool { isEnabled && duration > 0 }
++
++    var body: some View {
++        let shown = isDragging ? dragValue : position
++        let fraction = duration > 0 ? min(1, max(0, shown / duration)) : 0
++        VStack(spacing: 0) {
++            GeometryReader { geometry in
++                let width = max(1, geometry.size.width)
++                let dot: CGFloat = isDragging ? 20 : 12
++                let track: CGFloat = isDragging ? 7 : 4
++                let head = (width - dot) * fraction
++                ZStack(alignment: .leading) {
++                    Capsule().fill(Color.primary.opacity(0.22)).frame(height: track)
++                    Capsule().fill(Color.primary).frame(width: head + dot / 2, height: track)
++                    Circle().fill(Color.playerAmber)
++                        .frame(width: dot, height: dot)
++                        .offset(x: head)
++                }
++                .frame(maxHeight: .infinity)
++                .contentShape(Rectangle())
++                .gesture(drag(width: width))
++                .animation(.spring(response: 0.25, dampingFraction: 0.75), value: isDragging)
++            }
++            .frame(height: 32)
++            HStack {
++                Text(Self.time(shown))
++                Spacer()
++                Text("-" + Self.time(max(0, duration - shown)))
++            }
++            .font(.caption2.weight(.medium).monospacedDigit())
++            .foregroundStyle(isDragging ? .primary : .secondary)
++        }
++        .opacity(canSeek ? 1 : 0.5)
++        // Time runs left to right in every language.
++        .environment(\.layoutDirection, .leftToRight)
++        .onChange(of: isTouching) { _, touching in
++            // A drag that the system cancels ends without a value.
++            guard !touching else { return }
++            Task { @MainActor in if !isSeeking { isDragging = false } }
++        }
++        .accessibilityElement(children: .ignore)
++        .accessibilityLabel("Playback position")
++        .accessibilityValue("\(Self.time(shown)) of \(Self.time(duration))")
++        .accessibilityAdjustableAction { direction in
++            guard canSeek else { return }
++            let target = direction == .increment ? position + 10 : position - 10
++            Task { await player.seek(to: min(duration, max(0, target))) }
++        }
++    }
++
++    private func drag(width: CGFloat) -> some Gesture {
++        DragGesture(minimumDistance: 3)
++            .updating($isTouching) { _, touching, _ in touching = true }
++            .onChanged { value in
++                guard canSeek else { return }
++                if !isDragging {
++                    dragStart = position
++                    isDragging = true
++                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
++                }
++                dragValue = min(duration, max(0, dragStart + Double(value.translation.width / width) * duration))
++            }
++            .onEnded { _ in
++                guard isDragging else { return }
++                isSeeking = true
++                let target = dragValue
++                Task { @MainActor in
++                    await player.seek(to: target)
++                    isSeeking = false
++                    isDragging = false
++                }
++            }
++    }
++
++    static func time(_ value: Double) -> String {
++        guard value.isFinite, value >= 0, value < Double(Int.max) else { return "0:00" }
++        let seconds = Int(value)
++        if seconds >= 3600 { return String(format: "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60) }
++        return String(format: "%d:%02d", seconds / 60, seconds % 60)
++    }
++}
++
++/// Previous, play and next. Shared by Now Playing and the lyrics screen.
++struct PlayerTransport: View {
++    let player: PlayerService
++    var showsModes = true
+     private var state: PlayerState { player.state }
+     private var isPlaying: Bool { state.playbackState == .playing }
+     private var isBusy: Bool { state.playbackState == .loading || state.playbackState == .buffering }
+-    private var currentVideo: Video? { state.currentVideo }
+-    private var canControl: Bool {
++    static func canControl(_ state: PlayerState) -> Bool {
+         switch state.playbackState {
+         case .playing, .paused, .ready, .ended: true
+         default: false
+@@ -241,193 +348,238 @@ struct PlayerMusicDeck: View {
+     }
+ 
+     var body: some View {
+-        VStack(alignment: .leading, spacing: 14) {
+-            VStack(spacing: 2) {
+-                let duration = state.duration.isFinite ? max(0, state.duration) : 0
+-                let position = state.currentTime.isFinite ? min(max(0, state.currentTime), duration) : 0
+-                Slider(value: Binding(
+-                    get: { isSeeking ? min(max(0, seekValue), max(1, duration)) : position },
+-                    set: { seekValue = $0 }
+-                ), in: 0...max(1, duration), onEditingChanged: { editing in
+-                    if editing {
+-                        seekValue = position
+-                        isSeeking = true
+-                    } else {
+-                        let target = min(max(0, seekValue), duration)
+-                        Task { @MainActor in
+-                            await player.seek(to: target)
+-                            isSeeking = false
+-                        }
+-                    }
+-                })
+-                .tint(Color.playerReadableAccent)
+-                .disabled(!canControl || duration <= 0)
+-                .accessibilityLabel("Playback position")
+-                HStack {
+-                    Text(formatTime(isSeeking ? seekValue : position))
+-                    Spacer()
+-                    Text("-" + formatTime(max(0, duration - (isSeeking ? seekValue : position))))
+-                }
+-                .font(.caption.monospacedDigit())
+-                .foregroundStyle(.secondary)
+-            }
+-            HStack(spacing: 12) {
+-                VStack(alignment: .leading, spacing: 4) {
+-                    Text(currentVideo?.title ?? "Now playing")
+-                        .font(.title3.weight(.bold))
+-                        .lineLimit(2)
+-                    Text(currentVideo?.author.name ?? "")
+-                        .font(.subheadline)
+-                        .foregroundStyle(.secondary)
+-                        .lineLimit(1)
+-                }
+-                Spacer(minLength: 0)
+-                if let currentVideo, !currentVideo.isFromLocalFolder {
+-                    PlayerFavoriteButton(video: currentVideo)
+-                }
+-            }
+-            HStack(spacing: 0) {
+-                Button {
++        HStack(spacing: 0) {
++            if showsModes {
++                mode("Shuffle", icon: "shuffle", isOn: state.queueMode == .shuffle) {
+                     state.queueMode = state.queueMode == .shuffle ? .normal : .shuffle
+-                    UISelectionFeedbackGenerator().selectionChanged()
+-                } label: {
+-                    Image(systemName: "shuffle")
+-                        .font(.system(size: 20, weight: .semibold))
+-                        .foregroundStyle(state.queueMode == .shuffle ? Color.playerReadableAccent : Color.secondary)
+-                        .frame(width: 44, height: 44)
+-                }
+-                .accessibilityLabel("Shuffle")
+-                .frame(maxWidth: .infinity)
+-                control("Previous", icon: "backward.end.fill") {
+-                    Task { await player.playPrevious() }
+                 }
+-                .frame(maxWidth: .infinity)
+-                Button { player.togglePlayPause() } label: {
+-                    Group {
+-                        if isBusy { ProgressView().tint(.white) }
+-                        else {
+-                            Image(systemName: isPlaying ? "pause.fill" : "play.fill")
+-                                .font(.system(size: 27, weight: .semibold))
+-                        }
++            }
++            skip("Previous", icon: "backward.fill") { Task { await player.playPrevious() } }
++            Button {
++                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
++                player.togglePlayPause()
++            } label: {
++                ZStack {
++                    Circle().fill(Color.primary)
++                    if isBusy {
++                        ProgressView().tint(Color.playerPage)
++                    } else {
++                        Image(systemName: isPlaying ? "pause.fill" : "play.fill")
++                            .font(.system(size: 30, weight: .bold))
++                            .foregroundStyle(Color.playerPage)
++                            .contentTransition(.symbolEffect(.replace))
++                            .offset(x: isPlaying ? 0 : 2)
+                     }
+-                    .frame(width: 68, height: 68)
+-                    .foregroundStyle(.white)
+-                    .background(Color.playerCobalt, in: Circle())
+-                    .contentTransition(.symbolEffect(.replace))
+-                }
+-                .disabled(!canControl)
+-                .accessibilityLabel(isPlaying ? "Pause" : "Play")
+-                .frame(maxWidth: .infinity)
+-                control("Next", icon: "forward.end.fill") {
+-                    Task { await player.playNext() }
+                 }
+-                .disabled(!state.hasNext && state.queueMode != .repeatOne && !(state.queueMode == .repeatAll && !state.history.isEmpty))
+-                .frame(maxWidth: .infinity)
+-                Button {
++                .frame(width: 72, height: 72)
++                .contentShape(Circle())
++            }
++            .buttonStyle(PlayerPressStyle(scale: 0.9))
++            .disabled(!Self.canControl(state))
++            .accessibilityLabel(isPlaying ? "Pause" : "Play")
++            .frame(maxWidth: .infinity)
++            skip("Next", icon: "forward.fill") { Task { await player.playNext() } }
++                .disabled(!canSkip)
++                .opacity(canSkip ? 1 : 0.35)
++            if showsModes {
++                mode("Repeat mode: " + state.queueMode.displayName,
++                     icon: state.queueMode == .repeatOne ? "repeat.1" : "repeat",
++                     isOn: state.queueMode == .repeatAll || state.queueMode == .repeatOne) {
+                     switch state.queueMode {
+                     case .repeatAll: state.queueMode = .repeatOne
+                     case .repeatOne: state.queueMode = .normal
+                     default: state.queueMode = .repeatAll
+                     }
+-                    UISelectionFeedbackGenerator().selectionChanged()
+-                } label: {
+-                    Image(systemName: state.queueMode == .repeatOne ? "repeat.1" : "repeat")
+-                        .font(.system(size: 20, weight: .semibold))
+-                        .foregroundStyle(state.queueMode == .repeatAll || state.queueMode == .repeatOne ? Color.playerReadableAccent : Color.secondary)
+-                        .frame(width: 44, height: 44)
+                 }
+-                .accessibilityLabel("Repeat mode: " + state.queueMode.displayName)
+-                .frame(maxWidth: .infinity)
+             }
+-            .buttonStyle(.plain)
+-            .padding(.vertical, 12)
+-            HStack(spacing: 8) {
+-                Image(systemName: "speaker.fill").font(.caption)
+-                PlayerMusicVolume().frame(height: 34)
+-                Image(systemName: "speaker.wave.3.fill").font(.caption)
++        }
++        .environment(\.layoutDirection, .leftToRight)
++    }
++
++    private var canSkip: Bool {
++        state.hasNext || state.queueMode == .repeatOne || (state.queueMode == .repeatAll && !state.history.isEmpty)
++    }
++
++    private func skip(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
++        Button {
++            UIImpactFeedbackGenerator(style: .light).impactOccurred()
++            action()
++        } label: {
++            Image(systemName: icon).font(.system(size: 27, weight: .semibold))
++                .frame(width: 56, height: 56)
++                .contentShape(Rectangle())
++        }
++        .buttonStyle(PlayerPressStyle(scale: 0.85))
++        .foregroundStyle(.primary)
++        .accessibilityLabel(title)
++        .frame(maxWidth: .infinity)
++    }
++
++    private func mode(_ title: String, icon: String, isOn: Bool, action: @escaping () -> Void) -> some View {
++        Button {
++            action()
++            UISelectionFeedbackGenerator().selectionChanged()
++        } label: {
++            Image(systemName: icon).font(.system(size: 17, weight: .semibold))
++                .frame(width: 40, height: 40)
++                .foregroundStyle(isOn ? AnyShapeStyle(Color.playerPage) : AnyShapeStyle(.secondary))
++                .background(isOn ? AnyShapeStyle(Color.primary) : AnyShapeStyle(.clear), in: Circle())
++                .frame(width: 44, height: 44)
++                .contentShape(Rectangle())
++        }
++        .buttonStyle(PlayerPressStyle(scale: 0.88))
++        .accessibilityLabel(title)
++        .accessibilityAddTraits(isOn ? .isSelected : [])
++        .frame(maxWidth: .infinity)
++    }
++}
++
++/// Extra music controls use the same live state and callbacks as the native player.
++/// Existing video, queue, details and playback controls remain available.
++struct PlayerMusicDeck: View {
++    @Environment(\.appEnvironment) private var appEnvironment
++    let player: PlayerService
++    let audioOnly: Bool
++    @State private var timer = PlayerSleepTimer.shared
++    @State private var changingMode = false
++    @State private var showsLyrics = false
++    private var state: PlayerState { player.state }
++    private var isBusy: Bool { state.playbackState == .loading || state.playbackState == .buffering }
++    private var currentVideo: Video? { state.currentVideo }
++
++    var body: some View {
++        VStack(alignment: .leading, spacing: 0) {
++            title
++            PlayerScrubber(player: player, isEnabled: PlayerTransport.canControl(state))
++                .padding(.top, 6)
++            PlayerTransport(player: player)
++                .padding(.top, 8)
++                .padding(.horizontal, -8)
++            HStack(spacing: 10) {
++                Image(systemName: "speaker.fill").font(.caption2)
++                PlayerMusicVolume().frame(height: 30)
++                Image(systemName: "speaker.wave.3.fill").font(.caption2)
+             }
+             .foregroundStyle(.secondary)
+-            HStack(spacing: 0) {
+-                if let currentVideo {
+-                    control("Add to playlist", icon: "plus") {
+-                        appEnvironment?.navigationCoordinator.presenter.present(.addToPlaylist(currentVideo, halfHeight: true))
+-                    }
+-                    .frame(maxWidth: .infinity)
++            .padding(.top, 10)
++            tools
++                .padding(.top, 10)
++            if let currentVideo, !currentVideo.isFromLocalFolder {
++                PlayerLyricStrip(player: player, video: currentVideo) { showsLyrics = true }
++                    .padding(.top, 14)
++            }
++        }
++        .padding(.horizontal, PlayerSleeve.inset)
++        .padding(.vertical, 10)
++        .frame(maxWidth: .infinity, alignment: .leading)
++        .fullScreenCover(isPresented: $showsLyrics) {
++            PlayerLyricsView(player: player)
++        }
++    }
++
++    private var title: some View {
++        HStack(spacing: 4) {
++            VStack(alignment: .leading, spacing: 3) {
++                Text(currentVideo?.songTitle(using: appEnvironment?.deArrowBrandingProvider) ?? "Now playing")
++                    .font(.playerDisplay(.title3))
++                    .lineLimit(2)
++                    .minimumScaleFactor(0.8)
++                Text(currentVideo?.songArtist ?? "")
++                    .font(.body)
++                    .foregroundStyle(.secondary)
++                    .lineLimit(1)
++            }
++            Spacer(minLength: 8)
++            if let currentVideo {
++                tool("Add to playlist", icon: "plus") {
++                    appEnvironment?.navigationCoordinator.presenter.present(.addToPlaylist(currentVideo, halfHeight: true))
+                 }
+-                control(audioOnly ? "Show video" : "Audio only", icon: audioOnly ? "video" : "headphones") {
+-                    changingMode = true
+-                    Task { @MainActor in
+-                        await player.setAudioMode(!audioOnly)
+-                        changingMode = false
+-                    }
++                if !currentVideo.isFromLocalFolder {
++                    PlayerFavoriteButton(video: currentVideo)
++                }
++            }
++        }
++    }
++
++    private var tools: some View {
++        HStack(spacing: 0) {
++            tool(audioOnly ? "Show video" : "Audio only", icon: audioOnly ? "video" : "headphones") {
++                changingMode = true
++                Task { @MainActor in
++                    await player.setAudioMode(!audioOnly)
++                    changingMode = false
+                 }
+-                .disabled(changingMode || isBusy)
++            }
++            .disabled(changingMode || isBusy)
++            .frame(maxWidth: .infinity)
++            AirPlayButton(tintColor: .label)
++                .frame(width: 44, height: 44)
+                 .frame(maxWidth: .infinity)
+-                AirPlayButton(tintColor: .label)
+-                    .frame(width: 44, height: 44)
++                .accessibilityLabel("AirPlay")
++            if let currentVideo, !currentVideo.isFromLocalFolder {
++                tool("Lyrics", icon: "quote.bubble") { showsLyrics = true }
+                     .frame(maxWidth: .infinity)
+-                    .accessibilityLabel("AirPlay")
+-                control("Queue", icon: "list.bullet") {
+-                    appEnvironment?.navigationCoordinator.presenter.present(.queue(halfHeight: true))
++            }
++            tool("Queue", icon: "list.bullet") {
++                appEnvironment?.navigationCoordinator.presenter.present(.queue(halfHeight: true))
++            }
++            .frame(maxWidth: .infinity)
++            Menu {
++                ForEach([5, 10, 15, 30, 45, 60, 90, 120], id: \.self) { minutes in
++                    Button("\(minutes) minutes") { timer.start(minutes: minutes, player: player) }
+                 }
+-                .frame(maxWidth: .infinity)
+-                Menu {
+-                    ForEach([5, 10, 15, 30, 45, 60, 90, 120], id: \.self) { minutes in
+-                        Button("\(minutes) minutes") { timer.start(minutes: minutes, player: player) }
+-                    }
+-                    if timer.deadline != nil {
+-                        Button("Cancel timer", role: .destructive) { timer.cancel() }
+-                    }
+-                } label: {
+-                    Image(systemName: timer.deadline == nil ? "moon" : "moon.fill")
+-                        .font(.system(size: 20, weight: .semibold))
+-                        .foregroundStyle(timer.deadline == nil ? Color.secondary : Color.playerReadableAccent)
++                if timer.deadline != nil {
++                    Button("Cancel timer", role: .destructive) { timer.cancel() }
++                }
++            } label: {
++                Image(systemName: timer.deadline == nil ? "moon" : "moon.fill")
++                    .font(.system(size: 19, weight: .medium))
++                    .foregroundStyle(.primary)
++                    .frame(width: 44, height: 44)
++            }
++            .frame(maxWidth: .infinity)
++            .accessibilityLabel("Sleep timer")
++            if let currentVideo {
++                ShareLink(item: appEnvironment?.shareURL(for: currentVideo) ?? currentVideo.shareURL) {
++                    Image(systemName: "square.and.arrow.up")
++                        .font(.system(size: 19, weight: .medium))
++                        .foregroundStyle(.primary)
+                         .frame(width: 44, height: 44)
+                 }
+                 .frame(maxWidth: .infinity)
+-                .accessibilityLabel("Sleep timer")
+-                if let currentVideo {
+-                    ShareLink(item: appEnvironment?.shareURL(for: currentVideo) ?? currentVideo.shareURL) {
+-                        Image(systemName: "square.and.arrow.up")
+-                            .font(.system(size: 20, weight: .semibold))
+-                            .foregroundStyle(.primary)
+-                            .frame(width: 44, height: 44)
+-                    }
+-                    .frame(maxWidth: .infinity)
+-                    .accessibilityLabel("Share")
+-                }
++                .accessibilityLabel("Share")
+             }
+-            .buttonStyle(.plain)
+         }
+-        .padding(.horizontal, 20)
+-        .padding(.vertical, 12)
+-        .frame(maxWidth: .infinity, alignment: .leading)
+-    }
+-
+-    private func formatTime(_ value: Double) -> String {
+-        guard value.isFinite, value >= 0, value < Double(Int.max) else { return "0:00" }
+-        let seconds = Int(value)
+-        return String(format: "%d:%02d", seconds / 60, seconds % 60)
++        .buttonStyle(PlayerPressStyle(scale: 0.88))
++        .padding(.horizontal, 6)
++        .padding(.vertical, 3)
++        .glassBackground(.regular, in: .capsule, fallback: .ultraThinMaterial)
+     }
+ 
+-    private func control(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
++    private func tool(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
+         Button(action: action) {
+-            Image(systemName: icon).font(.system(size: 20, weight: .semibold))
++            Image(systemName: icon).font(.system(size: 19, weight: .medium))
++                .contentTransition(.symbolEffect(.replace))
+                 .frame(width: 44, height: 44)
+                 .foregroundStyle(Color.primary)
++                .contentShape(Rectangle())
+         }
+-        .buttonStyle(.plain)
++        .buttonStyle(PlayerPressStyle(scale: 0.88))
+         .accessibilityLabel(title)
+     }
+-
+-
+ }
+ 
+ private struct PlayerMusicVolume: UIViewRepresentable {
+     func makeUIView(context: Context) -> MPVolumeView {
+         let view = MPVolumeView(frame: .zero)
+         view.showsRouteButton = false
+-        view.tintColor = UIColor(Color.playerReadableAccent)
++        view.tintColor = .label
++        let side: CGFloat = 12
++        let thumb = UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { context in
++            UIColor.white.setFill()
++            context.cgContext.fillEllipse(in: CGRect(x: 0, y: 0, width: side, height: side))
++        }
++        view.setVolumeThumbImage(thumb.withRenderingMode(.alwaysOriginal), for: .normal)
+         return view
+     }
+     func updateUIView(_ uiView: MPVolumeView, context: Context) {}
+diff --git a/Yattee/Views/Components/PlaylistCardView.swift b/Yattee/Views/Components/PlaylistCardView.swift
+index 59f1886..b87e507 100644
+--- a/Yattee/Views/Components/PlaylistCardView.swift
++++ b/Yattee/Views/Components/PlaylistCardView.swift
+@@ -30,7 +30,11 @@ struct PlaylistCardView: View {
+         VStack(alignment: .leading, spacing: isCompact ? 4 : 8) {
+             // Thumbnail with video count badge - fixed 16:9 aspect ratio container
+             Color.clear
++                #if os(iOS)
++                .aspectRatio(1, contentMode: .fit)
++                #else
+                 .aspectRatio(16/9, contentMode: .fit)
++                #endif
+                 .overlay {
+                     LazyImage(url: playlist.thumbnailURL) { state in
+                         if let image = state.image {
+@@ -43,7 +47,7 @@ struct PlaylistCardView: View {
+                     }
+                 }
+                 .clipped()
+-                .clipShape(RoundedRectangle(cornerRadius: isCompact ? 6 : 8))
++                .clipShape(RoundedRectangle(cornerRadius: isCompact ? 9 : 12, style: .continuous))
+                 .overlay(alignment: .bottomTrailing) {
+                     if playlist.videoCount > 0 {
+                         HStack(spacing: 4) {
+diff --git a/Yattee/Views/Components/SearchPlaylistRowView.swift b/Yattee/Views/Components/SearchPlaylistRowView.swift
+index f1c01aa..c09be1b 100644
+--- a/Yattee/Views/Components/SearchPlaylistRowView.swift
++++ b/Yattee/Views/Components/SearchPlaylistRowView.swift
+@@ -14,11 +14,19 @@ struct SearchPlaylistRowView: View {
+     
+     // Style-based dimensions
+     private var thumbnailWidth: CGFloat {
++        #if os(iOS)
++        style.playlistSide
++        #else
+         style.thumbnailWidth
++        #endif
+     }
+     
+     private var thumbnailHeight: CGFloat {
++        #if os(iOS)
++        style.playlistSide
++        #else
+         style.thumbnailHeight
++        #endif
+     }
+     
+     private var cornerRadius: CGFloat {
+@@ -54,7 +62,7 @@ struct SearchPlaylistRowView: View {
+     }
+ 
+     var body: some View {
+-        HStack(spacing: 12) {
++        HStack(spacing: 14) {
+             // Thumbnail
+             LazyImage(url: playlist.thumbnailURL) { state in
+                 if let image = state.image {
+diff --git a/Yattee/Views/Components/VideoCardView.swift b/Yattee/Views/Components/VideoCardView.swift
+index b359a1e..4d7c6e1 100644
+--- a/Yattee/Views/Components/VideoCardView.swift
++++ b/Yattee/Views/Components/VideoCardView.swift
+@@ -35,8 +35,8 @@ struct VideoCardView: View {
+     private var authorFont: Font { isCompact ? .caption : .subheadline }
+     private var metadataFont: Font { isCompact ? .caption2 : .caption }
+     #else
+-    private var titleFont: Font { .subheadline }
+-    private var authorFont: Font { isCompact ? .caption2 : .caption }
++    private var titleFont: Font { isCompact ? .footnote : .subheadline }
++    private var authorFont: Font { isCompact ? .caption : .footnote }
+     private var metadataFont: Font { isCompact ? .caption2 : .caption }
+     #endif
+     
+@@ -62,23 +62,39 @@ struct VideoCardView: View {
+             // Metadata
+             metadataView
+         }
+-        #if os(iOS)
+-        .padding(8)
+-        .background(Color.playerCard.opacity(0.55), in: RoundedRectangle(cornerRadius: 18))
+-        .overlay { RoundedRectangle(cornerRadius: 18).strokeBorder(Color.primary.opacity(0.05), lineWidth: 1).allowsHitTesting(false) }
+-        #endif
+         .contentShape(Rectangle())
+         .zoomTransitionSource(id: video.id)
+     }
+     
++    private var artworkAspectRatio: CGFloat {
++        #if os(iOS)
++        1
++        #else
++        16.0 / 9.0
++        #endif
++    }
++
+     @ViewBuilder
+     private var thumbnailView: some View {
++        #if os(iOS)
++        let radius: CGFloat = isCompact ? 9 : 12
++        #else
++        let radius: CGFloat = 14
++        #endif
+         DeArrowVideoThumbnail(
+             video: video,
+-            cornerRadius: 14,
++            cornerRadius: radius,
+             watchProgress: watchProgress,
+-            duration: customDuration ?? video.formattedDuration
++            duration: customDuration ?? video.formattedDuration,
++            artworkAspectRatio: artworkAspectRatio
+         )
++        #if os(iOS)
++        .overlay {
++            if appEnvironment?.playerService.state.currentVideo?.id == video.id {
++                PlayerCurrentSongBadge(cornerRadius: radius)
++            }
++        }
++        #endif
+         #if !os(tvOS)
+         .contentShape(Rectangle())
+         .if(thumbnailTapAction != .playVideo) { view in
+@@ -94,6 +110,18 @@ struct VideoCardView: View {
+     @ViewBuilder
+     private var metadataView: some View {
+         VStack(alignment: .leading, spacing: isCompact ? 2 : 4) {
++            #if os(iOS)
++            Text(video.songTitle(using: appEnvironment?.deArrowBrandingProvider))
++                .font(titleFont)
++                .fontWeight(.semibold)
++                .lineLimit(1)
++                .frame(maxWidth: .infinity, alignment: .leading)
++
++            Text(video.songArtist)
++                .lineLimit(1)
++                .font(authorFont)
++                .foregroundStyle(.secondary)
++            #else
+             Text(video.displayTitle(using: appEnvironment?.deArrowBrandingProvider))
+                 .font(titleFont)
+                 .fontWeight(.semibold)
+@@ -105,6 +133,7 @@ struct VideoCardView: View {
+                 .lineLimit(1)
+                 .font(authorFont)
+                 .foregroundStyle(.secondary)
++            #endif
+ 
+             if let custom = customMetadata {
+                 Text(custom)
+diff --git a/Yattee/Views/Components/VideoListContainer.swift b/Yattee/Views/Components/VideoListContainer.swift
+index a477de5..192ffb3 100644
+--- a/Yattee/Views/Components/VideoListContainer.swift
++++ b/Yattee/Views/Components/VideoListContainer.swift
+@@ -61,8 +61,7 @@ struct VideoListContainer<Header: View, Content: View, Footer: View>: View {
+         .scrollClipDisabled()
+         #else
+         // iOS/macOS: Background overlay pattern
+-        backgroundStyle.color
+-            .ignoresSafeArea()
++        pageBackground
+             .overlay(
+                 ScrollView {
+                     LazyVStack(spacing: 0) {
+@@ -87,12 +86,22 @@ struct VideoListContainer<Header: View, Content: View, Footer: View>: View {
+         listStyle == .inset ? .grouped : .plain
+     }
+ 
++    private var pageBackground: some View {
++        VideoListPageBackground(style: backgroundStyle)
++    }
++
+     private var insetCardContent: some View {
+         LazyVStack(spacing: 0) {
+             content()
+         }
++        #if os(iOS)
++        .padding(.vertical, 6)
++        .background(Color.primary.opacity(0.06))
++        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
++        #else
+         .background(ListBackgroundStyle.card.color)
+         .clipShape(RoundedRectangle(cornerRadius: cardCornerRadius))
++        #endif
+         .padding(.horizontal, cardHorizontalPadding)
+         .padding(.bottom, cardBottomPadding)
+     }
+@@ -105,6 +114,19 @@ struct VideoListContainer<Header: View, Content: View, Footer: View>: View {
+     }
+ }
+ 
++/// The page behind a list: lit by the current song on iOS, plain elsewhere.
++struct VideoListPageBackground: View {
++    let style: ListBackgroundStyle
++
++    var body: some View {
++        #if os(iOS)
++        PlayerPageBackground()
++        #else
++        style.color.ignoresSafeArea()
++        #endif
++    }
++}
++
+ // MARK: - Convenience Initializers
+ 
+ extension VideoListContainer where Header == EmptyView, Footer == EmptyView {
+diff --git a/Yattee/Views/Components/VideoListContent.swift b/Yattee/Views/Components/VideoListContent.swift
+index b8b2860..119c187 100644
+--- a/Yattee/Views/Components/VideoListContent.swift
++++ b/Yattee/Views/Components/VideoListContent.swift
+@@ -55,8 +55,13 @@ struct VideoListContent<Content: View>: View {
+         if listStyle == .inset {
+             list
+                 #if !os(tvOS)
++                #if os(iOS)
++                .padding(.vertical, 6)
++                .background(Color.primary.opacity(0.06))
++                #else
+                 .background(ListBackgroundStyle.card.color)
+-                .clipShape(RoundedRectangle(cornerRadius: cardCornerRadius))
++                #endif
++                .clipShape(RoundedRectangle(cornerRadius: cardCornerRadius, style: .continuous))
+                 #endif
+                 .padding(.horizontal, cardHorizontalPadding)
+                 .padding(.bottom, bottomPadding)
+diff --git a/Yattee/Views/Components/VideoListRow.swift b/Yattee/Views/Components/VideoListRow.swift
+index 0d4f872..e245937 100644
+--- a/Yattee/Views/Components/VideoListRow.swift
++++ b/Yattee/Views/Components/VideoListRow.swift
+@@ -59,10 +59,22 @@ struct VideoListRow<Content: View>: View {
+     @Environment(\.displayScale) private var displayScale
+ 
+     /// Horizontal padding for row content.
+-    private let horizontalPadding: CGFloat = 16
++    private var horizontalPadding: CGFloat {
++        #if os(iOS)
++        listStyle == .inset ? 14 : 20
++        #else
++        16
++        #endif
++    }
+ 
+     /// Vertical padding for row content.
+-    private let verticalPadding: CGFloat = 12
++    private var verticalPadding: CGFloat {
++        #if os(iOS)
++        rowStyle == .compact ? 5 : 7
++        #else
++        12
++        #endif
++    }
+ 
+     /// Spacing between thumbnail/avatar and text.
+     private let thumbnailTextSpacing: CGFloat = 12
+@@ -80,9 +92,12 @@ struct VideoListRow<Content: View>: View {
+                 .padding(.horizontal, horizontalPadding)
+                 .padding(.vertical, verticalPadding)
+ 
++            // Covers line the rows up on their own on iOS.
++            #if !os(iOS)
+             if !isLast {
+                 divider
+             }
++            #endif
+         }
+     }
+ 
+diff --git a/Yattee/Views/Components/VideoRowView.swift b/Yattee/Views/Components/VideoRowView.swift
+index 5630c54..7ee41f8 100644
+--- a/Yattee/Views/Components/VideoRowView.swift
++++ b/Yattee/Views/Components/VideoRowView.swift
+@@ -52,13 +52,13 @@ struct VideoRowView: View {
+     }
+     #else
+     private var titleFont: Font {
+-        .subheadline
++        style == .compact ? .subheadline : .callout
+     }
+     private var authorFont: Font {
+-        style == .compact ? .caption2 : .caption
++        style == .compact ? .caption : .footnote
+     }
+     private var metadataFont: Font {
+-        style == .compact ? .caption2 : .caption2
++        .caption2
+     }
+     #endif
+     
+@@ -86,15 +86,21 @@ struct VideoRowView: View {
+     }
+ 
+     var body: some View {
+-        HStack(alignment: .center, spacing: 12) {
++        HStack(alignment: .center, spacing: 14) {
+             // Index number (for playlists)
+             if let index {
+                 Text("\(index)")
++                    #if os(iOS)
++                    .font(.footnote.weight(.medium).monospacedDigit())
++                    #else
+                     .font(.subheadline)
++                    #endif
+                     .foregroundStyle(.secondary)
+                     #if os(tvOS)
+                     .lineLimit(1)
+                     .frame(width: 60, alignment: .trailing)
++                    #elseif os(iOS)
++                    .frame(width: 22)
+                     #else
+                     .frame(width: 32)
+                     #endif
+@@ -108,6 +114,14 @@ struct VideoRowView: View {
+ 
+             // Info
+             infoView
++
++            #if os(iOS)
++            if style != .compact, !video.formattedDuration.isEmpty {
++                Text(video.formattedDuration)
++                    .font(.footnote.monospacedDigit())
++                    .foregroundStyle(.tertiary)
++            }
++            #endif
+         }
+         .contentShape(Rectangle())
+         .accessibilityIdentifier("video.row.\(video.id.videoID)")
+@@ -124,15 +138,27 @@ struct VideoRowView: View {
+ 
+     @ViewBuilder
+     private var thumbnailView: some View {
++        #if os(iOS)
++        let cornerRadius: CGFloat = style == .large ? 10 : style == .regular ? 8 : 7
++        let badgeDuration: String? = nil
++        #else
++        let cornerRadius: CGFloat = style == .compact ? 9 : style == .regular ? 12 : 16
++        let badgeDuration = style == .compact ? nil : video.formattedDuration
++        #endif
+         DeArrowVideoThumbnail(
+             video: video,
+-            cornerRadius: style == .compact ? 9 : style == .regular ? 12 : 16,
++            cornerRadius: cornerRadius,
+             watchProgress: watchProgress,
+-            duration: style == .compact ? nil : video.formattedDuration,
++            duration: badgeDuration,
+             artworkAspectRatio: artworkAspectRatio
+         )
+         #if os(iOS)
+-        .frame(width: style.thumbnailHeight, height: style.thumbnailHeight)
++        .frame(width: style.coverSide, height: style.coverSide)
++        .overlay {
++            if appEnvironment?.playerService.state.currentVideo?.id == video.id {
++                PlayerCurrentSongBadge(cornerRadius: cornerRadius)
++            }
++        }
+         #else
+         .frame(width: style.thumbnailWidth, height: style.thumbnailHeight)
+         #endif
+@@ -152,9 +178,15 @@ struct VideoRowView: View {
+     @ViewBuilder
+     private var infoView: some View {
+         VStack(alignment: .leading, spacing: 2) {
++            #if os(iOS)
++            Text(video.songTitle(using: appEnvironment?.deArrowBrandingProvider))
++                .font(titleFont.weight(.medium))
++                .lineLimit(style == .large ? 2 : 1)
++            #else
+             Text(video.displayTitle(using: appEnvironment?.deArrowBrandingProvider))
+                 .font(titleFont.weight(.semibold))
+                 .lineLimit(style == .large ? 3 : style == .regular ? 2 : 1)
++            #endif
+ 
+             HStack(spacing: 4) {
+                 if style == .compact {
+@@ -170,9 +202,16 @@ struct VideoRowView: View {
+                             .foregroundStyle(.secondary)
+                     }
+                 } else {
++                    #if os(iOS)
++                    Text(video.songArtist)
++                        .font(authorFont)
++                        .foregroundStyle(.secondary)
++                        .lineLimit(1)
++                    #else
+                     Text(video.author.name)
+                         .font(authorFont)
+                         .foregroundStyle(.secondary)
++                    #endif
+                 }
+                 
+                 if showSourceBadge {
+diff --git a/Yattee/Views/Components/VideoThumbnailView.swift b/Yattee/Views/Components/VideoThumbnailView.swift
+index 0f15614..eb4fc97 100644
+--- a/Yattee/Views/Components/VideoThumbnailView.swift
++++ b/Yattee/Views/Components/VideoThumbnailView.swift
+@@ -83,11 +83,20 @@ struct VideoThumbnailView: View {
+                 image
+                     .resizable()
+                     .aspectRatio(contentMode: .fill)
++                    #if os(iOS)
++                    // Crop the black bars built into 4:3 stills.
++                    .scaleEffect(artworkAspectRatio < 1.3 && PlayerArtwork.isLetterboxed(state.imageContainer?.image.size ?? .zero) ? 4 / 3 : 1)
++                    #endif
+             } else {
+                 Rectangle()
+                     .fill(.quaternary)
+                     .overlay {
+-                        if let title = placeholderTitle {
++                        #if os(iOS)
++                        if artworkAspectRatio < 1.3 {
++                            Image(systemName: "music.note").font(.title3).foregroundStyle(.tertiary)
++                        }
++                        #endif
++                        if let title = placeholderTitle, artworkAspectRatio > 1.3 {
+                             Text(title)
+                                 .font(.caption)
+                                 .fontWeight(.medium)
+@@ -104,7 +113,7 @@ struct VideoThumbnailView: View {
+         .overlay(alignment: .bottom) {
+             watchProgressBar
+         }
+-        .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
++        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+         .overlay(alignment: durationAlignment) {
+             durationBadge
+         }
+@@ -127,7 +136,11 @@ struct VideoThumbnailView: View {
+         if !isLive, let progress = watchProgress, progress > 0 && progress < 1 {
+             GeometryReader { geo in
+                 Rectangle()
++                    #if os(iOS)
++                    .fill(Color.playerAmber)
++                    #else
+                     .fill(.red)
++                    #endif
+                     .frame(width: geo.size.width * progress, height: 3)
+                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+             }
+@@ -189,7 +202,7 @@ struct VideoThumbnailView: View {
+                 .padding(cornerRadius > 6 ? 4 : 2)
+             #else
+             Image(systemName: "checkmark.circle.fill")
+-                .font(.system(size: cornerRadius > 6 ? 20 : 14))
++                .font(.system(size: cornerRadius > 6 && artworkAspectRatio > 1.3 ? 20 : 13))
+                 .symbolRenderingMode(.palette)
+                 .foregroundStyle(.background, .tint)
+                 .padding(cornerRadius > 6 ? 3 : 2)
+diff --git a/Yattee/Views/Downloads/DownloadRowView.swift b/Yattee/Views/Downloads/DownloadRowView.swift
+index 70ab8c5..19b9bec 100644
+--- a/Yattee/Views/Downloads/DownloadRowView.swift
++++ b/Yattee/Views/Downloads/DownloadRowView.swift
+@@ -162,11 +162,16 @@ struct DownloadRowView: View {
+     private var activeDownloadContent: some View {
+         HStack(spacing: 12) {
+             // Thumbnail (download status shown automatically)
++            #if os(iOS)
++            DeArrowVideoThumbnail(video: video, cornerRadius: 8, artworkAspectRatio: 1)
++                .frame(width: 54, height: 54)
++            #else
+             DeArrowVideoThumbnail(
+                 video: video,
+                 duration: video.formattedDuration
+             )
+             .frame(width: 120, height: 68)
++            #endif
+ 
+             // Info
+             VStack(alignment: .leading, spacing: 2) {
+diff --git a/Yattee/Views/Downloads/DownloadsView.swift b/Yattee/Views/Downloads/DownloadsView.swift
+index 20c2302..27db4f1 100644
+--- a/Yattee/Views/Downloads/DownloadsView.swift
++++ b/Yattee/Views/Downloads/DownloadsView.swift
+@@ -115,8 +115,7 @@ struct DownloadsView: View {
+         // Active and completed downloads are in separate cards for visual clarity.
+         let backgroundStyle: ListBackgroundStyle = listStyle == .inset ? .grouped : .plain
+ 
+-        backgroundStyle.color
+-            .ignoresSafeArea()
++        VideoListPageBackground(style: backgroundStyle)
+             .overlay(
+                 ScrollView {
+                     LazyVStack(spacing: 0) {
+@@ -162,8 +161,7 @@ struct DownloadsView: View {
+     private func groupedDownloadsList(_ manager: DownloadManager, settings: DownloadSettings) -> some View {
+         let backgroundStyle: ListBackgroundStyle = listStyle == .inset ? .grouped : .plain
+ 
+-        backgroundStyle.color
+-            .ignoresSafeArea()
++        VideoListPageBackground(style: backgroundStyle)
+             .overlay(
+                 ScrollView {
+                     LazyVStack(spacing: 0) {
+@@ -261,9 +259,9 @@ private struct DownloadNetworkCard: View {
+         HStack(spacing: 12) {
+             Image(systemName: settings.allowCellularDownloads ? "antenna.radiowaves.left.and.right" : "wifi")
+                 .font(.system(size: 19, weight: .semibold))
+-                .foregroundStyle(Color.playerReadableAccent)
++                .foregroundStyle(.primary)
+                 .frame(width: 40, height: 40)
+-                .background(Color.playerReadableAccent.opacity(0.12), in: RoundedRectangle(cornerRadius: 13))
++                .background(Color.primary.opacity(0.10), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                 .accessibilityHidden(true)
+             VStack(alignment: .leading, spacing: 4) {
+                 Text("Mobile data")
+@@ -288,8 +286,7 @@ private struct DownloadNetworkCard: View {
+         }
+         .padding(14)
+         .frame(maxWidth: .infinity, alignment: .leading)
+-        .glassBackground(.regular, in: .rect(cornerRadius: 22), fallback: .thinMaterial)
+-        .overlay { RoundedRectangle(cornerRadius: 22).strokeBorder(Color.primary.opacity(0.06), lineWidth: 1).allowsHitTesting(false) }
++        .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+         .accessibilityElement(children: .contain)
+     }
+ }
+diff --git a/Yattee/Views/Home/BookmarksListView.swift b/Yattee/Views/Home/BookmarksListView.swift
+index 8cb551a..f2fe76b 100644
+--- a/Yattee/Views/Home/BookmarksListView.swift
++++ b/Yattee/Views/Home/BookmarksListView.swift
+@@ -141,9 +141,6 @@ struct BookmarksListView: View {
+             }
+             #else
+             VStack(spacing: 0) {
+-                #if os(iOS)
+-                if !filteredBookmarks.isEmpty { favoritesHeader }
+-                #endif
+                 if filteredBookmarks.isEmpty {
+                     emptyView
+                 } else {
+@@ -160,6 +157,9 @@ struct BookmarksListView: View {
+             }
+             #endif
+         }
++        #if os(iOS)
++        .background { PlayerPageBackground() }
++        #endif
+         #if !os(tvOS)
+         .navigationTitle(String(localized: "home.bookmarks.title"))
+         .toolbarTitleDisplayMode(.inlineLarge)
+@@ -207,35 +207,30 @@ struct BookmarksListView: View {
+ 
+     #if os(iOS)
+     private var favoritesHeader: some View {
+-        VStack(alignment: .leading, spacing: 12) {
+-            HStack(spacing: 12) {
+-                Image(systemName: "heart.fill").font(.system(size: 28, weight: .semibold))
+-                    .foregroundStyle(.pink)
+-                    .frame(width: 58, height: 58)
+-                    .background(Color.pink.opacity(0.14), in: RoundedRectangle(cornerRadius: 17))
+-                VStack(alignment: .leading, spacing: 3) {
+-                    Text("Liked songs").font(.title2.bold())
++        VStack(alignment: .leading, spacing: 16) {
++            HStack(spacing: 16) {
++                PlayerCoverStack(videos: filteredBookmarks.prefix(3).map { $0.toVideo() })
++                    .frame(width: 104, height: 84)
++                VStack(alignment: .leading, spacing: 4) {
++                    Text("Liked songs").font(.playerDisplay(.title3))
+                     Text("\(filteredBookmarks.count) tracks").font(.subheadline).foregroundStyle(.secondary)
+                 }
+                 Spacer(minLength: 0)
+             }
+             HStack(spacing: 10) {
+                 Button { playFavorites(shuffle: false) } label: {
+-                    Label("Play all", systemImage: "play.fill").frame(maxWidth: .infinity)
++                    Label("Play all", systemImage: "play.fill")
+                 }
+-                .buttonStyle(.borderedProminent)
++                .buttonStyle(PlayerPillStyle(isProminent: true))
+                 Button { playFavorites(shuffle: true) } label: {
+-                    Label("Shuffle", systemImage: "shuffle").frame(maxWidth: .infinity)
++                    Label("Shuffle", systemImage: "shuffle")
+                 }
+-                .buttonStyle(.bordered)
++                .buttonStyle(PlayerPillStyle())
+             }
+-            .controlSize(.large)
+-            .tint(Color.playerReadableAccent)
+         }
+-        .padding(15)
+-        .background(Color.playerCard.opacity(0.65), in: RoundedRectangle(cornerRadius: 22))
+-        .padding(.horizontal, 16)
+-        .padding(.bottom, 8)
++        .padding(.horizontal, 20)
++        .padding(.top, 8)
++        .padding(.bottom, 12)
+     }
+ 
+     private func playFavorites(shuffle: Bool) {
+@@ -268,8 +263,12 @@ struct BookmarksListView: View {
+ 
+     private var listContent: some View {
+         VideoListContainer(listStyle: listStyle, rowStyle: rowStyle) {
++            #if os(iOS)
++            favoritesHeader
++            #else
+             Spacer()
+                 .frame(height: 16)
++            #endif
+         } content: {
+             ForEach(Array(filteredBookmarks.enumerated()), id: \.element.videoID) { index, bookmark in
+                 VideoListRow(
+@@ -302,6 +301,9 @@ struct BookmarksListView: View {
+ 
+     private var gridContent: some View {
+         ScrollView {
++            #if os(iOS)
++            favoritesHeader
++            #endif
+             VideoGridContent(columns: gridConfig.effectiveColumns) {
+                 ForEach(Array(filteredBookmarks.enumerated()), id: \.element.videoID) { index, bookmark in
+                     BookmarkCardView(
+diff --git a/Yattee/Views/Home/HomeItem.swift b/Yattee/Views/Home/HomeItem.swift
+index 247561f..c5c2e4f 100644
+--- a/Yattee/Views/Home/HomeItem.swift
++++ b/Yattee/Views/Home/HomeItem.swift
+@@ -157,7 +157,7 @@ enum HomeSectionLayout: String, CaseIterable, Sendable {
+     }
+ 
+     static var platformDefault: HomeSectionLayout {
+-        #if os(tvOS)
++        #if os(tvOS) || os(iOS)
+         return .grid
+         #else
+         return .list
+diff --git a/Yattee/Views/Home/HomeView.swift b/Yattee/Views/Home/HomeView.swift
+index 1c2c13c..5d6c623 100644
+--- a/Yattee/Views/Home/HomeView.swift
++++ b/Yattee/Views/Home/HomeView.swift
+@@ -459,6 +459,15 @@ struct HomeView: View {
+             .scrollClipDisabled()
+         }
+         #else
++        #if os(iOS)
++        ScrollView {
++            LazyVStack(spacing: 0) {
++                homeContent
++            }
++            .padding(.bottom, 24)
++        }
++        .background { PlayerPageBackground() }
++        #else
+         let backgroundStyle: ListBackgroundStyle = listStyle == .inset ? .grouped : .plain
+         backgroundStyle.color
+             .ignoresSafeArea()
+@@ -471,6 +480,7 @@ struct HomeView: View {
+                 }
+             )
+         #endif
++        #endif
+     }
+ 
+     // MARK: - Home Content
+@@ -478,11 +488,43 @@ struct HomeView: View {
+     @ViewBuilder
+     private var homeContent: some View {
+         #if os(iOS)
++        if isLibraryEmpty {
++            PlayerHomeWelcome { appEnvironment?.navigationCoordinator.router.select(.search) }
++        } else {
++            librarySections
++        }
++        #else
++        #if !os(tvOS)
++        if hasVisibleShortcuts {
++            shortcutsSection
++        }
++        #endif
++
++        ForEach(settingsManager?.visibleSections() ?? HomeSectionItem.defaultOrder.filter { HomeSectionItem.defaultVisibility[$0] == true }) { section in
++            sectionView(for: section)
++        }
++
++        #if !os(tvOS)
++        customizeButton
++        #endif
++        #endif
++    }
++
++    #if os(iOS)
++    /// Nothing saved, played or suggested yet.
++    private var isLibraryEmpty: Bool {
++        guard recentBookmarks.isEmpty, recommendationSeed == nil else { return false }
++        if case .server = historyDisplayMode { return serverHistory?.videos.isEmpty == true }
++        return recentHistory.isEmpty
++    }
++
++    @ViewBuilder
++    private var librarySections: some View {
+         if recentBookmarks.isEmpty {
+             sectionHeader(title: "Favorites") {
+                 appEnvironment?.navigationCoordinator.navigate(to: .bookmarks)
+             }
+-            homeMessage("Heart a song to save it here.")
++            homeMessage("Heart a song to save it here.", icon: "heart")
+         } else {
+             bookmarksSection
+         }
+@@ -493,49 +535,33 @@ struct HomeView: View {
+                 sectionHeader(title: "History") {
+                     appEnvironment?.navigationCoordinator.navigate(to: .history)
+                 }
+-                homeMessage("Your recently played songs appear here.")
++                homeMessage("Your recently played songs appear here.", icon: "clock")
+             }
+         } else if recentHistory.isEmpty {
+             sectionHeader(title: "History") {
+                 appEnvironment?.navigationCoordinator.navigate(to: .history)
+             }
+-            homeMessage("Your recently played songs appear here.")
++            homeMessage("Your recently played songs appear here.", icon: "clock")
+         } else {
+             historySection
+         }
+         recommendationsSection
+-        #else
+-        #if !os(tvOS)
+-        if hasVisibleShortcuts {
+-            #if os(iOS)
+-            DisclosureGroup("More library tools") { shortcutsSection }
+-                .font(.subheadline.weight(.semibold))
+-                .padding(.horizontal, 16)
+-                .padding(.vertical, 8)
+-            #else
+-            shortcutsSection
+-            #endif
+-        }
+-        #endif
+-
+-        ForEach(settingsManager?.visibleSections() ?? HomeSectionItem.defaultOrder.filter { HomeSectionItem.defaultVisibility[$0] == true }) { section in
+-            sectionView(for: section)
+-        }
+-
+-        #if !os(tvOS)
+-        customizeButton
+-        #endif
+-        #endif
+     }
+ 
+-    #if os(iOS)
+-    private func homeMessage(_ message: String) -> some View {
+-        Text(message)
+-            .font(.subheadline)
+-            .foregroundStyle(.secondary)
+-            .frame(maxWidth: .infinity, alignment: .leading)
+-            .padding(.horizontal, 24)
+-            .padding(.vertical, 12)
++    private func homeMessage(_ message: String, icon: String = "music.note") -> some View {
++        HStack(spacing: 14) {
++            Image(systemName: icon)
++                .font(.title3)
++                .foregroundStyle(.secondary)
++                .frame(width: 54, height: 54)
++                .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
++            Text(message)
++                .font(.subheadline)
++                .foregroundStyle(.secondary)
++        }
++        .frame(maxWidth: .infinity, alignment: .leading)
++        .padding(.horizontal, 20)
++        .padding(.vertical, 6)
+     }
+ 
+     private func isMusicCandidate(_ video: Video) -> Bool {
+@@ -576,15 +602,15 @@ struct HomeView: View {
+     private var recommendationsSection: some View {
+         VStack(alignment: .leading, spacing: 0) {
+             Text("You May Like")
+-                .font(.system(.title3, design: .rounded, weight: .heavy))
+-                .padding(.horizontal, 24)
+-                .padding(.top, 16)
++                .font(.playerDisplay(.headline))
++                .padding(.horizontal, 20)
++                .padding(.top, 34)
+                 .padding(.bottom, 8)
+             if recommendations.isEmpty {
+                 if suggestionsLoading {
+                     ProgressView().frame(maxWidth: .infinity).padding(20)
+                 } else {
+-                    homeMessage("Recommendations appear as you listen.")
++                    homeMessage("Recommendations appear as you listen.", icon: "sparkles")
+                 }
+             } else {
+                 let items = recommendations
+@@ -633,21 +659,36 @@ struct HomeView: View {
+                 .fontWeight(.semibold)
+             #else
+             Button(action: action) {
+-                HStack(spacing: 4) {
++                HStack(spacing: 6) {
+                     Text(title)
++                        #if os(iOS)
++                        .font(.playerDisplay(.headline))
++                        #else
+                         .font(.system(.title3, design: .rounded, weight: .heavy))
++                        #endif
+                     Image(systemName: "chevron.right")
+-                        .font(.caption)
++                        .font(.footnote.weight(.bold))
++                        .foregroundStyle(.secondary)
+                 }
++                #if !os(iOS)
+                 .foregroundStyle(accentColor)
++                #endif
++                .contentShape(Rectangle())
+             }
+             .buttonStyle(.plain)
+             #endif
+         }
++        #if os(iOS)
++        .padding(.horizontal, 20)
++        .padding(.top, 34)
++        #else
+         .padding(.horizontal, listStyle == .inset ? 32 : 16)
+         .padding(.top, 16)
++        #endif
+         #if os(tvOS)
+         .padding(.bottom, 24)
++        #elseif os(iOS)
++        .padding(.bottom, 14)
+         #else
+         .padding(.bottom, 8)
+         #endif
+@@ -1715,12 +1756,27 @@ struct HomeView: View {
+             }
+ 
+             if sectionLayout == .grid {
++                #if os(iOS)
++                PlayerCoverShelf(
++                    videos: videoList,
++                    queueSource: recentBookmarksQueueSource,
++                    sourceLabel: String(localized: "queue.source.bookmarks"),
++                    loadMoreVideos: loadMoreRecentBookmarksCallback,
++                    context: .bookmarks
++                ) { video in
++                    [VideoContextAction(String(localized: "home.bookmarks.remove"), systemImage: "trash", role: .destructive) {
++                        dataManager?.removeBookmark(for: video.id.videoID)
++                        loadData()
++                    }]
++                }
++                #else
+                 HomeHorizontalCards(
+                     videos: videoList,
+                     queueSource: recentBookmarksQueueSource,
+                     sourceLabel: String(localized: "queue.source.bookmarks"),
+                     loadMoreVideos: loadMoreRecentBookmarksCallback
+                 )
++                #endif
+             } else {
+             VideoListContent(listStyle: listStyle) {
+                 ForEach(Array(limitedBookmarks.enumerated()), id: \.element.videoID) { index, bookmark in
+@@ -1774,12 +1830,27 @@ struct HomeView: View {
+             }
+ 
+             if sectionLayout == .grid {
++                #if os(iOS)
++                PlayerSongGrid(
++                    videos: videoList,
++                    queueSource: recentHistoryQueueSource,
++                    sourceLabel: String(localized: "queue.source.history"),
++                    loadMoreVideos: loadMoreRecentHistoryCallback,
++                    context: .history
++                ) { video in
++                    [VideoContextAction(String(localized: "home.history.remove"), systemImage: "trash", role: .destructive) {
++                        dataManager?.removeFromHistory(videoID: video.id.videoID)
++                        loadData()
++                    }]
++                }
++                #else
+                 HomeHorizontalCards(
+                     videos: videoList,
+                     queueSource: recentHistoryQueueSource,
+                     sourceLabel: String(localized: "queue.source.history"),
+                     loadMoreVideos: loadMoreRecentHistoryCallback
+                 )
++                #endif
+             } else {
+             VideoListContent(listStyle: listStyle) {
+                 ForEach(Array(limitedHistory.enumerated()), id: \.element.videoID) { index, entry in
+@@ -1834,12 +1905,21 @@ struct HomeView: View {
+             }
+ 
+             if sectionLayout == .grid {
++                #if os(iOS)
++                PlayerSongGrid(
++                    videos: videos,
++                    queueSource: recentHistoryQueueSource,
++                    sourceLabel: String(localized: "queue.source.history"),
++                    loadMoreVideos: loadMoreRecentHistoryCallback
++                )
++                #else
+                 HomeHorizontalCards(
+                     videos: videos,
+                     queueSource: recentHistoryQueueSource,
+                     sourceLabel: String(localized: "queue.source.history"),
+                     loadMoreVideos: loadMoreRecentHistoryCallback
+                 )
++                #endif
+             } else {
+                 VideoListContent(listStyle: listStyle) {
+                     ForEach(Array(videos.enumerated()), id: \.element.id) { index, video in
+diff --git a/Yattee/Views/Home/LocalPlaylistCardView.swift b/Yattee/Views/Home/LocalPlaylistCardView.swift
+index 088d7f3..756de90 100644
+--- a/Yattee/Views/Home/LocalPlaylistCardView.swift
++++ b/Yattee/Views/Home/LocalPlaylistCardView.swift
+@@ -30,7 +30,11 @@ struct LocalPlaylistCardView: View {
+         VStack(alignment: .leading, spacing: isCompact ? 4 : 8) {
+             // Thumbnail with video count badge - fixed 16:9 aspect ratio container
+             Color.clear
++                #if os(iOS)
++                .aspectRatio(1, contentMode: .fit)
++                #else
+                 .aspectRatio(16/9, contentMode: .fit)
++                #endif
+                 .overlay {
+                     LazyImage(url: playlist.thumbnailURL) { state in
+                         if let image = state.image {
+@@ -43,7 +47,7 @@ struct LocalPlaylistCardView: View {
+                     }
+                 }
+                 .clipped()
+-                .clipShape(RoundedRectangle(cornerRadius: isCompact ? 6 : 8))
++                .clipShape(RoundedRectangle(cornerRadius: isCompact ? 9 : 12, style: .continuous))
+                 .overlay(alignment: .bottomTrailing) {
+                     if playlist.videoCount > 0 {
+                         HStack(spacing: 4) {
+diff --git a/Yattee/Views/Home/PlaylistRowView.swift b/Yattee/Views/Home/PlaylistRowView.swift
+index bb80c8e..e3a8cc5 100644
+--- a/Yattee/Views/Home/PlaylistRowView.swift
++++ b/Yattee/Views/Home/PlaylistRowView.swift
+@@ -13,11 +13,19 @@ struct PlaylistRowView: View {
+     var style: VideoRowStyle = .regular
+ 
+     private var titleFont: Font {
++        #if os(iOS)
++        style == .compact ? .subheadline.weight(.medium) : .callout.weight(.medium)
++        #else
+         style == .compact ? .subheadline : .headline
++        #endif
+     }
+ 
+     var body: some View {
+-        HStack(spacing: 12) {
++        HStack(spacing: 14) {
++            #if os(iOS)
++            PlayerArtwork(urls: [playlist.thumbnailURL].compactMap { $0 }, cornerRadius: style == .compact ? 7 : 9)
++                .frame(width: style.playlistSide, height: style.playlistSide)
++            #else
+             // Thumbnail
+             LazyImage(url: playlist.thumbnailURL) { state in
+                 if let image = state.image {
+@@ -35,6 +43,7 @@ struct PlaylistRowView: View {
+             }
+             .frame(width: style.thumbnailWidth, height: style.thumbnailHeight)
+             .clipShape(RoundedRectangle(cornerRadius: 6))
++            #endif
+ 
+             // Info
+             VStack(alignment: .leading, spacing: 4) {
+@@ -43,9 +52,20 @@ struct PlaylistRowView: View {
+                     .lineLimit(style == .large ? 2 : 1)
+ 
+                 Text("playlist.videoCountDuration \(playlist.videoCount) \(playlist.formattedTotalDuration)")
++                    #if os(iOS)
++                    .font(.footnote.monospacedDigit())
++                    #else
+                     .font(.caption.monospacedDigit())
++                    #endif
+                     .foregroundStyle(.secondary)
+             }
++
++            #if os(iOS)
++            Spacer(minLength: 0)
++            Image(systemName: "chevron.right")
++                .font(.footnote.weight(.semibold))
++                .foregroundStyle(.tertiary)
++            #endif
+         }
+     }
+ }
+diff --git a/Yattee/Views/Home/PlaylistsListView.swift b/Yattee/Views/Home/PlaylistsListView.swift
+index 49ff06a..9a1a618 100644
+--- a/Yattee/Views/Home/PlaylistsListView.swift
++++ b/Yattee/Views/Home/PlaylistsListView.swift
+@@ -210,6 +210,9 @@ struct PlaylistsListView: View {
+                 viewWidth = newWidth
+             }
+         }
++        #if os(iOS)
++        .background { PlayerPageBackground() }
++        #endif
+         // Above the list rather than inside it: the rows are local data while
+         // this is showing, and nothing else on screen says so.
+         .safeAreaInset(edge: .top, spacing: 0) {
+diff --git a/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift b/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift
+index c5036a3..de62270 100644
+--- a/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift
++++ b/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift
+@@ -111,7 +111,13 @@ extension ExpandedPlayerSheet {
+     @ViewBuilder
+     func standardPlayerContent(geometry: GeometryProxy) -> some View {
+         // Ensure valid aspect ratio (avoid division by zero)
++        #if os(iOS)
++        let rawAspectRatio = showsSleeve ? 1 : (playerState?.displayAspectRatio ?? (16.0 / 9.0))
++        // The music deck and the artwork share one backdrop, drawn once behind both.
++        let showsBackdrop = isPortraitPanelVisible && playerState?.currentVideo != nil
++        #else
+         let rawAspectRatio = playerState?.displayAspectRatio ?? (16.0 / 9.0)
++        #endif
+         let aspectRatio = rawAspectRatio > 0 ? rawAspectRatio : (16.0 / 9.0)
+         // Content area size (excludes safe areas)
+         let contentHeight = max(1, geometry.size.height)
+@@ -284,9 +290,14 @@ extension ExpandedPlayerSheet {
+             activeLayout: playerControlsLayout
+         )
+         .frame(width: screenWidth, height: playerHeight)
++        #if os(iOS)
++        // Leave room for the sleeve's shadow.
++        .clipShape(Rectangle().inset(by: showsSleeve && isPortraitPanelVisible ? -60 : 0))
++        #else
+         .clipped()
++        #endif
+         // Black background hides during dismiss gesture
+-        .background(isDismissing && isPortraitPanelVisible ? Color.clear : (isDismissing || !isPortraitPanelVisible ? Color.clear : Color.black))
++        .background(playerBackgroundColor(isDismissing: isDismissing))
+         .geometryGroup()
+         .id("player") // Stable identity for aspect ratio animations
+ 
+@@ -337,8 +348,27 @@ extension ExpandedPlayerSheet {
+ 
+         ZStack {
+             // Black background - clear during dismiss to avoid black bar in safe area
++            #if os(iOS)
++            if showsBackdrop {
++                // The whole card moves with the finger, so the backdrop stays.
++                PlayerNowPlayingBackdrop()
++                    .ignoresSafeArea(.all)
++                if showsSleeve {
++                    // Hints that the card can be pulled down.
++                    Capsule().fill(.white.opacity(0.35))
++                        .frame(width: 36, height: 5)
++                        .position(x: screenWidth / 2, y: 9)
++                        .allowsHitTesting(false)
++                        .accessibilityHidden(true)
++                }
++            } else {
++                (isDismissing ? Color.clear : Color.black)
++                    .ignoresSafeArea(.all)
++            }
++            #else
+             (isDismissing ? Color.clear : Color.black)
+                 .ignoresSafeArea(.all)
++            #endif
+ 
+             // Player positioned based on panel state
+             playerView
+@@ -690,6 +720,21 @@ extension ExpandedPlayerSheet {
+         }
+     }
+ 
++    #if os(iOS)
++    /// Whether the song is shown as a square cover: it is playing as audio, or
++    /// is about to. Asking the setting first avoids a jump when the stream loads.
++    var showsSleeve: Bool {
++        playerState?.currentStream?.isAudioOnly ?? (appEnvironment?.settingsManager.audioOnlyModeEnabled ?? false)
++    }
++    #endif
++
++    private func playerBackgroundColor(isDismissing: Bool) -> Color {
++        #if os(iOS)
++        if showsSleeve { return .clear }
++        #endif
++        return isDismissing || !isPortraitPanelVisible ? .clear : .black
++    }
++
+     /// Toggle floating panel visibility (for tall videos only)
+     private func toggleFloatingPanelVisibility() {
+         let newValue = !isPortraitPanelVisible
+@@ -745,7 +790,13 @@ extension ExpandedPlayerSheet {
+             // Hidden during PiP (so system placeholder is visible) UNLESS dismissing (to prevent content leak)
+             let isPiPActive = playerState?.pipState == .active
+             let isDismissing = appEnvironment?.navigationCoordinator.isPlayerDismissGestureActive == true
+-            if !isPiPActive || isDismissing {
++            #if os(iOS)
++            // The cover sits on the backdrop instead.
++            let drawsBlack = (!isPiPActive || isDismissing) && !showsSleeve
++            #else
++            let drawsBlack = !isPiPActive || isDismissing
++            #endif
++            if drawsBlack {
+                 Color.black
+                     .frame(width: safeScreenWidth, height: containerHeight)
+             }
+@@ -766,10 +817,20 @@ extension ExpandedPlayerSheet {
+                     FallbackLazyImage(urls: thumbnailURLs) { state in
+                         Color.clear
+                             .onChange(of: state.image) { _, newImage in
+-                                if let newImage { displayedThumbnailImage = newImage }
++                                if let newImage {
++                                    #if os(iOS)
++                                    displayedArtworkIsLetterboxed = PlayerArtwork.isLetterboxed(state.imageContainer?.image.size ?? .zero)
++                                    #endif
++                                    displayedThumbnailImage = newImage
++                                }
+                             }
+                             .onAppear {
+-                                if let image = state.image { displayedThumbnailImage = image }
++                                if let image = state.image {
++                                    #if os(iOS)
++                                    displayedArtworkIsLetterboxed = PlayerArtwork.isLetterboxed(state.imageContainer?.image.size ?? .zero)
++                                    #endif
++                                    displayedThumbnailImage = image
++                                }
+                             }
+                     }
+                     .frame(width: 1, height: 1)
+@@ -779,19 +840,12 @@ extension ExpandedPlayerSheet {
+                     Group {
+                         if let thumbnailImage = displayedThumbnailImage {
+                             #if os(iOS)
+-                            if isAudioOnly {
+-                                ZStack {
+-                                    Color.playerInk
+-                                    thumbnailImage.resizable().aspectRatio(contentMode: .fill)
+-                                        .blur(radius: 24)
+-                                        .opacity(0.38)
+-                                        .clipped()
+-                                    thumbnailImage.resizable().aspectRatio(contentMode: .fit)
+-                                        .padding(18)
+-                                        .clipShape(RoundedRectangle(cornerRadius: 20))
+-                                        .shadow(color: .black.opacity(0.35), radius: 12, y: 6)
+-                                }
+-                                .clipped()
++                            if showsSleeve {
++                                PlayerSleeve(
++                                    image: thumbnailImage,
++                                    isLetterboxed: displayedArtworkIsLetterboxed,
++                                    isPlaying: playerState?.playbackState != .paused
++                                )
+                             } else {
+                                 thumbnailImage.resizable().aspectRatio(contentMode: .fill)
+                             }
+@@ -799,7 +853,17 @@ extension ExpandedPlayerSheet {
+                             thumbnailImage.resizable().aspectRatio(contentMode: .fill)
+                             #endif
+                         } else {
++                            #if os(iOS)
++                            if showsSleeve {
++                                RoundedRectangle(cornerRadius: PlayerSleeve.cornerRadius, style: .continuous)
++                                    .fill(.white.opacity(0.08))
++                                    .padding(PlayerSleeve.inset)
++                            } else {
++                                Color.black
++                            }
++                            #else
+                             Color.black
++                            #endif
+                         }
+                     }
+                     .frame(width: safeVideoWidth, height: safeVideoHeight)
+@@ -848,7 +912,15 @@ extension ExpandedPlayerSheet {
+                     isFailed: info.isFailed,
+                     isLoading: info.isLoading || isWaitingForBuffer
+                 )
++                #if os(iOS)
++                .frame(
++                    width: showsSleeve ? max(1, min(safeVideoWidth, safeVideoHeight) - PlayerSleeve.inset * 2) : safeScreenWidth,
++                    height: showsSleeve ? max(1, min(safeVideoWidth, safeVideoHeight) - PlayerSleeve.inset * 2) : containerHeight
++                )
++                .clipShape(RoundedRectangle(cornerRadius: showsSleeve ? PlayerSleeve.cornerRadius : 0, style: .continuous))
++                #else
+                 .frame(width: safeScreenWidth, height: containerHeight)
++                #endif
+             }
+ 
+             // Controls layer - covers full screen in fullscreen mode, fit size otherwise
+diff --git a/Yattee/Views/Player/ExpandedPlayerSheet.swift b/Yattee/Views/Player/ExpandedPlayerSheet.swift
+index 95ba43f..81e54e9 100644
+--- a/Yattee/Views/Player/ExpandedPlayerSheet.swift
++++ b/Yattee/Views/Player/ExpandedPlayerSheet.swift
+@@ -88,6 +88,10 @@ struct ExpandedPlayerSheet: View {
+     @State var displayedThumbnailURL: URL?
+     /// Loaded thumbnail image stored in @State to survive view re-renders without flashing
+     @State var displayedThumbnailImage: Image?
++    #if os(iOS)
++    /// Whether the loaded artwork has black bars built in (4:3 YouTube stills).
++    @State var displayedArtworkIsLetterboxed = false
++    #endif
+     /// Whether we're in transition and should freeze the thumbnail
+     @State var isThumbnailFrozen: Bool = false
+     /// Whether we need to scroll to top when player height changes (during video transition)
+diff --git a/Yattee/Views/Player/ExpandedPlayerWindow.swift b/Yattee/Views/Player/ExpandedPlayerWindow.swift
+index 3332787..69bbe89 100644
+--- a/Yattee/Views/Player/ExpandedPlayerWindow.swift
++++ b/Yattee/Views/Player/ExpandedPlayerWindow.swift
+@@ -101,6 +101,11 @@ private final class ExpandedPlayerHostingController<Content: View>: UIHostingCon
+         .fade
+     }
+ 
++    /// Now Playing is dark in every theme.
++    override var preferredStatusBarStyle: UIStatusBarStyle {
++        .lightContent
++    }
++
+     /// The player is a video-first, mostly non-scrolling UI: keep the status bar horizontal
+     /// (iPhone Duo exterior) instead of reserving a trailing column beside the video.
+     @available(iOS 27.1, *)
+@@ -1238,7 +1243,14 @@ final class ExpandedPlayerWindowManager {
+     /// The part of the render view that shows video: the aspect-fit picture,
+     /// minus whatever the portrait details panel covers.
+     private func visibleVideoRect(in renderRect: CGRect, panelFrame panel: CGRect, nav: NavigationCoordinator) -> CGRect {
+-        let aspect = CGFloat(appEnvironment?.playerService.state.displayAspectRatio ?? 16.0 / 9.0)
++        let state = appEnvironment?.playerService.state
++        let showsSleeve = nav.isPortraitPanelVisible && renderRect.width < renderRect.height * 1.2
++            && state?.currentStream?.isAudioOnly == true
++        if showsSleeve {
++            let side = min(renderRect.width, renderRect.height) - PlayerSleeve.inset * 2
++            return CGRect(x: renderRect.midX - side / 2, y: renderRect.midY - side / 2, width: side, height: side)
++        }
++        let aspect = CGFloat(state?.displayAspectRatio ?? 16.0 / 9.0)
+         var rect = renderRect
+         if aspect > 0 {
+             if renderRect.width / renderRect.height > aspect {
+diff --git a/Yattee/Views/Player/MiniPlayerView.swift b/Yattee/Views/Player/MiniPlayerView.swift
+index f2e2bfb..bb7d488 100644
+--- a/Yattee/Views/Player/MiniPlayerView.swift
++++ b/Yattee/Views/Player/MiniPlayerView.swift
+@@ -198,50 +198,92 @@ struct MiniPlayerView: View {
+ 
+     // MARK: - Tab Accessory Layout (iOS 26+)
+ 
++    @ViewBuilder
+     private var accessoryLayout: some View {
+-        HStack(spacing: 8) {
+-            Button {
+-                expandPlayerWithPiPRestore()
+-            } label: {
+-                HStack(spacing: 8) {
+-                    videoPreviewView
+-                        .frame(width: 64, height: 36)
+-                        .clipShape(RoundedRectangle(cornerRadius: 6))
+-                        .reportsMiniPlayerVideoFrame(cornerRadius: 6, navigationCoordinator: navigationCoordinator)
+-                        .allowsHitTesting(false)
+-                    VStack(alignment: .leading, spacing: 2) {
+-                        Text(displayTitle)
+-                            .font(.subheadline.weight(.semibold))
+-                            .lineLimit(1)
+-                        Text(currentVideo?.author.name ?? "")
+-                            .font(.caption)
+-                            .foregroundStyle(.secondary)
+-                            .lineLimit(1)
+-                    }
+-                    .frame(maxWidth: .infinity, alignment: .leading)
+-                    .allowsHitTesting(false)
+-                }
+-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+-                .contentShape(Rectangle())
+-            }
+-            .buttonStyle(.plain)
+-            .accessibilityLabel("Open now playing")
++        #if os(iOS)
++        if #available(iOS 26.0, *) {
++            PlayerAccessoryPlacementReader { isInline in accessoryContent(isInline: isInline) }
++        } else {
++            accessoryContent(isInline: false)
++        }
++        #else
++        accessoryContent(isInline: false)
++        #endif
++    }
+ 
+-            // Favorite + dynamic buttons
+-            favoriteButton
+-            buttonsView
++    /// The tab bar's accessory brings its own glass, so this draws none.
++    private func accessoryContent(isInline: Bool) -> some View {
++        HStack(spacing: 6) {
++            openButton(previewSize: accessoryPreviewSize, cornerRadius: 7)
++
++            if !isInline { favoriteButton }
++            // Beside the minimized tab bar there is room for one control.
++            buttonsView(onlyPlayPause: isInline)
+         }
+-        .padding(.leading, 12)
+-        .padding(.trailing, 8)
+-        .padding(.vertical, 8)
++        .padding(.leading, 8)
++        .padding(.trailing, 10)
++    }
++
++    private var accessoryPreviewSize: CGSize {
++        showsCover ? CGSize(width: 36, height: 36) : CGSize(width: 60, height: 34)
++    }
++
++    /// Songs playing as audio show a square cover. Video keeps its shape.
++    private var showsCover: Bool {
++        #if os(iOS)
++        playerState?.currentStream?.isAudioOnly ?? (appEnvironment?.settingsManager.audioOnlyModeEnabled ?? false)
++        #else
++        false
++        #endif
++    }
++
++    private var songTitle: String {
++        #if os(iOS)
++        guard let currentVideo else { return displayTitle }
++        return PlayerSongText.title(displayTitle, channel: currentVideo.author.name)
++        #else
++        return displayTitle
++        #endif
++    }
++
++    private var songArtist: String {
+         #if os(iOS)
+-        .glassBackground(.regular, in: .rect(cornerRadius: 18), fallback: .regularMaterial)
+-        .overlay { RoundedRectangle(cornerRadius: 18).strokeBorder(Color.playerReadableAccent.opacity(0.14), lineWidth: 1).allowsHitTesting(false) }
+-        .overlay(alignment: .bottom) { progressLine.allowsHitTesting(false) }
+-        .clipShape(RoundedRectangle(cornerRadius: 18))
++        currentVideo?.songArtist ?? ""
++        #else
++        currentVideo?.author.name ?? ""
+         #endif
+     }
+ 
++    /// Artwork and title. Opens Now Playing.
++    private func openButton(previewSize: CGSize, cornerRadius: CGFloat) -> some View {
++        Button {
++            expandPlayerWithPiPRestore()
++        } label: {
++            HStack(spacing: 10) {
++                videoPreviewView
++                    .frame(width: previewSize.width, height: previewSize.height)
++                    .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
++                    .reportsMiniPlayerVideoFrame(cornerRadius: cornerRadius, navigationCoordinator: navigationCoordinator)
++                    .allowsHitTesting(false)
++                VStack(alignment: .leading, spacing: 1) {
++                    Text(songTitle)
++                        .font(.subheadline.weight(.semibold))
++                        .lineLimit(1)
++                    Text(songArtist)
++                        .font(.caption)
++                        .foregroundStyle(.secondary)
++                        .lineLimit(1)
++                }
++                .frame(maxWidth: .infinity, alignment: .leading)
++                .allowsHitTesting(false)
++            }
++            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
++            .contentShape(Rectangle())
++        }
++        .buttonStyle(.plain)
++        .accessibilityLabel("Open now playing")
++    }
++
+     // MARK: - Capsule Layout (macOS + iOS 18 overlay)
+ 
+     /// Preview size for the capsule: slightly larger on iOS for touch.
+@@ -249,7 +291,7 @@ struct MiniPlayerView: View {
+         #if os(macOS)
+         CGSize(width: 44, height: 26)
+         #else
+-        CGSize(width: 56, height: 32)
++        showsCover ? CGSize(width: 38, height: 38) : CGSize(width: 56, height: 32)
+         #endif
+     }
+ 
+@@ -258,36 +300,11 @@ struct MiniPlayerView: View {
+     /// it floats above the tab bar with the same width limit.
+     private var capsuleLayout: some View {
+         HStack(spacing: 10) {
+-            Button {
+-                expandPlayerWithPiPRestore()
+-            } label: {
+-                HStack(spacing: 8) {
+-                    videoPreviewView
+-                        .frame(width: capsulePreviewSize.width, height: capsulePreviewSize.height)
+-                        .clipShape(RoundedRectangle(cornerRadius: 4))
+-                        .reportsMiniPlayerVideoFrame(cornerRadius: 4, navigationCoordinator: navigationCoordinator)
+-                        .allowsHitTesting(false)
+-                    VStack(alignment: .leading, spacing: 2) {
+-                        Text(displayTitle)
+-                            .font(.subheadline.weight(.semibold))
+-                            .lineLimit(1)
+-                        Text(currentVideo?.author.name ?? "")
+-                            .font(.caption)
+-                            .foregroundStyle(.secondary)
+-                            .lineLimit(1)
+-                    }
+-                    .frame(maxWidth: .infinity, alignment: .leading)
+-                    .allowsHitTesting(false)
+-                }
+-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+-                .contentShape(Rectangle())
+-            }
+-            .buttonStyle(.plain)
+-            .accessibilityLabel("Open now playing")
++            openButton(previewSize: capsulePreviewSize, cornerRadius: 6)
+ 
+             // Favorite + dynamic buttons (close is part of the preset)
+             favoriteButton
+-            buttonsView
++            buttonsView(onlyPlayPause: false)
+ 
+             // Safety net: keep a way to close when the preset has no close button
+             if !miniPlayerSettings.buttons.contains(where: { $0.buttonType == .close }) {
+@@ -299,13 +316,12 @@ struct MiniPlayerView: View {
+         .frame(maxWidth: 420)
+         #if os(iOS)
+         .glassBackground(.regular, in: .capsule, fallback: .regularMaterial)
+-        .overlay { Capsule().strokeBorder(Color.playerReadableAccent.opacity(0.22), lineWidth: 1).allowsHitTesting(false) }
+         #else
+         .glassBackground(.regular, in: .capsule, fallback: .regularMaterial)
+-        #endif
+         .overlay(alignment: .bottom) {
+             progressLine.allowsHitTesting(false)
+         }
++        #endif
+         .clipShape(Capsule())
+         .shadow(color: .black.opacity(0.25), radius: 8, y: 4)
+     }
+@@ -353,11 +369,7 @@ struct MiniPlayerView: View {
+         if playerState?.isLive != true {
+             GeometryReader { geo in
+                 Rectangle()
+-                    #if os(iOS)
+-                    .fill(Color.playerAmber)
+-                    #else
+                     .fill(.red)
+-                    #endif
+                     .frame(width: geo.size.width * (playerState?.progress ?? 0), height: 2)
+             }
+             .frame(height: 2)
+@@ -420,6 +432,9 @@ struct MiniPlayerView: View {
+                 image
+                     .resizable()
+                     .aspectRatio(contentMode: .fill)
++                    #if os(iOS)
++                    .scaleEffect(showsCover && PlayerArtwork.isLetterboxed(state.imageContainer?.image.size ?? .zero) ? 4 / 3 : 1)
++                    #endif
+             } else {
+                 Rectangle()
+                     .fill(.quaternary)
+@@ -435,8 +450,8 @@ struct MiniPlayerView: View {
+ 
+     /// Renders buttons from miniPlayerSettings.buttons
+     @ViewBuilder
+-    private var buttonsView: some View {
+-        ForEach(miniPlayerSettings.buttons) { config in
++    private func buttonsView(onlyPlayPause: Bool) -> some View {
++        ForEach(miniPlayerSettings.buttons.filter { !onlyPlayPause || $0.buttonType == .playPause }) { config in
+             miniPlayerButton(for: config)
+         }
+     }
+@@ -482,8 +497,15 @@ struct MiniPlayerView: View {
+             playerService?.togglePlayPause()
+         } label: {
+             Image(systemName: playPauseIcon)
++                #if os(iOS)
++                .font(.system(size: 15, weight: .bold))
++                #else
+                 .font(isTabAccessory ? .title3 : .title2)
++                #endif
+                 .frame(width: 32, height: 32)
++                #if os(iOS)
++                .background { if let playerState { PlayerProgressRing(state: playerState) } }
++                #endif
+                 .contentShape(Rectangle())
+                 .contentTransition(.symbolEffect(.replace, options: .speed(2)))
+         }
+@@ -734,6 +756,35 @@ struct MiniPlayerView: View {
+     }
+ }
+ 
++#if os(iOS)
++/// Progress around the play button, in the playhead's amber.
++private struct PlayerProgressRing: View {
++    let state: PlayerState
++
++    var body: some View {
++        if !state.isLive {
++            Circle().stroke(Color.primary.opacity(0.16), lineWidth: 2)
++                .overlay {
++                    Circle().trim(from: 0, to: min(1, max(0, state.progress)))
++                        .stroke(Color.playerAmber, style: StrokeStyle(lineWidth: 2, lineCap: .round))
++                        .rotationEffect(.degrees(-90))
++                }
++                .padding(1)
++                .accessibilityHidden(true)
++        }
++    }
++}
++
++/// Tells the mini player whether it sits beside a minimized tab bar.
++@available(iOS 26.0, *)
++private struct PlayerAccessoryPlacementReader<Content: View>: View {
++    @Environment(\.tabViewBottomAccessoryPlacement) private var placement
++    @ViewBuilder let content: (Bool) -> Content
++
++    var body: some View { content(placement == .inline) }
++}
++#endif
++
+ // MARK: - Video Frame Reporting
+ 
+ private extension View {
+diff --git a/Yattee/Views/Player/PortraitDetailsPanel.swift b/Yattee/Views/Player/PortraitDetailsPanel.swift
+index 3c2ab4d..8a63cf1 100644
+--- a/Yattee/Views/Player/PortraitDetailsPanel.swift
++++ b/Yattee/Views/Player/PortraitDetailsPanel.swift
+@@ -159,7 +159,7 @@ struct PortraitDetailsPanel: View {
+     var body: some View {
+         if onMusicDeckVisibilityChanged != nil, let playerService, video != nil {
+             ScrollView {
+-                VStack(alignment: .leading, spacing: 12) {
++                VStack(alignment: .leading, spacing: 18) {
+                     PlayerMusicDeck(
+                         player: playerService,
+                         audioOnly: appEnvironment?.settingsManager.audioOnlyModeEnabled ?? false
+@@ -168,27 +168,35 @@ struct PortraitDetailsPanel: View {
+                     let queued = playerService.state.queue.map { $0.video }
+                     let songs = related.isEmpty ? queued : related
+                     if !songs.isEmpty {
+-                        Divider().padding(.horizontal, 20)
+                         Text(related.isEmpty ? "Up Next" : "Related Songs")
+-                            .font(.title3.weight(.bold))
+-                            .padding(.horizontal, 20)
+-                        LazyVStack(spacing: 10) {
++                            .font(.playerDisplay(.headline))
++                            .padding(.horizontal, PlayerSleeve.inset)
++                            .padding(.top, 10)
++                        LazyVStack(spacing: 16) {
+                             ForEach(Array(songs.enumerated()), id: \.offset) { index, song in
+                                 VideoRowView(video: song, style: .regular, disableInternalTapHandling: true)
+                                     .tappableVideo(song, queueSource: .manual,
+                                                    sourceLabel: related.isEmpty ? "Up Next" : "Related Songs",
+                                                    videoList: songs, videoIndex: index, loadMoreVideos: nil)
+-                                if index < songs.count - 1 { Divider().padding(.leading, 100) }
+                             }
+                         }
+-                        .padding(.horizontal, 20)
++                        .padding(.horizontal, PlayerSleeve.inset)
+                     }
+                 }
+-                .padding(.bottom, 16)
++                .padding(.bottom, 40)
+             }
+             .scrollIndicators(.hidden)
+             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+-            .background(Color.playerPage)
++            // The backdrop behind the artwork continues here, so content fades
++            // out under the cover instead of meeting an edge.
++            .mask {
++                VStack(spacing: 0) {
++                    LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 12)
++                    Color.black
++                }
++                .ignoresSafeArea()
++            }
++            .environment(\.colorScheme, .dark)
+             .onAppear { onMusicDeckVisibilityChanged?(true) }
+         } else if let video {
+             ZStack(alignment: .top) {
+diff --git a/Yattee/Views/Player/QueueItemRow.swift b/Yattee/Views/Player/QueueItemRow.swift
+index e41a143..f8dc554 100644
+--- a/Yattee/Views/Player/QueueItemRow.swift
++++ b/Yattee/Views/Player/QueueItemRow.swift
+@@ -23,13 +23,17 @@ struct QueueItemRow: View {
+                 // Index number or playing indicator
+                 Group {
+                     if isCurrentlyPlaying {
++                        #if os(iOS)
++                        PlayerMark(isPlaying: appEnvironment?.playerService.state.playbackState == .playing, height: 16, tint: .primary)
++                        #else
+                         Image(systemName: "waveform")
+                             .font(.caption)
+                             .foregroundStyle(.tint)
+                             .symbolEffect(.variableColor.iterative, options: .repeating)
++                        #endif
+                     } else if let index {
+                         Text("\(index)")
+-                            .font(.caption)
++                            .font(.caption.monospacedDigit())
+                             .fontWeight(.medium)
+                             .foregroundStyle(.secondary)
+                     } else {
+@@ -40,6 +44,10 @@ struct QueueItemRow: View {
+                 .frame(width: 24)
+ 
+                 // Thumbnail
++                #if os(iOS)
++                DeArrowVideoThumbnail(video: queuedVideo.video, cornerRadius: 8, artworkAspectRatio: 1)
++                    .frame(width: 48, height: 48)
++                #else
+                 DeArrowVideoThumbnail(
+                     video: queuedVideo.video,
+                     cornerRadius: 6,
+@@ -51,8 +59,24 @@ struct QueueItemRow: View {
+                 .frame(width: 80, height: 45)
+                 #endif
+                 .opacity(isCurrentlyPlaying ? 0.6 : 1.0)
++                #endif
+ 
+                 // Video info
++                #if os(iOS)
++                VStack(alignment: .leading, spacing: 2) {
++                    Text(queuedVideo.video.songTitle(using: appEnvironment?.deArrowBrandingProvider))
++                        .font(.callout.weight(isCurrentlyPlaying ? .semibold : .medium))
++                        .lineLimit(1)
++                    Text(queuedVideo.video.songArtist)
++                        .font(.footnote)
++                        .foregroundStyle(.secondary)
++                        .lineLimit(1)
++                }
++                Spacer(minLength: 8)
++                Text(queuedVideo.video.formattedDuration)
++                    .font(.footnote.monospacedDigit())
++                    .foregroundStyle(.tertiary)
++                #else
+                 VStack(alignment: .leading, spacing: 2) {
+                     Text(queuedVideo.video.displayTitle(using: appEnvironment?.deArrowBrandingProvider))
+                         .font(.subheadline)
+@@ -67,6 +91,7 @@ struct QueueItemRow: View {
+                 }
+ 
+                 Spacer()
++                #endif
+             }
+             .contentShape(Rectangle())
+         }
+@@ -80,6 +105,8 @@ struct QueueItemRow: View {
+             }
+         }
+         #endif
++        #if !os(iOS)
+         .opacity(isCurrentlyPlaying ? 0.8 : 1.0)
++        #endif
+     }
+ }
+diff --git a/Yattee/Views/Playlist/UnifiedPlaylistDetailView.swift b/Yattee/Views/Playlist/UnifiedPlaylistDetailView.swift
+index d2c74e8..dfa98de 100644
+--- a/Yattee/Views/Playlist/UnifiedPlaylistDetailView.swift
++++ b/Yattee/Views/Playlist/UnifiedPlaylistDetailView.swift
+@@ -387,8 +387,10 @@ struct UnifiedPlaylistDetailView: View {
+             LazyVStack(alignment: .leading, spacing: 0) {
+                 playlistHeader()
+ 
++                #if !os(iOS)
+                 Divider()
+                     .padding(.horizontal)
++                #endif
+ 
+                 playlistBody
+             }
+@@ -398,6 +400,9 @@ struct UnifiedPlaylistDetailView: View {
+                 await loadPlaylist()
+             }
+         }
++        #if os(iOS)
++        .background { PlayerPageBackground() }
++        #endif
+     }
+ 
+     @ViewBuilder
+@@ -417,6 +422,9 @@ struct UnifiedPlaylistDetailView: View {
+             }
+         } else {
+             videoList
++            #if os(iOS)
++                .padding(.bottom, 24)
++            #endif
+         }
+     }
+ 
+@@ -481,6 +489,13 @@ struct UnifiedPlaylistDetailView: View {
+         }()
+ 
+         return VStack(alignment: .leading, spacing: 12) {
++            #if os(iOS)
++            PlayerArtwork(urls: [thumbnailURL].compactMap { $0 }, cornerRadius: 14)
++                .frame(width: 208, height: 208)
++                .shadow(color: .black.opacity(0.35), radius: 18, y: 10)
++                .frame(maxWidth: .infinity)
++                .padding(.bottom, 14)
++            #endif
+             // Summary info (only shown on pre-iOS 26, or non-iOS platforms)
+             #if os(iOS)
+             if #unavailable(iOS 26) {
+diff --git a/Yattee/Views/Search/SearchView.swift b/Yattee/Views/Search/SearchView.swift
+index 24fd09e..9ff2b17 100644
+--- a/Yattee/Views/Search/SearchView.swift
++++ b/Yattee/Views/Search/SearchView.swift
+@@ -306,24 +306,15 @@ struct SearchView: View {
+         #else
+         VStack(spacing: 8) {
+             #if os(iOS)
+-            Button {
+-                showCatalogKey = true
+-            } label: {
+-                Label(PlayerDirectCatalog.hasKey ? "Search API key" : "Set up full music search", systemImage: "key")
+-                    .font(.subheadline.weight(.medium))
+-            }
+-            .padding(.horizontal, 16)
+-            if searchTextBinding.wrappedValue.isEmpty {
+-                PlayerSearchHeader()
+-                    .padding(.horizontal, 16)
+-                    .padding(.top, 8)
+-                PlayerDiscoveryChips(onSearch: executeSearch)
++            // The empty page shows this row itself, further down.
++            if !searchTextBinding.wrappedValue.isEmpty, !PlayerDirectCatalog.hasKey {
++                catalogKeyRow
+             }
+             #endif
+             searchContent
+         }
+         #if os(iOS)
+-        .background(Color.playerPage.ignoresSafeArea())
++        .background { PlayerPageBackground() }
+         #endif
+         .navigationTitle(String(localized: "tabs.search"))
+         .toolbarTitleDisplayMode(.inlineLarge)
+@@ -716,9 +707,64 @@ struct SearchView: View {
+         searchHistory.count > 5
+     }
+ 
++    #if os(iOS)
++    /// Opens the search key prompt. Loud while search is not set up, quiet after.
++    private var catalogKeyRow: some View {
++        let isSetUp = PlayerDirectCatalog.hasKey
++        return Button {
++            showCatalogKey = true
++        } label: {
++            HStack(spacing: 14) {
++                Image(systemName: "key.fill")
++                    .font(.system(size: 17, weight: .semibold))
++                    .frame(width: 40, height: 40)
++                    .background(Color.primary.opacity(0.10), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
++                VStack(alignment: .leading, spacing: 2) {
++                    Text(isSetUp ? "Search API key" : "Set up full music search")
++                        .font(.callout.weight(.medium))
++                    if !isSetUp {
++                        Text("Add a YouTube API key to search every song.")
++                            .font(.footnote)
++                            .foregroundStyle(.secondary)
++                    }
++                }
++                Spacer(minLength: 0)
++                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
++            }
++            .padding(12)
++            .background(Color.primary.opacity(isSetUp ? 0.05 : 0.09), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
++            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
++        }
++        .buttonStyle(PlayerPressStyle(scale: 0.98))
++        .padding(.horizontal, 20)
++    }
++
++    /// What the search page shows before anything is typed.
++    private var browseHeader: some View {
++        VStack(alignment: .leading, spacing: 20) {
++            if !PlayerDirectCatalog.hasKey { catalogKeyRow }
++            PlayerDiscoveryChips(onSearch: executeSearch)
++            if PlayerDirectCatalog.hasKey { catalogKeyRow }
++        }
++        .padding(.top, 8)
++    }
++    #endif
++
++    private var showsBrowseOnly: Bool {
++        #if os(iOS)
++        searchHistory.isEmpty && recentChannels.isEmpty && recentPlaylists.isEmpty
++        #else
++        false
++        #endif
++    }
++
+     private var emptySearchView: some View {
+         Group {
+-            if searchHistory.isEmpty && recentChannels.isEmpty && recentPlaylists.isEmpty {
++            if showsBrowseOnly {
++                #if os(iOS)
++                ScrollView { browseHeader.padding(.bottom, 24) }
++                #endif
++            } else if searchHistory.isEmpty && recentChannels.isEmpty && recentPlaylists.isEmpty {
+                 // Empty state with icon
+                 VStack(spacing: 24) {
+                     Spacer(minLength: 60)
+@@ -740,7 +786,9 @@ struct SearchView: View {
+                 // Recent searches, channels, and playlists in scrollable view
+                 ScrollView {
+                     LazyVStack(alignment: .leading, spacing: 24, pinnedViews: []) {
+-                        #if !os(iOS)
++                        #if os(iOS)
++                        browseHeader
++                        #else
+                         instancePickerView
+                         #endif
+ 
+@@ -767,7 +815,11 @@ struct SearchView: View {
+                                 } label: {
+                                     HStack {
+                                         Text(String(localized: "search.recentSearches.title"))
++                                            #if os(iOS)
++                                            .font(.playerDisplay(.headline))
++                                            #else
+                                             .font(.headline)
++                                            #endif
+                                             .foregroundStyle(.primary)
+                                         Spacer()
+                                         if hasMoreSearchHistory {
+@@ -958,7 +1010,9 @@ struct SearchView: View {
+                 #if os(tvOS)
+                 .scrollClipDisabled()
+                 #endif
++                #if !os(iOS)
+                 .background(listStyle == .inset ? ListBackgroundStyle.grouped.color : ListBackgroundStyle.plain.color)
++                #endif
+                 .accessibilityLabel("search.recents")
+                 .confirmationDialog(
+                     String(localized: "search.clearAllRecents.confirm"),
+@@ -1005,6 +1059,9 @@ struct SearchView: View {
+                 }
+             }
+             .listStyle(.plain)
++            #if os(iOS)
++            .scrollContentBackground(.hidden)
++            #endif
+         }
+     }
+ 
+@@ -1111,8 +1168,7 @@ struct SearchView: View {
+                 .frame(maxWidth: .infinity)
+                 .padding(.top, 40)
+             #else
+-            resultsBackgroundStyle.color
+-                .ignoresSafeArea()
++            VideoListPageBackground(style: resultsBackgroundStyle)
+                 .overlay(
+                     ScrollView {
+                         VStack(spacing: 16) {
+@@ -1158,8 +1214,7 @@ struct SearchView: View {
+                 }
+             )
+             #else
+-            resultsBackgroundStyle.color
+-                .ignoresSafeArea()
++            VideoListPageBackground(style: resultsBackgroundStyle)
+                 .overlay(
+                     ScrollView {
+                         if layout == .list {
+diff --git a/Yattee/YatteeApp.swift b/Yattee/YatteeApp.swift
+index 5bbb42e..a4d80e1 100644
+--- a/Yattee/YatteeApp.swift
++++ b/Yattee/YatteeApp.swift
+@@ -60,6 +60,10 @@ struct YatteeApp: App {
+         // Configure Nuke image loading pipeline
+         ImageLoadingService.shared.configure()
+ 
++        #if os(iOS)
++        PlayerTypography.install()
++        #endif
++
+         // TipKit: one-time hints such as the video info "tap thumbnail to play" tip.
+         // TipKit opens its own SwiftData store, so on iOS it is configured from
+         // `AppDelegate.didFinishLaunching` together with the app store, never

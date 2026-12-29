@@ -1,0 +1,134 @@
+//
+//  DemoHarness.swift
+//  Player
+//
+//  Fills the app with made-up songs so preview.yml can photograph it in a
+//  simulator. Only the preview build copies this file in; the IPA never has it.
+//
+
+import SwiftUI
+
+@MainActor
+enum DemoHarness {
+    static let screen = ProcessInfo.processInfo.environment["PLAYER_DEMO"] ?? ""
+    private static let theme = ProcessInfo.processInfo.environment["PLAYER_THEME"] ?? "dark"
+
+    private static let songs: [(title: String, channel: String, length: Double)] = [
+        ("Nova Lane - Paper Moon (Official Audio)", "Nova Lane", 214),
+        ("Slow Harbour", "The Lanterns - Topic", 187),
+        ("Mira Sol - Copper Sky [Official Music Video]", "MiraSolVEVO", 236),
+        ("Night Bus Home", "Otto Reyes - Topic", 201),
+        ("Glass Garden (Lyric Video)", "Halden", 178),
+        ("נועה לב - ירח מלא (הקליפ הרשמי)", "נועה לב", 224),
+        ("Violet Hour", "Kestrel & Co. - Topic", 252),
+        ("Marigold | Official Visualizer", "Juno Park", 193),
+        ("Tidewater (Live at the Old Mill)", "The Lanterns", 305),
+        ("Say It Plain", "Ama Bright - Topic", 169),
+        ("Cassette Summer", "Polar Arcade", 221),
+        ("Low Winter Sun", "Idris Vale - Topic", 276),
+        ("Half a World Away From the Place We Used to Call Home", "Marlowe", 243),
+        ("Ember", "Sana Oduya - Topic", 158)
+    ]
+
+    static func video(_ index: Int, related: [Video]? = nil) -> Video {
+        let song = songs[index]
+        return Video(
+            id: .global("demo00000\(String(format: "%02d", index))"),
+            title: song.title, description: nil,
+            author: Author(id: "demo\(index)", name: song.channel),
+            duration: song.length, publishedAt: nil, publishedText: nil, viewCount: nil, likeCount: nil,
+            thumbnails: [Thumbnail(url: URL(string: "http://127.0.0.1:8123/art\(index).jpg")!, quality: .maxres)],
+            isLive: false, isUpcoming: false, scheduledStartTime: nil, relatedVideos: related, isShort: false
+        )
+    }
+
+    private static func seed(_ env: AppEnvironment) {
+        let data = env.dataManager
+        guard data.bookmarksCount() == 0 else { return }
+        for index in [9, 6, 12, 4, 7, 1, 2, 0].reversed() { data.addBookmark(for: video(index)) }
+        for index in [13, 5, 8, 3, 11, 10, 2, 1, 0].reversed() {
+            data.updateWatchProgressLocal(for: video(index), seconds: index == 8 ? 120 : songs[index].length, duration: songs[index].length)
+        }
+        for (name, items) in [("Late drives", [3, 11, 6, 13]), ("Sunday kitchen", [7, 2, 9]), ("Focus", [12, 4, 10, 1, 0])] {
+            let playlist = data.createPlaylist(title: name)
+            for index in items { data.addToPlaylist(video(index), playlist: playlist) }
+        }
+        for query in ["the lanterns live", "nova lane", "rainy day mix"] { data.addSearchQuery(query) }
+    }
+
+    private static func play(_ env: AppEnvironment, _ index: Int, audio: Bool, paused: Bool = false) {
+        env.settingsManager.audioOnlyModeEnabled = audio
+        let state = env.playerService.state
+        state.setCurrentVideo(
+            video(index, related: screen == "player-related" ? [1, 7, 9, 10].map { video($0) } : nil),
+            stream: Stream(url: URL(string: "http://127.0.0.1:8123/none.m4a")!, format: "m4a", audioCodec: "mp4a.40.2", isAudioOnly: audio)
+        )
+        state.duration = songs[index].length
+        state.currentTime = 74
+        state.isFirstFrameReady = audio
+        state.isBufferReady = true
+        state.setPlaybackState(paused ? .paused : .playing)
+        state.addToQueue([1, 2, 7, 3, 10].map { video($0) }, queueSource: .manual)
+        guard !paused else { return }
+        Task { @MainActor in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(250))
+                state.currentTime += 0.25
+            }
+        }
+    }
+
+    static func run(_ env: AppEnvironment, showLyrics: Binding<Bool>) async {
+        guard !screen.isEmpty else { return }
+        env.settingsManager.onboardingCompleted = true
+        env.settingsManager.theme = theme == "light" ? .light : .dark
+        let nav = env.navigationCoordinator
+        if screen != "empty" { seed(env) }
+        try? await Task.sleep(for: .milliseconds(600))
+
+        switch screen {
+        case "home-playing": play(env, 2, audio: true)
+        case "search": nav.router.select(.search)
+        case "favorites": nav.navigate(to: .bookmarks)
+        case "playlists": nav.navigate(to: .playlists)
+        case "playlist":
+            if let playlist = env.dataManager.playlists().first(where: { $0.title == "Late drives" }) {
+                nav.navigate(to: .playlist(.local(playlist.id, title: playlist.title)))
+            }
+        case "history": nav.navigate(to: .history)
+        case "downloads": nav.navigate(to: .downloads)
+        case "settings": nav.navigate(to: .settings)
+        case "player": play(env, 0, audio: true); nav.expandPlayer(animated: false)
+        case "player-warm": play(env, 7, audio: true); nav.expandPlayer(animated: false)
+        case "player-gray": play(env, 11, audio: true); nav.expandPlayer(animated: false)
+        case "player-paused": play(env, 6, audio: true, paused: true); nav.expandPlayer(animated: false)
+        case "player-related": play(env, 4, audio: true); nav.expandPlayer(animated: false)
+        case "player-video": play(env, 2, audio: false); nav.expandPlayer(animated: false)
+        case "player-nolyrics": play(env, 3, audio: true); nav.expandPlayer(animated: false)
+        case "queue":
+            play(env, 0, audio: true)
+            nav.expandPlayer(animated: false)
+            try? await Task.sleep(for: .seconds(2))
+            nav.presenter.present(.queue(halfHeight: false))
+        case "lyrics": play(env, 0, audio: true); showLyrics.wrappedValue = true
+        case "lyrics-plain": play(env, 4, audio: true); showLyrics.wrappedValue = true
+        case "lyrics-hebrew": play(env, 5, audio: true); showLyrics.wrappedValue = true
+        case "lyrics-none": play(env, 3, audio: true); showLyrics.wrappedValue = true
+        default: break
+        }
+    }
+}
+
+struct DemoHarnessModifier: ViewModifier {
+    let environment: AppEnvironment
+    @State private var showLyrics = false
+
+    func body(content: Content) -> some View {
+        content
+            .task { await DemoHarness.run(environment, showLyrics: $showLyrics) }
+            .fullScreenCover(isPresented: $showLyrics) {
+                PlayerLyricsView(player: environment.playerService)
+                    .appEnvironment(environment)
+            }
+    }
+}
