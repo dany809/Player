@@ -27,6 +27,8 @@ struct PlayerHomeHero: View {
     private var player: PlayerService? { appEnvironment?.playerService }
     private var isCurrent: Bool { player?.state.currentVideo?.id == video.id }
     private var isPlaying: Bool { isCurrent && player?.state.playbackState == .playing }
+    /// Nothing moves here while Now Playing covers the page.
+    private var isMoving: Bool { isPlaying && appEnvironment?.navigationCoordinator.isPlayerExpanded != true }
 
     @MainActor private static let discSide: CGFloat = min(UIScreen.main.bounds.width, UIScreen.main.bounds.height) >= 390 ? 172 : 150
 
@@ -34,7 +36,7 @@ struct PlayerHomeHero: View {
         let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
         ZStack(alignment: .trailing) {
             if !typeSize.isAccessibilitySize {
-                PlayerPictureDisc(video: video, isPlaying: isPlaying, state: isCurrent ? player?.state : nil)
+                PlayerPictureDisc(video: video, isPlaying: isMoving, state: isCurrent ? player?.state : nil)
                     .frame(width: Self.discSide, height: Self.discSide)
                     .padding(.trailing, 14)
                     .allowsHitTesting(false)
@@ -68,7 +70,7 @@ struct PlayerHomeHero: View {
 
     private var status: some View {
         HStack(spacing: 8) {
-            PlayerMark(isPlaying: isPlaying, height: 15).accessibilityHidden(true)
+            PlayerMark(isPlaying: isMoving, height: 15).accessibilityHidden(true)
             Text(isPlaying ? "Playing" : isCurrent ? "Paused" : "Last played")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.secondary)
@@ -132,7 +134,7 @@ struct PlayerHomeHero: View {
                     colors: [palette.main.color(luminance: 0.016 * depth), palette.main.color(luminance: 0.052 * depth)],
                     startPoint: UnitPoint(x: 0, y: 0.35), endPoint: UnitPoint(x: 1, y: 0.65)
                 )
-                PlayerBeams(palette: palette, style: .card, luminance: 0.24 * depth, strength: 1.1, isMoving: isPlaying)
+                PlayerBeams(palette: palette, style: .card, luminance: 0.24 * depth, strength: 1.1, isMoving: isMoving)
                 PlayerGrain()
             }
         }
