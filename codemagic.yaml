@@ -1,4 +1,5 @@
-# Manual, alternative build route. No publishing or automatic triggers.
+# Player 5.0 is built by hand. The redesign builds itself when the number in
+# ipa/BUILD goes up on its branch. Nothing is published.
 workflows:
   player-ios-5:
     name: Player 5.0 unsigned IPA
@@ -97,6 +98,70 @@ workflows:
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             build
+      - name: Package IPA
+        script: |
+          set -euo pipefail
+          mkdir -p Payload
+          cp -R Player-Yattee/build/Build/Products/Release-iphoneos/Yattee.app Payload/
+          zip -qry Player.ipa Payload
+      - name: Audit compiled IPA
+        script: |
+          set -euo pipefail
+          python3 patches/audit-ipa.py
+    artifacts:
+      - Player.ipa
+  player-redesign:
+    name: Player 5.0 redesign IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      xcode: "27.2"
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: redesign-5.0
+          include: true
+          source: true
+      cancel_previous_builds: true
+    when:
+      changeset:
+        includes:
+          - ipa/BUILD
+    scripts:
+      - name: Put the source together
+        script: |
+          set -euo pipefail
+          xcodebuild -version
+          unzip -q -o Player-Ultimate-Undefeated-2-source.zip
+          bash redesign/assemble.sh
+      - name: Run the tests
+        script: |
+          set -euo pipefail
+          swiftc validation/PlayerReadiness.swift validation/ReadinessTests.swift -o /tmp/player-readiness-tests
+          /tmp/player-readiness-tests
+          swiftc redesign/new/Views/Components/PlayerLyricsMatcher.swift validation/LyricsTests.swift -o /tmp/player-lyrics-tests
+          /tmp/player-lyrics-tests
+          swiftc -parse-as-library redesign/new/Services/Player/PlayerSongRadio.swift \
+            redesign/new/Views/Components/PlayerLyricsMatcher.swift validation/SongRadioTests.swift -o /tmp/player-song-tests
+          /tmp/player-song-tests
+      - name: Compile Player
+        script: |
+          set -euo pipefail
+          cd Player-Yattee
+          # The libraries come from GitHub, which sometimes needs a second try.
+          for try in 1 2 3 4; do
+            xcodebuild -resolvePackageDependencies -project Yattee.xcodeproj -scheme Yattee -derivedDataPath build > ../packages.log 2>&1 && break
+            tail -3 ../packages.log; sleep $((try * 15))
+          done
+          xcodebuild -project Yattee.xcodeproj \
+            -scheme Yattee \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build > ../build.log 2>&1 \
+            || { grep -E 'error:|fatal' ../build.log | sort -u | head -60; tail -5 ../build.log; exit 1; }
       - name: Package IPA
         script: |
           set -euo pipefail

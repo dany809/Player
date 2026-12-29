@@ -1,11 +1,7 @@
 name: Build Player 5.0 redesign
+# Only by hand. codemagic.yaml builds the app when ipa/BUILD goes up.
 on:
   workflow_dispatch:
-  push:
-    branches: [redesign-5.0]
-    # Raise the number in ipa/BUILD to make an IPA. Design work in progress
-    # only runs the quicker preview job.
-    paths: ['ipa/BUILD']
 concurrency:
   group: build-redesign
   cancel-in-progress: true
