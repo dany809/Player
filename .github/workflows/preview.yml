@@ -15,11 +15,11 @@ permissions:
   actions: read
 jobs:
   preview:
-    # Asks for three kinds of Mac. The first one that is free does the work.
+    # Asks for two kinds of Mac. The first one that is free does the work.
     strategy:
       fail-fast: false
       matrix:
-        label: [macos-26, xcode-27, macos-26-intel]
+        label: [xcode-27, macos-26]
     runs-on: ${{ matrix.label }}
     timeout-minutes: 90
     steps:
@@ -28,11 +28,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Simulators are slow on Intel, so that one waits a moment for the other.
-          [ "$(uname -m)" = arm64 ] || sleep 100
           # The Mac that started first keeps the job, also when both start together.
           first=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" \
-            --jq '[.jobs[]|select(.status=="in_progress" or .conclusion=="success")]|sort_by((.name|contains("intel")),.started_at,.name)|.[0].name')
+            --jq '[.jobs[]|select(.status=="in_progress" or .conclusion=="success")]|sort_by(.started_at,.name)|.[0].name')
           case "$first" in "preview (${{ matrix.label }})"|""|null) mine=yes;; *) mine=no;; esac
           echo "first=$first"; echo "mine=$mine" | tee -a "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
