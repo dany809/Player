@@ -134,6 +134,13 @@ enum PlayerSongRadio {
         return parts.reduce(0) { $0 * 60 + ($1 ?? 0) }
     }
 
+    /// "PT3M28S" and "P1DT2H"
+    static func seconds(iso length: String) -> Double {
+        guard let match = length.wholeMatch(of: #/P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?/#) else { return 0 }
+        func number(_ part: Substring?) -> Double { part.flatMap { Double($0) } ?? 0 }
+        return number(match.1) * 86400 + number(match.2) * 3600 + number(match.3) * 60 + number(match.4)
+    }
+
     private static func runs(_ value: Any?) -> [[String: Any]] {
         let value = value as? [String: Any]
         if let plain = value?["simpleText"] as? String { return [["text": plain]] }

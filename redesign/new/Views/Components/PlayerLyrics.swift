@@ -132,6 +132,15 @@ private struct PlayerLyricClock: View {
 
 // MARK: - Now Playing strip
 
+/// A button that is only a place to tap. What it belongs to shows the press.
+private struct PlayerPressReporter: ButtonStyle {
+    @Binding var isPressed: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.onChange(of: configuration.isPressed) { _, pressed in isPressed = pressed }
+    }
+}
+
 /// The line being sung, under the controls. Tap or swipe up for the full screen.
 struct PlayerLyricStrip: View {
     let player: PlayerService
@@ -139,25 +148,42 @@ struct PlayerLyricStrip: View {
     let open: () -> Void
     @State private var store = PlayerLyricsStore.shared
     @State private var active: Int?
+    @State private var isPressed = false
 
     var body: some View {
-        Button(action: open) {
-            content
-                .frame(maxWidth: .infinity, minHeight: hasWords ? 58 : 22, alignment: .leading)
-                .padding(.horizontal, 18)
-                .padding(.vertical, 14)
-                .background(Color.primary.opacity(0.09), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                .playerEdge(RoundedRectangle(cornerRadius: 22, style: .continuous), strength: 0.6)
-                .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        }
-        .buttonStyle(PlayerPressStyle(scale: 0.98))
-        .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { value in
-            if value.translation.height < -40, abs(value.translation.width) < 60 { open() }
-        })
-        .loadsLyrics(for: player)
-        .accessibilityLabel("Lyrics")
-        .accessibilityHint("Opens the lyrics")
+        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        content
+            .frame(maxWidth: .infinity, minHeight: hasWords ? 58 : 22, alignment: .leading)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 14)
+            .background(Color.primary.opacity(0.09), in: shape)
+            .clipShape(shape)
+            .playerEdge(shape, strength: 0.6)
+            .scaleEffect(isPressed ? 0.98 : 1)
+            .opacity(isPressed ? 0.7 : 1)
+            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: isPressed)
+            // The words draw past the card while they move. Only the card itself
+            // may take taps, or it would take those of the buttons above it.
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .overlay {
+                Button(action: open) { shape.fill(.clear).contentShape(shape) }
+                    .buttonStyle(PlayerPressReporter(isPressed: $isPressed))
+                    .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { value in
+                        if value.translation.height < -40, abs(value.translation.width) < 60 { open() }
+                    })
+                    .accessibilityLabel("Lyrics")
+                    .accessibilityValue(spokenLine)
+                    .accessibilityHint("Opens the lyrics")
+            }
+            .loadsLyrics(for: player)
+    }
+
+    /// The line being sung, for VoiceOver.
+    private var spokenLine: String {
+        guard case .loaded(.synced(let lines)) = store.status(for: video), let active, lines.indices.contains(active),
+              !lines[active].isBreak else { return "" }
+        return lines[active].text
     }
 
     private var hasWords: Bool {
