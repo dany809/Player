@@ -146,8 +146,10 @@ struct PlayerLyricStrip: View {
                 .frame(maxWidth: .infinity, minHeight: hasWords ? 58 : 22, alignment: .leading)
                 .padding(.horizontal, 18)
                 .padding(.vertical, 14)
-            .background(Color.primary.opacity(0.09), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .background(Color.primary.opacity(0.09), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .playerEdge(RoundedRectangle(cornerRadius: 22, style: .continuous), strength: 0.6)
+                .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
         .buttonStyle(PlayerPressStyle(scale: 0.98))
         .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { value in
@@ -183,23 +185,28 @@ struct PlayerLyricStrip: View {
                 .multilineTextAlignment(.leading)
         case .loaded(.synced(let lines)):
             let index = active ?? -1
-            let current = lines.indices.contains(index) ? lines[index].text : "♪"
-            let next = lines.indices.contains(index + 1) ? lines[index + 1].text : ""
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Circle().fill(Color.playerAmber).frame(width: 7, height: 7)
-                    .alignmentGuide(.firstTextBaseline) { $0[.bottom] + 3 }
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(current).font(.headline).lineLimit(2)
-                    if !next.isEmpty {
-                        Text(next).font(.subheadline.weight(.medium)).foregroundStyle(.secondary).lineLimit(1)
-                    }
+            let current = lines.indices.contains(index) ? lines[index] : nil
+            let next = lines.indices.contains(index + 1) ? lines[index + 1] : nil
+            VStack(alignment: .leading, spacing: 6) {
+                if let current, !current.isBreak {
+                    PlayerKaraokeText(
+                        line: current, state: player.state, isActive: true,
+                        glow: PlayerAccent(PlayerAmbience.shared.palette, .dark).glow, glowRadius: 8, dotSize: 7
+                    )
+                    .font(.headline)
+                    .lineLimit(2)
+                } else {
+                    PlayerMark(isPlaying: player.state.playbackState == .playing, height: 20)
                 }
-                .multilineTextAlignment(.leading)
-                .id(index)
-                .transition(.push(from: .bottom))
+                if let next, !next.isBreak {
+                    Text(verbatim: next.text).font(.subheadline.weight(.medium)).foregroundStyle(.secondary).lineLimit(1)
+                }
             }
+            .multilineTextAlignment(.leading)
+            .id(index)
+            .transition(.push(from: .bottom))
             .animation(.spring(response: 0.4, dampingFraction: 0.9), value: index)
-            .clipped()
+            .padding(.top, 5)
             .background { PlayerLyricClock(state: player.state, lines: lines, active: $active) }
         }
     }
@@ -211,6 +218,51 @@ struct PlayerLyricStrip: View {
     }
 }
 
+// MARK: - Styles
+
+/// How the full screen sets the words.
+enum PlayerLyricStyle: String, CaseIterable {
+    /// The whole song, scrolling.
+    case lines
+    /// One line at a time, under spotlights.
+    case stage
+    /// Ink on paper, like the booklet in a CD case.
+    case booklet
+
+    static let key = "player.lyricStyle"
+
+    var name: String {
+        switch self {
+        case .lines: "Lines"
+        case .stage: "Stage"
+        case .booklet: "Booklet"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .lines: "text.alignleft"
+        case .stage: "music.mic"
+        case .booklet: "book"
+        }
+    }
+}
+
+/// Paper in a pale tone of the song's color.
+private struct PlayerPaper: View {
+    var body: some View {
+        let main = PlayerAmbience.shared.palette.main
+        ZStack {
+            LinearGradient(
+                colors: [main.color(luminance: 0.74, gray: 0.34), main.color(luminance: 0.62, gray: 0.30)],
+                startPoint: .top, endPoint: .bottom
+            )
+            PlayerGrain(opacity: 0.9)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
 // MARK: - Full screen
 
 struct PlayerLyricsView: View {
@@ -218,6 +270,8 @@ struct PlayerLyricsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.appEnvironment) private var appEnvironment
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .largeTitle) private var typeScale = 1.0
+    @AppStorage(PlayerLyricStyle.key) private var style = PlayerLyricStyle.lines
     @State private var store = PlayerLyricsStore.shared
     @State private var active: Int?
     @State private var isBrowsing = false
@@ -225,6 +279,9 @@ struct PlayerLyricsView: View {
     @State private var attempt = 0
 
     private var video: Video? { player.state.currentVideo }
+    private var isPaper: Bool { style == .booklet }
+    private var palette: PlayerPalette { PlayerAmbience.shared.palette }
+    private var ink: Color { isPaper ? palette.main.color(luminance: 0.016) : .white }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -232,16 +289,29 @@ struct PlayerLyricsView: View {
             words
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             VStack(spacing: 4) {
-                PlayerScrubber(player: player, isEnabled: PlayerTransport.canControl(player.state))
-                PlayerTransport(player: player, showsModes: false)
+                PlayerScrubber(player: player, isEnabled: PlayerTransport.canControl(player.state), tint: isPaper ? ink : nil)
+                PlayerTransport(player: player, showsModes: false, paper: isPaper ? palette : nil)
                     .padding(.horizontal, 24)
             }
             .padding(.horizontal, 26)
             .padding(.top, 10)
             .padding(.bottom, 4)
         }
-        .background { PlayerNowPlayingBackdrop().ignoresSafeArea() }
-        .environment(\.colorScheme, .dark)
+        .foregroundStyle(ink)
+        .background {
+            Group {
+                switch style {
+                case .lines: PlayerNowPlayingBackdrop()
+                case .stage: PlayerNowPlayingBackdrop(style: .stage)
+                case .booklet: PlayerPaper()
+                }
+            }
+            .id(style)
+            .transition(.opacity)
+            .ignoresSafeArea()
+        }
+        .animation(.easeInOut(duration: 0.4), value: style)
+        .environment(\.colorScheme, isPaper ? .light : .dark)
         .statusBarHidden()
         .loadsLyrics(for: player, attempt: attempt)
         .onDisappear { browseEnd?.cancel() }
@@ -250,22 +320,28 @@ struct PlayerLyricsView: View {
     // MARK: Header
 
     private var header: some View {
-        HStack(spacing: 12) {
-            PlayerArtwork(urls: video?.thumbnailURLsByQuality ?? [], cornerRadius: 8)
+        HStack(spacing: 10) {
+            PlayerArtwork(urls: video?.thumbnailURLsByQuality ?? [], cornerRadius: 9)
                 .frame(width: 48, height: 48)
             VStack(alignment: .leading, spacing: 2) {
                 Text(video?.songTitle(using: appEnvironment?.deArrowBrandingProvider) ?? "").font(.headline).lineLimit(1)
-                Text(video?.songArtist ?? "").font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                Text(video?.songArtist ?? "").font(.subheadline).opacity(0.65).lineLimit(1)
             }
-            Spacer(minLength: 8)
-            Button { dismiss() } label: {
-                Image(systemName: "chevron.down").font(.system(size: 16, weight: .bold))
-                    .frame(width: 44, height: 44)
-                    .glassBackground(.regular, in: .circle, fallback: .ultraThinMaterial)
-                    .contentShape(Circle())
+            Spacer(minLength: 4)
+            Menu {
+                Picker("Lyrics style", selection: $style) {
+                    ForEach(PlayerLyricStyle.allCases, id: \.self) { style in
+                        Label(style.name, systemImage: style.icon).tag(style)
+                    }
+                }
+            } label: {
+                Image(systemName: "textformat").roundButton()
             }
-            .buttonStyle(PlayerPressStyle(scale: 0.88))
-            .accessibilityLabel("Close lyrics")
+            .accessibilityLabel("Lyrics style")
+            .accessibilityValue(style.name)
+            Button { dismiss() } label: { Image(systemName: "chevron.down").roundButton() }
+                .buttonStyle(PlayerPressStyle(scale: 0.88))
+                .accessibilityLabel("Close lyrics")
         }
         .padding(.horizontal, 26)
         .padding(.top, 8)
@@ -283,7 +359,7 @@ struct PlayerLyricsView: View {
         if let video {
             switch store.status(for: video) {
             case .loading:
-                ProgressView().controlSize(.large).tint(.white)
+                ProgressView().controlSize(.large).tint(ink)
             case .failed:
                 notice("Couldn’t load lyrics", detail: "Check your connection, then try again.") { attempt += 1 }
             case .loaded(.missing):
@@ -293,21 +369,32 @@ struct PlayerLyricsView: View {
             case .loaded(.plain(let text)):
                 plain(text)
             case .loaded(.synced(let lines)):
-                synced(lines)
+                Group {
+                    if style == .stage { stage(lines) } else { scroll(lines) }
+                }
+                .background { PlayerLyricClock(state: player.state, lines: lines, active: $active) }
+                .environment(\.layoutDirection, isRightToLeft(lines) ? .rightToLeft : .leftToRight)
             }
         } else {
             notice("Nothing is playing", detail: "Play a song to see its lyrics.")
         }
     }
 
+    private func isRightToLeft(_ lines: [PlayerLyricLine]) -> Bool {
+        PlayerLyricsMatcher.isRightToLeft(lines.first { !$0.isBreak }?.text ?? "")
+    }
+
+    private var lineFont: Font {
+        isPaper ? .system(.title, design: .serif, weight: .semibold).italic() : .system(.title, weight: .bold)
+    }
+
     private func notice(_ title: LocalizedStringKey, detail: LocalizedStringKey, retry: (() -> Void)? = nil) -> some View {
         VStack(spacing: 10) {
-            Text(title).font(.playerDisplay(.title2))
-            Text(detail).font(.body).foregroundStyle(.secondary)
+            Text(title).font(isPaper ? .system(.title, design: .serif, weight: .semibold).italic() : .playerDisplay(.title2))
+            Text(detail).font(.body).opacity(0.65)
             if let retry {
                 Button("Try again", action: retry)
-                    .buttonStyle(PlayerPillStyle())
-                    .frame(width: 180)
+                    .buttonStyle(PlayerPillStyle(isCompact: true))
                     .padding(.top, 12)
             }
         }
@@ -317,8 +404,8 @@ struct PlayerLyricsView: View {
 
     private func plain(_ text: String) -> some View {
         ScrollView {
-            Text(text)
-                .font(.title2.weight(.semibold))
+            Text(verbatim: text)
+                .font(isPaper ? .system(.title3, design: .serif, weight: .medium).italic() : .title2.weight(.semibold))
                 .lineSpacing(9)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 26)
@@ -329,7 +416,9 @@ struct PlayerLyricsView: View {
         .environment(\.layoutDirection, PlayerLyricsMatcher.isRightToLeft(text) ? .rightToLeft : .leftToRight)
     }
 
-    private func synced(_ lines: [PlayerLyricLine]) -> some View {
+    // MARK: Lines and booklet
+
+    private func scroll(_ lines: [PlayerLyricLine]) -> some View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
@@ -339,24 +428,53 @@ struct PlayerLyricsView: View {
                             isBrowsing = false
                             Task { await player.seek(to: line.time) }
                         } label: {
-                            PlayerLyricRow(line: line, distance: distance(to: line.id), isBrowsing: isBrowsing)
+                            row(line)
                         }
                         .buttonStyle(PlayerPressStyle(scale: 0.98))
                         .id(line.id)
                     }
                 }
-                .padding(.trailing, 26)
+                .padding(.horizontal, 26)
                 .padding(.vertical, 200)
             }
             .scrollIndicators(.hidden)
             .mask { edgeFade }
             .onScrollPhaseChange { _, phase in browse(phase) }
-            .background { PlayerLyricClock(state: player.state, lines: lines, active: $active) }
             .onAppear { follow(proxy, animated: false) }
             .onChange(of: active) { _, _ in follow(proxy, animated: true) }
             .onChange(of: isBrowsing) { _, browsing in if !browsing { follow(proxy, animated: true) } }
         }
-        .environment(\.layoutDirection, PlayerLyricsMatcher.isRightToLeft(lines.first { $0.text != "♪" }?.text ?? "") ? .rightToLeft : .leftToRight)
+    }
+
+    private func row(_ line: PlayerLyricLine) -> some View {
+        let distance = abs(line.id - (active ?? 0)) + (active == nil ? 1 : 0)
+        let isActive = distance == 0
+        let isPlaying = player.state.playbackState == .playing
+        let dim = isActive ? 0.36 : isBrowsing ? 0.62 : max(0.16, 0.46 - Double(distance) * 0.06)
+        return Group {
+            if line.isBreak {
+                PlayerMark(isPlaying: isActive && isPlaying, height: 26, tint: ink)
+                    .opacity(isActive ? 1 : dim)
+                    .padding(.vertical, 6)
+            } else {
+                PlayerKaraokeText(
+                    line: line, state: player.state, isActive: isActive, dim: dim,
+                    glow: isPaper ? nil : PlayerAccent(palette, .dark).glow, glowRadius: 14,
+                    dotSize: 10, dotRim: isPaper ? ink : nil
+                )
+                .font(lineFont)
+                .multilineTextAlignment(.leading)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // Lines further away fall out of focus, or shrink on paper.
+        .blur(radius: isPaper || isBrowsing || reduceMotion ? CGFloat(0) : min(2.6, CGFloat(max(0, distance - 1)) * 0.75))
+        .scaleEffect(isActive || reduceMotion ? 1 : isPaper ? 0.80 : 0.965, anchor: .leading)
+        .padding(.vertical, isPaper ? 7 : 11)
+        .contentShape(Rectangle())
+        .animation(.spring(response: 0.45, dampingFraction: 0.85), value: isActive)
+        .animation(.easeOut(duration: 0.3), value: isBrowsing)
+        .accessibilityAddTraits(isActive ? .isSelected : [])
     }
 
     private var edgeFade: some View {
@@ -366,7 +484,64 @@ struct PlayerLyricsView: View {
         )
     }
 
-    private func distance(to id: Int) -> Int { abs(id - (active ?? 0)) + (active == nil ? 1 : 0) }
+    // MARK: Stage
+
+    private func stage(_ lines: [PlayerLyricLine]) -> some View {
+        let index = active ?? -1
+        let line = lines.indices.contains(index) ? lines[index] : nil
+        let next = lines.indices.contains(index + 1) ? lines[index + 1] : nil
+        // Each line comes toward the listener and passes by.
+        let change: AnyTransition = reduceMotion ? .opacity : .asymmetric(
+            insertion: .scale(scale: 0.86).combined(with: .opacity), removal: .scale(scale: 1.10).combined(with: .opacity)
+        )
+        return VStack(spacing: 0) {
+            ZStack {
+                if let line, !line.isBreak {
+                    PlayerKaraokeText(
+                        line: line, state: player.state, isActive: true, dim: 0.26,
+                        glow: PlayerAccent(palette, .dark).bottom, glowRadius: 20, dotSize: 13
+                    )
+                    .font(stageFont(line.text))
+                    .multilineTextAlignment(.center)
+                } else {
+                    PlayerMark(isPlaying: player.state.playbackState == .playing, height: 84)
+                }
+            }
+            .id(index)
+            .transition(change)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if let next, !next.isBreak {
+                Button {
+                    UISelectionFeedbackGenerator().selectionChanged()
+                    Task { await player.seek(to: next.time) }
+                } label: {
+                    Text(verbatim: next.text).font(.headline).multilineTextAlignment(.center).opacity(0.5)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PlayerPressStyle(scale: 0.98))
+                .id(next.id)
+                .transition(.opacity)
+            }
+        }
+        .padding(.horizontal, 24)
+        .padding(.bottom, 18)
+        .animation(.spring(response: 0.5, dampingFraction: 0.86), value: index)
+    }
+
+    /// Short lines are set as large as the screen allows.
+    private func stageFont(_ text: String) -> Font {
+        let size: CGFloat = switch text.count {
+        case ...14: 48
+        case ...26: 41
+        case ...44: 35
+        case ...70: 30
+        default: 25
+        }
+        return .system(size: size * min(1.25, typeScale), weight: .heavy).width(.expanded)
+    }
+
+    // MARK: Following
 
     private func follow(_ proxy: ScrollViewProxy, animated: Bool) {
         guard !isBrowsing else { return }
@@ -397,34 +572,14 @@ struct PlayerLyricsView: View {
     }
 }
 
-private struct PlayerLyricRow: View {
-    let line: PlayerLyricLine
-    let distance: Int
-    let isBrowsing: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.layoutDirection) private var layoutDirection
-
-    var body: some View {
-        let isActive = distance == 0
-        HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Circle().fill(Color.playerAmber)
-                .frame(width: 9, height: 9)
-                .scaleEffect(isActive ? 1 : 0.01)
-                .opacity(isActive ? 1 : 0)
-                .frame(width: 26)
-                .alignmentGuide(.firstTextBaseline) { $0[.bottom] + 6 }
-            Text(line.text)
-                .font(.title.weight(.bold))
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .opacity(isActive ? 1 : isBrowsing ? 0.6 : max(0.16, 0.44 - Double(distance) * 0.06))
-                .scaleEffect(isActive || reduceMotion ? 1 : 0.965, anchor: layoutDirection == .rightToLeft ? .trailing : .leading)
-        }
-        .padding(.vertical, 11)
-        .contentShape(Rectangle())
-        .animation(.spring(response: 0.45, dampingFraction: 0.85), value: isActive)
-        .animation(.easeOut(duration: 0.3), value: isBrowsing)
-        .accessibilityAddTraits(isActive ? .isSelected : [])
+private extension View {
+    /// The round controls at the top of the lyrics.
+    func roundButton() -> some View {
+        font(.system(size: 16, weight: .bold))
+            .foregroundStyle(.primary)
+            .frame(width: 44, height: 44)
+            .glassBackground(.regular, in: .circle, fallback: .ultraThinMaterial)
+            .contentShape(Circle())
     }
 }
 #endif

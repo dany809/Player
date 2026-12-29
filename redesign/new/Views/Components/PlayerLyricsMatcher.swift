@@ -12,6 +12,19 @@ struct PlayerLyricLine: Identifiable, Equatable, Sendable {
     let id: Int
     let time: Double
     let text: String
+    var words: [PlayerLyricWord] = []
+
+    /// A pause between lines, shown as a mark instead of words.
+    var isBreak: Bool { text == "♪" }
+}
+
+struct PlayerLyricWord: Equatable, Sendable {
+    let text: String
+    let start: Double
+    let end: Double
+    /// Some scripts, such as Chinese, have no spaces.
+    var hasSpace = true
+    var isRightToLeft = false
 }
 
 enum PlayerLyrics: Equatable, Sendable {
@@ -168,17 +181,18 @@ enum PlayerLyricsMatcher {
     /// Reads "[mm:ss.xx] words". A line may carry several times.
     static func parse(_ raw: String) -> [PlayerLyricLine] {
         guard let stamp = try? NSRegularExpression(pattern: #"\[(\d{1,3}):(\d{1,2}(?:[.:]\d{1,3})?)\]"#) else { return [] }
-        var timed: [(time: Double, text: String)] = []
+        var timed: [(time: Double, text: String, words: [PlayerLyricWord])] = []
         for row in raw.components(separatedBy: .newlines) {
             let whole = NSRange(row.startIndex..., in: row)
             let found = stamp.matches(in: row, range: whole)
             guard let last = found.last, let end = Range(last.range, in: row)?.upperBound else { continue }
-            let text = trim(String(row[end...]))
+            let tagged = String(row[end...])
+            let text = trim(replace(replace(tagged, wordTag, " "), #"\s+"#, " "))
+            // Word times belong to one pass of the line, not to its repeats.
+            let words = found.count == 1 ? taggedWords(tagged) : []
             for match in found {
-                guard let m = Range(match.range(at: 1), in: row), let s = Range(match.range(at: 2), in: row),
-                      let minutes = Double(row[m]),
-                      let seconds = Double(row[s].replacingOccurrences(of: ":", with: ".")) else { continue }
-                timed.append((minutes * 60 + seconds, text))
+                guard let time = seconds(match, in: row) else { continue }
+                timed.append((time, text, words))
             }
         }
         timed.sort { $0.time < $1.time }
@@ -186,14 +200,125 @@ enum PlayerLyricsMatcher {
         // An empty line is a pause. Show it only when it lasts.
         var lines: [PlayerLyricLine] = []
         for (index, item) in timed.enumerated() {
+            let next = timed[(index + 1)...].first { $0.time > item.time }?.time
             if item.text.isEmpty {
-                let next = index + 1 < timed.count ? timed[index + 1].time : item.time
-                guard next - item.time >= 4 else { continue }
+                guard let next, next - item.time >= 4 else { continue }
+                lines.append(PlayerLyricLine(id: lines.count, time: item.time, text: "♪"))
+            } else {
+                let words = item.words.isEmpty ? estimatedWords(item.text, from: item.time, to: next) : item.words
+                lines.append(PlayerLyricLine(id: lines.count, time: item.time, text: item.text, words: words))
             }
-            lines.append(PlayerLyricLine(id: lines.count, time: item.time, text: item.text.isEmpty ? "♪" : item.text))
         }
-        return lines.contains { $0.text != "♪" } ? lines : []
+        return lines.contains { !$0.isBreak } ? lines : []
     }
+
+    // MARK: - Timed words
+
+    private static let wordTag = #"<\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?>"#
+
+    private static func seconds(_ match: NSTextCheckingResult, in row: String) -> Double? {
+        guard let m = Range(match.range(at: 1), in: row), let s = Range(match.range(at: 2), in: row),
+              let minutes = Double(row[m]), let seconds = Double(row[s].replacingOccurrences(of: ":", with: ".")) else { return nil }
+        return minutes * 60 + seconds
+    }
+
+    /// Reads "<mm:ss.xx> word" pairs, which a few records carry.
+    private static func taggedWords(_ row: String) -> [PlayerLyricWord] {
+        guard row.contains("<"), let tag = try? NSRegularExpression(pattern: #"<(\d{1,3}):(\d{1,2}(?:[.:]\d{1,3})?)>"#) else { return [] }
+        let found = tag.matches(in: row, range: NSRange(row.startIndex..., in: row))
+        var words: [PlayerLyricWord] = []
+        for (index, match) in found.enumerated() {
+            guard let range = Range(match.range, in: row), let start = seconds(match, in: row) else { return [] }
+            let following = index + 1 < found.count ? found[index + 1] : nil
+            let limit = following.flatMap { Range($0.range, in: row)?.lowerBound } ?? row.endIndex
+            let text = trim(String(row[range.upperBound..<limit]))
+            guard !text.isEmpty else { continue }
+            let end = following.flatMap { seconds($0, in: row) } ?? start + 0.4
+            words.append(PlayerLyricWord(text: text, start: start, end: max(end, start + 0.05), isRightToLeft: isRightToLeft(text)))
+        }
+        // Words that jump back in time can't be trusted.
+        return zip(words, words.dropFirst()).allSatisfy { $0.start <= $1.start } ? words : []
+    }
+
+    /// Shares a line's time between its words by how long each takes to sing.
+    /// Most records only say when a line begins.
+    static func estimatedWords(_ line: String, from start: Double, to end: Double?) -> [PlayerLyricWord] {
+        let parts = separated(line)
+        let weights = parts.map { (sung: 0.55 + beats($0.text), rest: rest(after: $0.text)) }
+        let total = weights.reduce(0) { $0 + $1.sung + $1.rest }
+        guard total > 0 else { return [] }
+        let natural = total * 0.25
+        var span = natural * 1.2
+        if let end {
+            // Singers stretch slow lines, but rarely fill the whole gap before the next one.
+            let room = end - start
+            span = min(room * 0.92, max(natural, min(room * 0.62, natural * 1.9)))
+        }
+        var time = start
+        return zip(parts, weights).map { part, weight in
+            let word = PlayerLyricWord(
+                text: part.text, start: time, end: time + weight.sung * span / total,
+                hasSpace: part.hasSpace, isRightToLeft: isRightToLeft(part.text)
+            )
+            time = word.end + weight.rest * span / total
+            return word
+        }
+    }
+
+    /// Splits at spaces, and between the characters of Chinese and Japanese.
+    private static func separated(_ line: String) -> [(text: String, hasSpace: Bool)] {
+        var parts: [(text: String, hasSpace: Bool)] = []
+        for token in line.split(whereSeparator: \.isWhitespace) {
+            var piece = ""
+            for character in token {
+                if isIdeograph(character), !piece.isEmpty, piece.contains(where: { $0.isLetter || $0.isNumber }) {
+                    parts.append((piece, false))
+                    piece = ""
+                } else if let last = piece.last(where: { $0.isLetter || $0.isNumber }), isIdeograph(last), character.isLetter {
+                    parts.append((piece, false))
+                    piece = ""
+                }
+                piece.append(character)
+            }
+            if !piece.isEmpty { parts.append((piece, true)) }
+        }
+        return parts
+    }
+
+    private static func isIdeograph(_ character: Character) -> Bool {
+        character.unicodeScalars.contains { (0x3040...0x30FF).contains($0.value) || (0x3400...0x9FFF).contains($0.value) }
+    }
+
+    /// Roughly how many syllables a word has.
+    static func beats(_ word: String) -> Double {
+        let plain = word.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).filter { $0.isLetter || $0.isNumber }
+        guard !plain.isEmpty else { return 0.5 }
+        if plain.contains(where: isIdeograph) { return Double(plain.count) }
+        let vowels = Set("aeiouyаеёиоуыэюяіїєαεηιουω")
+        var groups = 0
+        var wasVowel = false
+        for letter in plain {
+            let isVowel = vowels.contains(letter)
+            if isVowel, !wasVowel { groups += 1 }
+            wasVowel = isVowel
+        }
+        if groups == 0 {
+            // Hebrew and Arabic leave vowels out, and digits are read as words.
+            let digits = plain.filter(\.isNumber).count
+            return max(1, Double(plain.count - digits) / 2 + Double(digits) * 1.4)
+        }
+        if groups > 1, plain.hasSuffix("e"), !plain.hasSuffix("le") { groups -= 1 }
+        return Double(groups)
+    }
+
+    /// A breath after punctuation.
+    private static func rest(after word: String) -> Double {
+        guard let last = word.last(where: { !"\"'”’)]".contains($0) }) else { return 0 }
+        if ",;:،".contains(last) { return 0.8 }
+        return ".!?…—".contains(last) ? 1.2 : 0
+    }
+
+    // MARK: - Reading
 
     /// The line being sung at a time, or nil before the first one.
     static func activeLine(in lines: [PlayerLyricLine], at time: Double) -> Int? {

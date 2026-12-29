@@ -2,8 +2,8 @@
 //  PlayerAmbience.swift
 //  Player
 //
-//  The artwork lights the app: colors taken from the song's picture, and the
-//  backgrounds drawn with them. Presentation only.
+//  The artwork lights the app: colors taken from the song's picture.
+//  Presentation only.
 //
 
 import SwiftUI
@@ -16,7 +16,7 @@ import UIKit
 // MARK: - Palette
 
 /// Two colors from a piece of artwork, used at fixed brightness levels so that
-/// white text always reads on top of them, whatever the picture looks like.
+/// text always reads on top of them, whatever the picture looks like.
 struct PlayerPalette: Equatable, Sendable {
     struct RGB: Equatable, Sendable {
         var r: Double
@@ -29,19 +29,35 @@ struct PlayerPalette: Equatable, Sendable {
             return c <= 0.0031308 ? c * 12.92 : 1.055 * pow(c, 1 / 2.4) - 0.055
         }
 
-        /// The same hue at a chosen relative luminance.
-        func color(luminance target: Double) -> Color {
+        /// The same hue at a chosen relative luminance. Where a hue can't get
+        /// that bright, as with blue and red, it turns pastel instead of glaring.
+        /// - Parameter gray: How much gray to mix in, which calms very pure colors.
+        private func levels(luminance target: Double, gray: Double) -> (Double, Double, Double) {
             let lr = Self.linear(r), lg = Self.linear(g), lb = Self.linear(b)
             let own = 0.2126 * lr + 0.7152 * lg + 0.0722 * lb
-            guard own > 0.0005 else {
-                let gray = Self.encoded(target)
-                return Color(.sRGB, red: gray, green: gray, blue: gray)
+            guard own > 0.0005 else { return (Self.encoded(target), Self.encoded(target), Self.encoded(target)) }
+            func level(_ v: Double) -> Double { v * target / own * (1 - gray) + target * gray }
+            var c = (level(lr), level(lg), level(lb))
+            let high = max(c.0, c.1, c.2)
+            if high > 1 {
+                let mix = (high - 1) / (high - target)
+                c = (c.0 + (target - c.0) * mix, c.1 + (target - c.1) * mix, c.2 + (target - c.2) * mix)
             }
-            // A touch of gray keeps very pure colors from glaring.
-            let scale = target / own
-            func level(_ v: Double) -> Double { Self.encoded(v * scale * 0.9 + target * 0.1) }
-            return Color(.sRGB, red: level(lr), green: level(lg), blue: level(lb))
+            return (Self.encoded(c.0), Self.encoded(c.1), Self.encoded(c.2))
         }
+
+        func color(luminance: Double, gray: Double = 0.1) -> Color {
+            let c = levels(luminance: luminance, gray: gray)
+            return Color(.sRGB, red: c.0, green: c.1, blue: c.2)
+        }
+
+        func uiColor(luminance: Double, gray: Double = 0.1) -> UIColor {
+            let c = levels(luminance: luminance, gray: gray)
+            return UIColor(red: c.0, green: c.1, blue: c.2, alpha: 1)
+        }
+
+        /// Whether this is a gray rather than a color.
+        var isNeutral: Bool { max(r, g, b) - min(r, g, b) < 0.05 }
     }
 
     /// The strongest color in the picture.
@@ -166,39 +182,70 @@ final class PlayerAmbience {
     private(set) var videoID: String?
     @ObservationIgnored private var cache: [String: PlayerPalette] = [:]
 
+    /// The song's color for icons, links and switches. Black-and-white covers
+    /// leave it to the cobalt of the Player mark.
+    var tint: Color {
+        let main = palette.main.isNeutral ? PlayerPalette.idle.main : palette.main
+        return Color(uiColor: UIColor { traits in
+            traits.userInterfaceStyle == .dark ? main.uiColor(luminance: 0.46, gray: 0.2) : main.uiColor(luminance: 0.13)
+        })
+    }
+
+    /// The flat color of a page that has no room for light.
+    var page: Color {
+        let main = palette.main, depth = palette.depth
+        return Color(uiColor: UIColor { traits in
+            traits.userInterfaceStyle == .dark ? main.uiColor(luminance: 0.014 * depth) : main.uiColor(luminance: 0.90)
+        })
+    }
+
     func follow(_ video: Video?) async {
         guard let video else { return }
         let id = video.id.videoID
-        guard id != videoID else { return }
-        if let known = cache[id] {
-            show(known, for: id)
-            return
-        }
+        guard id != videoID, let found = await palette(for: video), !Task.isCancelled else { return }
+        videoID = id
+        withAnimation(.easeInOut(duration: 0.7)) { palette = found }
+    }
+
+    /// The colors of a song that has been read before.
+    func knownPalette(for video: Video) -> PlayerPalette? { cache[video.id.videoID] }
+
+    /// The colors of any song's cover.
+    func palette(for video: Video) async -> PlayerPalette? {
+        let id = video.id.videoID
+        if let known = cache[id] { return known }
         for url in video.thumbnailURLsByQuality.reversed() {
             // The smallest picture is enough for color, and is usually cached.
             guard let image = try? await ImagePipeline.shared.image(for: ImageRequest(url: url)).cgImage else {
-                if Task.isCancelled { return }
+                if Task.isCancelled { return nil }
                 continue
             }
             let found = await Task.detached(priority: .utility) { PlayerPaletteReader.palette(from: image) }.value
-            guard !Task.isCancelled else { return }
             if let found {
-                if cache.count > 200 { cache.removeAll() }
+                if cache.count > 300 { cache.removeAll() }
                 cache[id] = found
-                show(found, for: id)
             }
-            return
+            return found
         }
+        return nil
     }
+}
 
-    private func show(_ palette: PlayerPalette, for id: String) {
-        videoID = id
-        withAnimation(.easeInOut(duration: 0.7)) { self.palette = palette }
+/// Gives its content the colors of one song's own cover.
+struct PlayerSongLight<Content: View>: View {
+    let video: Video
+    @ViewBuilder let content: (PlayerPalette) -> Content
+    @State private var found: PlayerPalette?
+
+    var body: some View {
+        content(found ?? PlayerAmbience.shared.knownPalette(for: video) ?? .idle)
+            .animation(.easeOut(duration: 0.3), value: found)
+            .task(id: video.id) { found = await PlayerAmbience.shared.palette(for: video) }
     }
 }
 
 extension View {
-    /// Keeps the app's light on the current song, or on the last one played.
+    /// Keeps the app's light and tint on the current song, or on the last one played.
     func playerAmbience(_ environment: AppEnvironment) -> some View {
         modifier(PlayerAmbienceFollower(environment: environment))
     }
@@ -209,77 +256,13 @@ private struct PlayerAmbienceFollower: ViewModifier {
 
     func body(content: Content) -> some View {
         let current = environment.playerService.state.currentVideo
-        content.task(id: current?.id.videoID) {
-            await PlayerAmbience.shared.follow(
-                current ?? environment.dataManager.watchHistory(limit: 1).first?.toVideo()
-            )
-        }
-    }
-}
-
-// MARK: - Backgrounds
-
-/// Full-window background for Now Playing and lyrics. Always dark.
-struct PlayerNowPlayingBackdrop: View {
-    @State private var ambience = PlayerAmbience.shared
-
-    var body: some View {
-        let palette = ambience.palette
-        ZStack {
-            MeshGradient(
-                width: 3, height: 3,
-                points: [
-                    [0, 0], [0.55, 0], [1, 0],
-                    [0, 0.45], [0.42, 0.52], [1, 0.38],
-                    [0, 1], [0.5, 1], [1, 1]
-                ],
-                colors: [
-                    palette.main.color(luminance: 0.095), palette.main.color(luminance: 0.078), palette.side.color(luminance: 0.11),
-                    palette.main.color(luminance: 0.046), palette.main.color(luminance: 0.036), palette.side.color(luminance: 0.042),
-                    palette.side.color(luminance: 0.011), palette.main.color(luminance: 0.007), palette.main.color(luminance: 0.009)
-                ]
-            )
-            // A new song fades in rather than sliding between hues.
-            .id(ambience.videoID)
-            .transition(.opacity)
-        }
-        .background(Color.black)
-        .accessibilityHidden(true)
-    }
-}
-
-/// Page background for the rest of the app: the song's light falls from the top.
-struct PlayerPageBackground: View {
-    @State private var ambience = PlayerAmbience.shared
-    @Environment(\.colorScheme) private var colorScheme
-
-    var body: some View {
-        let palette = ambience.palette
-        let dark = colorScheme == .dark
-        ZStack(alignment: .top) {
-            Color.playerPage
-            ZStack {
-                LinearGradient(
-                    stops: [
-                        .init(color: palette.main.color(luminance: dark ? 0.062 : 0.60), location: 0),
-                        .init(color: palette.main.color(luminance: dark ? 0.026 : 0.76), location: 0.4),
-                        .init(color: palette.main.color(luminance: dark ? 0.007 : 0.90), location: 0.75),
-                        .init(color: Color.playerPage, location: 1)
-                    ],
-                    startPoint: .top, endPoint: .bottom
-                )
-                RadialGradient(
-                    colors: [palette.side.color(luminance: dark ? 0.10 : 0.6).opacity(0.7), palette.side.color(luminance: dark ? 0.10 : 0.6).opacity(0)],
-                    center: UnitPoint(x: 0.92, y: 0), startRadius: 0, endRadius: 300
+        content
+            .tint(environment.settingsManager.resolvedAccentColor)
+            .task(id: current?.id.videoID) {
+                await PlayerAmbience.shared.follow(
+                    current ?? environment.dataManager.watchHistory(limit: 1).first?.toVideo()
                 )
             }
-            .mask { LinearGradient(colors: [.black, .black, .clear], startPoint: .top, endPoint: .bottom) }
-            .frame(height: 560)
-            .id(ambience.videoID)
-            .transition(.opacity)
-        }
-        .ignoresSafeArea()
-        .accessibilityHidden(true)
     }
 }
 
@@ -317,30 +300,6 @@ struct PlayerArtwork: View {
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-    }
-}
-
-/// The large cover on Now Playing. It settles back a little while paused.
-struct PlayerSleeve: View {
-    let image: Image
-    var isLetterboxed: Bool
-    var isPlaying: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    static let inset: CGFloat = 26
-    static let cornerRadius: CGFloat = 14
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
-        Color.black
-            .overlay { image.resizable().scaledToFill().scaleEffect(isLetterboxed ? 4 / 3 : 1) }
-            .clipShape(shape)
-            .overlay { shape.strokeBorder(.white.opacity(0.10), lineWidth: 0.5) }
-            .aspectRatio(1, contentMode: .fit)
-            .shadow(color: .black.opacity(0.45), radius: 22, y: 12)
-            .padding(Self.inset)
-            .scaleEffect(isPlaying || reduceMotion ? 1 : 0.88)
-            .animation(.spring(response: 0.45, dampingFraction: 0.72), value: isPlaying)
     }
 }
 

@@ -10,6 +10,32 @@ index b27cb7c..e527422 100644
                  #elseif os(macOS)
                  unifiedContentView(appEnvironment: appEnvironment)
                  #elseif os(tvOS)
+diff --git a/Yattee/Core/Settings/SettingsManager+General.swift b/Yattee/Core/Settings/SettingsManager+General.swift
+index 5679212..5b3faed 100644
+--- a/Yattee/Core/Settings/SettingsManager+General.swift
++++ b/Yattee/Core/Settings/SettingsManager+General.swift
+@@ -118,12 +118,19 @@ extension SettingsManager {
+ 
+     /// Light (or shared) accent color, resolving `.custom` to the user-picked value.
+     private var resolvedLightAccentColor: Color {
+-        accentColor == .custom ? customAccentColor : accentColor.color
++        #if os(iOS)
++        // The default accent is the color of the song in focus.
++        if accentColor == .default { return PlayerAmbience.shared.tint }
++        #endif
++        return accentColor == .custom ? customAccentColor : accentColor.color
+     }
+ 
+     /// Dark accent color, resolving `.custom` to the user-picked value.
+     private var resolvedDarkAccentColor: Color {
+-        accentColorDark == .custom ? customAccentColorDark : accentColorDark.color
++        #if os(iOS)
++        if accentColorDark == .default { return PlayerAmbience.shared.tint }
++        #endif
++        return accentColorDark == .custom ? customAccentColorDark : accentColorDark.color
+     }
+ 
+     /// The effective accent color. When a separate dark color is enabled this is a
 diff --git a/Yattee/Core/Settings/SettingsManager+Home.swift b/Yattee/Core/Settings/SettingsManager+Home.swift
 index 549c571..04d8888 100644
 --- a/Yattee/Core/Settings/SettingsManager+Home.swift
@@ -233,11 +259,38 @@ index 1965ed7..f45e9b7 100644
          return style.thumbnailWidth + hstackSpacing
          #endif
      }
+diff --git a/Yattee/Views/Components/ListBackgroundStyle.swift b/Yattee/Views/Components/ListBackgroundStyle.swift
+index 00f084f..ea853bd 100644
+--- a/Yattee/Views/Components/ListBackgroundStyle.swift
++++ b/Yattee/Views/Components/ListBackgroundStyle.swift
+@@ -25,11 +25,12 @@ enum ListBackgroundStyle {
+     case card
+ 
+     /// Returns the platform-appropriate color for this background style.
++    @MainActor
+     var color: Color {
+         switch self {
+         case .grouped:
+             #if os(iOS)
+-            Color.playerPage
++            PlayerAmbience.shared.page
+             #elseif os(macOS)
+             Color(nsColor: .windowBackgroundColor)
+             #else
+@@ -38,7 +39,7 @@ enum ListBackgroundStyle {
+ 
+         case .plain:
+             #if os(iOS)
+-            Color.playerPage
++            PlayerAmbience.shared.page
+             #elseif os(macOS)
+             Color(nsColor: .windowBackgroundColor)
+             #else
 diff --git a/Yattee/Views/Components/PlayerVisualStyle.swift b/Yattee/Views/Components/PlayerVisualStyle.swift
-index 9c3966c..7db4e5c 100644
+index 9c3966c..1e6f0b7 100644
 --- a/Yattee/Views/Components/PlayerVisualStyle.swift
 +++ b/Yattee/Views/Components/PlayerVisualStyle.swift
-@@ -1,167 +1,149 @@
+@@ -1,167 +1,158 @@
 -// Player-inspired visual system. Presentation only.
 +//
 +//  PlayerVisualStyle.swift
@@ -267,16 +320,6 @@ index 9c3966c..7db4e5c 100644
 -            ? UIColor(red: 14/255, green: 15/255, blue: 19/255, alpha: 1)
 -            : UIColor(red: 248/255, green: 248/255, blue: 253/255, alpha: 1)
 -    })
--    static let playerCard = Color(uiColor: UIColor { traits in
--        traits.userInterfaceStyle == .dark
--            ? UIColor(red: 29/255, green: 31/255, blue: 38/255, alpha: 1)
--            : UIColor(red: 239/255, green: 241/255, blue: 246/255, alpha: 1)
--    })
--    static let playerReadableAccent = Color(uiColor: UIColor { traits in
--        traits.userInterfaceStyle == .dark
--            ? UIColor(red: 146/255, green: 164/255, blue: 1, alpha: 1)
--            : UIColor(red: 22/255, green: 68/255, blue: 246/255, alpha: 1)
--    })
 +    private static func adaptive(dark: UInt32, light: UInt32) -> Color {
 +        Color(uiColor: UIColor { traits in
 +            let value = traits.userInterfaceStyle == .dark ? dark : light
@@ -291,9 +334,19 @@ index 9c3966c..7db4e5c 100644
 +    static let playerCobalt = adaptive(dark: 0x2B57FF, light: 0x1644F6)
 +    static let playerAmber = Color(red: 1, green: 168 / 255, blue: 65 / 255)
 +
-+    static let playerInk = Color.black
 +    static let playerPage = adaptive(dark: 0x000000, light: 0xFFFFFF)
-+    static let playerCard = adaptive(dark: 0x17171A, light: 0xF2F2F5)
++    /// Clear enough for the page's light to show through.
+     static let playerCard = Color(uiColor: UIColor { traits in
+-        traits.userInterfaceStyle == .dark
+-            ? UIColor(red: 29/255, green: 31/255, blue: 38/255, alpha: 1)
+-            : UIColor(red: 239/255, green: 241/255, blue: 246/255, alpha: 1)
+-    })
+-    static let playerReadableAccent = Color(uiColor: UIColor { traits in
+-        traits.userInterfaceStyle == .dark
+-            ? UIColor(red: 146/255, green: 164/255, blue: 1, alpha: 1)
+-            : UIColor(red: 22/255, green: 68/255, blue: 246/255, alpha: 1)
++        UIColor(white: 1, alpha: traits.userInterfaceStyle == .dark ? 0.09 : 0.6)
+     })
 +    /// Cobalt, light enough for text on black.
 +    static let playerReadableAccent = adaptive(dark: 0x6C8AFF, light: 0x1644F6)
  }
@@ -307,15 +360,14 @@ index 9c3966c..7db4e5c 100644
 -    let downloads: () -> Void
 -    let favoriteCount: Int
 -    @Environment(\.colorScheme) private var colorScheme
--
++// MARK: - Layout
+ 
 -    private var greeting: String {
 -        switch Calendar.current.component(.hour, from: Date()) {
 -        case 5..<12: return "Good morning"
 -        case 12..<18: return "Good afternoon"
 -        default: return "Good evening"
 -        }
-+// MARK: - Layout
-+
 +enum PlayerLayout {
 +    /// The system's own side margin, so content lines up with navigation titles.
 +    @MainActor static let margin: CGFloat = min(UIScreen.main.bounds.width, UIScreen.main.bounds.height) >= 414 ? 20 : 16
@@ -502,13 +554,19 @@ index 9c3966c..7db4e5c 100644
 +/// The one filled button on a page, and its quieter partner.
 +struct PlayerPillStyle: ButtonStyle {
 +    var isProminent = false
++    /// Hugs its label instead of filling the width.
++    var isCompact = false
++    @Environment(\.colorScheme) private var colorScheme
 +
 +    func makeBody(configuration: Configuration) -> some View {
-+        configuration.label
++        let accent = PlayerAccent(PlayerAmbience.shared.palette, colorScheme)
++        return configuration.label
 +            .font(.body.weight(.semibold))
-+            .frame(maxWidth: .infinity, minHeight: 50)
-+            .foregroundStyle(isProminent ? AnyShapeStyle(Color.playerPage) : AnyShapeStyle(.primary))
-+            .background(isProminent ? AnyShapeStyle(Color.primary) : AnyShapeStyle(Color.primary.opacity(0.10)), in: Capsule())
++            .padding(.horizontal, isCompact ? 20 : 0)
++            .frame(maxWidth: isCompact ? nil : .infinity, minHeight: isCompact ? 44 : 50)
++            .foregroundStyle(isProminent ? AnyShapeStyle(accent.ink) : AnyShapeStyle(.primary))
++            .background(isProminent ? AnyShapeStyle(accent.fill) : AnyShapeStyle(Color.primary.opacity(0.10)), in: Capsule())
++            .playerEdge(Capsule(), strength: isProminent ? 1.4 : 0.6)
 +            .contentShape(Capsule())
 +            .scaleEffect(configuration.isPressed ? 0.97 : 1)
 +            .opacity(configuration.isPressed ? 0.75 : 1)
@@ -527,6 +585,7 @@ index 9c3966c..7db4e5c 100644
 +            .frame(width: 50, height: 50)
 +            .foregroundStyle(isEnabled ? .primary : .secondary)
 +            .background(Color.primary.opacity(0.10), in: Circle())
++            .playerEdge(Circle(), strength: 0.6)
 +            .contentShape(Circle())
 +            .scaleEffect(configuration.isPressed ? 0.9 : 1)
 +            .opacity(configuration.isPressed ? 0.7 : 1)
@@ -534,7 +593,7 @@ index 9c3966c..7db4e5c 100644
      }
  }
  
-@@ -181,9 +163,10 @@ struct PlayerFavoriteButton: View {
+@@ -181,9 +172,10 @@ struct PlayerFavoriteButton: View {
              UISelectionFeedbackGenerator().selectionChanged()
          } label: {
              Image(systemName: saved ? "heart.fill" : "heart")
@@ -547,7 +606,7 @@ index 9c3966c..7db4e5c 100644
                  .frame(width: 44, height: 44)
                  .contentShape(Rectangle())
          }
-@@ -192,6 +175,64 @@ struct PlayerFavoriteButton: View {
+@@ -192,6 +184,64 @@ struct PlayerFavoriteButton: View {
      }
  }
  
@@ -612,7 +671,7 @@ index 9c3966c..7db4e5c 100644
  /// A single app-session timer, independent of the lifetime of the player panel.
  @MainActor @Observable
  final class PlayerSleepTimer {
-@@ -219,21 +260,112 @@ final class PlayerSleepTimer {
+@@ -219,215 +269,363 @@ final class PlayerSleepTimer {
      }
  }
  
@@ -630,6 +689,9 @@ index 9c3966c..7db4e5c 100644
 -    @State private var timer = PlayerSleepTimer.shared
 -    @State private var changingMode = false
 +    var isEnabled: Bool
++    /// The part already played. The song's color unless set.
++    var tint: Color?
++    @Environment(\.colorScheme) private var colorScheme
 +    @State private var isDragging = false
      @State private var isSeeking = false
 -    @State private var seekValue: Double = 0
@@ -645,17 +707,19 @@ index 9c3966c..7db4e5c 100644
 +    var body: some View {
 +        let shown = isDragging ? dragValue : position
 +        let fraction = duration > 0 ? min(1, max(0, shown / duration)) : 0
++        let fill = tint ?? PlayerAccent(PlayerAmbience.shared.palette, colorScheme).top
 +        VStack(spacing: 0) {
 +            GeometryReader { geometry in
 +                let width = max(1, geometry.size.width)
-+                let dot: CGFloat = isDragging ? 20 : 12
++                let dot: CGFloat = isDragging ? 22 : 13
 +                let track: CGFloat = isDragging ? 7 : 4
 +                let head = (width - dot) * fraction
 +                ZStack(alignment: .leading) {
 +                    Capsule().fill(Color.primary.opacity(0.22)).frame(height: track)
-+                    Capsule().fill(Color.primary).frame(width: head + dot / 2, height: track)
++                    Capsule().fill(fill).frame(width: head + dot / 2, height: track)
 +                    Circle().fill(Color.playerAmber)
 +                        .frame(width: dot, height: dot)
++                        .shadow(color: .playerAmber.opacity(0.75), radius: isDragging ? 12 : 7)
 +                        .offset(x: head)
 +                }
 +                .frame(maxHeight: .infinity)
@@ -726,6 +790,8 @@ index 9c3966c..7db4e5c 100644
 +struct PlayerTransport: View {
 +    let player: PlayerService
 +    var showsModes = true
++    /// Dark buttons for a light page, as in the lyrics booklet.
++    var paper: PlayerPalette?
      private var state: PlayerState { player.state }
      private var isPlaying: Bool { state.playbackState == .playing }
      private var isBusy: Bool { state.playbackState == .loading || state.playbackState == .buffering }
@@ -735,9 +801,11 @@ index 9c3966c..7db4e5c 100644
          switch state.playbackState {
          case .playing, .paused, .ready, .ended: true
          default: false
-@@ -241,193 +373,238 @@ struct PlayerMusicDeck: View {
+         }
      }
  
++    private var accent: PlayerAccent { PlayerAccent(paper ?? PlayerAmbience.shared.palette, paper == nil ? .dark : .light) }
++
      var body: some View {
 -        VStack(alignment: .leading, spacing: 14) {
 -            VStack(spacing: 2) {
@@ -786,6 +854,7 @@ index 9c3966c..7db4e5c 100644
 -            }
 -            HStack(spacing: 0) {
 -                Button {
++        let accent = self.accent
 +        HStack(spacing: 0) {
 +            if showsModes {
 +                mode("Shuffle", icon: "shuffle", isOn: state.queueMode == .shuffle) {
@@ -817,13 +886,13 @@ index 9c3966c..7db4e5c 100644
 +                player.togglePlayPause()
 +            } label: {
 +                ZStack {
-+                    Circle().fill(Color.primary)
++                    Circle().fill(accent.fill)
 +                    if isBusy {
-+                        ProgressView().tint(Color.playerPage)
++                        ProgressView().tint(accent.ink)
 +                    } else {
 +                        Image(systemName: isPlaying ? "pause.fill" : "play.fill")
 +                            .font(.system(size: 30, weight: .bold))
-+                            .foregroundStyle(Color.playerPage)
++                            .foregroundStyle(accent.ink)
 +                            .contentTransition(.symbolEffect(.replace))
 +                            .offset(x: isPlaying ? 0 : 2)
                      }
@@ -831,17 +900,19 @@ index 9c3966c..7db4e5c 100644
 -                    .foregroundStyle(.white)
 -                    .background(Color.playerCobalt, in: Circle())
 -                    .contentTransition(.symbolEffect(.replace))
--                }
+                 }
 -                .disabled(!canControl)
 -                .accessibilityLabel(isPlaying ? "Pause" : "Play")
 -                .frame(maxWidth: .infinity)
 -                control("Next", icon: "forward.end.fill") {
 -                    Task { await player.playNext() }
-                 }
+-                }
 -                .disabled(!state.hasNext && state.queueMode != .repeatOne && !(state.queueMode == .repeatAll && !state.history.isEmpty))
 -                .frame(maxWidth: .infinity)
 -                Button {
-+                .frame(width: 72, height: 72)
++                .playerEdge(Circle(), strength: 1.6)
++                .frame(width: 74, height: 74)
++                .shadow(color: paper == nil ? accent.glow.opacity(0.45) : .clear, radius: 20, y: 6)
 +                .contentShape(Circle())
 +            }
 +            .buttonStyle(PlayerPressStyle(scale: 0.9))
@@ -906,8 +977,8 @@ index 9c3966c..7db4e5c 100644
 +        } label: {
 +            Image(systemName: icon).font(.system(size: 17, weight: .semibold))
 +                .frame(width: 40, height: 40)
-+                .foregroundStyle(isOn ? AnyShapeStyle(Color.playerPage) : AnyShapeStyle(.secondary))
-+                .background(isOn ? AnyShapeStyle(Color.primary) : AnyShapeStyle(.clear), in: Circle())
++                .foregroundStyle(isOn ? AnyShapeStyle(accent.ink) : AnyShapeStyle(.secondary))
++                .background(isOn ? AnyShapeStyle(accent.fill) : AnyShapeStyle(.clear), in: Circle())
 +                .frame(width: 44, height: 44)
 +                .contentShape(Rectangle())
 +        }
@@ -1832,7 +1903,7 @@ index 247561f..c5c2e4f 100644
          #else
          return .list
 diff --git a/Yattee/Views/Home/HomeView.swift b/Yattee/Views/Home/HomeView.swift
-index 1c2c13c..7dac1ca 100644
+index 1c2c13c..46d4460 100644
 --- a/Yattee/Views/Home/HomeView.swift
 +++ b/Yattee/Views/Home/HomeView.swift
 @@ -195,6 +195,7 @@ struct HomeView: View {
@@ -1869,93 +1940,57 @@ index 1c2c13c..7dac1ca 100644
      }
  
      // MARK: - Home Content
-@@ -478,11 +491,43 @@ struct HomeView: View {
+@@ -478,43 +491,15 @@ struct HomeView: View {
      @ViewBuilder
      private var homeContent: some View {
          #if os(iOS)
+-        if recentBookmarks.isEmpty {
+-            sectionHeader(title: "Favorites") {
+-                appEnvironment?.navigationCoordinator.navigate(to: .bookmarks)
+-            }
+-            homeMessage("Heart a song to save it here.")
 +        if isLibraryEmpty {
 +            PlayerHomeWelcome { appEnvironment?.navigationCoordinator.router.select(.search) }
-+        } else {
-+            librarySections
-+        }
-+        #else
-+        #if !os(tvOS)
-+        if hasVisibleShortcuts {
-+            shortcutsSection
-+        }
-+        #endif
-+
-+        ForEach(settingsManager?.visibleSections() ?? HomeSectionItem.defaultOrder.filter { HomeSectionItem.defaultVisibility[$0] == true }) { section in
-+            sectionView(for: section)
-+        }
-+
-+        #if !os(tvOS)
-+        customizeButton
-+        #endif
-+        #endif
-+    }
-+
-+    #if os(iOS)
-+    /// Nothing saved, played or suggested yet.
-+    private var isLibraryEmpty: Bool {
-+        guard recentBookmarks.isEmpty, recommendationSeed == nil else { return false }
-+        if case .server = historyDisplayMode { return serverHistory?.videos.isEmpty == true }
-+        return recentHistory.isEmpty
-+    }
-+
-+    @ViewBuilder
-+    private var librarySections: some View {
-         if recentBookmarks.isEmpty {
-             sectionHeader(title: "Favorites") {
-                 appEnvironment?.navigationCoordinator.navigate(to: .bookmarks)
-             }
--            homeMessage("Heart a song to save it here.")
-+            homeMessage("Heart a song to save it here.", icon: "heart")
          } else {
-             bookmarksSection
-         }
-@@ -493,49 +538,33 @@ struct HomeView: View {
-                 sectionHeader(title: "History") {
-                     appEnvironment?.navigationCoordinator.navigate(to: .history)
-                 }
+-            bookmarksSection
+-        }
+-        if case .server = historyDisplayMode {
+-            if let videos = serverHistory?.videos, !videos.isEmpty {
+-                serverHistorySection(videos: videos)
+-            } else {
+-                sectionHeader(title: "History") {
+-                    appEnvironment?.navigationCoordinator.navigate(to: .history)
+-                }
 -                homeMessage("Your recently played songs appear here.")
-+                homeMessage("Your recently played songs appear here.", icon: "clock")
-             }
-         } else if recentHistory.isEmpty {
-             sectionHeader(title: "History") {
-                 appEnvironment?.navigationCoordinator.navigate(to: .history)
-             }
+-            }
+-        } else if recentHistory.isEmpty {
+-            sectionHeader(title: "History") {
+-                appEnvironment?.navigationCoordinator.navigate(to: .history)
+-            }
 -            homeMessage("Your recently played songs appear here.")
-+            homeMessage("Your recently played songs appear here.", icon: "clock")
-         } else {
-             historySection
+-        } else {
+-            historySection
++            librarySections
          }
-         recommendationsSection
--        #else
--        #if !os(tvOS)
--        if hasVisibleShortcuts {
+-        recommendationsSection
+         #else
+         #if !os(tvOS)
+         if hasVisibleShortcuts {
 -            #if os(iOS)
 -            DisclosureGroup("More library tools") { shortcutsSection }
 -                .font(.subheadline.weight(.semibold))
 -                .padding(.horizontal, 16)
 -                .padding(.vertical, 8)
 -            #else
--            shortcutsSection
+             shortcutsSection
 -            #endif
--        }
--        #endif
--
--        ForEach(settingsManager?.visibleSections() ?? HomeSectionItem.defaultOrder.filter { HomeSectionItem.defaultVisibility[$0] == true }) { section in
--            sectionView(for: section)
--        }
--
--        #if !os(tvOS)
--        customizeButton
--        #endif
--        #endif
+         }
+         #endif
+ 
+@@ -529,13 +514,80 @@ struct HomeView: View {
      }
  
--    #if os(iOS)
+     #if os(iOS)
 -    private func homeMessage(_ message: String) -> some View {
 -        Text(message)
 -            .font(.subheadline)
@@ -1963,6 +1998,66 @@ index 1c2c13c..7dac1ca 100644
 -            .frame(maxWidth: .infinity, alignment: .leading)
 -            .padding(.horizontal, 24)
 -            .padding(.vertical, 12)
++    /// Nothing saved, played or suggested yet.
++    private var isLibraryEmpty: Bool {
++        guard recentBookmarks.isEmpty, recommendationSeed == nil else { return false }
++        if case .server = historyDisplayMode { return serverHistory?.videos.isEmpty == true }
++        return recentHistory.isEmpty
++    }
++
++    /// The songs that the History section shows.
++    private var playedSongs: [Video] {
++        if case .server = historyDisplayMode { return serverHistory?.videos ?? [] }
++        return recentHistory.prefix(sectionItemsLimit).map { $0.toVideo() }
++    }
++
++    /// The song on the card: the current one, or the last one played.
++    private var heroSong: Video? {
++        appEnvironment?.playerService.state.currentVideo ?? playedSongs.first
++    }
++
++    @ViewBuilder
++    private var librarySections: some View {
++        if let heroSong {
++            PlayerHomeHero(
++                video: heroSong,
++                queueSource: recentHistoryQueueSource,
++                sourceLabel: String(localized: "queue.source.history"),
++                videos: playedSongs,
++                loadMoreVideos: loadMoreRecentHistoryCallback
++            )
++            .padding(.top, 22)
++        }
++        if case .server = historyDisplayMode {
++            if let videos = serverHistory?.videos, !videos.isEmpty {
++                serverHistorySection(videos: videos)
++            } else {
++                emptyHistory
++            }
++        } else if recentHistory.isEmpty {
++            emptyHistory
++        } else {
++            historySection
++        }
++        if recentBookmarks.isEmpty {
++            sectionHeader(title: "Favorites") {
++                appEnvironment?.navigationCoordinator.navigate(to: .bookmarks)
++            }
++            homeMessage("Heart a song to save it here.", icon: "heart")
++        } else {
++            bookmarksSection
++        }
++        recommendationsSection
++    }
++
++    @ViewBuilder
++    private var emptyHistory: some View {
++        sectionHeader(title: "History") {
++            appEnvironment?.navigationCoordinator.navigate(to: .history)
++        }
++        homeMessage("Your recently played songs appear here.", icon: "clock")
++    }
++
 +    private func homeMessage(_ message: String, icon: String = "music.note") -> some View {
 +        HStack(spacing: 14) {
 +            Image(systemName: icon)
@@ -1980,7 +2075,7 @@ index 1c2c13c..7dac1ca 100644
      }
  
      private func isMusicCandidate(_ video: Video) -> Bool {
-@@ -576,15 +605,15 @@ struct HomeView: View {
+@@ -576,15 +628,15 @@ struct HomeView: View {
      private var recommendationsSection: some View {
          VStack(alignment: .leading, spacing: 0) {
              Text("You May Like")
@@ -2000,7 +2095,7 @@ index 1c2c13c..7dac1ca 100644
                  }
              } else {
                  let items = recommendations
-@@ -633,21 +662,36 @@ struct HomeView: View {
+@@ -633,21 +685,36 @@ struct HomeView: View {
                  .fontWeight(.semibold)
              #else
              Button(action: action) {
@@ -2039,7 +2134,7 @@ index 1c2c13c..7dac1ca 100644
          #else
          .padding(.bottom, 8)
          #endif
-@@ -1715,12 +1759,27 @@ struct HomeView: View {
+@@ -1715,12 +1782,27 @@ struct HomeView: View {
              }
  
              if sectionLayout == .grid {
@@ -2067,12 +2162,12 @@ index 1c2c13c..7dac1ca 100644
              } else {
              VideoListContent(listStyle: listStyle) {
                  ForEach(Array(limitedBookmarks.enumerated()), id: \.element.videoID) { index, bookmark in
-@@ -1774,12 +1833,27 @@ struct HomeView: View {
+@@ -1774,12 +1856,27 @@ struct HomeView: View {
              }
  
              if sectionLayout == .grid {
 +                #if os(iOS)
-+                PlayerSongGrid(
++                PlayerSongTiles(
 +                    videos: videoList,
 +                    queueSource: recentHistoryQueueSource,
 +                    sourceLabel: String(localized: "queue.source.history"),
@@ -2095,12 +2190,12 @@ index 1c2c13c..7dac1ca 100644
              } else {
              VideoListContent(listStyle: listStyle) {
                  ForEach(Array(limitedHistory.enumerated()), id: \.element.videoID) { index, entry in
-@@ -1834,12 +1908,21 @@ struct HomeView: View {
+@@ -1834,12 +1931,21 @@ struct HomeView: View {
              }
  
              if sectionLayout == .grid {
 +                #if os(iOS)
-+                PlayerSongGrid(
++                PlayerSongTiles(
 +                    videos: videos,
 +                    queueSource: recentHistoryQueueSource,
 +                    sourceLabel: String(localized: "queue.source.history"),
@@ -2269,7 +2364,7 @@ index 5bc30ac..fd6e7b1 100644
                      .foregroundStyle(.white.opacity(0.7))
                      .lineLimit(1)
 diff --git a/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift b/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift
-index c5036a3..80ca890 100644
+index c5036a3..64910b1 100644
 --- a/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift
 +++ b/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift
 @@ -111,7 +111,13 @@ extension ExpandedPlayerSheet {
@@ -2299,7 +2394,7 @@ index c5036a3..80ca890 100644
          // When compact panel but expanded comments pill visible, need taller panel (~250pt)
          let maxPanelHeight: CGFloat = .infinity
  
-@@ -284,9 +295,14 @@ extension ExpandedPlayerSheet {
+@@ -284,9 +295,19 @@ extension ExpandedPlayerSheet {
              activeLayout: playerControlsLayout
          )
          .frame(width: screenWidth, height: playerHeight)
@@ -2311,11 +2406,16 @@ index c5036a3..80ca890 100644
 +        #endif
          // Black background hides during dismiss gesture
 -        .background(isDismissing && isPortraitPanelVisible ? Color.clear : (isDismissing || !isPortraitPanelVisible ? Color.clear : Color.black))
++        #if os(iOS)
++        // The page's light continues behind the status bar.
++        .background(playerBackgroundColor(isDismissing: isDismissing), ignoresSafeAreaEdges: [])
++        #else
 +        .background(playerBackgroundColor(isDismissing: isDismissing))
++        #endif
          .geometryGroup()
          .id("player") // Stable identity for aspect ratio animations
  
-@@ -337,8 +353,27 @@ extension ExpandedPlayerSheet {
+@@ -337,8 +358,34 @@ extension ExpandedPlayerSheet {
  
          ZStack {
              // Black background - clear during dismiss to avoid black bar in safe area
@@ -2324,6 +2424,13 @@ index c5036a3..80ca890 100644
 +                // The whole card moves with the finger, so the backdrop stays.
 +                PlayerNowPlayingBackdrop()
 +                    .ignoresSafeArea(.all)
++                if showsSleeve, let playerState, PlayerLookStore.shared.shownLook(for: playerState) == .poster, let displayedThumbnailImage {
++                    let posterHeight = fitHeight + safeAreaInsets.top + 34
++                    PlayerPosterBackdrop(image: displayedThumbnailImage, isLetterboxed: displayedArtworkIsLetterboxed)
++                        .frame(width: screenWidth, height: posterHeight)
++                        .position(x: screenWidth / 2, y: posterHeight / 2 - safeAreaInsets.top)
++                        .transition(.opacity)
++                }
 +                if showsSleeve {
 +                    // Hints that the card can be pulled down.
 +                    Capsule().fill(.white.opacity(0.35))
@@ -2343,7 +2450,17 @@ index c5036a3..80ca890 100644
  
              // Player positioned based on panel state
              playerView
-@@ -690,6 +725,21 @@ extension ExpandedPlayerSheet {
+@@ -382,6 +429,9 @@ extension ExpandedPlayerSheet {
+                         .position(x: screenWidth / 2 + fullscreenPlayerXOffset, y: fullScreenHeight / 2 + fullscreenPlayerOffset)
+                 }
+             }
++            #if os(iOS)
++            .playerLookSwipe(isEnabled: showsSleeve && isPortraitPanelVisible)
++            #endif
+             // Reveal gesture - swipe up to show panel when hidden (simultaneous so taps still work for controls)
+             #if !os(tvOS)
+             .simultaneousGesture(
+@@ -690,6 +740,21 @@ extension ExpandedPlayerSheet {
          }
      }
  
@@ -2365,7 +2482,7 @@ index c5036a3..80ca890 100644
      /// Toggle floating panel visibility (for tall videos only)
      private func toggleFloatingPanelVisibility() {
          let newValue = !isPortraitPanelVisible
-@@ -745,7 +795,13 @@ extension ExpandedPlayerSheet {
+@@ -745,7 +810,13 @@ extension ExpandedPlayerSheet {
              // Hidden during PiP (so system placeholder is visible) UNLESS dismissing (to prevent content leak)
              let isPiPActive = playerState?.pipState == .active
              let isDismissing = appEnvironment?.navigationCoordinator.isPlayerDismissGestureActive == true
@@ -2380,7 +2497,7 @@ index c5036a3..80ca890 100644
                  Color.black
                      .frame(width: safeScreenWidth, height: containerHeight)
              }
-@@ -766,10 +822,20 @@ extension ExpandedPlayerSheet {
+@@ -766,10 +837,20 @@ extension ExpandedPlayerSheet {
                      FallbackLazyImage(urls: thumbnailURLs) { state in
                          Color.clear
                              .onChange(of: state.image) { _, newImage in
@@ -2403,10 +2520,25 @@ index c5036a3..80ca890 100644
                              }
                      }
                      .frame(width: 1, height: 1)
-@@ -779,19 +845,12 @@ extension ExpandedPlayerSheet {
+@@ -777,30 +858,25 @@ extension ExpandedPlayerSheet {
+ 
+                     // Stable display - @State image never flashes during re-renders
                      Group {
++                        #if os(iOS)
++                        if showsSleeve, let playerService {
++                            PlayerArtworkStage(
++                                image: displayedThumbnailImage,
++                                isLetterboxed: displayedArtworkIsLetterboxed,
++                                player: playerService
++                            )
++                        } else if let thumbnailImage = displayedThumbnailImage {
++                            thumbnailImage.resizable().aspectRatio(contentMode: .fill)
++                        } else {
++                            Color.black
++                        }
++                        #else
                          if let thumbnailImage = displayedThumbnailImage {
-                             #if os(iOS)
+-                            #if os(iOS)
 -                            if isAudioOnly {
 -                                ZStack {
 -                                    Color.playerInk
@@ -2420,50 +2552,37 @@ index c5036a3..80ca890 100644
 -                                        .shadow(color: .black.opacity(0.35), radius: 12, y: 6)
 -                                }
 -                                .clipped()
-+                            if showsSleeve {
-+                                PlayerSleeve(
-+                                    image: thumbnailImage,
-+                                    isLetterboxed: displayedArtworkIsLetterboxed,
-+                                    isPlaying: playerState?.playbackState != .paused
-+                                )
-                             } else {
-                                 thumbnailImage.resizable().aspectRatio(contentMode: .fill)
-                             }
-@@ -799,7 +858,17 @@ extension ExpandedPlayerSheet {
+-                            } else {
+-                                thumbnailImage.resizable().aspectRatio(contentMode: .fill)
+-                            }
+-                            #else
                              thumbnailImage.resizable().aspectRatio(contentMode: .fill)
-                             #endif
+-                            #endif
                          } else {
-+                            #if os(iOS)
-+                            if showsSleeve {
-+                                RoundedRectangle(cornerRadius: PlayerSleeve.cornerRadius, style: .continuous)
-+                                    .fill(.white.opacity(0.08))
-+                                    .padding(PlayerSleeve.inset)
-+                            } else {
-+                                Color.black
-+                            }
-+                            #else
                              Color.black
-+                            #endif
                          }
++                        #endif
                      }
                      .frame(width: safeVideoWidth, height: safeVideoHeight)
-@@ -848,7 +917,15 @@ extension ExpandedPlayerSheet {
+                     .opacity(showThumbnail ? 1 : 0)
+@@ -848,7 +924,16 @@ extension ExpandedPlayerSheet {
                      isFailed: info.isFailed,
                      isLoading: info.isLoading || isWaitingForBuffer
                  )
 +                #if os(iOS)
-+                .frame(
-+                    width: showsSleeve ? max(1, min(safeVideoWidth, safeVideoHeight) - PlayerSleeve.inset * 2) : safeScreenWidth,
-+                    height: showsSleeve ? max(1, min(safeVideoWidth, safeVideoHeight) - PlayerSleeve.inset * 2) : containerHeight
-+                )
-+                .clipShape(RoundedRectangle(cornerRadius: showsSleeve ? PlayerSleeve.cornerRadius : 0, style: .continuous))
++                .modifier(PlayerOverlayPlacement(
++                    showsSleeve: showsSleeve,
++                    isLoading: info.isLoading || isWaitingForBuffer,
++                    side: min(safeVideoWidth, safeVideoHeight),
++                    container: CGSize(width: safeScreenWidth, height: containerHeight)
++                ))
 +                #else
                  .frame(width: safeScreenWidth, height: containerHeight)
 +                #endif
              }
  
              // Controls layer - covers full screen in fullscreen mode, fit size otherwise
-@@ -1516,7 +1593,11 @@ extension ExpandedPlayerSheet {
+@@ -1516,7 +1601,11 @@ extension ExpandedPlayerSheet {
  
          ZStack {
              // Black background fills entire space (extends under safe areas)
@@ -2475,7 +2594,7 @@ index c5036a3..80ca890 100644
  
              // Content container - constrained by safe area padding
              // Both video and controls share the same constrained space
-@@ -1541,10 +1622,20 @@ extension ExpandedPlayerSheet {
+@@ -1541,10 +1630,20 @@ extension ExpandedPlayerSheet {
                          FallbackLazyImage(urls: thumbnailURLs) { state in
                              Color.clear
                                  .onChange(of: state.image) { _, newImage in
@@ -2498,21 +2617,16 @@ index c5036a3..80ca890 100644
                                  }
                          }
                          .frame(width: 1, height: 1)
-@@ -1554,22 +1645,15 @@ extension ExpandedPlayerSheet {
+@@ -1552,30 +1651,26 @@ extension ExpandedPlayerSheet {
+ 
+                         // Stable display - @State image never flashes during re-renders
                          Group {
-                             if let thumbnailImage = displayedThumbnailImage {
-                                 #if os(iOS)
+-                            if let thumbnailImage = displayedThumbnailImage {
+-                                #if os(iOS)
 -                                if isAudioOnly {
 -                                ZStack {
 -                                    Color.playerInk
-+                                if showsSleeve {
-+                                    PlayerSleeve(
-+                                        image: thumbnailImage,
-+                                        isLetterboxed: displayedArtworkIsLetterboxed,
-+                                        isPlaying: playerState?.playbackState != .paused
-+                                    )
-+                                } else {
-                                     thumbnailImage.resizable().aspectRatio(contentMode: .fill)
+-                                    thumbnailImage.resizable().aspectRatio(contentMode: .fill)
 -                                        .blur(radius: 24)
 -                                        .opacity(0.38)
 -                                        .clipped()
@@ -2520,14 +2634,34 @@ index c5036a3..80ca890 100644
 -                                        .padding(18)
 -                                        .clipShape(RoundedRectangle(cornerRadius: 20))
 -                                        .shadow(color: .black.opacity(0.35), radius: 12, y: 6)
-                                 }
+-                                }
 -                                .clipped()
 -                            } else {
--                                thumbnailImage.resizable().aspectRatio(contentMode: .fill)
--                            }
-                                 #else
++                            #if os(iOS)
++                            if showsSleeve, let playerService {
++                                PlayerArtworkStage(
++                                    image: displayedThumbnailImage,
++                                    isLetterboxed: displayedArtworkIsLetterboxed,
++                                    player: playerService,
++                                    allowsPoster: false
++                                )
++                            } else if let thumbnailImage = displayedThumbnailImage {
                                  thumbnailImage.resizable().aspectRatio(contentMode: .fill)
-                                 #endif
++                            } else {
++                                Color.black
+                             }
+-                                #else
++                            #else
++                            if let thumbnailImage = displayedThumbnailImage {
+                                 thumbnailImage.resizable().aspectRatio(contentMode: .fill)
+-                                #endif
+                             } else {
+                                 Color.black
+                             }
++                            #endif
+                         }
+                         .frame(width: videoWidth, height: videoHeight)
+                         .opacity(showThumbnail ? 1 : 0)
 diff --git a/Yattee/Views/Player/ExpandedPlayerSheet.swift b/Yattee/Views/Player/ExpandedPlayerSheet.swift
 index 95ba43f..81e54e9 100644
 --- a/Yattee/Views/Player/ExpandedPlayerSheet.swift
