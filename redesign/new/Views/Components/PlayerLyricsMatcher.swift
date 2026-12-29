@@ -8,7 +8,7 @@
 
 import Foundation
 
-struct PlayerLyricLine: Identifiable, Equatable, Sendable {
+struct PlayerLyricLine: Identifiable, Equatable, Codable, Sendable {
     let id: Int
     let time: Double
     let text: String
@@ -18,7 +18,7 @@ struct PlayerLyricLine: Identifiable, Equatable, Sendable {
     var isBreak: Bool { text == "♪" }
 }
 
-struct PlayerLyricWord: Equatable, Sendable {
+struct PlayerLyricWord: Equatable, Codable, Sendable {
     let text: String
     let start: Double
     let end: Double
@@ -27,7 +27,7 @@ struct PlayerLyricWord: Equatable, Sendable {
     var isRightToLeft = false
 }
 
-enum PlayerLyrics: Equatable, Sendable {
+enum PlayerLyrics: Equatable, Codable, Sendable {
     /// Timed lines, only used when the recording lengths agree.
     case synced([PlayerLyricLine])
     case plain(String)
@@ -43,6 +43,31 @@ struct PlayerLyricsRecord: Decodable, Sendable {
     var instrumental: Bool?
     var plainLyrics: String?
     var syncedLyrics: String?
+}
+
+/// One Lastwave Lyrics record, which knows when each word is sung. Times are
+/// in milliseconds.
+struct PlayerTimedSong: Decodable, Sendable {
+    struct Line: Decodable, Sendable {
+        var start: Double
+        var end: Double?
+        var text: String
+        /// A voice behind the main one.
+        var isBg: Bool?
+        var words: [Word]?
+    }
+
+    /// A word, or a syllable of one.
+    struct Word: Decodable, Sendable {
+        var text: String
+        var start: Double
+        var end: Double?
+    }
+
+    var title: String?
+    var artist: String?
+    var durationMs: Double?
+    var lines: [Line]
 }
 
 struct PlayerSongName: Equatable, Sendable {
@@ -174,6 +199,124 @@ enum PlayerLyricsMatcher {
             if matches.allSatisfy({ $0.instrumental == true }) { return .instrumental }
         }
         return nil
+    }
+
+    // MARK: - Songs timed word by word
+
+    /// The lines of a record, if it is this song by this artist at this length.
+    static func lines(
+        in song: PlayerTimedSong,
+        for names: [PlayerSongName],
+        duration: Double,
+        isVariant: Bool = false
+    ) -> [PlayerLyricLine]? {
+        guard duration > 0, let length = song.durationMs, abs(length / 1000 - duration) <= (isVariant ? 0.75 : 3),
+              names.contains(where: { titleKey(song.title ?? "") == titleKey($0.song) && sharesArtist(song.artist ?? "", $0.artist) })
+        else { return nil }
+        let lines = lines(from: song.lines)
+        // Words after the end belong to a longer recording.
+        guard let last = lines.last, last.time < duration + 1 else { return nil }
+        return lines
+    }
+
+    /// Whether most lines have the real time of each word.
+    static func hasTimedWords(_ song: PlayerTimedSong) -> Bool {
+        let lines = song.lines.filter { !key($0.text).isEmpty }
+        return !lines.isEmpty && lines.filter { !timedWords($0).isEmpty }.count * 2 > lines.count
+    }
+
+    private static func lines(from rows: [PlayerTimedSong.Line]) -> [PlayerLyricLine] {
+        let rows = rows.filter { !trim($0.text).isEmpty && $0.start >= 0 }.sorted { $0.start < $1.start }
+        var lines: [PlayerLyricLine] = []
+        var sungUntil = 0.0
+        for (index, row) in rows.enumerated() {
+            let start = row.start / 1000
+            // A second voice may not push away the line that is being sung.
+            if row.isBg == true, start < sungUntil - 0.2 { continue }
+            let next = rows[(index + 1)...].first { $0.start > row.start && $0.isBg != true }.map { $0.start / 1000 }
+            let text = trim(replace(row.text, #"\s+"#, " "))
+            let real = timedWords(row)
+            let end = row.end.map { $0 / 1000 }.flatMap { $0 > start + 0.1 ? $0 : nil }
+            let words = real.isEmpty ? estimatedWords(text, from: start, to: [end, next].compactMap { $0 }.min()) : real
+            if !lines.isEmpty, start - sungUntil >= 4 {
+                lines.append(PlayerLyricLine(id: lines.count, time: sungUntil, text: "♪"))
+            }
+            lines.append(PlayerLyricLine(id: lines.count, time: start, text: text, words: words))
+            sungUntil = max(sungUntil, words.last?.end ?? start, real.isEmpty ? 0 : min(end ?? 0, next ?? .greatestFiniteMagnitude))
+        }
+        return lines
+    }
+
+    /// The words of a line with their real times. A record may split them into
+    /// syllables, so the times are carried over letter by letter. Empty when
+    /// the timed words are not the ones in the line.
+    private static func timedWords(_ row: PlayerTimedSong.Line) -> [PlayerLyricWord] {
+        let given = (row.words ?? []).filter { !key($0.text).isEmpty }
+        guard !given.isEmpty, zip(given, given.dropFirst()).allSatisfy({ $0.start <= $1.start }),
+              key(given.map(\.text).joined()) == key(row.text) else { return [] }
+        let limit = row.end.map { $0 / 1000 } ?? .greatestFiniteMagnitude
+
+        var parts: [(from: Double, to: Double, start: Double, end: Double)] = []
+        var place = 0.0
+        for (index, piece) in given.enumerated() {
+            let start = piece.start / 1000
+            let letters = Double(key(piece.text).count)
+            // Without an end, a word is held until the next one, but not through a pause.
+            let next = index + 1 < given.count ? given[index + 1].start / 1000 : max(limit, start + 0.2)
+            let end = piece.end.map { $0 / 1000 }.flatMap { $0 > start ? $0 : nil } ?? min(next, start + 0.5 + beats(piece.text) * 0.45)
+            parts.append((place, place + letters, start, max(end, start + 0.04)))
+            place += letters
+        }
+        func time(_ letter: Double, isEnd: Bool) -> Double {
+            let part = (isEnd ? parts.first { letter <= $0.to } : parts.last { letter >= $0.from }) ?? parts[parts.count - 1]
+            return part.start + (part.end - part.start) * min(1, max(0, (letter - part.from) / max(1, part.to - part.from)))
+        }
+
+        var words: [PlayerLyricWord] = []
+        place = 0
+        for piece in separated(replace(row.text, #"\s+"#, " ")) {
+            let letters = Double(key(piece.text).count)
+            let start = letters == 0 ? words.last?.end ?? parts[0].start : time(place, isEnd: false)
+            let end = letters == 0 ? start : time(place + letters, isEnd: true)
+            words.append(PlayerLyricWord(
+                text: piece.text, start: start, end: max(end, start + 0.04),
+                hasSpace: piece.hasSpace, isRightToLeft: isRightToLeft(piece.text)
+            ))
+            place += letters
+        }
+        return words
+    }
+
+    /// Whether what one database has goes with what the other one has. Two that
+    /// differ can't both be right, and then the first one is kept.
+    static func agrees(_ lines: [PlayerLyricLine], with other: PlayerLyrics) -> Bool {
+        let theirs: [PlayerLyricLine]
+        let text: String
+        switch other {
+        case .missing: return true
+        case .instrumental: return false
+        case .plain(let words): (theirs, text) = ([], words)
+        case .synced(let timed): (theirs, text) = (timed, timed.map(\.text).joined(separator: "\n"))
+        }
+        func words(_ text: String) -> Set<String> {
+            Set(text.split(whereSeparator: \.isWhitespace).map { key(String($0)) }.filter { !$0.isEmpty })
+        }
+        let mine = words(lines.map(\.text).joined(separator: "\n")), known = words(text)
+        guard !mine.isEmpty, !known.isEmpty,
+              Double(mine.intersection(known).count) >= 0.55 * Double(min(mine.count, known.count)) else { return false }
+
+        // The same line has to come at the same time.
+        func times(_ lines: [PlayerLyricLine]) -> [String: Double] {
+            var once: [String: Double] = [:], often: Set<String> = []
+            for line in lines where !line.isBreak {
+                let name = key(line.text)
+                if once.updateValue(line.time, forKey: name) != nil { often.insert(name) }
+            }
+            return once.filter { !often.contains($0.key) }
+        }
+        let place = times(theirs)
+        let gaps = times(lines).compactMap { name, time in place[name].map { abs($0 - time) } }.sorted()
+        return gaps.count < 3 || gaps[gaps.count / 2] <= 1.5
     }
 
     // MARK: - Timed lines

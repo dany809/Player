@@ -78,6 +78,49 @@ struct LyricsTests {
         check(M.activeLine(in: lines, at: 500) == 3, "the last line stays active")
         check(M.isRightToLeft("♪ שלום"), "Hebrew reads right to left")
         check(!M.isRightToLeft("Hello שלום"), "English reads left to right")
+
+        // Songs timed word by word
+        func timedSong(_ lines: [String], title: String = "Paper Moon", artist: String = "Nova Lane", length: Int = 200_000) -> PlayerTimedSong {
+            let json = #"{"title":"\#(title)","artist":"\#(artist)","durationMs":\#(length),"syncType":"word","lines":[\#(lines.joined(separator: ","))]}"#
+            return try! JSONDecoder().decode(PlayerTimedSong.self, from: Data(json.utf8))
+        }
+        func words(_ pairs: [(String, Int)]) -> String { pairs.map { #"{"text":"\#($0.0)","start":\#($0.1)}"# }.joined(separator: ",") }
+        let first = #"{"start":1000,"end":3000,"text":"Beautiful paper moon","isBg":false,"words":["# + words([("Beau", 1000), ("ti", 1200), ("ful ", 1300), ("paper ", 1500), ("moon", 2100)]) + "]}"
+        let second = #"{"start":3200,"end":5000,"text":"(ooh)","isBg":true}"#
+        let behind = #"{"start":2000,"end":2500,"text":"(ooh)","isBg":true}"#
+        let later = #"{"start":12000,"end":14000,"text":"hold on a little"}"#
+        let song = timedSong([first, behind, later])
+        let read = M.lines(in: song, for: name, duration: 201)
+        check(read?.map(\.text) == ["Beautiful paper moon", "♪", "hold on a little"], "a word-timed record is read, a long pause is shown and a voice behind a line is left out")
+        check(read?[0].words.map(\.text) == ["Beautiful", "paper", "moon"] && read?[0].words.map(\.start) == [1, 1.5, 2.1], "syllables become words with their real times")
+        check(read?[0].words[0].end == 1.5 && (read?[0].words[2].end ?? 9) <= 3, "a word lasts until the next one")
+        check(read?[1].time ?? 0 >= 2.5 && read?[1].time ?? 99 <= 3.1, "the pause starts when the line is over")
+        check(read?[2].words.count == 4, "a line without word times gets estimated ones")
+        check(M.lines(in: timedSong([first, second, later]), for: name, duration: 200)?.map(\.text).contains("(ooh)") == true, "a second voice on its own is shown")
+        check(M.hasTimedWords(timedSong([first])) && !M.hasTimedWords(timedSong([first, later, later])), "a record with few timed words doesn't count as timed by word")
+        check(M.lines(in: song, for: name, duration: 208) == nil, "another length is rejected")
+        check(M.lines(in: timedSong([first], artist: "Someone Else"), for: name, duration: 200) == nil, "a word-timed record of another artist is rejected")
+        check(M.lines(in: timedSong([first], title: "Paper Sun"), for: name, duration: 200) == nil, "a word-timed record of another song is rejected")
+        check(M.lines(in: timedSong([#"{"start":260000,"text":"too late"}"#]), for: name, duration: 200) == nil, "words after the end are rejected")
+        let wrongWords = #"{"start":1000,"end":3000,"text":"Paper moon","words":["# + words([("Glass ", 1000), ("tide", 2000)]) + "]}"
+        check(M.lines(in: timedSong([wrongWords]), for: name, duration: 200)?[0].words.map(\.text) == ["Paper", "moon"], "words that are not the line's are not used")
+        let unspaced = #"{"start":1000,"end":3000,"text":"ירח מלא, הלילה","words":["# + words([("ירח", 1000), ("מלא", 1600), ("הלילה", 2200)]) + "]}"
+        let hebrew = M.lines(in: timedSong([unspaced]), for: name, duration: 200)?[0].words ?? []
+        check(hebrew.map(\.text) == ["ירח", "מלא,", "הלילה"] && hebrew.map(\.start) == [1, 1.6, 2.2] && hebrew.allSatisfy(\.isRightToLeft), "words given without spaces or commas are found in the line")
+        let kana = #"{"start":1000,"end":2000,"text":"春の夜","words":["# + words([("春", 1000), ("の", 1300), ("夜", 1600)]) + "]}"
+        check(M.lines(in: timedSong([kana]), for: name, duration: 200)?[0].words.map(\.start) == [1, 1.3, 1.6], "characters without spaces keep their own times")
+
+        // Two databases
+        func sheet(_ offset: Double, _ texts: [String]) -> [PlayerLyricLine] {
+            texts.enumerated().map { PlayerLyricLine(id: $0, time: offset + Double($0) * 5, text: $1) }
+        }
+        let verse = ["paper moon hold on", "the night is nearly through", "fold me in the corner", "coming home to you"]
+        check(M.agrees(sheet(10, verse), with: .synced(sheet(10.4, verse))), "the same words at the same time agree")
+        check(!M.agrees(sheet(10, verse), with: .synced(sheet(18, verse))), "the same words at another time do not agree")
+        check(!M.agrees(sheet(10, verse), with: .synced(sheet(10, ["glass garden", "nothing here is made for keeping", "we grow what we can", "light goes sleeping"]))), "other words do not agree")
+        check(M.agrees(sheet(10, verse), with: .plain("Paper moon, hold on\nThe night is nearly through\nFold me in the corner")), "untimed words agree")
+        check(M.agrees(sheet(10, verse), with: .missing) && !M.agrees(sheet(10, verse), with: .instrumental), "nothing agrees with everything, and an instrumental with no words")
+        check(M.agrees(sheet(10, ["paper moon", "hold on", "the night is", "nearly through"]), with: .synced(sheet(10, ["paper moon hold on", "the night is nearly through"]))), "lines that are split elsewhere still agree")
         print("\(passed) lyrics cases passed.")
     }
 }

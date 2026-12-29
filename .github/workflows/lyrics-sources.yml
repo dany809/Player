@@ -4,7 +4,7 @@ name: Lyrics sources check
 on:
   push:
     branches: [redesign-5.0]
-    paths: ["validation/LyricsSources.swift"]
+    paths: ["validation/LyricsSources.swift", "validation/LyricsTests.swift"]
   workflow_dispatch:
 
 permissions:
@@ -16,6 +16,10 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v7
+      - name: Lyrics tests
+        run: |
+          swiftc -parse-as-library redesign/new/Views/Components/PlayerLyricsMatcher.swift validation/LyricsTests.swift -o /tmp/lyrics-tests
+          /tmp/lyrics-tests | tail -45
       - name: Ask for real songs
         run: |
           set -euo pipefail
