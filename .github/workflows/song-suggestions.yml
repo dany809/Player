@@ -1,11 +1,11 @@
 name: Song suggestions check
 
-# Asks YouTube Music which songs go with a song, the way the app does, to see
-# whether it still answers in the shape the app expects.
+# Asks YouTube Music which songs go with a song, with the app's own code, to
+# see whether it still answers in the shape the app expects.
 on:
   push:
     branches: [redesign-5.0]
-    paths: ["validation/radio_probe.py"]
+    paths: ["validation/SongRadioTests.swift", "redesign/new/Services/Player/PlayerSongRadio.swift"]
   workflow_dispatch:
 
 permissions:
@@ -14,15 +14,13 @@ permissions:
 jobs:
   ask:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Ask for songs like these
         run: |
-          python3 validation/radio_probe.py \
-            dQw4w9WgXcQ \
-            "the weeknd blinding lights lyrics" \
-            "omer adam song" \
-            "עדן חסון שיר" \
-            "chill rap mix 1 hour" \
-            "fairuz song"
+          set -euo pipefail
+          swiftc -parse-as-library redesign/new/Services/Player/PlayerSongRadio.swift \
+            redesign/new/Views/Components/PlayerLyricsMatcher.swift validation/SongRadioTests.swift -o /tmp/song-radio-tests
+          # A pop video, a lyrics upload, two Hebrew songs, an hour-long mix, an Arabic mix
+          /tmp/song-radio-tests dQw4w9WgXcQ XwxLwG2_Sxk fXFLjct5agw ZTNmNJnvdzc sTwmZksK8Ww YlDAzMpbZso
