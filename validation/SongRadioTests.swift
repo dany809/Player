@@ -78,6 +78,21 @@ struct SongRadioTests {
         }
         check(!PlayerSongRadio.suggestions(from: many, for: "seed0000001").contains { !$0.isOfficial }, "uploads are left out when there are enough releases")
 
+        // The same song from somebody else
+        func same(_ first: (String, String), _ second: (String, String)) -> Bool {
+            PlayerSongMark(title: first.0, artist: first.1).isSameSong(as: PlayerSongMark(title: second.0, artist: second.1))
+        }
+        let moon = ("Paper Moon", "Nova Lane")
+        check(same(moon, ("Nova Lane - Paper Moon (Lyrics)", "Some Uploads")), "a lyrics upload is the same song")
+        check(same(moon, ("Paper Moon - Nova Lane (sped up)", "nightcore4you")), "a sped-up upload with the names swapped is the same song")
+        check(same(moon, ("Paper Moon - Rue Remix", "Nova Lane")), "a remix is the same song")
+        check(same(moon, ("nova lane paper moon slowed reverb", "x")), "an upload without any dash is the same song")
+        check(same(moon, ("Paper Moon (Live at the Dome)", "Nova Lane")), "a live version is the same song")
+        check(same(("עומר אדם – קאקדילה (Prod. By Moshe & Ofek)", "עומר אדם - הערוץ הרשמי"), ("קאקדילה", "Omer Adam")), "a Hebrew upload is the same song")
+        check(!same(moon, ("Glass Tide", "Nova Lane")), "another song of the artist is another song")
+        check(!same(("Nova Lane - Paper Moon", "Nova Lane"), ("Nova Lane - Glass Tide", "Nova Lane")), "the artist's name doesn't make two songs the same")
+        check(!same(("Stay", "Rue"), ("Stayin' Alive", "Bee Gees")), "a short name inside another word is another song")
+
         // Order
         var dice = Dice()
         let list = (0..<30).map { (id: $0, artist: ["Nova Lane", "Rue", "Ada"][$0 % 3]) }
@@ -104,6 +119,11 @@ struct SongRadioTests {
             print("\nAfter \(all.first?.title ?? "?") by \(all.first?.artist ?? "?"): \(all.count) songs, \(good.count) kept")
             for song in next.prefix(12) {
                 print("  \(Int(song.duration) / 60):\(String(format: "%02d", Int(song.duration) % 60))  \(song.title)  |  \(song.artist)")
+            }
+            let marks = next.map { PlayerSongMark(title: $0.title, artist: $0.artist) }
+            check(!marks.indices.contains { i in marks[(i + 1)...].contains { $0.isSameSong(as: marks[i]) } }, "no song comes twice")
+            if let first = all.first {
+                check(!marks.contains { $0.isSameSong(as: PlayerSongMark(title: first.title, artist: first.artist)) }, "the song itself doesn't come back")
             }
             print("  pictures: \(next.first?.pictures.map { "\($0.width)x\($0.height) \($0.url.absoluteString.prefix(60))" } ?? [])")
             check(good.count >= 15, "enough songs go with \(seed)")

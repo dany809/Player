@@ -735,7 +735,7 @@ index 7fb7b4e..efecbeb 100644
      func clearQueue() {
          queue.removeAll()
 diff --git a/Yattee/Services/Player/QueueManager.swift b/Yattee/Services/Player/QueueManager.swift
-index aca5b85..515716c 100644
+index aca5b85..bf1806e 100644
 --- a/Yattee/Services/Player/QueueManager.swift
 +++ b/Yattee/Services/Player/QueueManager.swift
 @@ -54,6 +54,9 @@ final class QueueManager {
@@ -822,7 +822,9 @@ index aca5b85..515716c 100644
 +    @ObservationIgnored private var hasMatchingSongs = false
 +    @ObservationIgnored private var shuffleTask: Task<Void, Never>?
 +    /// Songs of this session, so that Shuffle doesn't repeat them.
-+    @ObservationIgnored private var heard: [String] = []
++    @ObservationIgnored private var heard: [PlayerSongMark] = []
++    /// The song that Shuffle started with. It sets the style.
++    @ObservationIgnored private var shuffleSeed: Video?
 +    /// Songs that Shuffle put in the queue.
 +    @ObservationIgnored private var shuffledIn: Set<VideoID> = []
 +
@@ -836,8 +838,8 @@ index aca5b85..515716c 100644
 +        return !places.contains(label)
 +    }
 +
-+    private static func songKey(_ video: Video) -> String {
-+        PlayerSongRadio.key(title: video.title, artist: video.author.name)
++    private static func mark(_ video: Video) -> PlayerSongMark {
++        PlayerSongMark(title: video.title, artist: video.author.name)
 +    }
 +
 +    private func queueModeChanged() {
@@ -881,26 +883,24 @@ index aca5b85..515716c 100644
 +              let song = playerState.currentVideo, PlayerSongSuggestions.canSuggest(for: song) else { return }
 +        let replacesList = !isOwnList && !hasMatchingSongs
 +        guard replacesList || playerState.queue.count < (hasMatchingSongs ? 6 : 2) else { return }
++        if !hasMatchingSongs { shuffleSeed = song }
++        let seed = shuffleSeed ?? song
++        let upcoming = replacesList ? playerState.queue.filter { !fillers.contains($0.id) } : playerState.queue
++        let coming = upcoming.map { Self.mark($0.video) } + [Self.mark(song)]
 +        shuffleTask?.cancel()
-+        shuffleTask = Task { [weak self] in
-+            let found = await PlayerSongSuggestions.songs(like: song)
++        shuffleTask = Task { [weak self, heard] in
++            var next = await PlayerSongSuggestions.next(after: song, seed: seed, besides: coming + heard)
++            // After hours of one style, the songs from the start may come again.
++            if next.count < 5 {
++                next = await PlayerSongSuggestions.next(after: song, seed: seed, besides: coming + heard.suffix(20))
++            }
 +            guard !Task.isCancelled, let self else { return }
 +            defer { self.shuffleTask = nil }
-+            guard !found.isEmpty, let playerState = self.playerState, playerState.queueMode == .shuffle,
++            guard !next.isEmpty, let playerState = self.playerState, playerState.queueMode == .shuffle,
 +                  playerState.currentVideo?.id == song.id else { return }
 +
 +            let queue = playerState.queue
 +            let kept = replacesList ? queue.filter { !self.fillers.contains($0.id) } : queue
-+            let coming = Set(kept.map { Self.songKey($0.video) } + [Self.songKey(song)])
-+            func fresh(_ past: some Sequence<String>) -> [Video] {
-+                let known = coming.union(past)
-+                return found.filter { !known.contains($0.key) }.map(\.video)
-+            }
-+            var next = fresh(self.heard)
-+            // After hours of one style, the songs from the start may come again.
-+            if next.count < 5 { next = fresh(self.heard.suffix(20)) }
-+            guard !next.isEmpty else { return }
-+
 +            var dice = SystemRandomNumberGenerator()
 +            let items = PlayerSongRadio.shuffled(
 +                next, artist: \.author.name, after: (kept.last?.video ?? song).author.name, using: &dice
@@ -910,8 +910,8 @@ index aca5b85..515716c 100644
 +            self.shuffledIn = self.shuffledIn.union(items.map(\.video.id))
 +            self.hasMatchingSongs = true
 +            self.currentQueueSource = .manual
-+            self.currentQueueSourceLabel = "Songs like \(PlayerSongText.title(song.title, channel: song.author.name))"
-+            LoggingService.shared.logPlayer("Shuffle: \(items.count) songs that go with \(song.id.videoID)")
++            self.currentQueueSourceLabel = "Songs like \(PlayerSongText.title(seed.title, channel: seed.author.name))"
++            LoggingService.shared.logPlayer("Shuffle: \(items.count) songs that go with \(seed.id.videoID)")
 +            self.preloadNextQueueStream()
 +        }
 +    }
@@ -927,12 +927,12 @@ index aca5b85..515716c 100644
 +
 +    private func rememberHeard() {
 +        guard let song = playerState?.currentVideo else { return }
-+        let key = Self.songKey(song)
++        let mark = Self.mark(song)
 +        // A song that was picked somewhere else asks for songs like itself.
-+        if hasMatchingSongs, !shuffledIn.contains(song.id), !heard.contains(key) { hasMatchingSongs = false }
-+        heard.removeAll { $0 == key }
-+        heard.append(key)
-+        if heard.count > 200 { heard.removeFirst(heard.count - 200) }
++        if hasMatchingSongs, !shuffledIn.contains(song.id), !heard.contains(mark) { hasMatchingSongs = false }
++        heard.removeAll { $0 == mark }
++        heard.append(mark)
++        if heard.count > 150 { heard.removeFirst(heard.count - 150) }
 +    }
 +    #endif
 +

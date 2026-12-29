@@ -53,6 +53,41 @@ enum PlayerSongFilter {
     }
 }
 
+/// What tells one song from another, whoever uploaded it.
+struct PlayerSongMark: Equatable, Sendable {
+    /// The name of the song. There are two when a title can be read both ways,
+    /// like "Paper Moon - Nova Lane" from a channel that is neither.
+    let names: Set<String>
+    /// The pieces of the title. "Paper Moon - Rue Remix" has two.
+    let parts: Set<String>
+    let whole: String
+
+    init(title: String, artist: String) {
+        typealias Matcher = PlayerLyricsMatcher
+        let readings = Matcher.names(title: title, channel: artist)
+        var names: Set<String> = []
+        if let first = readings.first {
+            names.insert(Matcher.titleKey(first.song))
+            if readings.count > 2, !Matcher.sharesArtist(first.artist, Matcher.cleanChannel(artist)) {
+                names.insert(Matcher.titleKey(readings[1].song))
+            }
+        }
+        self.names = names.filter { !$0.isEmpty }
+        let split = title.replacingOccurrences(
+            of: #"(?i)\s+[-–—]\s+|\s*[–—|/:•\(\)\[\]\{\}"“”]\s*|\s+(feat|ft|featuring|prod)\b\.?\s*"#, with: "\u{1}", options: .regularExpression
+        )
+        parts = Set(split.components(separatedBy: "\u{1}").map(Matcher.key).filter { !$0.isEmpty })
+        whole = Matcher.key(title)
+    }
+
+    /// Another upload, a remix, a cover, a live or a sped-up version counts as the same song.
+    func isSameSong(as other: PlayerSongMark) -> Bool { isNamed(in: other) || other.isNamed(in: self) }
+
+    private func isNamed(in other: PlayerSongMark) -> Bool {
+        names.contains { other.parts.contains($0) || ($0.count >= 7 && other.whole.contains($0)) }
+    }
+}
+
 enum PlayerSongRadio {
     // MARK: - YouTube Music
 
@@ -166,22 +201,30 @@ enum PlayerSongRadio {
 
     // MARK: - Choosing
 
-    /// The same song under another upload has the same key.
-    static func key(title: String, artist: String) -> String {
-        PlayerLyricsMatcher.titleKey(PlayerLyricsMatcher.names(title: title, channel: artist).first?.song ?? title)
+    /// Songs that are not among those already known, and no song twice.
+    static func fresh<Song>(_ songs: [Song], mark: (Song) -> PlayerSongMark, besides known: [PlayerSongMark]) -> [Song] {
+        var known = known
+        return songs.filter { song in
+            let mark = mark(song)
+            guard !known.contains(where: { $0.isSameSong(as: mark) }) else { return false }
+            known.append(mark)
+            return true
+        }
     }
 
     /// One song each, none twice, and none of them the song itself. Releases
     /// come before listeners' uploads, which are often not songs at all.
     static func suggestions(from songs: [PlayerRadioSong], for videoID: String) -> [PlayerRadioSong] {
-        var seen = Set(songs.filter { $0.id == videoID }.map { key(title: $0.title, artist: $0.artist) })
-        let single = songs.filter { song in
-            song.id != videoID && (song.duration == 0 || song.duration >= 45)
-                && !PlayerSongFilter.isMix(title: song.title, duration: song.duration)
-                && seen.insert(key(title: song.title, artist: song.artist)).inserted
+        func mark(_ song: PlayerRadioSong) -> PlayerSongMark { PlayerSongMark(title: song.title, artist: song.artist) }
+        let single = songs.filter {
+            $0.id != videoID && ($0.duration == 0 || $0.duration >= 45)
+                && !PlayerSongFilter.isMix(title: $0.title, duration: $0.duration)
         }
         let released = single.filter(\.isOfficial)
-        return released.count >= 12 ? released : released + single.filter { !$0.isOfficial }
+        return fresh(
+            released.count >= 12 ? released : released + single.filter { !$0.isOfficial },
+            mark: mark, besides: songs.filter { $0.id == videoID }.map(mark)
+        )
     }
 
     /// A fresh order each time. What fits best still comes first, and no artist

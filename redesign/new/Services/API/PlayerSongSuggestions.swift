@@ -8,10 +8,10 @@
 #if os(iOS)
 import Foundation
 
-/// A song with the key that all uploads of it share.
+/// A song with what tells it from others.
 struct PlayerSuggestion: Sendable {
     let video: Video
-    let key: String
+    let mark: PlayerSongMark
 }
 
 @MainActor
@@ -51,7 +51,23 @@ enum PlayerSongSuggestions {
         }
         let songs = PlayerSongRadio.suggestions(from: PlayerSongRadio.songs(in: data), for: id)
         LoggingService.shared.logPlayer("Songs like \(id): \(songs.count)")
-        return songs.map { PlayerSuggestion(video: video($0), key: PlayerSongRadio.key(title: $0.title, artist: $0.artist)) }
+        return songs.map { PlayerSuggestion(video: video($0), mark: PlayerSongMark(title: $0.title, artist: $0.artist)) }
+    }
+
+    /// What Shuffle plays next: songs like the one it started with, so that the
+    /// style stays. When those run out, songs like the one playing now.
+    static func next(after song: Video, seed: Video, besides known: [PlayerSongMark]) async -> [Video] {
+        let first = await songs(like: seed)
+        var next = await choose(first, besides: known)
+        if next.count < 8, seed.id != song.id {
+            next = await choose(first + songs(like: song), besides: known)
+        }
+        return next.map(\.video)
+    }
+
+    /// Comparing names takes a moment, so it stays off the main thread.
+    @concurrent private nonisolated static func choose(_ songs: [PlayerSuggestion], besides known: [PlayerSongMark]) async -> [PlayerSuggestion] {
+        PlayerSongRadio.fresh(songs, mark: \.mark, besides: known)
     }
 
     private nonisolated static func video(_ song: PlayerRadioSong) -> Video {
