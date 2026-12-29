@@ -1614,7 +1614,7 @@ index 00f084f..ea853bd 100644
              Color(nsColor: .windowBackgroundColor)
              #else
 diff --git a/Yattee/Views/Components/PlayerVisualStyle.swift b/Yattee/Views/Components/PlayerVisualStyle.swift
-index 9c3966c..9d4e6d2 100644
+index 9c3966c..256fec7 100644
 --- a/Yattee/Views/Components/PlayerVisualStyle.swift
 +++ b/Yattee/Views/Components/PlayerVisualStyle.swift
 @@ -1,167 +1,158 @@
@@ -2374,11 +2374,11 @@ index 9c3966c..9d4e6d2 100644
 +    private var title: some View {
 +        HStack(spacing: 4) {
 +            VStack(alignment: .leading, spacing: 3) {
-+                Text(currentVideo?.songTitle(using: appEnvironment?.deArrowBrandingProvider) ?? "Now playing")
++                PlayerName(currentVideo?.songTitle(using: appEnvironment?.deArrowBrandingProvider) ?? "Now playing")
 +                    .font(.playerDisplay(.title3))
 +                    .lineLimit(2)
 +                    .minimumScaleFactor(0.8)
-+                Text(currentVideo?.songArtist ?? "")
++                PlayerName(currentVideo?.songArtist ?? "")
 +                    .font(.body)
 +                    .foregroundStyle(.secondary)
 +                    .lineLimit(1)
@@ -2662,9 +2662,25 @@ index 59f1886..b87e507 100644
                      if playlist.videoCount > 0 {
                          HStack(spacing: 4) {
 diff --git a/Yattee/Views/Components/QueueActionSheet.swift b/Yattee/Views/Components/QueueActionSheet.swift
-index 61891c7..8d5eabe 100644
+index 61891c7..8c21d2c 100644
 --- a/Yattee/Views/Components/QueueActionSheet.swift
 +++ b/Yattee/Views/Components/QueueActionSheet.swift
+@@ -34,13 +34,13 @@ struct QueueActionSheet: View {
+                 .clipShape(RoundedRectangle(cornerRadius: 8))
+ 
+                 VStack(alignment: .leading, spacing: 4) {
+-                    Text(video.title)
++                    PlayerName(video.title)
+                         .font(.subheadline)
+                         .fontWeight(.medium)
+                         .lineLimit(2)
+                         .foregroundStyle(.primary)
+ 
+-                    Text(video.author.name)
++                    PlayerName(video.author.name)
+                         .font(.caption)
+                         .foregroundStyle(.secondary)
+                         .lineLimit(1)
 @@ -57,7 +57,11 @@ struct QueueActionSheet: View {
              VStack(spacing: 0) {
                  // Play Now (primary action)
@@ -2727,7 +2743,7 @@ index f7fc1a4..3e13065 100644
      }
  }
 diff --git a/Yattee/Views/Components/VideoCardView.swift b/Yattee/Views/Components/VideoCardView.swift
-index b359a1e..4d7c6e1 100644
+index b359a1e..58784b1 100644
 --- a/Yattee/Views/Components/VideoCardView.swift
 +++ b/Yattee/Views/Components/VideoCardView.swift
 @@ -35,8 +35,8 @@ struct VideoCardView: View {
@@ -2793,13 +2809,13 @@ index b359a1e..4d7c6e1 100644
      private var metadataView: some View {
          VStack(alignment: .leading, spacing: isCompact ? 2 : 4) {
 +            #if os(iOS)
-+            Text(video.songTitle(using: appEnvironment?.deArrowBrandingProvider))
++            PlayerName(video.songTitle(using: appEnvironment?.deArrowBrandingProvider))
 +                .font(titleFont)
 +                .fontWeight(.semibold)
 +                .lineLimit(1)
 +                .frame(maxWidth: .infinity, alignment: .leading)
 +
-+            Text(video.songArtist)
++            PlayerName(video.songArtist)
 +                .lineLimit(1)
 +                .font(authorFont)
 +                .foregroundStyle(.secondary)
@@ -2970,7 +2986,7 @@ index 0d4f872..11ac4b2 100644
      }
  
 diff --git a/Yattee/Views/Components/VideoRowView.swift b/Yattee/Views/Components/VideoRowView.swift
-index 5630c54..7ee41f8 100644
+index 5630c54..0c32860 100644
 --- a/Yattee/Views/Components/VideoRowView.swift
 +++ b/Yattee/Views/Components/VideoRowView.swift
 @@ -52,13 +52,13 @@ struct VideoRowView: View {
@@ -3064,7 +3080,7 @@ index 5630c54..7ee41f8 100644
      private var infoView: some View {
          VStack(alignment: .leading, spacing: 2) {
 +            #if os(iOS)
-+            Text(video.songTitle(using: appEnvironment?.deArrowBrandingProvider))
++            PlayerName(video.songTitle(using: appEnvironment?.deArrowBrandingProvider))
 +                .font(titleFont.weight(.medium))
 +                .lineLimit(style == .large ? 2 : 1)
 +            #else
@@ -3080,7 +3096,7 @@ index 5630c54..7ee41f8 100644
                      }
                  } else {
 +                    #if os(iOS)
-+                    Text(video.songArtist)
++                    PlayerName(video.songArtist)
 +                        .font(authorFont)
 +                        .foregroundStyle(.secondary)
 +                        .lineLimit(1)
@@ -3301,10 +3317,10 @@ index 99311c2..0e5f184 100644
          .tappableVideo(
              video,
 diff --git a/Yattee/Views/Downloads/DownloadRowView.swift b/Yattee/Views/Downloads/DownloadRowView.swift
-index 70ab8c5..14dd928 100644
+index 70ab8c5..e32be49 100644
 --- a/Yattee/Views/Downloads/DownloadRowView.swift
 +++ b/Yattee/Views/Downloads/DownloadRowView.swift
-@@ -162,11 +162,16 @@ struct DownloadRowView: View {
+@@ -162,19 +162,24 @@ struct DownloadRowView: View {
      private var activeDownloadContent: some View {
          HStack(spacing: 12) {
              // Thumbnail (download status shown automatically)
@@ -3321,12 +3337,13 @@ index 70ab8c5..14dd928 100644
  
              // Info
              VStack(alignment: .leading, spacing: 2) {
-@@ -174,7 +179,7 @@ struct DownloadRowView: View {
+-                Text(video.displayTitle(using: appEnvironment?.deArrowBrandingProvider))
++                PlayerName(video.displayTitle(using: appEnvironment?.deArrowBrandingProvider))
                      .font(.subheadline)
                      .lineLimit(2)
  
 -                Text(download.channelName)
-+                Text(download.channelName.decodingHTMLEntities)
++                PlayerName(download.channelName.decodingHTMLEntities)
                      .font(.caption)
                      .foregroundStyle(.secondary)
  
@@ -4112,7 +4129,7 @@ index 1c2c13c..40ad03e 100644
      /// leading rows for the section.
      private func loadServerHistoryIfNeeded() {
 diff --git a/Yattee/Views/Home/LocalPlaylistCardView.swift b/Yattee/Views/Home/LocalPlaylistCardView.swift
-index 088d7f3..756de90 100644
+index 088d7f3..78aba36 100644
 --- a/Yattee/Views/Home/LocalPlaylistCardView.swift
 +++ b/Yattee/Views/Home/LocalPlaylistCardView.swift
 @@ -30,7 +30,11 @@ struct LocalPlaylistCardView: View {
@@ -4136,8 +4153,17 @@ index 088d7f3..756de90 100644
                  .overlay(alignment: .bottomTrailing) {
                      if playlist.videoCount > 0 {
                          HStack(spacing: 4) {
+@@ -64,7 +68,7 @@ struct LocalPlaylistCardView: View {
+ 
+             // Metadata - fixed height to ensure consistent card sizes in grid
+             VStack(alignment: .leading, spacing: 2) {
+-                Text(playlist.title)
++                PlayerName(playlist.title)
+                     .font(titleFont)
+                     .fontWeight(.medium)
+                     .lineLimit(2)
 diff --git a/Yattee/Views/Home/PlaylistRowView.swift b/Yattee/Views/Home/PlaylistRowView.swift
-index bb80c8e..e3a8cc5 100644
+index bb80c8e..b92399a 100644
 --- a/Yattee/Views/Home/PlaylistRowView.swift
 +++ b/Yattee/Views/Home/PlaylistRowView.swift
 @@ -13,11 +13,19 @@ struct PlaylistRowView: View {
@@ -4161,7 +4187,7 @@ index bb80c8e..e3a8cc5 100644
              // Thumbnail
              LazyImage(url: playlist.thumbnailURL) { state in
                  if let image = state.image {
-@@ -35,6 +43,7 @@ struct PlaylistRowView: View {
+@@ -35,17 +43,29 @@ struct PlaylistRowView: View {
              }
              .frame(width: style.thumbnailWidth, height: style.thumbnailHeight)
              .clipShape(RoundedRectangle(cornerRadius: 6))
@@ -4169,7 +4195,9 @@ index bb80c8e..e3a8cc5 100644
  
              // Info
              VStack(alignment: .leading, spacing: 4) {
-@@ -43,9 +52,20 @@ struct PlaylistRowView: View {
+-                Text(playlist.title)
++                PlayerName(playlist.title)
+                     .font(titleFont)
                      .lineLimit(style == .large ? 2 : 1)
  
                  Text("playlist.videoCountDuration \(playlist.videoCount) \(playlist.formattedTotalDuration)")
@@ -4221,7 +4249,7 @@ index 49ff06a..28882c4 100644
              }
          }
 diff --git a/Yattee/Views/Player/ExpandedPlayerSheet+Autoplay.swift b/Yattee/Views/Player/ExpandedPlayerSheet+Autoplay.swift
-index 5bc30ac..fd6e7b1 100644
+index 5bc30ac..35f6494 100644
 --- a/Yattee/Views/Player/ExpandedPlayerSheet+Autoplay.swift
 +++ b/Yattee/Views/Player/ExpandedPlayerSheet+Autoplay.swift
 @@ -222,6 +222,10 @@ extension ExpandedPlayerSheet {
@@ -4251,14 +4279,14 @@ index 5bc30ac..fd6e7b1 100644
 +                let title = video.title
 +                let artist = video.author.name
 +                #endif
-+                Text(title)
++                PlayerName(title)
                      .font(.subheadline.weight(.medium))
                      .foregroundStyle(.white)
                      .lineLimit(2)
                      .multilineTextAlignment(.leading)
  
 -                Text(video.author.name)
-+                Text(artist)
++                PlayerName(artist)
                      .font(.caption)
                      .foregroundStyle(.white.opacity(0.7))
                      .lineLimit(1)
@@ -4702,7 +4730,7 @@ index 3332787..69bbe89 100644
          if aspect > 0 {
              if renderRect.width / renderRect.height > aspect {
 diff --git a/Yattee/Views/Player/MiniPlayerView.swift b/Yattee/Views/Player/MiniPlayerView.swift
-index f2e2bfb..a577122 100644
+index f2e2bfb..d7a00a7 100644
 --- a/Yattee/Views/Player/MiniPlayerView.swift
 +++ b/Yattee/Views/Player/MiniPlayerView.swift
 @@ -13,6 +13,9 @@ import UIKit
@@ -4824,10 +4852,10 @@ index f2e2bfb..a577122 100644
 +                    .reportsMiniPlayerVideoFrame(cornerRadius: cornerRadius, navigationCoordinator: navigationCoordinator)
 +                    .allowsHitTesting(false)
 +                VStack(alignment: .leading, spacing: 1) {
-+                    Text(songTitle)
++                    PlayerName(songTitle)
 +                        .font(.subheadline.weight(.semibold))
 +                        .lineLimit(1)
-+                    Text(songArtist)
++                    PlayerName(songArtist)
 +                        .font(.caption)
 +                        .foregroundStyle(.secondary)
 +                        .lineLimit(1)
@@ -5123,7 +5151,7 @@ index 3c2ab4d..c778bf9 100644
          } else if let video {
              ZStack(alignment: .top) {
 diff --git a/Yattee/Views/Player/QueueItemRow.swift b/Yattee/Views/Player/QueueItemRow.swift
-index e41a143..f61e4d4 100644
+index e41a143..339de02 100644
 --- a/Yattee/Views/Player/QueueItemRow.swift
 +++ b/Yattee/Views/Player/QueueItemRow.swift
 @@ -23,13 +23,17 @@ struct QueueItemRow: View {
@@ -5165,10 +5193,10 @@ index e41a143..f61e4d4 100644
                  // Video info
 +                #if os(iOS)
 +                VStack(alignment: .leading, spacing: 2) {
-+                    Text(queuedVideo.video.songTitle(using: appEnvironment?.deArrowBrandingProvider))
++                    PlayerName(queuedVideo.video.songTitle(using: appEnvironment?.deArrowBrandingProvider))
 +                        .font(.callout.weight(isCurrentlyPlaying ? .semibold : .medium))
 +                        .lineLimit(1)
-+                    Text(queuedVideo.video.songArtist)
++                    PlayerName(queuedVideo.video.songArtist)
 +                        .font(.footnote)
 +                        .foregroundStyle(.secondary)
 +                        .lineLimit(1)

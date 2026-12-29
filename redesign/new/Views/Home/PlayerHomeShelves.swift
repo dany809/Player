@@ -83,11 +83,11 @@ struct PlayerHomeHero: View {
 
     private var title: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(video.songTitle(using: appEnvironment?.deArrowBrandingProvider))
+            PlayerName(video.songTitle(using: appEnvironment?.deArrowBrandingProvider))
                 .font(.playerDisplay(.title3))
                 .lineLimit(3)
                 .minimumScaleFactor(0.75)
-            Text(video.songArtist)
+            PlayerName(video.songArtist)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
@@ -280,11 +280,11 @@ struct PlayerCoverShelf: View {
                     .shadow(color: palette.main.color(luminance: 0.17 * palette.depth).opacity(0.75), radius: 13, y: 9)
             }
             .zoomTransitionSource(id: video.id)
-            Text(video.songTitle(using: appEnvironment?.deArrowBrandingProvider))
+            PlayerName(video.songTitle(using: appEnvironment?.deArrowBrandingProvider))
                 .font(.subheadline.weight(.semibold))
                 .lineLimit(1)
                 .padding(.top, 10)
-            Text(video.songArtist)
+            PlayerName(video.songArtist)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
@@ -342,10 +342,10 @@ struct PlayerSongTiles: View {
                     .frame(width: height, height: height)
                     .zoomTransitionSource(id: video.id)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(video.songTitle(using: appEnvironment?.deArrowBrandingProvider))
+                    PlayerName(video.songTitle(using: appEnvironment?.deArrowBrandingProvider))
                         .font(.footnote.weight(.semibold))
                         .lineLimit(2)
-                    Text(video.songArtist)
+                    PlayerName(video.songArtist)
                         .font(.caption2.weight(.medium))
                         .opacity(0.7)
                         .lineLimit(1)

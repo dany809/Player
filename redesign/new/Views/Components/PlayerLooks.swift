@@ -633,9 +633,9 @@ private struct PlayerTapeLook: View {
             }
             .shadow(color: .black.opacity(0.5), radius: 18, y: 14)
             VStack(alignment: .leading, spacing: 1 * unit) {
-                Text(video?.songTitle(using: appEnvironment?.deArrowBrandingProvider) ?? "")
+                PlayerName(video?.songTitle(using: appEnvironment?.deArrowBrandingProvider) ?? "")
                     .font(.system(size: 17 * unit, weight: .heavy).width(.expanded))
-                Text(video?.songArtist ?? "")
+                PlayerName(video?.songArtist ?? "")
                     .font(.system(size: 11.5 * unit, weight: .semibold)).opacity(0.75)
             }
             .lineLimit(1)
