@@ -44,7 +44,8 @@ enum PlayerLyricsService {
         var components = URLComponents(string: "https://lrclib.net/api/" + path)
         components?.queryItems = query.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
         // URLComponents leaves "+" alone, which servers read as a space.
-        components?.percentEncodedQuery = components?.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+        let encoded = components?.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+        components?.percentEncodedQuery = encoded
         guard let url = components?.url else { return nil }
         var request = URLRequest(url: url, timeoutInterval: 15)
         request.setValue("Player/5.0 (iOS)", forHTTPHeaderField: "User-Agent")

@@ -69,10 +69,10 @@ index 1965ed7..f45e9b7 100644
          #endif
      }
 diff --git a/Yattee/Views/Components/PlayerVisualStyle.swift b/Yattee/Views/Components/PlayerVisualStyle.swift
-index 9c3966c..2893f93 100644
+index 9c3966c..a7c46c9 100644
 --- a/Yattee/Views/Components/PlayerVisualStyle.swift
 +++ b/Yattee/Views/Components/PlayerVisualStyle.swift
-@@ -1,167 +1,124 @@
+@@ -1,167 +1,142 @@
 -// Player-inspired visual system. Presentation only.
 +//
 +//  PlayerVisualStyle.swift
@@ -341,10 +341,28 @@ index 9c3966c..2893f93 100644
 +            .scaleEffect(configuration.isPressed ? 0.97 : 1)
 +            .opacity(configuration.isPressed ? 0.75 : 1)
 +            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
++    }
++}
++
++/// Round icon buttons that sit beside a pill.
++struct PlayerRoundStyle: ButtonStyle {
++    @Environment(\.isEnabled) private var isEnabled
++
++    func makeBody(configuration: Configuration) -> some View {
++        configuration.label
++            .labelStyle(.iconOnly)
++            .font(.system(size: 18, weight: .semibold))
++            .frame(width: 50, height: 50)
++            .foregroundStyle(isEnabled ? .primary : .secondary)
++            .background(Color.primary.opacity(0.10), in: Circle())
++            .contentShape(Circle())
++            .scaleEffect(configuration.isPressed ? 0.9 : 1)
++            .opacity(configuration.isPressed ? 0.7 : 1)
++            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
      }
  }
  
-@@ -181,9 +138,10 @@ struct PlayerFavoriteButton: View {
+@@ -181,9 +156,10 @@ struct PlayerFavoriteButton: View {
              UISelectionFeedbackGenerator().selectionChanged()
          } label: {
              Image(systemName: saved ? "heart.fill" : "heart")
@@ -357,7 +375,7 @@ index 9c3966c..2893f93 100644
                  .frame(width: 44, height: 44)
                  .contentShape(Rectangle())
          }
-@@ -192,6 +150,64 @@ struct PlayerFavoriteButton: View {
+@@ -192,6 +168,64 @@ struct PlayerFavoriteButton: View {
      }
  }
  
@@ -422,7 +440,7 @@ index 9c3966c..2893f93 100644
  /// A single app-session timer, independent of the lifetime of the player panel.
  @MainActor @Observable
  final class PlayerSleepTimer {
-@@ -219,21 +235,112 @@ final class PlayerSleepTimer {
+@@ -219,21 +253,112 @@ final class PlayerSleepTimer {
      }
  }
  
@@ -545,7 +563,7 @@ index 9c3966c..2893f93 100644
          switch state.playbackState {
          case .playing, .paused, .ready, .ended: true
          default: false
-@@ -241,193 +348,238 @@ struct PlayerMusicDeck: View {
+@@ -241,193 +366,238 @@ struct PlayerMusicDeck: View {
      }
  
      var body: some View {
@@ -606,12 +624,12 @@ index 9c3966c..2893f93 100644
 -                        .font(.system(size: 20, weight: .semibold))
 -                        .foregroundStyle(state.queueMode == .shuffle ? Color.playerReadableAccent : Color.secondary)
 -                        .frame(width: 44, height: 44)
--                }
+                 }
 -                .accessibilityLabel("Shuffle")
 -                .frame(maxWidth: .infinity)
 -                control("Previous", icon: "backward.end.fill") {
 -                    Task { await player.playPrevious() }
-                 }
+-                }
 -                .frame(maxWidth: .infinity)
 -                Button { player.togglePlayPause() } label: {
 -                    Group {
@@ -641,13 +659,13 @@ index 9c3966c..2893f93 100644
 -                    .foregroundStyle(.white)
 -                    .background(Color.playerCobalt, in: Circle())
 -                    .contentTransition(.symbolEffect(.replace))
--                }
+                 }
 -                .disabled(!canControl)
 -                .accessibilityLabel(isPlaying ? "Pause" : "Play")
 -                .frame(maxWidth: .infinity)
 -                control("Next", icon: "forward.end.fill") {
 -                    Task { await player.playNext() }
-                 }
+-                }
 -                .disabled(!state.hasNext && state.queueMode != .repeatOne && !(state.queueMode == .repeatAll && !state.history.isEmpty))
 -                .frame(maxWidth: .infinity)
 -                Button {
@@ -1923,6 +1941,48 @@ index 49ff06a..9a1a618 100644
          // Above the list rather than inside it: the rows are local data while
          // this is showing, and nothing else on screen says so.
          .safeAreaInset(edge: .top, spacing: 0) {
+diff --git a/Yattee/Views/Player/ExpandedPlayerSheet+Autoplay.swift b/Yattee/Views/Player/ExpandedPlayerSheet+Autoplay.swift
+index 5bc30ac..fd6e7b1 100644
+--- a/Yattee/Views/Player/ExpandedPlayerSheet+Autoplay.swift
++++ b/Yattee/Views/Player/ExpandedPlayerSheet+Autoplay.swift
+@@ -222,6 +222,10 @@ extension ExpandedPlayerSheet {
+     func videoPreviewCard(video: Video) -> some View {
+         HStack(spacing: 12) {
+             // Thumbnail
++            #if os(iOS)
++            PlayerArtwork(urls: video.thumbnailURLsByQuality, cornerRadius: 8)
++                .frame(width: 64, height: 64)
++            #else
+             FallbackLazyImage(urls: video.thumbnailURLsByQuality) { state in
+                 if let image = state.image {
+                     image
+@@ -233,16 +237,24 @@ extension ExpandedPlayerSheet {
+             }
+             .frame(width: 120, height: 68)
+             .clipShape(RoundedRectangle(cornerRadius: 8))
++            #endif
+ 
+             // Video info
+             VStack(alignment: .leading, spacing: 4) {
+-                Text(video.title)
++                #if os(iOS)
++                let title = video.songTitle(using: appEnvironment?.deArrowBrandingProvider)
++                let artist = video.songArtist
++                #else
++                let title = video.title
++                let artist = video.author.name
++                #endif
++                Text(title)
+                     .font(.subheadline.weight(.medium))
+                     .foregroundStyle(.white)
+                     .lineLimit(2)
+                     .multilineTextAlignment(.leading)
+ 
+-                Text(video.author.name)
++                Text(artist)
+                     .font(.caption)
+                     .foregroundStyle(.white.opacity(0.7))
+                     .lineLimit(1)
 diff --git a/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift b/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift
 index c5036a3..391961a 100644
 --- a/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift
@@ -2568,7 +2628,7 @@ index e41a143..f8dc554 100644
      }
  }
 diff --git a/Yattee/Views/Playlist/UnifiedPlaylistDetailView.swift b/Yattee/Views/Playlist/UnifiedPlaylistDetailView.swift
-index d2c74e8..dfa98de 100644
+index d2c74e8..1d660fd 100644
 --- a/Yattee/Views/Playlist/UnifiedPlaylistDetailView.swift
 +++ b/Yattee/Views/Playlist/UnifiedPlaylistDetailView.swift
 @@ -387,8 +387,10 @@ struct UnifiedPlaylistDetailView: View {
@@ -2616,6 +2676,88 @@ index d2c74e8..dfa98de 100644
              // Summary info (only shown on pre-iOS 26, or non-iOS platforms)
              #if os(iOS)
              if #unavailable(iOS 26) {
+@@ -538,7 +553,11 @@ struct UnifiedPlaylistDetailView: View {
+                         Label(String(localized: "playlist.play"), systemImage: "play.fill")
+                             .fontWeight(.semibold)
+                     }
++                    #if os(iOS)
++                    .buttonStyle(PlayerPillStyle(isProminent: true))
++                    #else
+                     .buttonStyle(.borderedProminent)
++                    #endif
+                     #if os(iOS)
+                     Button {
+                         appEnvironment?.playerService.state.queueMode = .shuffle
+@@ -546,7 +565,7 @@ struct UnifiedPlaylistDetailView: View {
+                     } label: {
+                         Image(systemName: "shuffle").fontWeight(.semibold)
+                     }
+-                    .buttonStyle(.bordered)
++                    .buttonStyle(PlayerRoundStyle())
+                     .accessibilityLabel("Shuffle playlist")
+                     #endif
+                 }
+@@ -566,7 +585,12 @@ struct UnifiedPlaylistDetailView: View {
+                         }
+                     }
+                     .fontWeight(.semibold)
++                    #if os(iOS)
++                    .buttonStyle(PlayerPillStyle())
++                    .frame(width: 104)
++                    #else
+                     .buttonStyle(.bordered)
++                    #endif
+                     .disabled(true)
+                 } else if cachedAllVideosDownloaded {
+                     Button {
+@@ -575,7 +599,11 @@ struct UnifiedPlaylistDetailView: View {
+                         Label(String(localized: "playlist.downloaded"), systemImage: "checkmark.circle.fill")
+                     }
+                     .fontWeight(.semibold)
++                    #if os(iOS)
++                    .buttonStyle(PlayerRoundStyle())
++                    #else
+                     .buttonStyle(.bordered)
++                    #endif
+                     .disabled(true)
+                 } else {
+                     Button {
+@@ -584,11 +612,17 @@ struct UnifiedPlaylistDetailView: View {
+                         Label(String(localized: "playlist.downloadAll"), systemImage: "arrow.down.circle")
+                     }
+                     .fontWeight(.semibold)
++                    #if os(iOS)
++                    .buttonStyle(PlayerRoundStyle())
++                    #else
+                     .buttonStyle(.bordered)
++                    #endif
+                 }
+             }
+ 
++            #if !os(iOS)
+             Spacer()
++            #endif
+ 
+             // Menu button (circular with glass background)
+             Menu {
+@@ -631,9 +665,17 @@ struct UnifiedPlaylistDetailView: View {
+                 }
+             } label: {
+                 Image(systemName: "ellipsis")
++                    #if os(iOS)
++                    .font(.system(size: 18, weight: .semibold))
++                    .frame(width: 50, height: 50)
++                    .background(Color.primary.opacity(0.10), in: Circle())
++                    .foregroundStyle(Color.primary)
++                    .accessibilityLabel("More")
++                    #else
+                     .font(.body.weight(.medium))
+                     .frame(width: 44, height: 44)
+                     .background(.regularMaterial, in: Circle())
++                    #endif
+             }
+             .menuIndicator(.hidden)
+             #if os(macOS)
 diff --git a/Yattee/Views/Search/SearchView.swift b/Yattee/Views/Search/SearchView.swift
 index 24fd09e..9ff2b17 100644
 --- a/Yattee/Views/Search/SearchView.swift
@@ -2778,6 +2920,22 @@ index 24fd09e..9ff2b17 100644
                  .overlay(
                      ScrollView {
                          if layout == .list {
+diff --git a/Yattee/Views/Settings/SettingsView.swift b/Yattee/Views/Settings/SettingsView.swift
+index bc0e97b..79bc647 100644
+--- a/Yattee/Views/Settings/SettingsView.swift
++++ b/Yattee/Views/Settings/SettingsView.swift
+@@ -258,9 +258,8 @@ struct SettingsView: View {
+                                 .resizable().scaledToFit().frame(width: 60, height: 60)
+                                 .clipShape(RoundedRectangle(cornerRadius: 15))
+                             VStack(alignment: .leading, spacing: 4) {
+-                                Text("Player").font(.title2.bold())
+-                                Text("Ultimate Undefeated").font(.caption.weight(.semibold)).foregroundStyle(Color.playerReadableAccent)
+-                                Text("Make it yours.").font(.caption).foregroundStyle(.secondary)
++                                Text("Player").font(.playerDisplay(.title3))
++                                Text("Ultimate Undefeated").font(.subheadline).foregroundStyle(.secondary)
+                             }
+                             Spacer()
+                         }
 diff --git a/Yattee/YatteeApp.swift b/Yattee/YatteeApp.swift
 index 5bbb42e..a4d80e1 100644
 --- a/Yattee/YatteeApp.swift

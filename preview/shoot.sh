@@ -2,10 +2,14 @@
 # Photographs every demo screen. Usage: shoot.sh APP OUT_DIR
 set -euo pipefail
 app="$1"; out="$2"; mkdir -p "$out"
+# screens.env can narrow a run, for example SCREENS="home player".
+here="$(cd "$(dirname "$0")" && pwd)"
+if [ -f "$here/screens.env" ]; then . "$here/screens.env"; fi
 bundle=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")
 
 shoot() { # device name, theme, file prefix, screens...
   local device="$1" theme="$2" prefix="$3"; shift 3
+  [ $# -gt 0 ] || return 0
   local udid
   udid=$(xcrun simctl list devices available -j | python3 -c '
 import json, sys
@@ -32,8 +36,8 @@ pro=$(xcrun simctl list devices available | grep -oE 'iPhone 1[0-9] Pro \(' | se
 small=$(xcrun simctl list devices available | grep -oE 'iPhone (SE[^(]*|1[0-9]e|Air) \(' | sed 's/ ($//' | sort -V | head -1)
 echo "Large: $pro. Small: $small."
 shoot "$pro" dark "" ${SCREENS:-home home-playing empty search favorites playlists playlist history downloads settings player player-warm player-gray player-paused player-related player-video player-nolyrics queue lyrics lyrics-plain lyrics-hebrew lyrics-none}
-shoot "$pro" light "light-" ${LIGHT_SCREENS:-home-playing search player playlist}
-[ -z "$small" ] || shoot "$small" dark "small-" ${SMALL_SCREENS:-player home lyrics}
+shoot "$pro" light "light-" ${LIGHT_SCREENS-home-playing search player playlist}
+[ -z "$small" ] || shoot "$small" dark "small-" ${SMALL_SCREENS-player home lyrics}
 for picture in "$out"/*.png; do
   sips --resampleWidth 640 -s format jpeg -s formatOptions 82 "$picture" --out "${picture%.png}.jpg" >/dev/null && rm "$picture"
 done
