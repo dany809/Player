@@ -49,100 +49,71 @@ struct LyricsSources {
         return String(text[found].dropFirst(11).dropLast())
     }
 
-    /// What the app finds today.
-    static func lrclib(_ song: PlayerRadioSong) -> (kind: String, tagged: Bool) {
+    /// What the app finds in LRCLIB.
+    static func lrclib(_ song: PlayerRadioSong) -> PlayerLyrics {
         typealias M = PlayerLyricsMatcher
         let names = Array(M.names(title: song.title, channel: song.artist).prefix(3))
-        guard let first = names.first else { return ("-", false) }
-        func kind(_ found: PlayerLyrics?) -> String? {
-            switch found {
-            case .synced: "lines"
-            case .plain: "plain"
-            case .instrumental: "instr"
-            default: nil
-            }
-        }
-        var tagged = false
-        var fallback: String?
+        guard let first = names.first else { return .missing }
+        var fallback: PlayerLyrics?
         let exact = get("https://lrclib.net/api/get", ["track_name": first.song, "artist_name": first.artist, "duration": String(Int(song.duration.rounded()))])
         if exact.status == 200, let record = try? JSONDecoder().decode(PlayerLyricsRecord.self, from: exact.data) {
-            tagged = record.syncedLyrics?.contains("<0") == true
             let found = M.best(in: [record], for: names, duration: song.duration, isVariant: M.isVariant(song.title))
-            if case .synced = found { return ("lines", tagged) }
-            fallback = kind(found)
+            if case .synced = found { return found ?? .missing }
+            fallback = found
         }
         for name in names {
             let answer = get("https://lrclib.net/api/search", ["track_name": M.searchTitle(name.song), "artist_name": name.artist])
             let records = (try? JSONDecoder().decode([PlayerLyricsRecord].self, from: answer.data)) ?? []
-            if let found = kind(M.best(in: records, for: names, duration: song.duration, isVariant: M.isVariant(song.title))) { return (found, false) }
+            if let found = M.best(in: records, for: names, duration: song.duration, isVariant: M.isVariant(song.title)) { return found }
         }
-        return (fallback ?? "-", false)
+        return fallback ?? .missing
     }
 
-    struct Found { var status: Int; var kind = "-"; var length = 0.0; var title = ""; var artist = ""; var lines = 0; var worded = 0; var source = "" }
-    nonisolated(unsafe) static var samples: [Data] = []
-
-    static func lastwave(_ query: [String: String]) -> Found {
-        let answer = get("https://clashgram.org/v1/lyrics", query)
-        guard answer.status == 200, let json = (try? JSONSerialization.jsonObject(with: answer.data)) as? [String: Any] else { return Found(status: answer.status) }
-        let lines = json["lines"] as? [[String: Any]] ?? []
-        let worded = lines.filter { !(($0["words"] as? [Any]) ?? []).isEmpty }.count
-        if samples.count < 3, worded > 0 { samples.append(answer.data) }
-        return Found(status: 200, kind: json["syncType"] as? String ?? "?", length: (json["durationMs"] as? Double ?? 0) / 1000,
-                     title: json["title"] as? String ?? "", artist: json["artist"] as? String ?? "", lines: lines.count, worded: worded, source: json["source"] as? String ?? "?")
+    static func kind(_ lyrics: PlayerLyrics) -> String {
+        switch lyrics {
+        case .synced: "lines"
+        case .plain: "plain"
+        case .instrumental: "instrumental"
+        case .missing: "none"
+        }
     }
 
-    /// The shape of an answer, with every letter of the lyrics hidden.
-    static func masked(_ value: Any, key: String = "") -> Any {
-        if let list = value as? [Any] { return list.prefix(key == "words" ? 9 : 4).map { masked($0, key: key) } }
-        if let map = value as? [String: Any] { return map.reduce(into: [String: Any]()) { $0[$1.key] = masked($1.value, key: $1.key) } }
-        guard let text = value as? String, ["text", "romanized", "syncedLyrics", "plainLyrics"].contains(key) else { return value }
-        return String(text.map { $0.isLetter ? "x" : $0 == " " ? "_" : $0 })
-    }
-
+    /// Asks Lastwave Lyrics and decides the way the app does.
     static func main() {
-        var total = 0, now = [String: Int](), byID = [String: Int](), byName = [String: Int](), wrong = 0
-        var gains = (lyrics: 0, timing: 0, words: 0), tagged = 0
+        typealias M = PlayerLyricsMatcher
+        var before = [String: Int](), after = [String: Int](), total = 0
         for words in CommandLine.arguments.dropFirst() {
             guard let seed = firstSong(words) else { print("no song for \(words)"); continue }
             let all = PlayerSongRadio.songs(in: send(PlayerSongRadio.request(like: seed)).data)
-            let songs = Array((all.prefix(1) + PlayerSongRadio.suggestions(from: all, for: seed)).prefix(15))
-            print("\n== \(words): \(songs.count) songs")
+            let songs = Array((all.prefix(1) + PlayerSongRadio.suggestions(from: all, for: seed)).prefix(14))
+            print("\n== \(words)")
             for song in songs {
                 total += 1
-                let today = lrclib(song)
-                now[today.kind, default: 0] += 1
-                if today.tagged { tagged += 1 }
-                let id = lastwave(["yt_id": song.id])
-                let name = PlayerLyricsMatcher.names(title: song.title, channel: song.artist).first
-                let other = lastwave(["title": name?.song ?? song.title, "artist": name?.artist ?? song.artist, "duration": String(Int(song.duration.rounded()))])
-                byID[id.status == 200 ? id.kind : "\(id.status)", default: 0] += 1
-                byName[other.status == 200 ? other.kind : "\(other.status)", default: 0] += 1
-                // Would the app accept this answer for this song?
-                func fits(_ found: Found) -> Bool {
-                    found.status == 200 && PlayerLyricsMatcher.names(title: song.title, channel: song.artist).contains {
-                        PlayerLyricsMatcher.titleKey(found.title) == PlayerLyricsMatcher.titleKey($0.song) && PlayerLyricsMatcher.sharesArtist(found.artist, $0.artist)
-                    }
+                let known = lrclib(song)
+                before[kind(known), default: 0] += 1
+                let names = Array(M.names(title: song.title, channel: song.artist).prefix(2))
+                var result = kind(known), note = ""
+                for name in names {
+                    let answer = get("https://clashgram.org/v1/lyrics", ["title": name.song, "artist": name.artist, "duration": String(Int(song.duration.rounded()))])
+                    guard answer.status == 200, let timed = try? JSONDecoder().decode(PlayerTimedSong.self, from: answer.data) else { note = "Lastwave \(answer.status)"; continue }
+                    guard let lines = M.lines(in: timed, for: names, duration: song.duration, isVariant: M.isVariant(song.title)) else { note = "another recording"; continue }
+                    let real = M.hasTimedWords(timed)
+                    let gap: String = {
+                        guard case .synced(let theirs) = known else { return "-" }
+                        let place = Dictionary(theirs.map { (M.key($0.text), $0.time) }, uniquingKeysWith: { first, _ in first })
+                        let gaps = lines.compactMap { line in place[M.key(line.text)].map { line.time - $0 } }.sorted()
+                        return gaps.isEmpty ? "no equal lines" : String(format: "%+.2f s over %d lines", gaps[gaps.count / 2], gaps.count)
+                    }()
+                    if !M.agrees(lines, with: known) { note = "DISAGREES, \(gap)" }
+                    else if case .synced = known, !real { note = "lines only, LRCLIB stays, \(gap)" }
+                    else { result = real ? "words" : "lines"; note = "\(lines.count) lines, \(gap)" }
+                    break
                 }
-                let best = [id, other].first { fits($0) && abs($0.length - song.duration) <= 3 }
-                if other.status == 200, !fits(other) { wrong += 1 }
-                if let best {
-                    if today.kind == "-" { gains.lyrics += 1 }
-                    if today.kind == "plain" { gains.timing += 1 }
-                    if best.kind == "word" { gains.words += 1 }
-                }
-                func show(_ found: Found) -> String {
-                    found.status == 200 ? "\(found.kind) \(found.worded)/\(found.lines) \(Int(found.length))s \(found.source)\(fits(found) ? "" : " NAMED \(found.title) | \(found.artist)")" : "\(found.status)"
-                }
-                print("  \(Int(song.duration))s \(song.title) | \(song.artist)\n      lrclib \(today.kind)\(today.tagged ? "+words" : "")   by id: \(show(id))   by name: \(show(other))")
-                Thread.sleep(forTimeInterval: 0.2)
+                after[result, default: 0] += 1
+                print("  \(Int(song.duration))s \(song.title) | \(song.artist): \(kind(known)) -> \(result)  (\(note))")
+                Thread.sleep(forTimeInterval: 0.9)
             }
         }
-        print("\nSongs \(total)\nLRCLIB today: \(now), with word times \(tagged)\nLastWave by YouTube ID: \(byID)\nLastWave by name: \(byName), named differently \(wrong)")
-        print("With LastWave as well: \(gains.lyrics) more songs with lyrics, \(gains.timing) more timed, \(gains.words) with real word times")
-        for sample in samples {
-            if let json = try? JSONSerialization.jsonObject(with: sample),
-               let text = try? JSONSerialization.data(withJSONObject: masked(json), options: [.sortedKeys]) { print("\nSHAPE \(String(decoding: text, as: UTF8.self).prefix(2600))") }
-        }
+        print("\nSongs \(total)\nWith LRCLIB alone: \(before)\nThe way the app does it now: \(after)")
     }
 }
