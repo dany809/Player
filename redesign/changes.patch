@@ -10,6 +10,19 @@ index eefb141..de40fde 100644
          if storeTask != .invalid {
              application.endBackgroundTask(storeTask)
              storeTask = .invalid
+diff --git a/Yattee/AppIntents/YatteeIntents.swift b/Yattee/AppIntents/YatteeIntents.swift
+index 49312cf..ff5699d 100644
+--- a/Yattee/AppIntents/YatteeIntents.swift
++++ b/Yattee/AppIntents/YatteeIntents.swift
+@@ -55,7 +55,7 @@ private func checkedLink(_ url: URL) throws -> URL {
+ 
+ struct PlayVideoIntent: AppIntent {
+     static let title: LocalizedStringResource = "Play Video"
+-    static let description = IntentDescription("Plays a YouTube, PeerTube or direct media link in Yattee.")
++    static let description = IntentDescription("Plays a YouTube or direct media link in Yattee.")
+     static let openAppWhenRun = true
+ 
+     @Parameter(title: "Link")
 diff --git a/Yattee/ContentView.swift b/Yattee/ContentView.swift
 index b27cb7c..e527422 100644
 --- a/Yattee/ContentView.swift
@@ -22,6 +35,131 @@ index b27cb7c..e527422 100644
                  #elseif os(macOS)
                  unifiedContentView(appEnvironment: appEnvironment)
                  #elseif os(tvOS)
+diff --git a/Yattee/Core/AppEnvironment.swift b/Yattee/Core/AppEnvironment.swift
+index ff5875b..9802e52 100644
+--- a/Yattee/Core/AppEnvironment.swift
++++ b/Yattee/Core/AppEnvironment.swift
+@@ -769,7 +769,7 @@ final class AppEnvironment {
+     ///
+     /// When enabled, YouTube videos are shared as links to the active
+     /// instance's web watch page. Videos the active instance doesn't serve
+-    /// (PeerTube, extracted sources) and instances without a web frontend
++    /// (extracted sources) and instances without a web frontend
+     /// keep the video's original share URL.
+     func shareURL(for video: Video) -> URL {
+         guard settingsManager.privacyFrontendSharingEnabled,
+diff --git a/Yattee/Core/InstancesManager.swift b/Yattee/Core/InstancesManager.swift
+index 078a902..8c719e4 100644
+--- a/Yattee/Core/InstancesManager.swift
++++ b/Yattee/Core/InstancesManager.swift
+@@ -74,7 +74,7 @@ final class InstancesManager {
+         guard instanceSyncEnabled else { return }
+ 
+         guard let iCloudData = ubiquitousStore.data(forKey: instancesKey),
+-              let iCloudInstances = try? JSONDecoder().decode([Instance].self, from: iCloudData) else {
++              let iCloudInstances = Instance.list(from: iCloudData) else {
+             return
+         }
+ 
+@@ -112,7 +112,7 @@ final class InstancesManager {
+         ubiquitousStore.synchronize()
+ 
+         guard let iCloudData = ubiquitousStore.data(forKey: instancesKey),
+-              let iCloudInstances = try? JSONDecoder().decode([Instance].self, from: iCloudData) else {
++              let iCloudInstances = Instance.list(from: iCloudData) else {
+             // No iCloud data exists, sync local data to iCloud
+             syncToiCloud()
+             return
+@@ -197,10 +197,6 @@ final class InstancesManager {
+         instances.filter(\.isEnabled)
+     }
+ 
+-    var peertubeInstances: [Instance] {
+-        instances.filter(\.isPeerTubeInstance)
+-    }
+-
+     var yatteeServerInstances: [Instance] {
+         instances.filter(\.isYatteeServerInstance)
+     }
+@@ -209,10 +205,6 @@ final class InstancesManager {
+         instances.contains { $0.isYouTubeInstance }
+     }
+ 
+-    var hasPeerTubeInstances: Bool {
+-        instances.contains { $0.isPeerTubeInstance }
+-    }
+-
+     var hasYatteeServerInstances: Bool {
+         instances.contains { $0.isYatteeServerInstance }
+     }
+@@ -232,7 +224,6 @@ final class InstancesManager {
+     }
+ 
+     /// Selects an enabled instance appropriate for the given video's content source.
+-    /// - For PeerTube videos: prefers the exact instance, falls back to any PeerTube instance
+     /// - For YouTube/extracted content: uses YouTube-capable instance (Invidious, Piped, Yattee Server)
+     func instance(for video: Video) -> Instance? {
+         instance(for: video.id.source)
+@@ -251,16 +242,9 @@ final class InstancesManager {
+             }
+             // Fall back to any YouTube-compatible instance
+             return enabledInstances.first(where: { $0.isYouTubeInstance })
+-        case .federated(let provider, let instanceURL):
++        case .federated(_, let instanceURL):
+             // For federated content, find matching instance by URL
+-            if let existingInstance = instances.first(where: { $0.url == instanceURL }) {
+-                return existingInstance
+-            }
+-            // If no configured instance matches, create a temporary one for PeerTube
+-            if provider == ContentSource.peertubeProvider {
+-                return Instance(type: .peertube, url: instanceURL)
+-            }
+-            return nil
++            return instances.first { $0.url == instanceURL }
+         case .extracted:
+             // For extracted content, use Yattee Server
+             return yatteeServerInstances.first
+@@ -268,15 +252,13 @@ final class InstancesManager {
+     }
+ 
+     /// Selects an enabled instance appropriate for the given content source.
+-    /// - For PeerTube content: prefers the exact instance, falls back to any PeerTube instance
++    /// - For content of another server (PeerTube, from an earlier version): none, as nothing here can play it
+     /// - For extracted content: requires Yattee Server (only backend with yt-dlp)
+     /// - For YouTube content: uses YouTube-capable instance (Invidious, Piped, Yattee Server)
+     func instance(for contentSource: ContentSource) -> Instance? {
+         switch contentSource {
+-        case .federated(let provider, let instanceURL) where provider == ContentSource.peertubeProvider:
+-            // PeerTube content - prefer the exact instance, fall back to any PeerTube instance
+-            return enabledInstances.first { $0.url.host == instanceURL.host }
+-                ?? enabledInstances.first(where: \.isPeerTubeInstance)
++        case .federated(let provider, _) where provider == ContentSource.peertubeProvider:
++            return nil
+         case .extracted:
+             // Extracted content requires Yattee Server (yt-dlp)
+             return yatteeServerInstances.first
+@@ -322,7 +304,7 @@ final class InstancesManager {
+         // Only load from local defaults - never automatically pull from iCloud
+         // User must explicitly enable iCloud sync to get iCloud data
+         if let data = localDefaults.data(forKey: instancesKey),
+-           let decoded = try? JSONDecoder().decode([Instance].self, from: data) {
++           let decoded = Instance.list(from: data) {
+             instances = decoded
+         }
+     }
+diff --git a/Yattee/Core/Notifications.swift b/Yattee/Core/Notifications.swift
+index 924507d..6e563d7 100644
+--- a/Yattee/Core/Notifications.swift
++++ b/Yattee/Core/Notifications.swift
+@@ -16,7 +16,7 @@ extension Notification.Name {
+     /// `object` is the resolved `URL`.
+     static let promptResolvedShortLink = Notification.Name("promptResolvedShortLink")
+     /// Posted when a tapped link is not confidently a video (no YouTube /
+-    /// PeerTube / direct-media match) but could potentially be extracted via
++    /// direct-media match) but could potentially be extracted via
+     /// the Yattee server / yt-dlp. User is prompted whether to try extracting
+     /// or open it in the system browser instead.
+     /// `object` is the candidate `URL`.
 diff --git a/Yattee/Core/Settings/SettingsKey.swift b/Yattee/Core/Settings/SettingsKey.swift
 index e0602ac..17dfe85 100644
 --- a/Yattee/Core/Settings/SettingsKey.swift
@@ -38,6 +176,19 @@ index e0602ac..17dfe85 100644
      // Return YouTube Dislike
      case returnYouTubeDislikeEnabled
  
+diff --git a/Yattee/Core/Settings/SettingsManager+DeArrow.swift b/Yattee/Core/Settings/SettingsManager+DeArrow.swift
+index f867e44..b09d6bc 100644
+--- a/Yattee/Core/Settings/SettingsManager+DeArrow.swift
++++ b/Yattee/Core/Settings/SettingsManager+DeArrow.swift
+@@ -92,7 +92,7 @@ extension SettingsManager {
+ 
+     /// When enabled, taps on known URL shorteners (bit.ly, tinyurl, t.co, …) in
+     /// descriptions and comments follow the redirect and, if the destination is a
+-    /// supported YouTube/PeerTube URL, open it in-app. Off by default because it
++    /// supported YouTube URL, open it in-app. Off by default because it
+     /// performs a network request to the shortener host on tap.
+     var resolveShortLinksEnabled: Bool {
+         get {
 diff --git a/Yattee/Core/Settings/SettingsManager+General.swift b/Yattee/Core/Settings/SettingsManager+General.swift
 index 5679212..f6c1e52 100644
 --- a/Yattee/Core/Settings/SettingsManager+General.swift
@@ -444,7 +595,7 @@ index d329e06..9e24d0a 100644
  	<key>NSBonjourServices</key>
  	<array>
 diff --git a/Yattee/Localizable.xcstrings b/Yattee/Localizable.xcstrings
-index 91e7df6..815a9ff 100644
+index 91e7df6..5c9afd0 100644
 --- a/Yattee/Localizable.xcstrings
 +++ b/Yattee/Localizable.xcstrings
 @@ -2966,7 +2966,7 @@
@@ -465,7 +616,139 @@ index 91e7df6..815a9ff 100644
            }
          }
        }
-@@ -9376,7 +9376,7 @@
+@@ -5851,17 +5851,6 @@
+         }
+       }
+     },
+-    "instances.type.peertube" : {
+-      "comment" : "Instance type: PeerTube",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "PeerTube"
+-          }
+-        }
+-      }
+-    },
+     "instances.type.piped" : {
+       "comment" : "Instance type: Piped",
+       "localizations" : {
+@@ -7561,7 +7550,7 @@
+         "en" : {
+           "stringUnit" : {
+             "state" : "translated",
+-            "value" : "Supports direct video links (MP4, M4V, MOV, WebM, MKV, AVI, FLV). Add an instance to open YouTube and PeerTube links"
++            "value" : "Supports direct video links (MP4, M4V, MOV, WebM, MKV, AVI, FLV). Add an instance to open YouTube links"
+           }
+         }
+       }
+@@ -7572,7 +7561,7 @@
+         "en" : {
+           "stringUnit" : {
+             "state" : "translated",
+-            "value" : "Videos, playlists and channels from YouTube and PeerTube, plus hundreds of other sites with Yattee Server"
++            "value" : "Videos, playlists and channels from YouTube, plus hundreds of other sites with Yattee Server"
+           }
+         }
+       }
+@@ -7583,7 +7572,7 @@
+         "en" : {
+           "stringUnit" : {
+             "state" : "translated",
+-            "value" : "Videos, playlists and channels from YouTube and PeerTube, plus direct video links"
++            "value" : "Videos, playlists and channels from YouTube, plus direct video links"
+           }
+         }
+       }
+@@ -8352,86 +8341,6 @@
+     },
+     "Pause" : {
+ 
+-    },
+-    "peertube.explore.added" : {
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Added"
+-          }
+-        }
+-      }
+-    },
+-    "peertube.explore.filters" : {
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Filters"
+-          }
+-        }
+-      }
+-    },
+-    "peertube.explore.noResults" : {
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "No Instances Found"
+-          }
+-        }
+-      }
+-    },
+-    "peertube.explore.noResults.description" : {
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Try adjusting your filters or search terms."
+-          }
+-        }
+-      }
+-    },
+-    "peertube.explore.search" : {
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Search by name or host"
+-          }
+-        }
+-      }
+-    },
+-    "peertube.explore.title" : {
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "PeerTube Instances"
+-          }
+-        }
+-      }
+-    },
+-    "peertube.filter.country" : {
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Country"
+-          }
+-        }
+-      }
+-    },
+-    "peertube.filter.language" : {
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Language"
+-          }
+-        }
+-      }
+     },
+     "pill.addButton.header" : {
+       "localizations" : {
+@@ -9376,7 +9285,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -474,7 +757,7 @@ index 91e7df6..815a9ff 100644
            }
          }
        }
-@@ -9387,7 +9387,7 @@
+@@ -9387,7 +9296,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -483,7 +766,7 @@ index 91e7df6..815a9ff 100644
            }
          }
        }
-@@ -9705,13 +9705,13 @@
+@@ -9705,13 +9614,13 @@
                "one" : {
                  "stringUnit" : {
                    "state" : "translated",
@@ -499,7 +782,7 @@ index 91e7df6..815a9ff 100644
                  }
                }
              }
-@@ -9735,13 +9735,13 @@
+@@ -9735,13 +9644,13 @@
                    "one" : {
                      "stringUnit" : {
                        "state" : "translated",
@@ -515,7 +798,17 @@ index 91e7df6..815a9ff 100644
                      }
                    }
                  }
-@@ -9949,7 +9949,7 @@
+@@ -9829,9 +9738,6 @@
+           }
+         }
+       }
+-    },
+-    "Plays a YouTube, PeerTube or direct media link in Yattee." : {
+-
+     },
+     "popular.title" : {
+       "comment" : "Popular videos page title",
+@@ -9949,7 +9855,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -524,7 +817,7 @@ index 91e7df6..815a9ff 100644
            }
          }
        }
-@@ -10004,7 +10004,7 @@
+@@ -10004,7 +9910,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -533,7 +826,7 @@ index 91e7df6..815a9ff 100644
            }
          }
        }
-@@ -10551,7 +10551,7 @@
+@@ -10551,7 +10457,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -542,7 +835,7 @@ index 91e7df6..815a9ff 100644
            }
          }
        }
-@@ -10652,7 +10652,7 @@
+@@ -10652,7 +10558,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -551,7 +844,7 @@ index 91e7df6..815a9ff 100644
            }
          }
        }
-@@ -10674,7 +10674,7 @@
+@@ -10674,7 +10580,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -560,7 +853,7 @@ index 91e7df6..815a9ff 100644
            }
          }
        }
-@@ -15683,16 +15683,6 @@
+@@ -15683,16 +15589,6 @@
          }
        }
      },
@@ -577,7 +870,7 @@ index 91e7df6..815a9ff 100644
      "settings.playerControls.progressBar.showChapters" : {
        "localizations" : {
          "en" : {
-@@ -15703,26 +15693,6 @@
+@@ -15703,26 +15599,6 @@
          }
        }
      },
@@ -604,7 +897,7 @@ index 91e7df6..815a9ff 100644
      "settings.playerControls.rename" : {
        "localizations" : {
          "en" : {
-@@ -16404,142 +16374,6 @@
+@@ -16404,142 +16280,6 @@
          }
        }
      },
@@ -747,7 +1040,7 @@ index 91e7df6..815a9ff 100644
      "settings.subscriptions.account.footer" : {
        "localizations" : {
          "en" : {
-@@ -17369,16 +17203,6 @@
+@@ -17369,16 +17109,6 @@
          }
        }
      },
@@ -764,7 +1057,34 @@ index 91e7df6..815a9ff 100644
      "settings.youtubeEnhancements.title" : {
        "localizations" : {
          "en" : {
-@@ -18989,226 +18813,6 @@
+@@ -17798,17 +17528,6 @@
+         }
+       }
+     },
+-    "sources.browsePeerTube" : {
+-      "comment" : "Menu item to browse PeerTube instances",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Browse PeerTube Instances"
+-          }
+-        }
+-      }
+-    },
+     "sources.delete.accountsWarning %lld" : {
+       "comment" : "Lead-in to the accounts an instance deletion signs out, followed by their names",
+       "localizations" : {
+@@ -18399,7 +18118,7 @@
+         "en" : {
+           "stringUnit" : {
+             "state" : "translated",
+-            "value" : "Enter the URL of a Yattee Server, Invidious, Piped, or PeerTube instance."
++            "value" : "Enter the URL of a Yattee Server, Invidious or Piped instance."
+           }
+         }
+       }
+@@ -18989,226 +18708,6 @@
      },
      "Speed" : {
  
@@ -991,7 +1311,7 @@ index 91e7df6..815a9ff 100644
      },
      "Start Time" : {
  
-@@ -20890,7 +20494,7 @@
+@@ -20890,7 +20389,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -1000,6 +1320,143 @@ index 91e7df6..815a9ff 100644
            }
          }
        }
+diff --git a/Yattee/Models/AccountCapabilities.swift b/Yattee/Models/AccountCapabilities.swift
+index d61723c..4af3f1c 100644
+--- a/Yattee/Models/AccountCapabilities.swift
++++ b/Yattee/Models/AccountCapabilities.swift
+@@ -85,11 +85,6 @@ extension InstanceType {
+                 supportsPlaylistPrivacy: false
+             )
+ 
+-        case .peertube:
+-            // Yattee has no PeerTube account concept — instances are browsed
+-            // anonymously.
+-            .none
+-
+         case .yatteeServer:
+             // Stateless today: the client posts its own subscription list and
+             // gets a merged feed back, with HTTP Basic as the only auth. Per-user
+diff --git a/Yattee/Models/ContentSource.swift b/Yattee/Models/ContentSource.swift
+index 3b4dc07..2e846d9 100644
+--- a/Yattee/Models/ContentSource.swift
++++ b/Yattee/Models/ContentSource.swift
+@@ -40,7 +40,7 @@ enum ContentSource: Codable, Hashable, Sendable {
+             }
+             return provider.prefix(1).uppercased() + provider.dropFirst()
+         case .federated(_, let instance):
+-            return instance.host ?? String(localized: "instances.type.peertube")
++            return instance.host ?? instance.absoluteString
+         case .extracted(let extractor, let originalURL):
+             // Capitalize the extractor name, or fall back to URL host
+             let formatted = extractor.replacingOccurrences(of: "_", with: " ")
+diff --git a/Yattee/Models/Instance.swift b/Yattee/Models/Instance.swift
+index 892b45c..106caec 100644
+--- a/Yattee/Models/Instance.swift
++++ b/Yattee/Models/Instance.swift
+@@ -2,7 +2,7 @@
+ //  Instance.swift
+ //  Yattee
+ //
+-//  Represents a backend instance (Invidious, Piped, PeerTube, or Yattee Server).
++//  Represents a backend instance (Invidious, Piped or Yattee Server).
+ //
+ 
+ import Foundation
+@@ -11,14 +11,12 @@ import Foundation
+ enum InstanceType: String, Codable, CaseIterable, Sendable {
+     case invidious
+     case piped
+-    case peertube
+     case yatteeServer
+ 
+     var displayName: String {
+         switch self {
+         case .invidious: return String(localized: "instances.type.invidious")
+         case .piped: return String(localized: "instances.type.piped")
+-        case .peertube: return String(localized: "instances.type.peertube")
+         case .yatteeServer: return String(localized: "instances.type.yatteeServer")
+         }
+     }
+@@ -28,22 +26,7 @@ enum InstanceType: String, Codable, CaseIterable, Sendable {
+     }
+ 
+     var contentSource: ContentSource {
+-        switch self {
+-        case .invidious, .piped, .yatteeServer:
+-            return .global(provider: ContentSource.youtubeProvider)
+-        case .peertube:
+-            // For PeerTube, this should be called with the specific instance URL
+-            fatalError("Use contentSource(for:) for PeerTube instances")
+-        }
+-    }
+-
+-    func contentSource(for url: URL) -> ContentSource {
+-        switch self {
+-        case .invidious, .piped, .yatteeServer:
+-            return .global(provider: ContentSource.youtubeProvider)
+-        case .peertube:
+-            return .federated(provider: ContentSource.peertubeProvider, instance: url)
+-        }
++        .global(provider: ContentSource.youtubeProvider)
+     }
+ }
+ 
+@@ -182,12 +165,12 @@ struct Instance: Identifiable, Codable, Hashable, Sendable {
+         switch type {
+         case .invidious: return frontendURL ?? url
+         case .piped: return frontendURL
+-        case .peertube, .yatteeServer: return nil
++        case .yatteeServer: return nil
+         }
+     }
+ 
+     var contentSource: ContentSource {
+-        type.contentSource(for: url)
++        type.contentSource
+     }
+ 
+     /// Whether this instance provides YouTube content.
+@@ -195,11 +178,6 @@ struct Instance: Identifiable, Codable, Hashable, Sendable {
+         type == .invidious || type == .piped || type == .yatteeServer
+     }
+ 
+-    /// Whether this instance is a PeerTube instance.
+-    var isPeerTubeInstance: Bool {
+-        type == .peertube
+-    }
+-
+     /// Whether this instance is a Yattee Server instance.
+     var isYatteeServerInstance: Bool {
+         type == .yatteeServer
+@@ -261,6 +239,28 @@ extension InstanceType {
+     }
+ }
+ 
++// MARK: - Saved Lists
++
++extension Instance {
++    /// Reads a saved list, leaving out entries of a type the app doesn't know,
++    /// such as PeerTube servers added in an earlier version. One of those must
++    /// not take the other sources with it.
++    static func list(from data: Data) -> [Instance]? {
++        try? JSONDecoder().decode([Entry].self, from: data).compactMap(\.instance)
++    }
++
++    private struct Entry: Decodable {
++        let instance: Instance?
++
++        private enum CodingKeys: String, CodingKey { case type }
++
++        init(from decoder: Decoder) throws {
++            let type = try decoder.container(keyedBy: CodingKeys.self).decode(String.self, forKey: .type)
++            instance = InstanceType(rawValue: type) == nil ? nil : try Instance(from: decoder)
++        }
++    }
++}
++
+ // MARK: - Instance Validation
+ 
+ extension Instance {
 diff --git a/Yattee/Models/PlayerControls/BuiltInPresets.swift b/Yattee/Models/PlayerControls/BuiltInPresets.swift
 index c26f4e5..beb9589 100644
 --- a/Yattee/Models/PlayerControls/BuiltInPresets.swift
@@ -1278,6 +1735,187 @@ index 4cafbc5..8444bae 100644
 +    var playlistSide: CGFloat { coverSide + 10 }
 +    #endif
  }
+diff --git a/Yattee/Services/API/ContentService.swift b/Yattee/Services/API/ContentService.swift
+index 571ad45..a02e07d 100644
+--- a/Yattee/Services/API/ContentService.swift
++++ b/Yattee/Services/API/ContentService.swift
+@@ -2,7 +2,7 @@
+ //  ContentService.swift
+ //  Yattee
+ //
+-//  Unified interface for fetching content from any backend (Invidious, Piped, PeerTube).
++//  Unified interface for fetching content from any backend (Invidious, Piped, Yattee Server).
+ //
+ 
+ import Foundation
+@@ -20,7 +20,6 @@ actor ContentService: ContentServiceProtocol {
+     // Cached API instances for default SSL mode
+     private let defaultInvidiousAPI: InvidiousAPI
+     private let defaultPipedAPI: PipedAPI
+-    private let defaultPeerTubeAPI: PeerTubeAPI
+     private let defaultYatteeServerAPI: YatteeServerAPI
+ 
+     /// Credentials manager for fetching basic auth headers on demand.
+@@ -32,7 +31,6 @@ actor ContentService: ContentServiceProtocol {
+         self.defaultHTTPClient = httpClient
+         self.defaultInvidiousAPI = InvidiousAPI(httpClient: httpClient)
+         self.defaultPipedAPI = PipedAPI(httpClient: httpClient)
+-        self.defaultPeerTubeAPI = PeerTubeAPI(httpClient: httpClient)
+         self.defaultYatteeServerAPI = YatteeServerAPI(httpClient: httpClient)
+         self.basicAuthCredentialsManager = basicAuthCredentialsManager
+     }
+@@ -58,8 +56,6 @@ actor ContentService: ContentServiceProtocol {
+             return await invidiousAPI(for: instance)
+         case .piped:
+             return await pipedAPI(for: instance)
+-        case .peertube:
+-            return await peerTubeAPI(for: instance)
+         case .yatteeServer:
+             return await yatteeServerAPI(for: instance)
+         }
+@@ -101,18 +97,6 @@ actor ContentService: ContentServiceProtocol {
+         return PipedAPI(httpClient: insecureClient)
+     }
+ 
+-    /// Returns a PeerTubeAPI configured for the instance's SSL and auth requirements.
+-    private func peerTubeAPI(for instance: Instance) async -> PeerTubeAPI {
+-        if let authClient = await httpClientWithBasicAuth(for: instance) {
+-            return PeerTubeAPI(httpClient: authClient)
+-        }
+-        if !instance.allowInvalidCertificates {
+-            return defaultPeerTubeAPI
+-        }
+-        let insecureClient = httpClientFactory.createClient(for: instance)
+-        return PeerTubeAPI(httpClient: insecureClient)
+-    }
+-
+     // MARK: - ContentServiceProtocol
+ 
+     func trending(for instance: Instance) async throws -> [Video] {
+@@ -600,18 +584,6 @@ actor ContentService: ContentServiceProtocol {
+             async let streamsTask = pipedAPI.streams(videoID: id, instance: instance)
+             async let captionsTask = pipedAPI.captions(videoID: id, instance: instance)
+ 
+-            let video = try await videoTask
+-            let streams = try await streamsTask
+-            let captions = try await captionsTask
+-            return (video, streams, captions, [])
+-
+-        case .peertube:
+-            // PeerTube fallback - make separate calls (no storyboard support)
+-            let peerTubeAPI = await peerTubeAPI(for: instance)
+-            async let videoTask = peerTubeAPI.video(id: id, instance: instance)
+-            async let streamsTask = peerTubeAPI.streams(videoID: id, instance: instance)
+-            async let captionsTask = peerTubeAPI.captions(videoID: id, instance: instance)
+-
+             let video = try await videoTask
+             let streams = try await streamsTask
+             let captions = try await captionsTask
+diff --git a/Yattee/Services/API/InstanceAPI.swift b/Yattee/Services/API/InstanceAPI.swift
+index f546395..4e7ad80 100644
+--- a/Yattee/Services/API/InstanceAPI.swift
++++ b/Yattee/Services/API/InstanceAPI.swift
+@@ -7,7 +7,7 @@
+ 
+ import Foundation
+ 
+-/// Protocol that each backend API (Invidious, Piped, PeerTube) must implement.
++/// Protocol that each backend API (Invidious, Piped, Yattee Server) must implement.
+ protocol InstanceAPI: Sendable {
+     func trending(instance: Instance) async throws -> [Video]
+     func popular(instance: Instance) async throws -> [Video]
+diff --git a/Yattee/Services/API/InstanceDetector.swift b/Yattee/Services/API/InstanceDetector.swift
+index 0ca79dd..3142a26 100644
+--- a/Yattee/Services/API/InstanceDetector.swift
++++ b/Yattee/Services/API/InstanceDetector.swift
+@@ -99,16 +99,6 @@ actor InstanceDetector {
+             // Continue to next detection method
+         }
+ 
+-        do {
+-            if try await isPeerTube(url: url, extraHeaders: extraHeaders) {
+-                return .success(InstanceDetectionResult(type: .peertube))
+-            }
+-        } catch APIError.unauthorized {
+-            sawUnauthorized = true
+-        } catch {
+-            // Continue to next detection method
+-        }
+-
+         do {
+             if try await isInvidious(url: url, extraHeaders: extraHeaders) {
+                 return .success(InstanceDetectionResult(type: .invidious))
+@@ -215,22 +205,6 @@ actor InstanceDetector {
+         }
+     }
+ 
+-    /// Checks if the instance is PeerTube by calling /api/v1/config.
+-    /// Re-throws `APIError.unauthorized` so the caller can prompt for basic-auth credentials.
+-    private func isPeerTube(url: URL, extraHeaders: [String: String]? = nil) async throws -> Bool {
+-        let endpoint = GenericEndpoint.get("/api/v1/config")
+-
+-        do {
+-            let response: InstanceDetectorModels.PeerTubeConfig = try await httpClient.fetch(endpoint, baseURL: url, customHeaders: extraHeaders)
+-            // PeerTube config has specific fields
+-            return response.instance != nil || response.serverVersion != nil
+-        } catch APIError.unauthorized {
+-            throw APIError.unauthorized
+-        } catch {
+-            return false
+-        }
+-    }
+-
+     /// Checks if the instance is Invidious by calling /api/v1/stats.
+     /// Re-throws `APIError.unauthorized` so the caller can prompt for basic-auth credentials.
+     private func isInvidious(url: URL, extraHeaders: [String: String]? = nil) async throws -> Bool {
+@@ -314,16 +288,6 @@ enum InstanceDetectorModels {
+         }
+     }
+ 
+-    struct PeerTubeConfig: Sendable {
+-        let instance: PeerTubeInstanceInfo?
+-        let serverVersion: String?
+-
+-        struct PeerTubeInstanceInfo: Sendable {
+-            let name: String?
+-            let shortDescription: String?
+-        }
+-    }
+-
+     struct InvidiousStats: Sendable {
+         let software: InvidiousSoftware?
+ 
+@@ -387,30 +351,6 @@ extension InstanceDetectorModels.YatteeServerFullInfo.Dependencies: Decodable {
+ extension InstanceDetectorModels.YatteeServerFullInfo.Config: Decodable {}
+ extension InstanceDetectorModels.YatteeServerFullInfo.Site: Decodable {}
+ 
+-extension InstanceDetectorModels.PeerTubeConfig: Decodable {
+-    private enum CodingKeys: String, CodingKey {
+-        case instance, serverVersion
+-    }
+-
+-    nonisolated init(from decoder: Decoder) throws {
+-        let container = try decoder.container(keyedBy: CodingKeys.self)
+-        instance = try container.decodeIfPresent(PeerTubeInstanceInfo.self, forKey: .instance)
+-        serverVersion = try container.decodeIfPresent(String.self, forKey: .serverVersion)
+-    }
+-}
+-
+-extension InstanceDetectorModels.PeerTubeConfig.PeerTubeInstanceInfo: Decodable {
+-    private enum CodingKeys: String, CodingKey {
+-        case name, shortDescription
+-    }
+-
+-    nonisolated init(from decoder: Decoder) throws {
+-        let container = try decoder.container(keyedBy: CodingKeys.self)
+-        name = try container.decodeIfPresent(String.self, forKey: .name)
+-        shortDescription = try container.decodeIfPresent(String.self, forKey: .shortDescription)
+-    }
+-}
+-
+ extension InstanceDetectorModels.InvidiousStats: Decodable {
+     private enum CodingKeys: String, CodingKey {
+         case software
 diff --git a/Yattee/Services/API/PlayerDirectCatalog.swift b/Yattee/Services/API/PlayerDirectCatalog.swift
 index 22d5b2d..4f0302b 100644
 --- a/Yattee/Services/API/PlayerDirectCatalog.swift
@@ -1426,6 +2064,19 @@ index 22d5b2d..4f0302b 100644
          guard !artist.isEmpty, hasKey else { return Array(unique(local).prefix(12)) }
          let found = (try? await search(artist, library: local)) ?? local
          return Array(unique(found).filter { $0.id != seed.id }.prefix(12))
+diff --git a/Yattee/Services/Credentials/BasicAuthCredentialsManager.swift b/Yattee/Services/Credentials/BasicAuthCredentialsManager.swift
+index 4c7b2f1..09b23be 100644
+--- a/Yattee/Services/Credentials/BasicAuthCredentialsManager.swift
++++ b/Yattee/Services/Credentials/BasicAuthCredentialsManager.swift
+@@ -3,7 +3,7 @@
+ //  Yattee
+ //
+ //  Manages HTTP Basic Auth credentials (username/password) stored securely in the Keychain.
+-//  Works for any instance type (Invidious, Piped, PeerTube, Yattee Server) — used when an
++//  Works for any instance type (Invidious, Piped, Yattee Server) — used when an
+ //  instance sits behind a reverse proxy that requires HTTP Basic Auth.
+ //
+ 
 diff --git a/Yattee/Services/Downloads/Download.swift b/Yattee/Services/Downloads/Download.swift
 index 7e2ffd7..6e313a5 100644
 --- a/Yattee/Services/Downloads/Download.swift
@@ -1475,6 +2126,252 @@ index b07f299..b8f5df8 100644
          default:
              return .connectionFailed(error.localizedDescription)
          }
+diff --git a/Yattee/Services/Migration/LegacyDataModels.swift b/Yattee/Services/Migration/LegacyDataModels.swift
+index 78a57b2..39d1f3d 100644
+--- a/Yattee/Services/Migration/LegacyDataModels.swift
++++ b/Yattee/Services/Migration/LegacyDataModels.swift
+@@ -12,7 +12,7 @@ import Foundation
+ /// Represents a v1 Instance stored in UserDefaults under the "instances" key.
+ /// The v1 format used Defaults.Serializable with a bridge that stored instances as [String: String] dictionaries.
+ struct LegacyInstance: Sendable {
+-    /// The app type: "invidious", "piped", "peerTube", "local"
++    /// The app type: "invidious", "piped", "local"
+     let app: String
+ 
+     /// UUID string identifier
+@@ -66,8 +66,6 @@ struct LegacyInstance: Sendable {
+             return .invidious
+         case "piped":
+             return .piped
+-        case "peertube":
+-            return .peertube
+         default:
+             return nil
+         }
+diff --git a/Yattee/Services/Navigation/LinkVideoResolver.swift b/Yattee/Services/Navigation/LinkVideoResolver.swift
+index 062664a..d6e838e 100644
+--- a/Yattee/Services/Navigation/LinkVideoResolver.swift
++++ b/Yattee/Services/Navigation/LinkVideoResolver.swift
+@@ -13,7 +13,7 @@ struct LinkVideoResolver {
+     let appEnvironment: AppEnvironment
+ 
+     /// Resolves a link to a playable video with its streams, captions and
+-    /// storyboards: YouTube/PeerTube through the matching source, direct media
++    /// storyboards: YouTube through the matching source, direct media
+     /// as-is, anything else through Yattee Server's extraction.
+     func resolve(_ url: URL) async throws -> (Video, [Stream], [Caption], [Storyboard]) {
+         let router = URLRouter()
+@@ -24,7 +24,7 @@ struct LinkVideoResolver {
+             guard case .id(let videoID) = source else {
+                 throw LinkResolveError.notAVideo
+             }
+-            // YouTube/PeerTube - use content-aware instance selection
++            // YouTube - use content-aware instance selection
+             guard let instance = appEnvironment.instancesManager.instance(for: videoID.source) else {
+                 throw LinkResolveError.noInstanceAvailable
+             }
+diff --git a/Yattee/Services/Navigation/SidebarManager.swift b/Yattee/Services/Navigation/SidebarManager.swift
+index c777a3f..c352ce2 100644
+--- a/Yattee/Services/Navigation/SidebarManager.swift
++++ b/Yattee/Services/Navigation/SidebarManager.swift
+@@ -296,12 +296,11 @@ final class SidebarManager {
+         // Add instances
+         for instance in instances {
+             let item = SidebarItem.from(instance: instance)
+-            // Type order: group by instance type (invidious=0, piped=1, peertube=2, yatteeServer=3)
++            // Type order: group by instance type (invidious=0, piped=1, yatteeServer=3)
+             let typeOrder: Int
+             switch instance.type {
+             case .invidious: typeOrder = 0
+             case .piped: typeOrder = 1
+-            case .peertube: typeOrder = 2
+             case .yatteeServer: typeOrder = 3
+             }
+             entries.append(SourceEntry(item: item, name: instance.displayName, date: instance.dateAdded, typeOrder: typeOrder))
+diff --git a/Yattee/Services/Navigation/URLRouter.swift b/Yattee/Services/Navigation/URLRouter.swift
+index 6a4028b..c216442 100644
+--- a/Yattee/Services/Navigation/URLRouter.swift
++++ b/Yattee/Services/Navigation/URLRouter.swift
+@@ -13,7 +13,7 @@ struct URLRouter: Sendable {
+     // MARK: - Main Routing
+ 
+     /// Route a URL only if we are *confident* the app can handle it natively —
+-    /// YouTube/PeerTube video/channel/playlist, direct media (mp4/m3u8/etc),
++    /// YouTube video/channel/playlist, direct media (mp4/m3u8/etc),
+     /// or the custom `yattee://` scheme. Unlike `route(_:)` this deliberately
+     /// skips the `.externalVideo` yt-dlp fallback, which matches almost any
+     /// http/https URL and is therefore unsafe to trigger blindly after
+@@ -35,12 +35,6 @@ struct URLRouter: Sendable {
+             return parseCustomScheme(url)
+         }
+ 
+-        // Try PeerTube playlist URLs before video URLs (`/w/p/{id}` would otherwise
+-        // parse as a video named "p")
+-        if let (instance, playlistID) = parsePeerTubePlaylistURL(url) {
+-            return .playlist(.remote(PlaylistID(source: .federated(provider: ContentSource.peertubeProvider, instance: instance), playlistID: playlistID), instance: nil))
+-        }
+-
+         // Try YouTube playlist URLs first (before video URLs since playlist pages can have v= param)
+         if let playlistID = parseYouTubePlaylistURL(url) {
+             return .playlist(.remote(PlaylistID(source: .global(provider: ContentSource.youtubeProvider), playlistID: playlistID), instance: nil))
+@@ -68,11 +62,6 @@ struct URLRouter: Sendable {
+             return nil
+         }
+ 
+-        // Try PeerTube URLs
+-        if let (instance, videoID) = parsePeerTubeURL(url) {
+-            return .video(.id(.federated(videoID, instance: instance, uuid: nil)))
+-        }
+-
+         // Try direct media URLs (mp4, m3u8, etc.) - no extraction needed.
+         // Remote only: a link from another app must never open a local file.
+         if isHTTPURL(url), DirectMediaHelper.isDirectMediaURL(url) {
+@@ -216,55 +205,33 @@ struct URLRouter: Sendable {
+ 
+         let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+ 
++        // Links to PeerTube, made by an earlier version. Their IDs aren't YouTube's.
++        if components?.queryItems?.contains(where: { $0.name == "source" && $0.value == "peertube" }) == true {
++            return nil
++        }
++
+         switch host {
+         case "video":
+-            // yattee://video/{videoId}?source={source}&instance={url}
++            // yattee://video/{videoId}
+             let videoID = url.lastPathComponent
+             guard !videoID.isEmpty else { return nil }
+ 
+-            let sourceParam = components?.queryItems?.first(where: { $0.name == "source" })?.value
+-
+-            if sourceParam == "peertube",
+-               let instanceStr = components?.queryItems?.first(where: { $0.name == "instance" })?.value,
+-               let instanceURL = URL(string: instanceStr) {
+-                return .video(.id(.federated(videoID, instance: instanceURL, uuid: nil)))
+-            }
+-
+             return .video(.id(.global(videoID)))
+ 
+         case "channel":
+-            // yattee://channel/{channelId}?source={source}&instance={url}
++            // yattee://channel/{channelId}
+             let channelID = url.lastPathComponent
+             guard !channelID.isEmpty else { return nil }
+ 
+-            let sourceParam = components?.queryItems?.first(where: { $0.name == "source" })?.value
+-            let source: ContentSource
+-            if sourceParam == "peertube",
+-               let instanceStr = components?.queryItems?.first(where: { $0.name == "instance" })?.value,
+-               let instanceURL = URL(string: instanceStr) {
+-                source = .federated(provider: ContentSource.peertubeProvider, instance: instanceURL)
+-            } else {
+-                source = .global(provider: ContentSource.youtubeProvider)
+-            }
+-
+-            return .channel(channelID, source)
++            return .channel(channelID, .global(provider: ContentSource.youtubeProvider))
+ 
+         case "playlist":
+-            // yattee://playlist/{playlistId}?source={source}&instance={url}
++            // yattee://playlist/{playlistId}
+             let playlistID = url.lastPathComponent
+             // yattee://playlist?list=… is the 1.x form
+             guard !playlistID.isEmpty, playlistID != "/" else { return parseLegacyScheme(url) }
+ 
+-            let sourceParam = components?.queryItems?.first(where: { $0.name == "source" })?.value
+-            let source: ContentSource
+-            if sourceParam == "peertube",
+-               let instanceStr = components?.queryItems?.first(where: { $0.name == "instance" })?.value,
+-               let instanceURL = URL(string: instanceStr) {
+-                source = .federated(provider: ContentSource.peertubeProvider, instance: instanceURL)
+-            } else {
+-                source = .global(provider: ContentSource.youtubeProvider)
+-            }
+-            return .playlist(.remote(PlaylistID(source: source, playlistID: playlistID), instance: nil))
++            return .playlist(.remote(PlaylistID(source: .global(provider: ContentSource.youtubeProvider), playlistID: playlistID), instance: nil))
+ 
+         case "search":
+             // yattee://search?q={query}
+@@ -347,7 +314,6 @@ struct URLRouter: Sendable {
+ 
+     /// Only accept rewritten legacy links that resolve to something Yattee handles
+     /// natively — never the yt-dlp catch-all, so `yattee://anything` stays a no-op.
+-    /// PeerTube-shaped paths (`yattee://host.tld/w/{id}`) pass too, as they do as web links.
+     private func routeLegacyWebURL(_ string: String) -> NavigationDestination? {
+         guard let webURL = URL(string: string), isHTTPURL(webURL) else { return nil }
+         return routeConfidently(webURL)
+@@ -454,71 +420,6 @@ struct URLRouter: Sendable {
+         return nil
+     }
+ 
+-    // MARK: - PeerTube URL Parsing
+-
+-    /// Parse PeerTube URLs and extract instance URL and video ID.
+-    private func parsePeerTubeURL(_ url: URL) -> (URL, String)? {
+-        // PeerTube URLs are typically:
+-        // https://instance.tld/w/VIDEO_ID
+-        // https://instance.tld/videos/watch/VIDEO_ID
+-
+-        guard let host = url.host,
+-              let scheme = url.scheme else {
+-            return nil
+-        }
+-
+-        // Skip known non-PeerTube hosts
+-        let nonPeerTubeHosts = [
+-            "youtube.com", "www.youtube.com", "m.youtube.com",
+-            "youtu.be", "music.youtube.com",
+-            "vimeo.com", "www.vimeo.com",
+-            "dailymotion.com", "www.dailymotion.com"
+-        ]
+-
+-        if nonPeerTubeHosts.contains(host) {
+-            return nil
+-        }
+-
+-        let pathComponents = url.pathComponents
+-
+-        // /w/VIDEO_ID or /videos/watch/VIDEO_ID
+-        if pathComponents.contains("w") || pathComponents.contains("videos") {
+-            var videoID: String?
+-
+-            if let wIndex = pathComponents.firstIndex(of: "w"),
+-               pathComponents.count > wIndex + 1 {
+-                videoID = pathComponents[wIndex + 1]
+-            } else if let watchIndex = pathComponents.firstIndex(of: "watch"),
+-                      pathComponents.count > watchIndex + 1 {
+-                videoID = pathComponents[watchIndex + 1]
+-            }
+-
+-            if let videoID, !videoID.isEmpty {
+-                let instanceURL = URL(string: "\(scheme)://\(host)")!
+-                return (instanceURL, videoID)
+-            }
+-        }
+-
+-        return nil
+-    }
+-
+-    /// Parse PeerTube playlist URLs: `/w/p/{id}` and `/video-playlists/{id}`.
+-    private func parsePeerTubePlaylistURL(_ url: URL) -> (URL, String)? {
+-        guard let host = url.host, let scheme = url.scheme, isHTTPURL(url) else { return nil }
+-        let path = url.pathComponents
+-
+-        var playlistID: String?
+-        if path.count >= 4, path[1] == "w", path[2] == "p" {
+-            playlistID = path[3]
+-        } else if path.count >= 3, path[1] == "video-playlists" {
+-            playlistID = path[2]
+-        }
+-
+-        guard let playlistID, !playlistID.isEmpty,
+-              let instanceURL = URL(string: "\(scheme)://\(host)") else { return nil }
+-        return (instanceURL, playlistID)
+-    }
+-
+     // MARK: - Channel URL Parsing
+ 
+     /// Parse YouTube channel URLs.
 diff --git a/Yattee/Services/Navigation/URLShortenerResolver.swift b/Yattee/Services/Navigation/URLShortenerResolver.swift
 index f607e54..a86ef4b 100644
 --- a/Yattee/Services/Navigation/URLShortenerResolver.swift
@@ -2731,6 +3628,136 @@ index aca5b85..9e252f6 100644
              }
              return
          }
+diff --git a/Yattee/Services/RemoteControl/RemoteControlCoordinator.swift b/Yattee/Services/RemoteControl/RemoteControlCoordinator.swift
+index 2bec7b1..427c616 100644
+--- a/Yattee/Services/RemoteControl/RemoteControlCoordinator.swift
++++ b/Yattee/Services/RemoteControl/RemoteControlCoordinator.swift
+@@ -808,24 +808,9 @@ final class RemoteControlCoordinator {
+                 instance = configuredInstance
+                 rcDebug("LOADVIDEO", "Using configured instance: \(instance?.name ?? "not found")")
+             } else {
+-                // Instance not configured locally - check if it's a PeerTube video
+-                // PeerTube video IDs are numeric, while YouTube IDs are alphanumeric with dashes/underscores
+-                let isPeerTubeVideoID = videoID.allSatisfy { $0.isNumber }
+-                
+-                if isPeerTubeVideoID {
+-                    // Create a temporary PeerTube instance for this request
+-                    rcDebug("LOADVIDEO", "Creating temporary PeerTube instance for: \(url.absoluteString)")
+-                    instance = Instance(
+-                        type: .peertube,
+-                        url: url,
+-                        name: url.host,
+-                        isEnabled: true
+-                    )
+-                } else {
+-                    // For YouTube content, any configured instance that supports it works
+-                    instance = instancesManager.instances.first { $0.isEnabled && $0.isYouTubeInstance }
+-                    rcDebug("LOADVIDEO", "Using fallback YouTube instance: \(instance?.name ?? "none")")
+-                }
++                // Instance not configured locally. Any configured one that knows YouTube works.
++                instance = instancesManager.instances.first { $0.isEnabled && $0.isYouTubeInstance }
++                rcDebug("LOADVIDEO", "Using fallback YouTube instance: \(instance?.name ?? "none")")
+             }
+         } else {
+             instance = instancesManager.instances.first { $0.isEnabled }
+diff --git a/Yattee/Services/TopShelfSnapshotWriter.swift b/Yattee/Services/TopShelfSnapshotWriter.swift
+index 174b06c..2647a77 100644
+--- a/Yattee/Services/TopShelfSnapshotWriter.swift
++++ b/Yattee/Services/TopShelfSnapshotWriter.swift
+@@ -91,9 +91,7 @@ private extension TopShelfSnapshotWriter {
+     static func makeItem(from bookmark: Bookmark) -> TopShelfItem? {
+         guard let deepLink = deepLinkURL(
+             videoID: bookmark.videoID,
+-            sourceRawValue: bookmark.sourceRawValue,
+-            globalProvider: bookmark.globalProvider,
+-            instanceURLString: bookmark.instanceURLString
++            sourceRawValue: bookmark.sourceRawValue
+         ) else { return nil }
+         return TopShelfItem(
+             videoID: bookmark.videoID,
+@@ -109,9 +107,7 @@ private extension TopShelfSnapshotWriter {
+     static func makeItem(from entry: WatchEntry) -> TopShelfItem? {
+         guard let deepLink = deepLinkURL(
+             videoID: entry.videoID,
+-            sourceRawValue: entry.sourceRawValue,
+-            globalProvider: entry.globalProvider,
+-            instanceURLString: entry.instanceURLString
++            sourceRawValue: entry.sourceRawValue
+         ) else { return nil }
+         return TopShelfItem(
+             videoID: entry.videoID,
+@@ -144,17 +140,7 @@ private extension TopShelfSnapshotWriter {
+         switch videoID.source {
+         case .global:
+             return "yattee://video/\(videoID.videoID)"
+-        case .federated(_, let instance):
+-            var components = URLComponents()
+-            components.scheme = "yattee"
+-            components.host = "video"
+-            components.path = "/\(videoID.videoID)"
+-            components.queryItems = [
+-                URLQueryItem(name: "source", value: "peertube"),
+-                URLQueryItem(name: "instance", value: instance.absoluteString)
+-            ]
+-            return components.url?.absoluteString
+-        case .extracted:
++        case .federated, .extracted:
+             return nil
+         }
+     }
+@@ -162,29 +148,12 @@ private extension TopShelfSnapshotWriter {
+     /// Builds a deep link from the stored Bookmark/WatchEntry source fields.
+     static func deepLinkURL(
+         videoID: String,
+-        sourceRawValue: String,
+-        globalProvider: String?,
+-        instanceURLString: String?
++        sourceRawValue: String
+     ) -> String? {
+         switch sourceRawValue {
+         case "global":
+             // Only YouTube survives the round-trip; other global providers fall through.
+             return "yattee://video/\(videoID)"
+-        case "federated":
+-            guard globalProvider == "peertube",
+-                  let urlStr = instanceURLString,
+-                  let instanceURL = URL(string: urlStr) else {
+-                return nil
+-            }
+-            var components = URLComponents()
+-            components.scheme = "yattee"
+-            components.host = "video"
+-            components.path = "/\(videoID)"
+-            components.queryItems = [
+-                URLQueryItem(name: "source", value: "peertube"),
+-                URLQueryItem(name: "instance", value: instanceURL.absoluteString)
+-            ]
+-            return components.url?.absoluteString
+         default:
+             return nil
+         }
+diff --git a/Yattee/Utilities/DescriptionText.swift b/Yattee/Utilities/DescriptionText.swift
+index f68c194..86e80b3 100644
+--- a/Yattee/Utilities/DescriptionText.swift
++++ b/Yattee/Utilities/DescriptionText.swift
+@@ -119,7 +119,7 @@ private func openInSystemBrowser(_ url: URL) {
+ 
+ extension View {
+     /// Adds a URL handler that intercepts timestamp links (seeks the player) and
+-    /// known content URLs — YouTube/PeerTube video/channel/playlist links and external
++    /// known content URLs — YouTube video/channel/playlist links and external
+     /// video URLs — so they open in-app instead of the browser.
+     ///
+     /// When the user has enabled "Resolve Short Links" in YouTube Enhancements,
+@@ -148,7 +148,7 @@ private struct HandleTimestampLinksModifier: ViewModifier {
+ 
+             let router = URLRouter()
+ 
+-            // 1. Definitely-playable URLs (YouTube / PeerTube / direct media /
++            // 1. Definitely-playable URLs (YouTube / direct media /
+             //    custom scheme) open in-app without any prompt.
+             if router.routeConfidently(url) != nil {
+                 NotificationCenter.default.post(name: .openDescriptionLink, object: url)
 diff --git a/Yattee/ViewModels/PlayerControls/PlayerControlsSettingsViewModel.swift b/Yattee/ViewModels/PlayerControls/PlayerControlsSettingsViewModel.swift
 index ac2bae0..f038ea0 100644
 --- a/Yattee/ViewModels/PlayerControls/PlayerControlsSettingsViewModel.swift
@@ -4317,10 +5344,18 @@ index 0d4f872..11ac4b2 100644
      }
  
 diff --git a/Yattee/Views/Components/VideoRowView.swift b/Yattee/Views/Components/VideoRowView.swift
-index 5630c54..0c32860 100644
+index 5630c54..2ebf99b 100644
 --- a/Yattee/Views/Components/VideoRowView.swift
 +++ b/Yattee/Views/Components/VideoRowView.swift
-@@ -52,13 +52,13 @@ struct VideoRowView: View {
+@@ -19,7 +19,6 @@ struct VideoRowView: View {
+     let video: Video
+     var style: VideoRowStyle = .regular
+     var watchProgress: Double? = nil
+-    var showSourceBadge: Bool = false
+     /// Custom metadata text to show instead of views/date (e.g., remaining time).
+     var customMetadata: String? = nil
+     /// Optional index number to display before thumbnail (for playlists).
+@@ -52,13 +51,13 @@ struct VideoRowView: View {
      }
      #else
      private var titleFont: Font {
@@ -4337,7 +5372,7 @@ index 5630c54..0c32860 100644
      }
      #endif
      
-@@ -86,15 +86,21 @@ struct VideoRowView: View {
+@@ -86,15 +85,21 @@ struct VideoRowView: View {
      }
  
      var body: some View {
@@ -4360,7 +5395,7 @@ index 5630c54..0c32860 100644
                      #else
                      .frame(width: 32)
                      #endif
-@@ -108,6 +114,14 @@ struct VideoRowView: View {
+@@ -108,6 +113,14 @@ struct VideoRowView: View {
  
              // Info
              infoView
@@ -4375,7 +5410,7 @@ index 5630c54..0c32860 100644
          }
          .contentShape(Rectangle())
          .accessibilityIdentifier("video.row.\(video.id.videoID)")
-@@ -124,15 +138,27 @@ struct VideoRowView: View {
+@@ -124,15 +137,27 @@ struct VideoRowView: View {
  
      @ViewBuilder
      private var thumbnailView: some View {
@@ -4406,7 +5441,7 @@ index 5630c54..0c32860 100644
          #else
          .frame(width: style.thumbnailWidth, height: style.thumbnailHeight)
          #endif
-@@ -152,9 +178,15 @@ struct VideoRowView: View {
+@@ -152,9 +177,15 @@ struct VideoRowView: View {
      @ViewBuilder
      private var infoView: some View {
          VStack(alignment: .leading, spacing: 2) {
@@ -4422,7 +5457,7 @@ index 5630c54..0c32860 100644
  
              HStack(spacing: 4) {
                  if style == .compact {
-@@ -170,9 +202,16 @@ struct VideoRowView: View {
+@@ -170,13 +201,16 @@ struct VideoRowView: View {
                              .foregroundStyle(.secondary)
                      }
                  } else {
@@ -4435,10 +5470,24 @@ index 5630c54..0c32860 100644
                      Text(video.author.name)
                          .font(authorFont)
                          .foregroundStyle(.secondary)
+-                }
+-                
+-                if showSourceBadge {
+-                    SourceBadge(source: video.id.source)
 +                    #endif
                  }
-                 
-                 if showSourceBadge {
+             }
+ 
+@@ -232,8 +266,7 @@ struct VideoRowView: View {
+ #Preview("Row") {
+     VideoRowView(
+         video: .preview,
+-        watchProgress: 0.6,
+-        showSourceBadge: true
++        watchProgress: 0.6
+     )
+     .padding()
+ }
 diff --git a/Yattee/Views/Components/VideoThumbnailView.swift b/Yattee/Views/Components/VideoThumbnailView.swift
 index 0f15614..1bdbaa7 100644
 --- a/Yattee/Views/Components/VideoThumbnailView.swift
@@ -5608,9 +6657,18 @@ index 088d7f3..78aba36 100644
                      .fontWeight(.medium)
                      .lineLimit(2)
 diff --git a/Yattee/Views/Home/OpenLinkSheet.swift b/Yattee/Views/Home/OpenLinkSheet.swift
-index 9d041ad..49d78e4 100644
+index 9d041ad..6c3fdc6 100644
 --- a/Yattee/Views/Home/OpenLinkSheet.swift
 +++ b/Yattee/Views/Home/OpenLinkSheet.swift
+@@ -4,7 +4,7 @@
+ //
+ //  Sheet for entering links: Load shows a single link's video, playlist or
+ //  channel screen; Play and Download act on video links directly (YouTube,
+-//  PeerTube, direct media, or anything Yattee Server's yt-dlp extracts).
++//  direct media, or anything Yattee Server's yt-dlp extracts).
+ //  Supports multiple URLs (one per line) with batch processing.
+ //
+ 
 @@ -335,7 +335,7 @@ struct OpenLinkFormView: View {
                                  case .extracting:
                                      ProgressView().controlSize(.small)
@@ -5629,6 +6687,15 @@ index 9d041ad..49d78e4 100644
                              case .failed:
                                  Image(systemName: "xmark.circle.fill")
                                      .foregroundStyle(.red)
+@@ -637,7 +637,7 @@ struct OpenLinkFormView: View {
+             .count > Self.maxURLs
+     }
+ 
+-    /// Whether any of the parsed URLs are external (non-YouTube/PeerTube).
++    /// Whether any of the parsed URLs are external (non-YouTube).
+     private var hasExternalURLs: Bool {
+         let router = URLRouter()
+         return parsedURLs.contains { url in
 diff --git a/Yattee/Views/Home/PlaylistRowView.swift b/Yattee/Views/Home/PlaylistRowView.swift
 index bb80c8e..b92399a 100644
 --- a/Yattee/Views/Home/PlaylistRowView.swift
@@ -7725,9 +8792,18 @@ index 24fd09e..15cfb9b 100644
                  VideoGridContent(columns: gridConfig.effectiveColumns) {
                      ForEach(Array(unifiedResults.enumerated()), id: \.element.id) { resultIndex, item in
 diff --git a/Yattee/Views/Settings/AddSource/AddRemoteServerView.swift b/Yattee/Views/Settings/AddSource/AddRemoteServerView.swift
-index 5b2982d..88366d7 100644
+index 5b2982d..19bbe19 100644
 --- a/Yattee/Views/Settings/AddSource/AddRemoteServerView.swift
 +++ b/Yattee/Views/Settings/AddSource/AddRemoteServerView.swift
+@@ -2,7 +2,7 @@
+ //  AddRemoteServerView.swift
+ //  Yattee
+ //
+-//  View for adding a remote server (Invidious, Piped, PeerTube, Yattee Server) as a source.
++//  View for adding a remote server (Invidious, Piped, Yattee Server) as a source.
+ //
+ 
+ import SwiftUI
 @@ -473,7 +473,7 @@ struct AddRemoteServerView: View {
                          .foregroundStyle(.green)
                      Spacer()
@@ -7737,6 +8813,48 @@ index 5b2982d..88366d7 100644
                  }
                  .accessibilityIdentifier("addRemoteServer.detectedType")
              } header: {
+diff --git a/Yattee/Views/Settings/AddSourceView.swift b/Yattee/Views/Settings/AddSourceView.swift
+index a99fe34..7ba5e99 100644
+--- a/Yattee/Views/Settings/AddSourceView.swift
++++ b/Yattee/Views/Settings/AddSourceView.swift
+@@ -181,37 +181,6 @@ struct AddSourceView: View {
+                         .labelStyle(TVSourceRowLabelStyle())
+                     #endif
+                 }
+-
+-                NavigationLink {
+-                    #if os(tvOS)
+-                    TVSidebarDetailContainer(
+-                        systemImage: "globe",
+-                        title: String(localized: "sources.browsePeerTube")
+-                    ) {
+-                        if let appEnvironment {
+-                            PeerTubeInstancesExploreView()
+-                                .appEnvironment(appEnvironment)
+-                        }
+-                    }
+-                    #else
+-                    if let appEnvironment {
+-                        PeerTubeInstancesExploreView()
+-                            .appEnvironment(appEnvironment)
+-                    }
+-                    #endif
+-                } label: {
+-                    Label {
+-                        Text(String(localized: "sources.browsePeerTube"))
+-                    } icon: {
+-                        Image("peertube")
+-                            .resizable()
+-                            .aspectRatio(contentMode: .fit)
+-                            .frame(width: 24, height: 24)
+-                    }
+-                    #if os(tvOS)
+-                    .labelStyle(TVSourceRowLabelStyle())
+-                    #endif
+-                }
+             }
+ 
+             Section {
 diff --git a/Yattee/Views/Settings/AppearanceSettingsView.swift b/Yattee/Views/Settings/AppearanceSettingsView.swift
 index 77ae9f5..435fe12 100644
 --- a/Yattee/Views/Settings/AppearanceSettingsView.swift
@@ -7776,6 +8894,19 @@ index 95b6294..46d72a3 100644
          } else {
              Image(systemName: "xmark.circle.fill")
                  .foregroundStyle(.secondary)
+diff --git a/Yattee/Views/Settings/EditSourceView.swift b/Yattee/Views/Settings/EditSourceView.swift
+index 7880750..148c8b6 100644
+--- a/Yattee/Views/Settings/EditSourceView.swift
++++ b/Yattee/Views/Settings/EditSourceView.swift
+@@ -38,7 +38,7 @@ private struct EditRemoteServerContent: View {
+     @State private var frontendURLString: String
+ 
+     // HTTP Basic Auth credentials (for any instance type behind a reverse proxy;
+-    // required for Yattee Server, optional for Invidious/Piped/PeerTube).
++    // required for Yattee Server, optional for Invidious/Piped).
+     @State private var basicAuthUsername: String = ""
+     @State private var basicAuthPassword: String = ""
+     /// Tracks whether credentials existed when the view loaded, so we can detect
 diff --git a/Yattee/Views/Settings/ImportPlaylistsView.swift b/Yattee/Views/Settings/ImportPlaylistsView.swift
 index 9c0d192..9732ecc 100644
 --- a/Yattee/Views/Settings/ImportPlaylistsView.swift
@@ -7789,6 +8920,30 @@ index 9c0d192..9732ecc 100644
                      .imageScale(.large)
                      .accessibilityIdentifier(AccessibilityID.importedIndicator(playlist.id.playlistID))
              } else {
+diff --git a/Yattee/Views/Settings/InstanceLoginView.swift b/Yattee/Views/Settings/InstanceLoginView.swift
+index 0abb709..49563aa 100644
+--- a/Yattee/Views/Settings/InstanceLoginView.swift
++++ b/Yattee/Views/Settings/InstanceLoginView.swift
+@@ -212,8 +212,6 @@ struct InstanceLoginView: View {
+             return String(localized: "login.username")
+         case .yatteeServer:
+             return String(localized: "login.username")
+-        case .peertube:
+-            return String(localized: "login.username")
+         }
+     }
+ 
+@@ -226,10 +224,6 @@ struct InstanceLoginView: View {
+             return String(localized: "login.footer.invidiousAccount \(instance.displayName)")
+         case .yatteeServer:
+             return String(localized: "login.footer.yatteeServerAccount \(instance.displayName)")
+-        case .peertube:
+-            // No account concept at all, so no sign-in is offered — and if one
+-            // ever were, an empty footer explains nothing.
+-            return ""
+         }
+     }
+ 
 diff --git a/Yattee/Views/Settings/LayoutNavigationSettingsView.swift b/Yattee/Views/Settings/LayoutNavigationSettingsView.swift
 index 1f6c72f..da5e672 100644
 --- a/Yattee/Views/Settings/LayoutNavigationSettingsView.swift
@@ -8665,6 +9820,40 @@ index 72e6eef..5c66a99 100644
      }
      .padding()
      .background(Color.gray.opacity(0.3))
+diff --git a/Yattee/Views/Video/ExternalVideoView.swift b/Yattee/Views/Video/ExternalVideoView.swift
+index 08c2296..01955e2 100644
+--- a/Yattee/Views/Video/ExternalVideoView.swift
++++ b/Yattee/Views/Video/ExternalVideoView.swift
+@@ -7,7 +7,7 @@
+ 
+ import SwiftUI
+ 
+-/// View for extracting and playing videos from external sites (non-YouTube/PeerTube).
++/// View for extracting and playing videos from external sites (non-YouTube).
+ /// Uses Yattee Server's yt-dlp integration to extract video information.
+ struct ExternalVideoView: View {
+     @Environment(\.appEnvironment) private var appEnvironment
+diff --git a/Yattee/Views/Video/VideoInfoView.swift b/Yattee/Views/Video/VideoInfoView.swift
+index eacb1bf..f39d9b6 100644
+--- a/Yattee/Views/Video/VideoInfoView.swift
++++ b/Yattee/Views/Video/VideoInfoView.swift
+@@ -219,14 +219,14 @@ struct VideoInfoView: View {
+         return true
+     }
+ 
+-    /// Display string for the video source (YouTube, PeerTube • instance, or MediaSourceType • share name).
++    /// Display string for the video source (YouTube, a server's address, or MediaSourceType • share name).
+     private var videoSourceDisplay: String? {
+         guard let video = displayedVideo else { return nil }
+         switch video.id.source {
+         case .global(let provider):
+             return provider.prefix(1).uppercased() + provider.dropFirst()
+         case .federated(_, let instance):
+-            return "PeerTube • \(instance.host ?? instance.absoluteString)"
++            return instance.host ?? instance.absoluteString
+         case .extracted(let extractor, _):
+             // For media sources, show type + share name
+             if let mediaSourceID = video.mediaSourceID,
 diff --git a/Yattee/YatteeApp.swift b/Yattee/YatteeApp.swift
 index 5bbb42e..d4b8532 100644
 --- a/Yattee/YatteeApp.swift
@@ -8691,6 +9880,623 @@ index 5bbb42e..d4b8532 100644
                  #if os(macOS)
                  .frame(minWidth: 800, minHeight: 500)
                  // Required on the view to prevent new windows on URL open
+diff --git a/YatteeTests/APIParsingTests.swift b/YatteeTests/APIParsingTests.swift
+index 3f12dd6..22997c3 100644
+--- a/YatteeTests/APIParsingTests.swift
++++ b/YatteeTests/APIParsingTests.swift
+@@ -2,7 +2,7 @@
+ //  APIParsingTests.swift
+ //  YatteeTests
+ //
+-//  Tests for API response parsing including Piped and PeerTube responses.
++//  Tests for API response parsing including Piped responses.
+ //
+ 
+ import Testing
+@@ -169,217 +169,6 @@ struct PipedAPIParsingTests {
+     }
+ }
+ 
+-// MARK: - PeerTube Response Parsing Tests
+-
+-@Suite("PeerTube API Parsing Tests")
+-@MainActor
+-struct PeerTubeAPIParsingTests {
+-
+-    @Test("Parse video list response")
+-    func parseVideoListResponse() throws {
+-        let json = """
+-        {
+-            "total": 100,
+-            "data": [
+-                {
+-                    "id": 123,
+-                    "uuid": "abc-123-def",
+-                    "name": "Test Video",
+-                    "duration": 300,
+-                    "views": 1000,
+-                    "likes": 50,
+-                    "thumbnailPath": "/static/thumbnails/thumb.jpg",
+-                    "publishedAt": "2024-01-15T10:30:00.000Z",
+-                    "channel": {
+-                        "id": 1,
+-                        "name": "testchannel",
+-                        "displayName": "Test Channel"
+-                    }
+-                }
+-            ]
+-        }
+-        """.data(using: .utf8)!
+-
+-        let decoded = try JSONSerialization.jsonObject(with: json) as! [String: Any]
+-
+-        #expect(decoded["total"] as? Int == 100)
+-
+-        let data = decoded["data"] as! [[String: Any]]
+-        #expect(data.count == 1)
+-        #expect(data[0]["id"] as? Int == 123)
+-        #expect(data[0]["uuid"] as? String == "abc-123-def")
+-        #expect(data[0]["name"] as? String == "Test Video")
+-
+-        let channel = data[0]["channel"] as! [String: Any]
+-        #expect(channel["displayName"] as? String == "Test Channel")
+-    }
+-
+-    @Test("Parse video details with streams")
+-    func parseVideoDetailsWithStreams() throws {
+-        let json = """
+-        {
+-            "id": 456,
+-            "uuid": "video-uuid-456",
+-            "name": "Video with Streams",
+-            "description": "A video with multiple stream formats",
+-            "duration": 600,
+-            "views": 5000,
+-            "files": [
+-                {
+-                    "fileUrl": "https://example.com/video-720p.mp4",
+-                    "resolution": {"id": 720, "label": "720p"},
+-                    "size": 104857600
+-                }
+-            ],
+-            "streamingPlaylists": [
+-                {
+-                    "id": 1,
+-                    "type": 1,
+-                    "playlistUrl": "https://example.com/master.m3u8",
+-                    "files": [
+-                        {
+-                            "fileUrl": "https://example.com/1080p.mp4",
+-                            "resolution": {"id": 1080, "label": "1080p"}
+-                        }
+-                    ]
+-                }
+-            ]
+-        }
+-        """.data(using: .utf8)!
+-
+-        let decoded = try JSONSerialization.jsonObject(with: json) as! [String: Any]
+-
+-        #expect(decoded["id"] as? Int == 456)
+-
+-        let files = decoded["files"] as! [[String: Any]]
+-        #expect(files.count == 1)
+-        let resolution = files[0]["resolution"] as! [String: Any]
+-        #expect(resolution["id"] as? Int == 720)
+-
+-        let streamingPlaylists = decoded["streamingPlaylists"] as! [[String: Any]]
+-        #expect(streamingPlaylists.count == 1)
+-        #expect(streamingPlaylists[0]["playlistUrl"] as? String == "https://example.com/master.m3u8")
+-    }
+-
+-    @Test("Parse channel response")
+-    func parseChannelResponse() throws {
+-        let json = """
+-        {
+-            "id": 10,
+-            "name": "mychannel",
+-            "displayName": "My Channel",
+-            "description": "Channel description",
+-            "followersCount": 1500,
+-            "videosCount": 42,
+-            "avatar": {
+-                "path": "/lazy-static/avatars/avatar.png"
+-            },
+-            "banner": {
+-                "path": "/lazy-static/banners/banner.png"
+-            }
+-        }
+-        """.data(using: .utf8)!
+-
+-        let decoded = try JSONSerialization.jsonObject(with: json) as! [String: Any]
+-
+-        #expect(decoded["name"] as? String == "mychannel")
+-        #expect(decoded["displayName"] as? String == "My Channel")
+-        #expect(decoded["followersCount"] as? Int == 1500)
+-        #expect(decoded["videosCount"] as? Int == 42)
+-
+-        let avatar = decoded["avatar"] as! [String: Any]
+-        #expect(avatar["path"] as? String == "/lazy-static/avatars/avatar.png")
+-    }
+-
+-    @Test("Parse comment list response")
+-    func parseCommentListResponse() throws {
+-        let json = """
+-        {
+-            "total": 25,
+-            "data": [
+-                {
+-                    "id": 100,
+-                    "threadId": 100,
+-                    "text": "This is a comment",
+-                    "createdAt": "2024-01-20T15:00:00.000Z",
+-                    "account": {
+-                        "id": 5,
+-                        "name": "commenter",
+-                        "displayName": "Comment User"
+-                    },
+-                    "totalReplies": 3
+-                }
+-            ]
+-        }
+-        """.data(using: .utf8)!
+-
+-        let decoded = try JSONSerialization.jsonObject(with: json) as! [String: Any]
+-
+-        #expect(decoded["total"] as? Int == 25)
+-
+-        let data = decoded["data"] as! [[String: Any]]
+-        #expect(data.count == 1)
+-        #expect(data[0]["text"] as? String == "This is a comment")
+-        #expect(data[0]["totalReplies"] as? Int == 3)
+-
+-        let account = data[0]["account"] as! [String: Any]
+-        #expect(account["displayName"] as? String == "Comment User")
+-    }
+-
+-    @Test("Parse playlist with videos")
+-    func parsePlaylistWithVideos() throws {
+-        let json = """
+-        {
+-            "id": 50,
+-            "uuid": "playlist-uuid-50",
+-            "displayName": "My Playlist",
+-            "description": "A test playlist",
+-            "videosLength": 10,
+-            "thumbnailPath": "/static/thumbnails/playlist.jpg",
+-            "ownerAccount": {
+-                "id": 1,
+-                "name": "owner",
+-                "displayName": "Playlist Owner"
+-            }
+-        }
+-        """.data(using: .utf8)!
+-
+-        let decoded = try JSONSerialization.jsonObject(with: json) as! [String: Any]
+-
+-        #expect(decoded["displayName"] as? String == "My Playlist")
+-        #expect(decoded["videosLength"] as? Int == 10)
+-
+-        let owner = decoded["ownerAccount"] as! [String: Any]
+-        #expect(owner["displayName"] as? String == "Playlist Owner")
+-    }
+-
+-    @Test("Pagination calculation")
+-    func paginationCalculation() {
+-        // PeerTube uses offset-based pagination (start parameter)
+-        let page = 3
+-        let count = 20
+-        let start = (page - 1) * count
+-
+-        #expect(start == 40)
+-
+-        // Test hasMore logic
+-        let total = 100
+-        let currentOffset = 40
+-        let itemsReturned = 20
+-        let nextOffset = currentOffset + itemsReturned
+-        let hasMore = nextOffset < total
+-
+-        #expect(hasMore == true)
+-
+-        // Edge case: last page
+-        let lastPageOffset = 80
+-        let lastPageNextOffset = lastPageOffset + 20
+-        let noMore = lastPageNextOffset < total
+-
+-        #expect(noMore == false)
+-    }
+-}
+-
+ // MARK: - Instance Detector Response Parsing Tests
+ 
+ @Suite("Instance Detector Parsing Tests")
+@@ -403,24 +192,6 @@ struct InstanceDetectorParsingTests {
+         #expect(decoded.description == "A self-hosted video API server")
+     }
+ 
+-    @Test("Parse PeerTube config response")
+-    func parsePeerTubeConfig() throws {
+-        let json = """
+-        {
+-            "instance": {
+-                "name": "PeerTube Instance",
+-                "shortDescription": "A federated video platform"
+-            },
+-            "serverVersion": "6.0.0"
+-        }
+-        """.data(using: .utf8)!
+-
+-        let decoded = try JSONDecoder().decode(InstanceDetectorModels.PeerTubeConfig.self, from: json)
+-
+-        #expect(decoded.instance?.name == "PeerTube Instance")
+-        #expect(decoded.serverVersion == "6.0.0")
+-    }
+-
+     @Test("Parse Invidious stats response")
+     func parseInvidiousStats() throws {
+         let json = """
+@@ -471,7 +242,7 @@ struct InstanceDetectorParsingTests {
+         let invidiousSoftware = "invidious"
+         #expect(invidiousSoftware.lowercased() == "invidious")
+ 
+-        let otherSoftware = "peertube"
++        let otherSoftware = "piped"
+         #expect(otherSoftware.lowercased() != "invidious") // This should be true (not equal)
+     }
+ }
+@@ -702,7 +473,6 @@ struct ContentServiceRoutingTests {
+         let instance = Instance(type: .invidious, url: URL(string: "https://inv.example.com")!)
+         #expect(instance.type == .invidious)
+         #expect(instance.isYouTubeInstance == true)
+-        #expect(instance.isPeerTubeInstance == false)
+     }
+ 
+     @Test("Piped instance routes correctly")
+@@ -710,15 +480,6 @@ struct ContentServiceRoutingTests {
+         let instance = Instance(type: .piped, url: URL(string: "https://piped.example.com")!)
+         #expect(instance.type == .piped)
+         #expect(instance.isYouTubeInstance == true)
+-        #expect(instance.isPeerTubeInstance == false)
+-    }
+-
+-    @Test("PeerTube instance routes correctly")
+-    func peerTubeRouting() {
+-        let instance = Instance(type: .peertube, url: URL(string: "https://pt.example.com")!)
+-        #expect(instance.type == .peertube)
+-        #expect(instance.isYouTubeInstance == false)
+-        #expect(instance.isPeerTubeInstance == true)
+     }
+ 
+     @Test("Yattee Server instance routes correctly")
+@@ -726,7 +487,6 @@ struct ContentServiceRoutingTests {
+         let instance = Instance(type: .yatteeServer, url: URL(string: "https://ys.example.com")!)
+         #expect(instance.type == .yatteeServer)
+         #expect(instance.isYouTubeInstance == true)
+-        #expect(instance.isPeerTubeInstance == false)
+     }
+ 
+     @Test("All instance types have unique raw values")
+diff --git a/YatteeTests/APITests.swift b/YatteeTests/APITests.swift
+index b0a02ee..3ce8180 100644
+--- a/YatteeTests/APITests.swift
++++ b/YatteeTests/APITests.swift
+@@ -87,12 +87,6 @@ struct APIEndpointRoutingTests {
+         #expect(instance.isYouTubeInstance == true)
+     }
+ 
+-    @Test("PeerTube instance uses correct API")
+-    func peerTubeRouting() {
+-        let instance = Instance(type: .peertube, url: URL(string: "https://pt.example.com")!)
+-        #expect(instance.type == .peertube)
+-        #expect(instance.isPeerTubeInstance == true)
+-    }
+ }
+ 
+ // MARK: - Author Tests
+diff --git a/YatteeTests/AccountServiceTests.swift b/YatteeTests/AccountServiceTests.swift
+index 510afcc..c114e9e 100644
+--- a/YatteeTests/AccountServiceTests.swift
++++ b/YatteeTests/AccountServiceTests.swift
+@@ -376,7 +376,7 @@ struct AccountServiceTests {
+ 
+     @Test("A backend without playlist support is refused before anything is sent")
+     func unsupportedBackendIsRefused() async throws {
+-        let harness = AccountServiceHarness(type: .peertube)
++        let harness = AccountServiceHarness(type: .yatteeServer)
+         defer { harness.tearDown() }
+ 
+         await #expect(throws: AccountServiceError.notSupported) {
+diff --git a/YatteeTests/AccountsManagerTests.swift b/YatteeTests/AccountsManagerTests.swift
+index 59992eb..d5c2f7c 100644
+--- a/YatteeTests/AccountsManagerTests.swift
++++ b/YatteeTests/AccountsManagerTests.swift
+@@ -718,9 +718,9 @@ struct DataContextValidatorTests {
+         let instances = makeTestInstancesManager()
+         let enabled = Instance(type: .invidious, url: URL(string: "https://inv-a.example.com")!)
+         let disabled = Instance(type: .invidious, url: URL(string: "https://inv-b.example.com")!, isEnabled: false)
+-        // No account concept on PeerTube, so a context there could never be
++        // No accounts on Yattee Server yet, so a context there could never be
+         // served from.
+-        let unsupported = Instance(type: .peertube, url: URL(string: "https://pt.example.com")!)
++        let unsupported = Instance(type: .yatteeServer, url: URL(string: "https://ys.example.com")!)
+         for instance in [enabled, disabled, unsupported] { instances.add(instance) }
+         defer { for instance in [enabled, disabled, unsupported] { instances.remove(instance) } }
+ 
+@@ -1270,8 +1270,7 @@ struct AccountCapabilitiesTests {
+         #expect(!piped.supportsWatchHistory)
+         #expect(!piped.supportsPlaylistPrivacy)
+ 
+-        // No account concept on either of these today.
+-        #expect(!InstanceType.peertube.accountCapabilities.isSelectableContext)
++        // No account concept there today.
+         #expect(!InstanceType.yatteeServer.accountCapabilities.isSelectableContext)
+     }
+ 
+@@ -1289,7 +1288,6 @@ struct AccountCapabilitiesTests {
+ 
+         #expect(InstanceType.invidious.accountCapabilities.supportsAccounts)
+         #expect(InstanceType.piped.accountCapabilities.supportsAccounts)
+-        #expect(!InstanceType.peertube.accountCapabilities.supportsAccounts)
+         #expect(!InstanceType.yatteeServer.accountCapabilities.supportsAccounts)
+     }
+ 
+@@ -1311,10 +1309,8 @@ struct AccountCapabilitiesTests {
+         #expect(InstanceType.invidious.accountCapabilities.supportsSubscriptions)
+         #expect(InstanceType.invidious.accountCapabilities.supportsPlaylistReads)
+ 
+-        for type in [InstanceType.peertube, .yatteeServer] {
+-            #expect(!type.accountCapabilities.supportsSubscriptions)
+-            #expect(!type.accountCapabilities.supportsPlaylistReads)
+-        }
++        #expect(!InstanceType.yatteeServer.accountCapabilities.supportsSubscriptions)
++        #expect(!InstanceType.yatteeServer.accountCapabilities.supportsPlaylistReads)
+     }
+ }
+ 
+diff --git a/YatteeTests/InstancesManagerTests.swift b/YatteeTests/InstancesManagerTests.swift
+index ae1837d..4dab278 100644
+--- a/YatteeTests/InstancesManagerTests.swift
++++ b/YatteeTests/InstancesManagerTests.swift
+@@ -20,7 +20,6 @@ struct InstanceFilteringTests {
+         let instances = [
+             Instance(type: .invidious, url: URL(string: "https://inv.example.com")!),
+             Instance(type: .piped, url: URL(string: "https://piped.example.com")!),
+-            Instance(type: .peertube, url: URL(string: "https://pt.example.com")!),
+         ]
+ 
+         let youtubeInstances = instances.filter(\.isYouTubeInstance)
+@@ -33,7 +32,6 @@ struct InstanceFilteringTests {
+         let manager = makeTestInstancesManager()
+         #expect(!manager.hasAccountCapableInstances)
+ 
+-        manager.add(Instance(type: .peertube, url: URL(string: "https://pt.example.com")!))
+         manager.add(Instance(type: .yatteeServer, url: URL(string: "https://ys.example.com")!))
+         #expect(manager.accountCapableInstances.isEmpty)
+         #expect(!manager.hasAccountCapableInstances)
+@@ -44,19 +42,6 @@ struct InstanceFilteringTests {
+         #expect(manager.hasAccountCapableInstances)
+     }
+ 
+-    @Test("Filter PeerTube instances")
+-    func filterPeerTubeInstances() {
+-        let instances = [
+-            Instance(type: .invidious, url: URL(string: "https://inv.example.com")!),
+-            Instance(type: .peertube, url: URL(string: "https://pt1.example.com")!),
+-            Instance(type: .peertube, url: URL(string: "https://pt2.example.com")!),
+-        ]
+-
+-        let peertubeInstances = instances.filter(\.isPeerTubeInstance)
+-        #expect(peertubeInstances.count == 2)
+-        #expect(peertubeInstances.allSatisfy { $0.type == .peertube })
+-    }
+-
+     @Test("Filter enabled instances")
+     func filterEnabledInstances() {
+         var enabled = Instance(type: .invidious, url: URL(string: "https://enabled.example.com")!)
+@@ -107,7 +92,7 @@ struct InstanceTypeTests {
+     func displayNames() {
+         #expect(InstanceType.invidious.displayName == "Invidious")
+         #expect(InstanceType.piped.displayName == "Piped")
+-        #expect(InstanceType.peertube.displayName == "PeerTube")
++        #expect(InstanceType.yatteeServer.displayName == "Yattee Server")
+     }
+ 
+     @Test("InstanceType is Codable")
+@@ -140,7 +125,7 @@ struct InstanceTypeTests {
+         let instances = [
+             Instance(type: .invidious, url: URL(string: "https://inv.example.com")!),
+             Instance(type: .piped, url: URL(string: "https://piped.example.com")!),
+-            Instance(type: .peertube, url: URL(string: "https://pt.example.com")!, name: "My PeerTube"),
++            Instance(type: .yatteeServer, url: URL(string: "https://ys.example.com")!, name: "My server"),
+         ]
+ 
+         let encoded = try JSONEncoder().encode(instances)
+@@ -149,7 +134,19 @@ struct InstanceTypeTests {
+         #expect(decoded.count == 3)
+         #expect(decoded[0].type == .invidious)
+         #expect(decoded[1].type == .piped)
+-        #expect(decoded[2].name == "My PeerTube")
++        #expect(decoded[2].name == "My server")
++    }
++
++    @Test("A saved PeerTube server doesn't take the other sources with it")
++    func unknownTypesAreLeftOut() throws {
++        let known = Instance(type: .piped, url: URL(string: "https://piped.example.com")!)
++        let saved = String(decoding: try JSONEncoder().encode([known, known]), as: UTF8.self)
++        let first = try #require(saved.range(of: "\"piped\""))
++        let data = Data(saved.replacingCharacters(in: first, with: "\"peertube\"").utf8)
++
++        #expect((try? JSONDecoder().decode([Instance].self, from: data)) == nil)
++        #expect(Instance.list(from: data) == [known])
++        #expect(Instance.list(from: Data("no list".utf8)) == nil)
+     }
+ }
+ 
+diff --git a/YatteeTests/ModelTests.swift b/YatteeTests/ModelTests.swift
+index 867fe47..8bdb187 100644
+--- a/YatteeTests/ModelTests.swift
++++ b/YatteeTests/ModelTests.swift
+@@ -297,22 +297,14 @@ struct InstanceTests {
+     func isYouTubeInstanceInvidious() {
+         let instance = Instance(type: .invidious, url: URL(string: "https://example.com")!)
+         #expect(instance.isYouTubeInstance == true)
+-        #expect(instance.isPeerTubeInstance == false)
+     }
+ 
+     @Test("Instance isYouTubeInstance for Piped")
+     func isYouTubeInstancePiped() {
+         let instance = Instance(type: .piped, url: URL(string: "https://example.com")!)
+         #expect(instance.isYouTubeInstance == true)
+-        #expect(instance.isPeerTubeInstance == false)
+     }
+ 
+-    @Test("Instance isPeerTubeInstance")
+-    func isPeerTubeInstance() {
+-        let instance = Instance(type: .peertube, url: URL(string: "https://example.com")!)
+-        #expect(instance.isYouTubeInstance == false)
+-        #expect(instance.isPeerTubeInstance == true)
+-    }
+ }
+ 
+ // MARK: - Channel Tests
+diff --git a/YatteeTests/NavigationTests.swift b/YatteeTests/NavigationTests.swift
+index b5ccb0b..747bb34 100644
+--- a/YatteeTests/NavigationTests.swift
++++ b/YatteeTests/NavigationTests.swift
+@@ -250,42 +250,6 @@ struct URLRouterTests {
+         #expect(router.route(URL(string: "yattee://example.com/page")!) == nil)
+     }
+ 
+-    // MARK: - PeerTube URL Tests
+-
+-    @Test("Parse PeerTube /w/ video URL")
+-    func peertubeWURL() {
+-        let url = URL(string: "https://framatube.org/w/abc123-def456-ghi789")!
+-        let destination = router.route(url)
+-
+-        if case .video(let source, _) = destination, case .id(let videoID) = source {
+-            #expect(videoID.videoID == "abc123-def456-ghi789")
+-            if case .federated(_, let instance) = videoID.source {
+-                #expect(instance.host == "framatube.org")
+-            } else {
+-                Issue.record("Expected federated source")
+-            }
+-        } else {
+-            Issue.record("Expected video destination")
+-        }
+-    }
+-
+-    @Test("Parse PeerTube /videos/watch/ URL")
+-    func peertubeVideosWatchURL() {
+-        let url = URL(string: "https://peertube.social/videos/watch/abc123")!
+-        let destination = router.route(url)
+-
+-        if case .video(let source, _) = destination, case .id(let videoID) = source {
+-            #expect(videoID.videoID == "abc123")
+-            if case .federated(_, let instance) = videoID.source {
+-                #expect(instance.host == "peertube.social")
+-            } else {
+-                Issue.record("Expected federated source")
+-            }
+-        } else {
+-            Issue.record("Expected video destination")
+-        }
+-    }
+-
+     // MARK: - Custom Scheme Tests
+ 
+     @Test("Parse yattee:// video URL")
+@@ -381,9 +345,8 @@ struct URLRouterTests {
+         #expect(router.youTubePlaylistContext(URL(string: string)!) == expected)
+     }
+ 
+-    @Test("Known non-PeerTube hosts route to external video")
+-    func nonPeerTubeHosts() {
+-        // Vimeo should not be parsed as PeerTube but routed to external video
++    @Test("Other video sites route to external video")
++    func otherVideoSites() {
+         let vimeoURL = URL(string: "https://vimeo.com/w/123456")!
+         let vimeoDestination = router.route(vimeoURL)
+         if case .externalVideo(let url) = vimeoDestination {
+@@ -392,7 +355,6 @@ struct URLRouterTests {
+             Issue.record("Expected externalVideo destination for Vimeo")
+         }
+ 
+-        // Dailymotion should not be parsed as PeerTube but routed to external video
+         let dailymotionURL = URL(string: "https://dailymotion.com/w/123456")!
+         let dailymotionDestination = router.route(dailymotionURL)
+         if case .externalVideo(let url) = dailymotionDestination {
+@@ -612,65 +574,10 @@ struct URLRouterTests {
+         #expect(destination == .settings)
+     }
+ 
+-    @Test("Parse yattee:// channel URL with PeerTube source")
+-    func customSchemeChannelURLWithPeerTubeSource() {
+-        let url = URL(string: "yattee://channel/channelid123?source=peertube&instance=https://peertube.social")!
+-        let destination = router.route(url)
+-
+-        if case .channel(let channelID, let source) = destination {
+-            #expect(channelID == "channelid123")
+-            if case .federated(_, let instance) = source {
+-                #expect(instance.host == "peertube.social")
+-            } else {
+-                Issue.record("Expected federated source")
+-            }
+-        } else {
+-            Issue.record("Expected channel destination with federated source")
+-        }
+-    }
+-
+-    @Test("Parse yattee:// playlist URL with PeerTube source")
+-    func customSchemePeerTubePlaylist() {
+-        let url = URL(string: "yattee://playlist/abc123?source=peertube&instance=https://peertube.social")!
+-        if case .playlist(.remote(let id, _, _, _)) = router.route(url),
+-           case .federated(_, let instance) = id.source {
+-            #expect(id.playlistID == "abc123")
+-            #expect(instance.host == "peertube.social")
+-        } else {
+-            Issue.record("Expected federated playlist destination")
+-        }
+-    }
+-
+-    @Test("PeerTube playlist web URLs route to playlists, not videos", arguments: [
+-        "https://framatube.org/w/p/abc123",
+-        "https://framatube.org/video-playlists/abc123",
+-    ])
+-    func peertubePlaylistURLs(_ string: String) {
+-        if case .playlist(.remote(let id, _, _, _)) = router.route(URL(string: string)!),
+-           case .federated(_, let instance) = id.source {
+-            #expect(id.playlistID == "abc123")
+-            #expect(instance.host == "framatube.org")
+-        } else {
+-            Issue.record("Expected federated playlist destination for \(string)")
+-        }
+-    }
+-
+-    @Test("Parse yattee:// channel URL with PeerTube source but no instance falls back to Global")
+-    func customSchemeChannelURLPeerTubeNoInstance() {
+-        // If source=peertube but no instance is provided, should fall back to Global
+-        let url = URL(string: "yattee://channel/channelid123?source=peertube")!
+-        let destination = router.route(url)
+-
+-        if case .channel(let channelID, let source) = destination {
+-            #expect(channelID == "channelid123")
+-            if case .global = source {
+-                // Expected - falls back to global when instance missing
+-            } else {
+-                Issue.record("Expected global source fallback")
+-            }
+-        } else {
+-            Issue.record("Expected channel destination")
+-        }
++    @Test("Links to PeerTube from an earlier version go nowhere", arguments: ["video", "channel", "playlist"])
++    func peerTubeLinks(_ kind: String) {
++        let url = URL(string: "yattee://\(kind)/abc123?source=peertube&instance=https://peertube.social")!
++        #expect(router.route(url) == nil)
+     }
+ }
+ 
 diff --git a/YatteeTests/PlayerTests.swift b/YatteeTests/PlayerTests.swift
 index a1658b8..8fcd94d 100644
 --- a/YatteeTests/PlayerTests.swift
