@@ -72,7 +72,9 @@ final class PlayerLookStore {
     /// Songs that ended or failed show the plain cover, which leaves room for their buttons.
     func shownLook(for state: PlayerState) -> PlayerLook {
         switch state.playbackState {
-        case .idle, .ended, .failed: .cover
+        case .idle, .failed: .cover
+        // Between two songs the look stays.
+        case .ended: state.hasNext || state.queueMode == .repeatOne ? look : .cover
         default: look
         }
     }

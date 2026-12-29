@@ -132,7 +132,31 @@ final class TapTests: XCTestCase {
         XCTAssertTrue(wait(5) { !app.buttons["Close lyrics"].exists }, "the lyrics close")
     }
 
+    /// The words come from the database that knows when each one is sung, and it is credited.
+    func testLyricsAreCredited() {
+        start("player")
+        tap("Lyrics")
+        XCTAssertTrue(app.buttons["Lyrics style"].waitForExistence(timeout: 6), "the lyrics open")
+        rest(2)
+        picture("lyrics-by-word")
+        for _ in 0..<8 where !app.links["Lyrics from Lastwave Lyrics"].exists && !app.buttons["Lyrics from Lastwave Lyrics"].exists { app.swipeUp(velocity: .fast) }
+        let shows = app.links["Lyrics from Lastwave Lyrics"].exists || app.buttons["Lyrics from Lastwave Lyrics"].exists
+        note("credit at the end of the lyrics: \(shows ? "shows" : "MISSING")")
+        picture("lyrics-credit")
+        XCTAssertTrue(shows, "the source is named")
+    }
+
     // MARK: System menus elsewhere
+
+    func testMenuOnHome() {
+        start("home", opensPlayer: false)
+        let song = app.staticTexts["Paper Moon"].firstMatch
+        guard song.waitForExistence(timeout: 10) else { return note("no song on Home") }
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: song.frame.midX, dy: song.frame.midY)).press(forDuration: 1.3)
+        let opens = app.buttons["Play Next"].waitForExistence(timeout: 8) || app.buttons["Add to Playlist"].exists || app.buttons["Download"].exists
+        note("menu of a song on Home: \(opens ? "opens" : "DOES NOT OPEN")")
+        picture("menu-home")
+    }
 
     func testMenuInQueue() {
         start("player")
@@ -257,6 +281,21 @@ final class TapTests: XCTestCase {
         rest(4)
         note("video mode, later: \(summary)")
         picture("video-from-start")
+    }
+
+    /// With the player open, the next song has to start right after the last one.
+    func testSongsFollowEachOther() {
+        start("local-short")
+        XCTAssertTrue(wait(30) { isPlaying && time > 1 }, "it plays")
+        let first = title
+        XCTAssertTrue(wait(20) { time > 7.5 || title != first }, "it gets near the end")
+        let near = Date()
+        XCTAssertTrue(wait(20) { title != first && isPlaying && time > 0.2 }, "the next song plays")
+        let gap = Date().timeIntervalSince(near)
+        note(String(format: "from 7.5 s into a 9 s song to the next one playing: %.1f s", gap))
+        picture("next-song")
+        XCTAssertLessThan(gap, 5.5, "there is no countdown between songs")
+        XCTAssertFalse(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Playing in'")).firstMatch.exists)
     }
 
     // MARK: Shuffle

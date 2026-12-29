@@ -48,6 +48,20 @@ def timed(text, start=62.0, step=4.2):
     return "\n".join(out)
 
 
+def by_word(song):
+    """The same words the way Lastwave Lyrics sends them, two long notes included."""
+    rows, t = [], 62.0
+    for line in song["plainLyrics"].split("\n"):
+        words, at = [], t
+        for word in line.split():
+            words.append({"text": word + " ", "start": round(at * 1000)})
+            at += 0.16 + 0.07 * len(word)
+        if line:
+            rows.append({"start": round(t * 1000), "end": round((at + 0.2) * 1000), "text": line, "isBg": False, "words": words})
+        t += 4.2 if line else 5.0
+    return {"title": song["trackName"], "artist": song["artistName"], "durationMs": song["duration"] * 1000, "syncType": "word", "source": "lastwave", "lines": rows}
+
+
 SONGS = {
     ("papermoon", "novalane"): dict(trackName="Paper Moon", artistName="Nova Lane", duration=214, plainLyrics=MOON, syncedLyrics=timed(MOON)),
     ("glassgarden", "halden"): dict(trackName="Glass Garden", artistName="Halden", duration=199, plainLyrics=GARDEN, syncedLyrics=None),
@@ -70,6 +84,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 close = song and abs(song["duration"] - float(query.get("duration", 0))) <= 2
                 return self.reply(200 if close else 404, json.dumps(song if close else {"code": 404, "name": "TrackNotFound"}).encode(), "application/json")
             return self.reply(200, json.dumps([song] if song else []).encode(), "application/json")
+        if url.path == "/v1/lyrics":
+            song = SONGS.get((key(query.get("title", "")), key(query.get("artist", ""))))
+            timed = song and song["syncedLyrics"] and song["trackName"] != "Long Way Round"
+            return self.reply(200 if timed else 404, json.dumps(by_word(song) if timed else {"code": 404}).encode(), "application/json")
         file = ART / pathlib.Path(url.path).name
         if file.is_file():
             kind = {".m4a": "audio/mp4", ".mp4": "video/mp4"}.get(file.suffix, "image/jpeg")

@@ -45,7 +45,7 @@ enum DemoHarness {
         guard screen.hasPrefix("local") else { return nil }
         let base = "http://127.0.0.1:8123/"
         return [
-            (Stream(url: URL(string: base + "tone.m4a")!, format: "m4a", audioCodec: "mp4a", bitrate: 128_000, isAudioOnly: true), 0),
+            (Stream(url: URL(string: base + (screen == "local-short" ? "short.m4a" : "tone.m4a"))!, format: "m4a", audioCodec: "mp4a", bitrate: 128_000, isAudioOnly: true), 0),
             (Stream(url: URL(string: base + "clip.mp4")!, resolution: StreamResolution(width: 1280, height: 720), format: "mp4", videoCodec: "avc1"), 9)
         ]
     }
@@ -223,8 +223,8 @@ enum DemoHarness {
             nav.expandPlayer(animated: false)
             try? await Task.sleep(for: .seconds(2))
             nav.presenter.present(.queue(halfHeight: false))
-        case "local", "local-video":
-            env.settingsManager.audioOnlyModeEnabled = screen == "local"
+        case "local", "local-video", "local-short":
+            env.settingsManager.audioOnlyModeEnabled = screen != "local-video"
             env.playerService.state.queueMode = .normal
             let videos = realSongs.map { song in
                 Video(
@@ -234,7 +234,9 @@ enum DemoHarness {
                     isLive: false, isUpcoming: false, scheduledStartTime: nil
                 )
             }
-            env.queueManager.playFromList(videos: videos, index: 0, queueSource: .manual, sourceLabel: String(localized: "queue.source.history"))
+            // Short ones follow each other, so without the hour-long mix.
+            let list = screen == "local-short" ? videos.filter { $0.duration < 600 } : videos
+            env.queueManager.playFromList(videos: list, index: 0, queueSource: .manual, sourceLabel: String(localized: "queue.source.history"))
         case "lyrics-long": play(env, 14, audio: true); showLyrics.wrappedValue = true
         case "lyrics": play(env, 0, audio: true); showLyrics.wrappedValue = true
         case "lyrics-stage", "lyrics-booklet":

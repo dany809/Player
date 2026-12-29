@@ -19,7 +19,7 @@ def edit(path, *pairs):
 
 shutil.copy("preview/DemoHarness.swift", root / "Views/DemoHarness.swift")
 edit("ContentView.swift", (".playerAmbience(appEnvironment)", ".playerAmbience(appEnvironment)\n                    .modifier(DemoHarnessModifier(environment: appEnvironment))"))
-edit("Views/Components/PlayerLyrics.swift", ('"https://lrclib.net/api/"', '"http://127.0.0.1:8123/api/"'))
+edit("Views/Components/PlayerLyrics.swift", ('"https://lrclib.net/api/"', '"http://127.0.0.1:8123/api/"'), ('"https://clashgram.org/v1/"', '"http://127.0.0.1:8123/v1/"'))
 
 # The tap test plays sound and picture from this Mac
 edit("Services/Player/LocalYouTubeKit.swift", (

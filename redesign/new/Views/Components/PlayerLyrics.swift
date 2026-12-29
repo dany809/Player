@@ -3,8 +3,8 @@
 //  Player
 //
 //  Lyrics: loading, the line shown on Now Playing, and the full screen.
-//  Words come from LRCLIB (lrclib.net), a free community database. Only the
-//  song title, artist and length are sent.
+//  Words come from LRCLIB (lrclib.net) and Lastwave Lyrics (clashgram.org), two
+//  free databases. Only the song title, artist and length are sent.
 //
 
 import SwiftUI
@@ -13,17 +13,40 @@ import UIKit
 
 // MARK: - Loading
 
+enum PlayerLyricsSource: String, Codable, Sendable {
+    case lrclib, lastwave
+
+    var name: String { self == .lrclib ? "LRCLIB" : "Lastwave Lyrics" }
+    var page: URL { URL(string: self == .lrclib ? "https://lrclib.net" : "https://clashgram.org")! }
+}
+
+/// The lyrics of one song, with what is needed to credit and keep them.
+struct PlayerFoundLyrics: Equatable, Codable, Sendable {
+    var lyrics: PlayerLyrics
+    var source: PlayerLyricsSource
+    /// The song length they were matched to.
+    var duration: Double
+    var date = Date()
+
+    /// Databases get better, so lyrics are asked for again after a while.
+    var isFresh: Bool { date.timeIntervalSinceNow > -14 * 86400 }
+}
+
 enum PlayerLyricsService {
     private struct RequestFailed: Error {}
+    private static let lrclib = "https://lrclib.net/api/"
+    private static let lastwave = "https://clashgram.org/v1/"
+    /// Lastwave Lyrics asks apps to wait when it is busy.
+    @MainActor private static var lastwaveRestsUntil = Date.distantPast
 
-    static func fetch(title: String, channel: String, duration: Double) async throws -> PlayerLyrics {
+    @concurrent static func fetch(title: String, channel: String, duration: Double) async throws -> PlayerLyrics {
         let names = Array(PlayerLyricsMatcher.names(title: title, channel: channel).prefix(3))
         guard let first = names.first else { return .missing }
         let variant = PlayerLyricsMatcher.isVariant(title)
 
         // An exact lookup first: it is quicker and lighter for the server.
         var fallback: PlayerLyrics?
-        if duration > 0, let exact: PlayerLyricsRecord = try await get("get", [
+        if duration > 0, let exact: PlayerLyricsRecord = try await get(lrclib + "get", [
             "track_name": first.song, "artist_name": first.artist, "duration": String(Int(duration.rounded()))
         ]) {
             let found = PlayerLyricsMatcher.best(in: [exact], for: names, duration: duration, isVariant: variant)
@@ -31,7 +54,7 @@ enum PlayerLyricsService {
             fallback = found
         }
         for name in names {
-            let records: [PlayerLyricsRecord] = try await get("search", [
+            let records: [PlayerLyricsRecord] = try await get(lrclib + "search", [
                 "track_name": PlayerLyricsMatcher.searchTitle(name.song), "artist_name": name.artist
             ]) ?? []
             if let found = PlayerLyricsMatcher.best(in: records, for: names, duration: duration, isVariant: variant) { return found }
@@ -39,22 +62,71 @@ enum PlayerLyricsService {
         return fallback ?? .missing
     }
 
+    /// The song from Lastwave Lyrics, which often knows when each word is sung.
+    /// Nil when it doesn't have this recording.
+    @concurrent static func timedLines(title: String, channel: String, duration: Double) async -> (lines: [PlayerLyricLine], hasWords: Bool)? {
+        guard duration > 0, await lastwaveRestsUntil < Date() else { return nil }
+        let names = Array(PlayerLyricsMatcher.names(title: title, channel: channel).prefix(2))
+        for name in names {
+            guard let song: PlayerTimedSong = try? await get(lastwave + "lyrics", [
+                "title": name.song, "artist": name.artist, "duration": String(Int(duration.rounded()))
+            ]) else { continue }
+            if let lines = PlayerLyricsMatcher.lines(in: song, for: names, duration: duration, isVariant: PlayerLyricsMatcher.isVariant(title)) {
+                return (lines, PlayerLyricsMatcher.hasTimedWords(song))
+            }
+        }
+        return nil
+    }
+
     /// Nil means the server has no such song.
-    private static func get<T: Decodable>(_ path: String, _ query: [String: String]) async throws -> T? {
-        var components = URLComponents(string: "https://lrclib.net/api/" + path)
+    private static func get<T: Decodable>(_ address: String, _ query: [String: String]) async throws -> T? {
+        var components = URLComponents(string: address)
         components?.queryItems = query.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
         // URLComponents leaves "+" alone, which servers read as a space.
         let encoded = components?.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
         components?.percentEncodedQuery = encoded
         guard let url = components?.url else { return nil }
         var request = URLRequest(url: url, timeoutInterval: 15)
-        request.setValue("Player/5.0 (iOS)", forHTTPHeaderField: "User-Agent")
+        // Both databases ask apps to say who they are.
+        request.setValue("Player/5.0 (https://github.com/dany809/Player)", forHTTPHeaderField: "User-Agent")
         let (data, response) = try await URLSession.shared.data(for: request)
-        switch (response as? HTTPURLResponse)?.statusCode {
+        let answer = response as? HTTPURLResponse
+        switch answer?.statusCode {
         case 200: return try JSONDecoder().decode(T.self, from: data)
         case 404: return nil
+        case 429 where address.hasPrefix(lastwave):
+            let wait = Double(answer?.value(forHTTPHeaderField: "Retry-After") ?? "") ?? 60
+            await MainActor.run { lastwaveRestsUntil = Date().addingTimeInterval(min(3600, max(5, wait))) }
+            throw RequestFailed()
         default: throw RequestFailed()
         }
+    }
+}
+
+/// Lyrics of songs that were played before. They open at once, also offline.
+enum PlayerLyricsShelf {
+    private static let folder = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("Lyrics", isDirectory: true)
+
+    private static func file(_ id: String) -> URL? {
+        let isPlain = !id.isEmpty && id.count <= 64 && id.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_") }
+        return isPlain ? folder.appendingPathComponent(id + ".json") : nil
+    }
+
+    @concurrent static func read(_ id: String) async -> PlayerFoundLyrics? {
+        guard let file = file(id), let data = try? Data(contentsOf: file) else { return nil }
+        return try? JSONDecoder().decode(PlayerFoundLyrics.self, from: data)
+    }
+
+    @concurrent static func save(_ found: PlayerFoundLyrics, for id: String) async {
+        guard let file = file(id), let data = try? JSONEncoder().encode(found) else { return }
+        let manager = FileManager.default
+        try? manager.createDirectory(at: folder, withIntermediateDirectories: true)
+        try? data.write(to: file, options: .atomic)
+        // Room for about 600 songs. The ones saved first make place.
+        guard let all = try? manager.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey]), all.count > 600 else { return }
+        func date(_ url: URL) -> Date { (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast }
+        for old in all.map({ ($0, date($0)) }).sorted(by: { $0.1 < $1.1 }).prefix(all.count - 500) { try? manager.removeItem(at: old.0) }
     }
 }
 
@@ -71,30 +143,126 @@ final class PlayerLyricsStore {
 
     private(set) var videoID: String?
     private(set) var status: Status = .loading
-    @ObservationIgnored private var cache: [String: PlayerLyrics] = [:]
+    /// Whom to credit for the lyrics on screen.
+    private(set) var source = PlayerLyricsSource.lrclib
+    @ObservationIgnored private var cache: [String: PlayerFoundLyrics] = [:]
+    /// Both screens may ask for the same song at the same time.
+    @ObservationIgnored private var asking: [String: Task<PlayerFoundLyrics?, Never>] = [:]
 
     func status(for video: Video) -> Status {
         videoID == video.id.videoID ? status : .loading
     }
 
+    /// Shows lyrics that are here already. Returns whether there are any.
+    func showKnown(_ video: Video) async -> Bool {
+        let id = video.id.videoID
+        if cache[id] == nil, let saved = await PlayerLyricsShelf.read(id) { cache[id] = saved }
+        guard !Task.isCancelled, let known = cache[id] else { return false }
+        videoID = id
+        show(known, for: id)
+        return true
+    }
+
     func load(_ video: Video, duration: Double) async {
         let id = video.id.videoID
-        if let known = cache[id] {
+        let isShown = await showKnown(video)
+        guard !Task.isCancelled else { return }
+        if isShown, let known = cache[id], known.isFresh, duration <= 0 || abs(known.duration - duration) <= 2 { return }
+        if !isShown {
             videoID = id
-            status = .loaded(known)
-            return
+            status = .loading
         }
-        videoID = id
-        status = .loading
-        do {
-            let found = try await PlayerLyricsService.fetch(title: video.title, channel: video.author.name, duration: duration)
-            if cache.count > 100 { cache.removeAll() }
+        if let found = await ask(video, duration: duration).value {
+            show(found, for: id)
+        } else if !isShown, videoID == id, !Task.isCancelled {
+            status = .failed
+        }
+    }
+
+    /// Gets the lyrics of a song that plays next, so that they are there when it starts.
+    func prepare(_ video: Video) async {
+        let id = video.id.videoID
+        guard video.duration > 0, !video.isLive, !video.isFromLocalFolder, cache[id] == nil else { return }
+        if let saved = await PlayerLyricsShelf.read(id), saved.isFresh {
+            cache[id] = saved
+        } else if !Task.isCancelled {
+            _ = await ask(video, duration: video.duration).value
+        }
+    }
+
+    private func show(_ found: PlayerFoundLyrics, for id: String) {
+        guard videoID == id else { return }
+        source = found.source
+        if status != .loaded(found.lyrics) { status = .loaded(found.lyrics) }
+    }
+
+    private func ask(_ video: Video, duration: Double) -> Task<PlayerFoundLyrics?, Never> {
+        let id = video.id.videoID
+        if let task = asking[id] { return task }
+        let task = Task { [weak self] () -> PlayerFoundLyrics? in
+            defer { self?.asking[id] = nil }
+            let found = try? await self?.find(video, duration: duration)
             // Without a real length the timing was never checked, so ask again next time.
-            if duration > 0 { cache[id] = found }
-            if videoID == id { status = .loaded(found) }
-        } catch {
-            if videoID == id, !Task.isCancelled { status = .failed }
+            if let self, let found, duration > 0 {
+                if self.cache.count > 100 { self.cache.removeAll() }
+                self.cache[id] = found
+                if found.lyrics != .missing { await PlayerLyricsShelf.save(found, for: id) }
+            }
+            return found
         }
+        asking[id] = task
+        return task
+    }
+
+    private struct NoAnswer: Error {}
+
+    /// An answer that may still be on its way.
+    @MainActor private final class Answer<Value> {
+        var value: Value?
+        var isHere = false
+    }
+
+    /// Asks both databases at once.
+    private func find(_ video: Video, duration: Double) async throws -> PlayerFoundLyrics {
+        let title = video.title, channel = video.author.name
+        let lines = Answer<PlayerLyrics>()
+        let timed = Answer<(lines: [PlayerLyricLine], hasWords: Bool)>()
+        Task {
+            lines.value = try? await PlayerLyricsService.fetch(title: title, channel: channel, duration: duration)
+            lines.isHere = true
+        }
+        Task {
+            timed.value = await PlayerLyricsService.timedLines(title: title, channel: channel, duration: duration)
+            timed.isHere = true
+        }
+
+        /// What the answers so far add up to. Real word times win, as long as both agree on the song.
+        func best() -> PlayerFoundLyrics? {
+            func found(_ lyrics: PlayerLyrics, _ source: PlayerLyricsSource) -> PlayerFoundLyrics {
+                PlayerFoundLyrics(lyrics: lyrics, source: source, duration: duration)
+            }
+            guard let known = lines.value else { return timed.value.map { found(.synced($0.lines), .lastwave) } }
+            guard let better = timed.value, PlayerLyricsMatcher.agrees(better.lines, with: known) else { return found(known, .lrclib) }
+            if case .synced = known, !better.hasWords { return found(known, .lrclib) }
+            return found(.synced(better.lines), .lastwave)
+        }
+
+        var firstAnswer: Date?
+        var isShown = false
+        while !lines.isHere || !timed.isHere {
+            try? await Task.sleep(for: .milliseconds(40))
+            guard !isShown, lines.value != nil || timed.value != nil else { continue }
+            let since = firstAnswer ?? Date()
+            firstAnswer = since
+            // One slow database doesn't hold up the lyrics of the other. LRCLIB's
+            // show almost at once, Lastwave's get a little longer to be confirmed.
+            guard Date().timeIntervalSince(since) > (lines.value != nil ? 0.5 : 2.5),
+                  let early = best(), early.lyrics != .missing else { continue }
+            isShown = true
+            show(early, for: video.id.videoID)
+        }
+        guard let result = best() else { throw NoAnswer() }
+        return result
     }
 }
 
@@ -103,14 +271,21 @@ private extension View {
     func loadsLyrics(for player: PlayerService, attempt: Int = 0) -> some View {
         let state = player.state
         let length = state.duration.isFinite && state.duration > 0 ? state.duration : 0
-        return task(id: "\(state.currentVideo?.id.videoID ?? "")|\(length > 0)|\(attempt)") {
+        return task(id: "\(state.currentVideo?.id.videoID ?? "")|\(Int(length.rounded()))|\(attempt)") {
             guard let video = state.currentVideo else { return }
+            let store = PlayerLyricsStore.shared
             if length == 0 {
-                // Playback comes first. Fall back to the listed length after a while.
+                // Lyrics that are here already can't be in the way. Otherwise playback
+                // comes first, and the listed length has to do after a while.
+                if await store.showKnown(video) { return }
                 try? await Task.sleep(for: .seconds(4))
                 guard !Task.isCancelled else { return }
             }
-            await PlayerLyricsStore.shared.load(video, duration: length > 0 ? length : video.duration)
+            await store.load(video, duration: length > 0 ? length : video.duration)
+            // Then the next song's, once this one is well on its way.
+            try? await Task.sleep(for: .seconds(6))
+            guard !Task.isCancelled, let next = state.queue.first?.video else { return }
+            await store.prepare(next)
         }
     }
 }
@@ -349,7 +524,7 @@ struct PlayerLyricsView: View {
 
     private var header: some View {
         HStack(spacing: 10) {
-            PlayerArtwork(urls: video?.thumbnailURLsByQuality ?? [], cornerRadius: 9)
+            PlayerArtwork(urls: video?.thumbnailURLsByQuality ?? [], cornerRadius: 9, usesLargePicture: true)
                 .frame(width: 48, height: 48)
             VStack(alignment: .leading, spacing: 2) {
                 Text(video?.songTitle(using: appEnvironment?.deArrowBrandingProvider) ?? "").font(.headline).lineLimit(1)
@@ -457,14 +632,29 @@ struct PlayerLyricsView: View {
         .padding(32)
     }
 
+    /// Where the words come from. Lastwave Lyrics asks for this wherever its lyrics are shown.
+    private func credit(_ font: Font = .footnote) -> some View {
+        Link(destination: store.source.page) {
+            Text("Lyrics from \(store.source.name)")
+                .font(font.weight(.semibold))
+                .foregroundStyle(ink.opacity(0.5))
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PlayerPressStyle(scale: 0.97))
+    }
+
     private func plain(_ text: String) -> some View {
         ScrollView {
-            Text(verbatim: text)
-                .font(isPaper ? .system(.title3, design: .serif, weight: .medium).italic() : .title2.weight(.semibold))
-                .lineSpacing(9)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 26)
-                .padding(.vertical, 28)
+            VStack(alignment: .leading, spacing: 20) {
+                Text(verbatim: text)
+                    .font(isPaper ? .system(.title3, design: .serif, weight: .medium).italic() : .title2.weight(.semibold))
+                    .lineSpacing(9)
+                credit()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 26)
+            .padding(.vertical, 28)
         }
         .scrollIndicators(.hidden)
         .mask { edgeFade }
@@ -488,6 +678,7 @@ struct PlayerLyricsView: View {
                         .buttonStyle(PlayerPressStyle(scale: 0.98))
                         .id(line.id)
                     }
+                    credit().padding(.top, 28)
                 }
                 .padding(.horizontal, 26)
                 .padding(.vertical, 200)
@@ -584,6 +775,7 @@ struct PlayerLyricsView: View {
                 .id(next.id)
                 .transition(.opacity)
             }
+            credit(.caption2)
         }
         .padding(.horizontal, 24)
         .padding(.bottom, 18)

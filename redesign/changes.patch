@@ -11,7 +11,7 @@ index b27cb7c..e527422 100644
                  unifiedContentView(appEnvironment: appEnvironment)
                  #elseif os(tvOS)
 diff --git a/Yattee/Core/Settings/SettingsManager+General.swift b/Yattee/Core/Settings/SettingsManager+General.swift
-index 5679212..5b3faed 100644
+index 5679212..f6c1e52 100644
 --- a/Yattee/Core/Settings/SettingsManager+General.swift
 +++ b/Yattee/Core/Settings/SettingsManager+General.swift
 @@ -118,12 +118,19 @@ extension SettingsManager {
@@ -36,6 +36,35 @@ index 5679212..5b3faed 100644
      }
  
      /// The effective accent color. When a separate dark color is enabled this is a
+@@ -355,19 +362,27 @@ extension SettingsManager {
+     }
+ 
+     /// Countdown duration in seconds before auto-playing next video. Default is 5.
+-    /// Range: 1-15 seconds.
++    /// Range: 1-15 seconds. On iOS songs follow each other without one, unless it is set.
+     var queueAutoPlayCountdown: Int {
+         get {
+             if let cached = _queueAutoPlayCountdown { return cached }
+             // Default to 5 if not set
+             if localDefaults.object(forKey: "queueAutoPlayCountdown") == nil {
++                #if os(iOS)
++                return 0
++                #else
+                 return 5
++                #endif
+             }
+             return localDefaults.integer(forKey: "queueAutoPlayCountdown")
+         }
+         set {
+             // Clamp to valid range
++            #if os(iOS)
++            let clamped = max(0, min(15, newValue))
++            #else
+             let clamped = max(1, min(15, newValue))
++            #endif
+             _queueAutoPlayCountdown = clamped
+             localDefaults.set(clamped, forKey: "queueAutoPlayCountdown")
+         }
 diff --git a/Yattee/Core/Settings/SettingsManager+Home.swift b/Yattee/Core/Settings/SettingsManager+Home.swift
 index 549c571..04d8888 100644
 --- a/Yattee/Core/Settings/SettingsManager+Home.swift
@@ -71,6 +100,40 @@ index 226d723..32c242d 100644
          }
          set {
              _resumeAction = newValue
+diff --git a/Yattee/Data/DataManager+Bookmarks.swift b/Yattee/Data/DataManager+Bookmarks.swift
+index 074c0a9..615412a 100644
+--- a/Yattee/Data/DataManager+Bookmarks.swift
++++ b/Yattee/Data/DataManager+Bookmarks.swift
+@@ -229,3 +229,29 @@ private extension Bookmark {
+         ).recordNameSuffix
+     }
+ }
++
++#if os(iOS)
++extension DataManager {
++    /// Saved and played songs that a search finds, by title, artist or pasted
++    /// link. The database does the looking, so only the songs found are loaded.
++    func ownSongs(matching words: String) -> [Video] {
++        if let id = PlayerDirectCatalog.videoID(from: words) {
++            let saved = FetchDescriptor<Bookmark>(predicate: #Predicate { $0.videoID == id })
++            return (((try? modelContext.fetch(saved)) ?? []).map { $0.toVideo() }
++                + [watchEntry(for: id)].compactMap { $0?.toVideo() })
++        }
++        var saved = FetchDescriptor<Bookmark>(
++            predicate: #Predicate { $0.title.localizedStandardContains(words) || $0.authorName.localizedStandardContains(words) },
++            sortBy: [SortDescriptor(\.createdAt, order: .reverse)]
++        )
++        saved.fetchLimit = 60
++        var played = FetchDescriptor<WatchEntry>(
++            predicate: #Predicate { $0.title.localizedStandardContains(words) || $0.authorName.localizedStandardContains(words) },
++            sortBy: [SortDescriptor(\.updatedAt, order: .reverse)]
++        )
++        played.fetchLimit = 60
++        return ((try? modelContext.fetch(saved)) ?? []).map { $0.toVideo() }
++            + ((try? modelContext.fetch(played)) ?? []).map { $0.toVideo() }
++    }
++}
++#endif
 diff --git a/Yattee/Extensions/ToolbarContent+Close.swift b/Yattee/Extensions/ToolbarContent+Close.swift
 index 5bcc61b..5d2f5b3 100644
 --- a/Yattee/Extensions/ToolbarContent+Close.swift
@@ -236,6 +299,42 @@ index 91e7df6..267ec27 100644
            }
          }
        }
+diff --git a/Yattee/Models/Video.swift b/Yattee/Models/Video.swift
+index c095a52..e1e8050 100644
+--- a/Yattee/Models/Video.swift
++++ b/Yattee/Models/Video.swift
+@@ -409,7 +409,7 @@ struct Thumbnail: Codable, Hashable, Sendable {
+     /// URLs are returned unchanged.
+     static func reliableURL(for url: URL?) -> URL? {
+         guard let url else { return nil }
+-        let variants = ["maxresdefault.jpg", "sddefault.jpg", "hqdefault.jpg", "mqdefault.jpg", "default.jpg"]
++        let variants = ["maxresdefault.jpg", "hq720.jpg", "sddefault.jpg", "hqdefault.jpg", "mqdefault.jpg", "default.jpg"]
+         let path = url.path
+         guard path.range(of: #"/vi/[^/]+/"#, options: .regularExpression) != nil,
+               let match = variants.first(where: { path.hasSuffix($0) }),
+@@ -424,11 +424,22 @@ struct Thumbnail: Codable, Hashable, Sendable {
+         guard let url else { return [] }
+         let variants: [(suffix: String, quality: Quality)] = [
+             ("maxresdefault.jpg", .maxres),
++            ("hq720.jpg", .maxres),
+             ("sddefault.jpg", .standard),
+             ("hqdefault.jpg", .high),
+             ("mqdefault.jpg", .medium),
+             ("default.jpg", .default),
+         ]
++        // Most addresses are plain, and lists ask for hundreds at once.
++        let text = url.absoluteString
++        if let slash = text.lastIndex(of: "/"), text[..<slash].contains("/vi/"),
++           let current = variants.first(where: { text[text.index(after: slash)...] == $0.suffix }) {
++            let base = text[...slash]
++            return variants.compactMap { variant in
++                guard variant.quality <= current.quality else { return nil }
++                return URL(string: base + variant.suffix).map { Thumbnail(url: $0, quality: variant.quality) }
++            }
++        }
+         let path = url.path
+         guard path.range(of: #"/vi/[^/]+/"#, options: .regularExpression) != nil,
+               let current = variants.first(where: { path.hasSuffix($0.suffix) }),
 diff --git a/Yattee/Models/VideoRowStyle.swift b/Yattee/Models/VideoRowStyle.swift
 index 4cafbc5..8444bae 100644
 --- a/Yattee/Models/VideoRowStyle.swift
@@ -260,7 +359,7 @@ index 4cafbc5..8444bae 100644
 +    #endif
  }
 diff --git a/Yattee/Services/API/PlayerDirectCatalog.swift b/Yattee/Services/API/PlayerDirectCatalog.swift
-index 22d5b2d..c50d65c 100644
+index 22d5b2d..63614e8 100644
 --- a/Yattee/Services/API/PlayerDirectCatalog.swift
 +++ b/Yattee/Services/API/PlayerDirectCatalog.swift
 @@ -80,10 +80,39 @@ enum PlayerDirectCatalog {
@@ -381,16 +480,20 @@ index 22d5b2d..c50d65c 100644
      }
  
      static func unique(_ videos: [Video]) -> [Video] {
-@@ -142,8 +194,11 @@ enum PlayerDirectCatalog {
+@@ -141,9 +193,14 @@ enum PlayerDirectCatalog {
+         return videos.filter { seen.insert($0.id).inserted }
      }
  
-     static func recommendations(seed: Video, library: [Video]) async -> [Video] {
+-    static func recommendations(seed: Video, library: [Video]) async -> [Video] {
++    /// - Parameter library: Saved and played songs. Only read when YouTube Music
++    ///   has no answer, because loading hundreds of them holds up the screen.
++    static func recommendations(seed: Video, library: () -> [Video]) async -> [Video] {
 +        // YouTube Music knows best what goes with a song, and needs no key.
 +        let songs = await PlayerSongSuggestions.songs(like: seed)
 +        if !songs.isEmpty { return songs.prefix(20).map(\.video) }
          let artist = seed.author.name.trimmingCharacters(in: .whitespacesAndNewlines)
 -        let local = library.filter { $0.id != seed.id && $0.author.name == seed.author.name }
-+        let local = library.filter { $0.id != seed.id && $0.author.name == seed.author.name && !$0.isLongMix }
++        let local = library().filter { $0.id != seed.id && $0.author.name == seed.author.name && !$0.isLongMix }
          guard !artist.isEmpty, hasKey else { return Array(unique(local).prefix(12)) }
          let found = (try? await search(artist, library: local)) ?? local
          return Array(unique(found).filter { $0.id != seed.id }.prefix(12))
@@ -430,22 +533,104 @@ index c75cd3a..e3e5e37 100644
          if wait > 0 {
              let start = Date()
              try await Task.sleep(for: .seconds(wait))
+diff --git a/Yattee/Services/Player/NowPlayingService.swift b/Yattee/Services/Player/NowPlayingService.swift
+index 2874b8b..96e43ec 100644
+--- a/Yattee/Services/Player/NowPlayingService.swift
++++ b/Yattee/Services/Player/NowPlayingService.swift
+@@ -9,6 +9,9 @@ import Foundation
+ import MediaPlayer
+ import AVFoundation
+ 
++#if os(iOS)
++import Nuke
++#endif
+ #if os(iOS) || os(tvOS)
+ import UIKit
+ typealias NowPlayingImage = UIImage
+@@ -89,7 +92,14 @@ final class NowPlayingService {
+         #endif
+ 
+         // Use DeArrow title if available, otherwise use original title
++        #if os(iOS)
++        // The lock screen names the song and the artist the way the app does.
++        let title = PlayerSongText.title(deArrowBrandingProvider?.title(for: video) ?? video.title, channel: video.author.name)
++        let artist = video.songArtist
++        #else
+         let title = deArrowBrandingProvider?.title(for: video) ?? video.title
++        let artist = video.author.name
++        #endif
+ 
+         // Determine if this is a live stream
+         let isLive = video.isLive
+@@ -97,7 +107,7 @@ final class NowPlayingService {
+         // Build the Now Playing info dictionary with all properties needed for tvOS
+         var nowPlayingInfo: [String: Any] = [
+             MPMediaItemPropertyTitle: title,
+-            MPMediaItemPropertyArtist: video.author.name,
++            MPMediaItemPropertyArtist: artist,
+             MPNowPlayingInfoPropertyIsLiveStream: isLive,
+             MPNowPlayingInfoPropertyElapsedPlaybackTime: currentTime,
+             MPNowPlayingInfoPropertyPlaybackQueueCount: 1,
+@@ -281,11 +291,39 @@ final class NowPlayingService {
+         artworkRequestVideoID = video.id
+         let generation = artworkGeneration
+         artworkTask = Task { [weak self] in
++            #if os(iOS)
++            let cover = await Self.squareCover(for: video, localPath: localPath)
++            guard let self, let cover, generation == self.artworkGeneration, !Task.isCancelled else { return }
++            self.artworkImage = cover
++            self.updateNowPlayingWithCurrentArtwork()
++            #else
+             await self?.loadArtwork(from: video.reliableThumbnailURL, localPath: localPath,
+                                     generation: generation)
++            #endif
+         }
+     }
+ 
++    #if os(iOS)
++    /// The cover as the app shows it: the sharpest picture there is, square and
++    /// without the black bars that some stills have built in.
++    private static func squareCover(for video: Video, localPath: URL?) async -> UIImage? {
++        for url in [localPath].compactMap({ $0 }) + video.thumbnailURLsByQuality {
++            guard !Task.isCancelled else { return nil }
++            if let picture = try? await ImagePipeline.shared.image(for: url) { return await square(picture) }
++        }
++        return nil
++    }
++
++    @concurrent private nonisolated static func square(_ picture: UIImage) async -> UIImage {
++        guard let image = picture.cgImage else { return picture }
++        let width = CGFloat(image.width), height = CGFloat(image.height)
++        let visible = PlayerArtwork.isLetterboxed(CGSize(width: width, height: height)) ? height * 0.75 : height
++        let side = min(width, visible).rounded(.down)
++        let frame = CGRect(x: ((width - side) / 2).rounded(), y: ((height - side) / 2).rounded(), width: side, height: side)
++        return image.cropping(to: frame).map { UIImage(cgImage: $0) } ?? picture
++    }
++    #endif
++
+     private func loadArtwork(from url: URL?, localPath: URL?, generation: UUID) async {
+         guard generation == artworkGeneration, !Task.isCancelled else { return }
+         // 1. Try local path first (for offline playback of downloaded videos)
 diff --git a/Yattee/Services/Player/PlayerService.swift b/Yattee/Services/Player/PlayerService.swift
-index efa5f7c..9960bf0 100644
+index efa5f7c..23cba9b 100644
 --- a/Yattee/Services/Player/PlayerService.swift
 +++ b/Yattee/Services/Player/PlayerService.swift
-@@ -162,6 +162,10 @@ final class PlayerService {
+@@ -162,6 +162,14 @@ final class PlayerService {
      private var playbackGeneration = 0
  
      /// Current playback task - cancelled when video is closed or new video is opened.
 +    #if os(iOS)
 +    /// Waits for the picture of a song that started with its sound.
 +    @ObservationIgnored private var pictureTask: Task<Void, Never>?
++    /// Whether the song came from the queue, rather than from a tap on it.
++    @ObservationIgnored private var cameFromQueue = false
++    /// Songs in a row that could not be played.
++    @ObservationIgnored private var failedInARow = 0
 +    #endif
      private var currentPlayTask: Task<Void, Never>?
  
      /// Video ID that we're currently loading - used to ignore stale time updates from previous video.
-@@ -327,6 +331,10 @@ final class PlayerService {
+@@ -327,6 +335,10 @@ final class PlayerService {
          // full stream list kept around for the picker survives the switch.
          if isNewVideo {
              availableStreams = []
@@ -456,7 +641,7 @@ index efa5f7c..9960bf0 100644
          }
  
          // Embedded-track state: the mpv-reported list always refreshes on load,
-@@ -447,6 +455,9 @@ final class PlayerService {
+@@ -447,6 +459,9 @@ final class PlayerService {
                  CachedChannelData.cacheAuthor(fullVideo.author)
                  state.videoDetailsState = .loaded
                  lockDurationIfNeeded(for: fullVideo, stream: selectedStream)
@@ -466,7 +651,7 @@ index efa5f7c..9960bf0 100644
  
                  // Notify observers that full video details are now available
                  NotificationCenter.default.post(name: .videoDetailsDidLoad, object: nil)
-@@ -501,7 +512,8 @@ final class PlayerService {
+@@ -501,7 +516,8 @@ final class PlayerService {
                  } else {
                      seekTime = startTime
                  }
@@ -476,7 +661,41 @@ index efa5f7c..9960bf0 100644
                  // No explicit startTime - use saved progress if video wasn't completed
                  seekTime = savedProgress
              } else {
-@@ -972,8 +984,14 @@ final class PlayerService {
+@@ -630,6 +646,9 @@ final class PlayerService {
+             firstAdvanceProbe = (startupGeneration, startupStartedAt, seekTime)
+             lastNowPlayingTimeBucket = nil
+             backend.play()
++            #if os(iOS)
++            failedInARow = 0
++            #endif
+             LoggingService.shared.logPlayer("Startup: play command after \(String(format: "%.2f", Date().timeIntervalSince(startupStartedAt)))s")
+ 
+             // Update Handoff activity for cross-device continuation
+@@ -669,9 +688,10 @@ final class PlayerService {
+                     try? await Task.sleep(for: .seconds(2))
+                     guard let self, self.playbackGeneration == startupGeneration,
+                           self.state.currentVideo?.id == seed.id else { return }
+-                    let library = self.dataManager.bookmarks(limit: 200).map { $0.toVideo() }
+-                        + self.dataManager.watchHistory(limit: 200).map { $0.toVideo() }
+-                    let related = await PlayerDirectCatalog.recommendations(seed: seed, library: library)
++                    let related = await PlayerDirectCatalog.recommendations(seed: seed) {
++                        self.dataManager.bookmarks(limit: 200).map { $0.toVideo() }
++                            + self.dataManager.watchHistory(limit: 200).map { $0.toVideo() }
++                    }
+                     guard self.playbackGeneration == startupGeneration,
+                           let current = self.state.currentVideo, current.id == seed.id,
+                           !related.isEmpty else { return }
+@@ -950,6 +970,9 @@ final class PlayerService {
+     func playNext() async {
+         guard state.queueMode == .repeatOne || !state.queue.isEmpty
+                 || (state.queueMode == .repeatAll && !state.history.isEmpty) else { return }
++        #if os(iOS)
++        cameFromQueue = true
++        #endif
+         if let mpv = currentBackend as? MPVBackend {
+             mpv.silenceForTrackChange()
+         }
+@@ -972,8 +995,14 @@ final class PlayerService {
              // Fall through to normal advance behavior
  
          case .shuffle:
@@ -491,7 +710,29 @@ index efa5f7c..9960bf0 100644
              pushCurrentToHistoryIfNeeded()
              await playQueuedVideo(next)
              return
-@@ -1310,9 +1328,20 @@ final class PlayerService {
+@@ -1229,6 +1258,10 @@ final class PlayerService {
+         // Live streams have no meaningful resume position - drop any passed one
+         // so callers with a stale watch entry cannot seek into the live window.
+         let startTime = video.isLive ? nil : startTime
++        #if os(iOS)
++        cameFromQueue = false
++        failedInARow = 0
++        #endif
+ 
+         // Check if MPV PiP is active - if so, don't expand the player
+         #if os(iOS) || os(macOS)
+@@ -1298,6 +1331,10 @@ final class PlayerService {
+     ///   - download: Optional download to load local storyboards and captions from
+     ///   - captions: Optional array of external captions (e.g., from WebDAV subtitle files)
+     func openVideo(_ video: Video, stream: Stream, audioStream: Stream? = nil, download: Download? = nil, captions: [Caption] = []) {
++        #if os(iOS)
++        cameFromQueue = false
++        failedInARow = 0
++        #endif
+         // Check if MPV PiP is active - if so, don't expand the player
+         #if os(iOS) || os(macOS)
+         let mpvPiPActive = (currentBackend as? MPVBackend)?.isPiPActive ?? false
+@@ -1310,9 +1347,20 @@ final class PlayerService {
              if !mpvPiPActive {
                  navigationCoordinator?.expandPlayer()
              }
@@ -512,7 +753,7 @@ index efa5f7c..9960bf0 100644
              return
          }
  
-@@ -1429,7 +1458,13 @@ final class PlayerService {
+@@ -1429,7 +1477,13 @@ final class PlayerService {
              publishPendingNowPlaying(previous.video)
              #endif
              // Play the previous video, resuming from saved position
@@ -527,7 +768,7 @@ index efa5f7c..9960bf0 100644
          } else {
              // No history, just restart current video
              await seek(to: 0)
-@@ -1441,7 +1476,9 @@ final class PlayerService {
+@@ -1441,7 +1495,9 @@ final class PlayerService {
  
      /// Refreshes stream URLs and resumes playback at the specified time.
      /// Called when mid-playback failure is detected (e.g., expired stream URLs).
@@ -538,7 +779,7 @@ index efa5f7c..9960bf0 100644
          guard let video = state.currentVideo else {
              LoggingService.shared.logPlayerError("Cannot refresh streams: no current video")
              return
-@@ -1885,12 +1922,62 @@ final class PlayerService {
+@@ -1885,12 +1941,62 @@ final class PlayerService {
          return (stream, audioStream)
      }
  
@@ -601,7 +842,7 @@ index efa5f7c..9960bf0 100644
  
          // Nothing playing: just persist the setting.
          guard state.currentVideo != nil else { return }
-@@ -1903,12 +1990,20 @@ final class PlayerService {
+@@ -1903,12 +2009,20 @@ final class PlayerService {
                    let downloadManager,
                    let (downloadedVideo, localStream, localAudio, captionURL, _) = downloadManager.videoAndStream(for: currentDownload)
              else { return }
@@ -627,7 +868,7 @@ index efa5f7c..9960bf0 100644
          }
  
          // No stream list to reselect from (e.g. still loading): just persist.
-@@ -1926,7 +2021,32 @@ final class PlayerService {
+@@ -1926,7 +2040,32 @@ final class PlayerService {
              await play(video: video, stream: bestAudio, audioStream: nil, startTime: currentTime)
          } else {
              // Re-run normal selection with the mode now off
@@ -660,7 +901,7 @@ index efa5f7c..9960bf0 100644
              guard let stream = selection.stream else { return }
              // Audio-only content still selects audio - no reload needed
              if stream.isAudioOnly, state.currentStream?.isAudioOnly == true { return }
-@@ -2272,9 +2392,10 @@ final class PlayerService {
+@@ -2272,9 +2411,10 @@ final class PlayerService {
              let generation = playbackGeneration
              let started = Date()
              do {
@@ -673,7 +914,7 @@ index efa5f7c..9960bf0 100644
                  try Task.checkCancellation()
                  guard generation == playbackGeneration else { throw CancellationError() }
                  guard selectStreamAndBackend(from: streams).stream != nil else {
-@@ -2514,15 +2635,17 @@ final class PlayerService {
+@@ -2514,15 +2654,17 @@ final class PlayerService {
          )
      }
  
@@ -694,7 +935,7 @@ index efa5f7c..9960bf0 100644
                  return (stream, audioStream, backendType)
              }
          }
-@@ -2536,7 +2659,7 @@ final class PlayerService {
+@@ -2536,7 +2678,7 @@ final class PlayerService {
          return (result.stream, result.audioStream)
      }
  
@@ -703,7 +944,7 @@ index efa5f7c..9960bf0 100644
          let supportedFormats = backendType.supportedFormats
  
          // Get user's original quality preference (before network adjustments)
-@@ -2604,7 +2727,7 @@ final class PlayerService {
+@@ -2604,7 +2746,7 @@ final class PlayerService {
          }
  
          // Get the maximum resolution based on effective quality preference
@@ -712,7 +953,7 @@ index efa5f7c..9960bf0 100644
  
          // For live streams, always prefer HLS/DASH (designed for live streaming)
          // Live streams with direct MP4 URLs (live=1&hang=1) don't work reliably
-@@ -2626,7 +2749,7 @@ final class PlayerService {
+@@ -2626,7 +2768,7 @@ final class PlayerService {
          // Live streams are already handled above with HLS/DASH preference.
  
          #if os(iOS)
@@ -721,6 +962,91 @@ index efa5f7c..9960bf0 100644
             let combined = muxedStreams.filter({
                 $0.isMuxed && $0.format.lowercased() == "mp4"
                     && ($0.resolution?.height ?? 0) > 0
+@@ -3495,9 +3637,13 @@ extension PlayerService: PlayerBackendDelegate {
+         // Repeat one: restart immediately - no countdown, independent of queue contents
+         // and the auto-play-next setting (that setting governs advancing to the next video)
+         if state.queueMode == .repeatOne {
++            #if os(iOS)
++            goOnToNextSong()
++            #else
+             Task {
+                 await playNext()
+             }
++            #endif
+             return
+         }
+ 
+@@ -3511,10 +3657,21 @@ extension PlayerService: PlayerBackendDelegate {
+             let isInBackground = currentScenePhase == .background
+             let isPiPActive = state.pipState == .active
+ 
++            #if os(iOS)
++            // Songs follow each other right away, also while the player is open.
++            if (settingsManager?.queueAutoPlayCountdown ?? 0) == 0 {
++                goOnToNextSong()
++                return
++            }
++            #endif
+             if isSheetCollapsed || isInBackground || isPiPActive {
++                #if os(iOS)
++                goOnToNextSong()
++                #else
+                 Task {
+                     await playNext()
+                 }
++                #endif
+             } else {
+                 // UI will handle countdown - allow sleep while waiting
+                 // (preventSleep will be called again when next video starts)
+@@ -3526,6 +3683,27 @@ extension PlayerService: PlayerBackendDelegate {
+         }
+     }
+ 
++    #if os(iOS)
++    /// Plays the next song when one has ended. With the phone locked, iOS may put
++    /// the app to sleep as soon as it is silent, so this asks for a moment first.
++    private func goOnToNextSong() {
++        final class Hold { var id = UIBackgroundTaskIdentifier.invalid }
++        let hold = Hold()
++        func release() {
++            guard hold.id != .invalid else { return }
++            UIApplication.shared.endBackgroundTask(hold.id)
++            hold.id = .invalid
++        }
++        if UIApplication.shared.applicationState != .active {
++            hold.id = UIApplication.shared.beginBackgroundTask(withName: "Next song") { release() }
++        }
++        Task {
++            await playNext()
++            release()
++        }
++    }
++    #endif
++
+     /// Called when a video starts playing to trigger proactive continuation loading.
+     func notifyVideoStarted() {
+         queueManager?.onVideoStarted()
+@@ -3543,6 +3721,20 @@ extension PlayerService: PlayerBackendDelegate {
+         let isInBackground = currentScenePhase == .background
+         let isPiPActive = state.pipState == .active
+ 
++        #if os(iOS)
++        // Without a connection every song would fail, and skipping would only
++        // empty the queue. The same goes when several fail in a row.
++        failedInARow += 1
++        guard failedInARow <= 3, connectivityMonitor?.isOnline != false else { return }
++        // One song that can't be played doesn't stop the music, also while the
++        // player is open. A song that was tapped shows what went wrong.
++        if cameFromQueue, !isSheetCollapsed, !isInBackground, !isPiPActive {
++            toastManager?.showInfo(String(localized: "player.error.skippingToNext.title"))
++            await playNext()
++            return
++        }
++        #endif
++
+         // Skip immediately if player is NOT visible to user (no point showing error screen)
+         if isSheetCollapsed || isInBackground || isPiPActive {
+             // Show toast notification
 diff --git a/Yattee/Services/Player/PlayerState.swift b/Yattee/Services/Player/PlayerState.swift
 index 7fb7b4e..efecbeb 100644
 --- a/Yattee/Services/Player/PlayerState.swift
@@ -992,6 +1318,20 @@ index aca5b85..c72f6ff 100644
  
              // Update continuation token for next load
              currentQueueSource = source.withContinuation(result.continuation)
+diff --git a/Yattee/ViewModels/SearchViewModel.swift b/Yattee/ViewModels/SearchViewModel.swift
+index ae7104a..fcd5efb 100644
+--- a/Yattee/ViewModels/SearchViewModel.swift
++++ b/Yattee/ViewModels/SearchViewModel.swift
+@@ -160,8 +160,7 @@ final class SearchViewModel {
+                 let result: SearchResult
+                 #if os(iOS)
+                 if instance.id == PlayerDirectCatalog.source.id {
+-                    let library = (dataManager?.bookmarks(limit: 500).map { $0.toVideo() } ?? [])
+-                        + (dataManager?.watchHistory(limit: 500).map { $0.toVideo() } ?? [])
++                    let library = dataManager?.ownSongs(matching: trimmedQuery) ?? []
+                     let songs = try await PlayerDirectCatalog.search(trimmedQuery, library: library)
+                     result = SearchResult(videos: songs, channels: [], playlists: [],
+                                           orderedItems: songs.map { .video($0) }, nextPage: nil)
 diff --git a/Yattee/Views/Components/BookmarkRowView.swift b/Yattee/Views/Components/BookmarkRowView.swift
 index 1965ed7..f45e9b7 100644
 --- a/Yattee/Views/Components/BookmarkRowView.swift
@@ -1010,6 +1350,19 @@ index 1965ed7..f45e9b7 100644
          return style.thumbnailWidth + hstackSpacing
          #endif
      }
+diff --git a/Yattee/Views/Components/DeArrowVideoThumbnail.swift b/Yattee/Views/Components/DeArrowVideoThumbnail.swift
+index 1515b39..84cb6ad 100644
+--- a/Yattee/Views/Components/DeArrowVideoThumbnail.swift
++++ b/Yattee/Views/Components/DeArrowVideoThumbnail.swift
+@@ -94,6 +94,8 @@ struct DeArrowVideoThumbnail: View {
+ 
+     /// Updates the watched state from the data manager.
+     private func updateWatchedState() {
++        // Asking the database for every row costs time while scrolling.
++        guard showWatchedCheckmark else { return }
+         isWatched = appEnvironment?.dataManager.watchEntry(for: video.id.videoID)?.isFinished ?? false
+     }
+ 
 diff --git a/Yattee/Views/Components/ListBackgroundStyle.swift b/Yattee/Views/Components/ListBackgroundStyle.swift
 index 00f084f..ea853bd 100644
 --- a/Yattee/Views/Components/ListBackgroundStyle.swift
@@ -1038,7 +1391,7 @@ index 00f084f..ea853bd 100644
              Color(nsColor: .windowBackgroundColor)
              #else
 diff --git a/Yattee/Views/Components/PlayerVisualStyle.swift b/Yattee/Views/Components/PlayerVisualStyle.swift
-index 9c3966c..ad5fffa 100644
+index 9c3966c..9d4e6d2 100644
 --- a/Yattee/Views/Components/PlayerVisualStyle.swift
 +++ b/Yattee/Views/Components/PlayerVisualStyle.swift
 @@ -1,167 +1,158 @@
@@ -1373,14 +1726,14 @@ index 9c3966c..ad5fffa 100644
 +        let color: UInt32
 +    }
 +    private let genres: [Genre] = [
-+        Genre(id: "Hip-hop", icon: "mic.fill", query: "hip hop music", color: 0x1644F6),
-+        Genre(id: "R&B", icon: "heart.fill", query: "R&B music", color: 0xB3245A),
-+        Genre(id: "Pop", icon: "sparkles", query: "pop music", color: 0xD9480F),
-+        Genre(id: "Chill", icon: "moon.stars.fill", query: "chill music mix", color: 0x12747A),
-+        Genre(id: "Workout", icon: "bolt.fill", query: "workout music mix", color: 0xB07400),
-+        Genre(id: "Electronic", icon: "waveform.path", query: "electronic dance music", color: 0x5B2BB5),
-+        Genre(id: "Throwbacks", icon: "clock.arrow.circlepath", query: "2000s 2010s music hits", color: 0x2F7A3E),
-+        Genre(id: "Live", icon: "music.mic", query: "live music performances", color: 0x8E1F2F)
++        Genre(id: "Hip-hop", icon: "mic.fill", query: "hip hop songs", color: 0x1644F6),
++        Genre(id: "R&B", icon: "heart.fill", query: "R&B songs", color: 0xB3245A),
++        Genre(id: "Pop", icon: "sparkles", query: "pop songs", color: 0xD9480F),
++        Genre(id: "Chill", icon: "moon.stars.fill", query: "chill songs", color: 0x12747A),
++        Genre(id: "Workout", icon: "bolt.fill", query: "workout songs", color: 0xB07400),
++        Genre(id: "Electronic", icon: "waveform.path", query: "electronic dance songs", color: 0x5B2BB5),
++        Genre(id: "Throwbacks", icon: "clock.arrow.circlepath", query: "2000s 2010s hit songs", color: 0x2F7A3E),
++        Genre(id: "Live", icon: "music.mic", query: "live song performance", color: 0x8E1F2F)
 +    ]
 +
 +    var body: some View {
@@ -2517,13 +2870,56 @@ index 5630c54..7ee41f8 100644
                  
                  if showSourceBadge {
 diff --git a/Yattee/Views/Components/VideoThumbnailView.swift b/Yattee/Views/Components/VideoThumbnailView.swift
-index 0f15614..9290253 100644
+index 0f15614..461f6da 100644
 --- a/Yattee/Views/Components/VideoThumbnailView.swift
 +++ b/Yattee/Views/Components/VideoThumbnailView.swift
-@@ -78,16 +78,59 @@ struct VideoThumbnailView: View {
+@@ -40,6 +40,41 @@ struct FallbackLazyImage<Content: View>: View {
+     }
+ }
+ 
++#if os(iOS)
++/// Small covers load small pictures. The full-size still of a video takes 16
++/// times the memory of one that fits a row, and pushes the others out of the cache.
++enum PlayerCoverURLs {
++    /// The same candidates, led by one that fits a cover of this height.
++    static func fitting(_ height: CGFloat, _ urls: [URL]) -> [URL] {
++        guard height > 0, height <= 200 else { return urls }
++        var result: [URL] = []
++        for url in urls {
++            guard let small = variant(of: url, isRow: height <= 76), !result.contains(small) else { continue }
++            result.append(small)
++        }
++        return result + urls.filter { !result.contains($0) }
++    }
++
++    private static func variant(of url: URL, isRow: Bool) -> URL? {
++        let host = url.host() ?? ""
++        if host.hasSuffix("ytimg.com") {
++            // Every video has this still. It is 320 by 180, without black bars.
++            let parts = url.pathComponents
++            guard isRow, parts.count == 4, parts[1] == "vi" || parts[1] == "vi_webp" else { return nil }
++            return URL(string: "https://i.ytimg.com/vi/\(parts[2])/mqdefault.jpg")
++        }
++        if host.hasSuffix("googleusercontent.com") || host.hasSuffix("ggpht.com") {
++            // Cover art comes in any size that is asked for.
++            let text = url.absoluteString
++            guard let size = text.range(of: #"=w\d+-h\d+"#, options: .regularExpression) else { return nil }
++            let side = isRow ? 226 : 544
++            return URL(string: text.replacingCharacters(in: size, with: "=w\(side)-h\(side)"))
++        }
++        return nil
++    }
++}
++#endif
++
+ /// A reusable video thumbnail view with 16:9 aspect ratio.
+ ///
+ /// Supports optional overlays for:
+@@ -78,16 +113,64 @@ struct VideoThumbnailView: View {
      }
  
      var body: some View {
+-        FallbackLazyImage(urls: candidates) { state in
 +        framedImage
 +        .clipped()
 +        .overlay(alignment: .bottom) {
@@ -2551,14 +2947,19 @@ index 0f15614..9290253 100644
 +        #if os(iOS)
 +        Color.clear
 +            .aspectRatio(artworkAspectRatio, contentMode: .fit)
-+            .overlay { picture }
++            .overlay {
++                GeometryReader { geometry in
++                    picture(PlayerCoverURLs.fitting(geometry.size.height, candidates))
++                        .frame(width: geometry.size.width, height: geometry.size.height)
++                }
++            }
 +        #else
-+        picture.aspectRatio(artworkAspectRatio, contentMode: .fit)
++        picture(candidates).aspectRatio(artworkAspectRatio, contentMode: .fit)
 +        #endif
 +    }
 +
-+    private var picture: some View {
-         FallbackLazyImage(urls: candidates) { state in
++    private func picture(_ urls: [URL]) -> some View {
++        FallbackLazyImage(urls: urls) { state in
              if let image = state.image {
                  image
                      .resizable()
@@ -2581,7 +2982,7 @@ index 0f15614..9290253 100644
                              Text(title)
                                  .font(.caption)
                                  .fontWeight(.medium)
-@@ -99,30 +142,13 @@ struct VideoThumbnailView: View {
+@@ -99,30 +182,13 @@ struct VideoThumbnailView: View {
                      }
              }
          }
@@ -2613,7 +3014,7 @@ index 0f15614..9290253 100644
          // Live streams have no fixed timeline, so a progress bar is meaningless
          if !isLive, let progress = watchProgress, progress > 0 && progress < 1 {
              GeometryReader { geo in
-@@ -132,6 +158,7 @@ struct VideoThumbnailView: View {
+@@ -132,6 +198,7 @@ struct VideoThumbnailView: View {
                      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
              }
          }
@@ -2621,7 +3022,7 @@ index 0f15614..9290253 100644
      }
  
      @ViewBuilder
-@@ -189,7 +216,7 @@ struct VideoThumbnailView: View {
+@@ -189,7 +256,7 @@ struct VideoThumbnailView: View {
                  .padding(cornerRadius > 6 ? 4 : 2)
              #else
              Image(systemName: "checkmark.circle.fill")
@@ -2741,10 +3142,34 @@ index 20c2302..74cafb9 100644
      }
  }
 diff --git a/Yattee/Views/Home/BookmarksListView.swift b/Yattee/Views/Home/BookmarksListView.swift
-index 8cb551a..6428853 100644
+index 8cb551a..7b37bc5 100644
 --- a/Yattee/Views/Home/BookmarksListView.swift
 +++ b/Yattee/Views/Home/BookmarksListView.swift
-@@ -141,9 +141,6 @@ struct BookmarksListView: View {
+@@ -11,6 +11,9 @@ struct BookmarksListView: View {
+     @Environment(\.appEnvironment) private var appEnvironment
+     @Namespace private var sheetTransition
+     @State private var bookmarks: [Bookmark] = []
++    /// The same songs, ready to play. Made once, because every row hands the
++    /// whole list to the player.
++    @State private var savedSongs: [Video] = []
+ 
+     // View options (persisted)
+     @AppStorage("bookmarks.layout") private var layout: VideoListLayout = .list
+@@ -63,6 +66,13 @@ struct BookmarksListView: View {
+         return result
+     }
+ 
++    /// The songs of `filteredBookmarks`, in the same order.
++    private func songs(_ list: [Bookmark]) -> [Video] {
++        guard list.count != savedSongs.count else { return savedSongs }
++        let known = Dictionary(savedSongs.map { ($0.id.videoID, $0) }, uniquingKeysWith: { first, _ in first })
++        return list.map { known[$0.videoID] ?? $0.toVideo() }
++    }
++
+     /// Gets the watch progress (0.0-1.0) for a bookmark, or nil if not watched/finished.
+     private func watchProgress(for bookmark: Bookmark) -> Double? {
+         guard let entry = watchEntriesMap[bookmark.videoID] else { return nil }
+@@ -141,9 +151,6 @@ struct BookmarksListView: View {
              }
              #else
              VStack(spacing: 0) {
@@ -2754,7 +3179,7 @@ index 8cb551a..6428853 100644
                  if filteredBookmarks.isEmpty {
                      emptyView
                  } else {
-@@ -160,6 +157,9 @@ struct BookmarksListView: View {
+@@ -160,6 +167,9 @@ struct BookmarksListView: View {
              }
              #endif
          }
@@ -2764,7 +3189,7 @@ index 8cb551a..6428853 100644
          #if !os(tvOS)
          .navigationTitle(String(localized: "home.bookmarks.title"))
          .toolbarTitleDisplayMode(.inlineLarge)
-@@ -178,6 +178,7 @@ struct BookmarksListView: View {
+@@ -178,6 +188,7 @@ struct BookmarksListView: View {
                  } label: {
                      Label(String(localized: "viewOptions.title"), systemImage: "slider.horizontal.3")
                  }
@@ -2772,7 +3197,12 @@ index 8cb551a..6428853 100644
                  .liquidGlassTransitionSource(id: "bookmarksViewOptions", in: sheetTransition)
                  #if os(macOS)
                  .popover(isPresented: $showViewOptions, arrowEdge: .bottom) {
-@@ -207,42 +208,37 @@ struct BookmarksListView: View {
+@@ -203,46 +214,42 @@ struct BookmarksListView: View {
+         .onReceive(NotificationCenter.default.publisher(for: .watchHistoryDidChange)) { _ in
+             loadWatchEntries()
+         }
++        .onChange(of: hideWatched) { loadWatchEntries() }
+     }
  
      #if os(iOS)
      private var favoritesHeader: some View {
@@ -2823,17 +3253,22 @@ index 8cb551a..6428853 100644
  
      private func playFavorites(shuffle: Bool) {
          guard let env = appEnvironment else { return }
-         let videos = filteredBookmarks.map { $0.toVideo() }
+-        let videos = filteredBookmarks.map { $0.toVideo() }
++        let videos = songs(filteredBookmarks)
          guard !videos.isEmpty else { return }
 -        env.playerService.state.queueMode = .normal
 +        env.playerService.state.queueMode = shuffle ? .shuffle : .normal
          env.queueManager.playFromList(videos: shuffle ? videos.shuffled() : videos, index: 0, queueSource: .manual, sourceLabel: "Favorites")
      }
      #endif
-@@ -268,8 +264,12 @@ struct BookmarksListView: View {
+@@ -267,21 +274,27 @@ struct BookmarksListView: View {
+     // MARK: - List Layout
  
      private var listContent: some View {
-         VideoListContainer(listStyle: listStyle, rowStyle: rowStyle) {
+-        VideoListContainer(listStyle: listStyle, rowStyle: rowStyle) {
++        let list = filteredBookmarks
++        let songs = songs(list)
++        return VideoListContainer(listStyle: listStyle, rowStyle: rowStyle) {
 +            #if os(iOS)
 +            favoritesHeader
 +            #else
@@ -2841,18 +3276,93 @@ index 8cb551a..6428853 100644
                  .frame(height: 16)
 +            #endif
          } content: {
-             ForEach(Array(filteredBookmarks.enumerated()), id: \.element.videoID) { index, bookmark in
+-            ForEach(Array(filteredBookmarks.enumerated()), id: \.element.videoID) { index, bookmark in
++            ForEach(Array(list.enumerated()), id: \.element.videoID) { index, bookmark in
                  VideoListRow(
-@@ -302,6 +302,9 @@ struct BookmarksListView: View {
+-                    isLast: index == filteredBookmarks.count - 1,
++                    isLast: index == list.count - 1,
+                     rowStyle: rowStyle,
+                     listStyle: listStyle
+                 ) {
+-                    bookmarkRow(bookmark: bookmark, index: index)
++                    bookmarkRow(bookmark: bookmark, index: index, songs: songs)
+                 }
+                 #if !os(tvOS)
+                 .videoSwipeActions(
+-                    video: bookmark.toVideo(),
++                    video: songs[index],
+                     fixedActions: [
+                         SwipeAction(
+                             symbolImage: "trash.fill",
+@@ -301,25 +314,30 @@ struct BookmarksListView: View {
+     // MARK: - Grid Layout
  
      private var gridContent: some View {
-         ScrollView {
+-        ScrollView {
++        let list = filteredBookmarks
++        let songs = songs(list)
++        return ScrollView {
 +            #if os(iOS)
 +            favoritesHeader
 +            #endif
              VideoGridContent(columns: gridConfig.effectiveColumns) {
-                 ForEach(Array(filteredBookmarks.enumerated()), id: \.element.videoID) { index, bookmark in
+-                ForEach(Array(filteredBookmarks.enumerated()), id: \.element.videoID) { index, bookmark in
++                ForEach(Array(list.enumerated()), id: \.element.videoID) { index, bookmark in
                      BookmarkCardView(
+                         bookmark: bookmark,
+                         watchProgress: watchProgress(for: bookmark),
+                         isCompact: gridConfig.isCompactCards
+                     )
+                     .tappableVideo(
+-                        bookmark.toVideo(),
++                        songs[index],
+                         queueSource: bookmarksQueueSource,
+                         sourceLabel: String(localized: "queue.source.bookmarks"),
+-                        videoList: filteredBookmarks.map { $0.toVideo() },
++                        videoList: songs,
+                         videoIndex: index,
+                         loadMoreVideos: loadMoreBookmarksCallback,
+                         favoritePlacement: .card
+                     )
+                     .videoContextMenu(
+-                        video: bookmark.toVideo(),
++                        video: songs[index],
+                         customActions: [
+                             VideoContextAction(
+                                 String(localized: "home.bookmarks.remove"),
+@@ -341,7 +359,7 @@ struct BookmarksListView: View {
+     // MARK: - Helper Views
+ 
+     @ViewBuilder
+-    private func bookmarkRow(bookmark: Bookmark, index: Int) -> some View {
++    private func bookmarkRow(bookmark: Bookmark, index: Int, songs: [Video]) -> some View {
+         BookmarkRowView(
+             bookmark: bookmark,
+             style: rowStyle,
+@@ -349,7 +367,7 @@ struct BookmarksListView: View {
+             onRemove: { removeBookmark(bookmark) },
+             queueSource: bookmarksQueueSource,
+             sourceLabel: String(localized: "queue.source.bookmarks"),
+-            videoList: filteredBookmarks.map { $0.toVideo() },
++            videoList: songs,
+             videoIndex: index,
+             loadMoreVideos: loadMoreBookmarksCallback
+         )
+@@ -357,9 +375,14 @@ struct BookmarksListView: View {
+ 
+     private func loadBookmarks() {
+         bookmarks = dataManager?.bookmarks(limit: 10000) ?? []
++        savedSongs = bookmarks.map { $0.toVideo() }
+     }
+ 
+     private func loadWatchEntries() {
++        #if os(iOS)
++        // Only hiding played songs needs the whole history.
++        guard hideWatched else { return }
++        #endif
+         watchEntriesMap = dataManager?.watchEntriesMap() ?? [:]
+     }
+ 
 diff --git a/Yattee/Views/Home/HistoryListView.swift b/Yattee/Views/Home/HistoryListView.swift
 index 7e0dcd1..ef34f05 100644
 --- a/Yattee/Views/Home/HistoryListView.swift
@@ -2893,10 +3403,26 @@ index 247561f..c5c2e4f 100644
          #else
          return .list
 diff --git a/Yattee/Views/Home/HomeView.swift b/Yattee/Views/Home/HomeView.swift
-index 1c2c13c..f27b91f 100644
+index 1c2c13c..a4256a0 100644
 --- a/Yattee/Views/Home/HomeView.swift
 +++ b/Yattee/Views/Home/HomeView.swift
-@@ -195,6 +195,7 @@ struct HomeView: View {
+@@ -28,6 +28,15 @@ struct HomeView: View {
+     @State private var historyCount: Int = 0
+     @State private var recentHistory: [WatchEntry] = []
+     #if os(iOS)
++    /// The same songs, ready to show. Making them takes a moment, and this page
++    /// redraws whenever playback changes.
++    @State private var savedSongs: [Video] = []
++    @State private var historySongs: [Video] = []
++    /// History without hours-long mixes, which stay on the History page.
++    @State private var singleSongs: [Video] = []
++    @State private var historyReload: Task<Void, Never>?
++    #endif
++    #if os(iOS)
+     @State private var suggestedSongs: [Video] = []
+     @State private var suggestedSeedID: VideoID?
+     @State private var suggestionsLoading = false
+@@ -195,6 +204,7 @@ struct HomeView: View {
                  } label: {
                      Image(systemName: "gear")
                  }
@@ -2904,7 +3430,32 @@ index 1c2c13c..f27b91f 100644
                  .accessibilityIdentifier("home.settingsButton")
                  .accessibilityLabel(String(localized: "settings.title"))
                  .liquidGlassTransitionSource(id: "homeSettings", in: sheetTransition)
-@@ -459,6 +460,17 @@ struct HomeView: View {
+@@ -259,7 +269,11 @@ struct HomeView: View {
+         .onChange(of: appEnvironment?.navigationCoordinator.isPlayerExpanded) { _, isExpanded in
+             // Refresh when player is collapsed
+             if isExpanded == false {
++                #if os(iOS)
++                reloadHistorySoon()
++                #else
+                 loadData()
++                #endif
+             }
+         }
+         .onChange(of: appEnvironment?.navigationCoordinator.router.selection) { _, newSelection in
+@@ -283,8 +297,12 @@ struct HomeView: View {
+         .onReceive(NotificationCenter.default.publisher(for: .watchHistoryDidChange)) { _ in
+             // The device's own history changed; an account's server history is
+             // told about below, and a local write is not news about it.
++            #if os(iOS)
++            reloadHistorySoon()
++            #else
+             loadLocalHistoryData()
+             loadContinueWatchingData()
++            #endif
+         }
+         // A watch was posted to the account's server history — the count and
+         // the section's front rows just moved.
+@@ -459,6 +477,17 @@ struct HomeView: View {
              .scrollClipDisabled()
          }
          #else
@@ -2922,7 +3473,7 @@ index 1c2c13c..f27b91f 100644
          let backgroundStyle: ListBackgroundStyle = listStyle == .inset ? .grouped : .plain
          backgroundStyle.color
              .ignoresSafeArea()
-@@ -471,6 +483,7 @@ struct HomeView: View {
+@@ -471,6 +500,7 @@ struct HomeView: View {
                  }
              )
          #endif
@@ -2930,7 +3481,7 @@ index 1c2c13c..f27b91f 100644
      }
  
      // MARK: - Home Content
-@@ -478,43 +491,15 @@ struct HomeView: View {
+@@ -478,43 +508,15 @@ struct HomeView: View {
      @ViewBuilder
      private var homeContent: some View {
          #if os(iOS)
@@ -2939,12 +3490,9 @@ index 1c2c13c..f27b91f 100644
 -                appEnvironment?.navigationCoordinator.navigate(to: .bookmarks)
 -            }
 -            homeMessage("Heart a song to save it here.")
-+        if isLibraryEmpty {
-+            PlayerHomeWelcome { appEnvironment?.navigationCoordinator.router.select(.search) }
-         } else {
+-        } else {
 -            bookmarksSection
-+            librarySections
-         }
+-        }
 -        if case .server = historyDisplayMode {
 -            if let videos = serverHistory?.videos, !videos.isEmpty {
 -                serverHistorySection(videos: videos)
@@ -2959,9 +3507,12 @@ index 1c2c13c..f27b91f 100644
 -                appEnvironment?.navigationCoordinator.navigate(to: .history)
 -            }
 -            homeMessage("Your recently played songs appear here.")
--        } else {
++        if isLibraryEmpty {
++            PlayerHomeWelcome { appEnvironment?.navigationCoordinator.router.select(.search) }
+         } else {
 -            historySection
--        }
++            librarySections
+         }
 -        recommendationsSection
          #else
          #if !os(tvOS)
@@ -2977,7 +3528,7 @@ index 1c2c13c..f27b91f 100644
          }
          #endif
  
-@@ -529,13 +514,80 @@ struct HomeView: View {
+@@ -529,13 +531,80 @@ struct HomeView: View {
      }
  
      #if os(iOS)
@@ -2998,7 +3549,7 @@ index 1c2c13c..f27b91f 100644
 +    /// The songs that the History section shows.
 +    private var playedSongs: [Video] {
 +        if case .server = historyDisplayMode { return serverHistory?.videos ?? [] }
-+        return Array(recentHistory.map { $0.toVideo() }.filter { !$0.isLongMix }.prefix(sectionItemsLimit))
++        return Array(singleSongs.prefix(sectionItemsLimit))
 +    }
 +
 +    /// The song on the card: the current one, or the last one played.
@@ -3065,7 +3616,19 @@ index 1c2c13c..f27b91f 100644
      }
  
      private func isMusicCandidate(_ video: Video) -> Bool {
-@@ -576,15 +628,15 @@ struct HomeView: View {
+@@ -552,9 +621,9 @@ struct HomeView: View {
+         if case .server = historyDisplayMode {
+             history = serverHistory?.videos ?? []
+         } else {
+-            history = recentHistory.map { $0.toVideo() }
++            history = historySongs
+         }
+-        return (history + recentBookmarks.map { $0.toVideo() }).first { isMusicCandidate($0) }
++        return history.first(where: isMusicCandidate) ?? savedSongs.first(where: isMusicCandidate)
+     }
+ 
+     private var recommendationTaskKey: String {
+@@ -576,15 +645,15 @@ struct HomeView: View {
      private var recommendationsSection: some View {
          VStack(alignment: .leading, spacing: 0) {
              Text("You May Like")
@@ -3085,7 +3648,20 @@ index 1c2c13c..f27b91f 100644
                  }
              } else {
                  let items = recommendations
-@@ -633,21 +685,36 @@ struct HomeView: View {
+@@ -613,11 +682,10 @@ struct HomeView: View {
+             return
+         }
+         guard env.playerService.state.currentVideo == nil, suggestedSeedID != seed.id else { return }
+-        let library = recentBookmarks.map { $0.toVideo() } + recentHistory.map { $0.toVideo() }
+         let key = recommendationTaskKey
+         suggestionsLoading = true
+         defer { if recommendationTaskKey == key { suggestionsLoading = false } }
+-        let items = await PlayerDirectCatalog.recommendations(seed: seed, library: library)
++        let items = await PlayerDirectCatalog.recommendations(seed: seed) { savedSongs + historySongs }
+         guard !Task.isCancelled, recommendationTaskKey == key else { return }
+         suggestedSeedID = seed.id
+         suggestedSongs = items
+@@ -633,21 +701,36 @@ struct HomeView: View {
                  .fontWeight(.semibold)
              #else
              Button(action: action) {
@@ -3124,7 +3700,19 @@ index 1c2c13c..f27b91f 100644
          #else
          .padding(.bottom, 8)
          #endif
-@@ -1715,12 +1782,27 @@ struct HomeView: View {
+@@ -1707,7 +1790,11 @@ struct HomeView: View {
+ 
+     private var bookmarksSection: some View {
+         let limitedBookmarks = Array(recentBookmarks.prefix(sectionItemsLimit))
++        #if os(iOS)
++        let videoList = Array(savedSongs.prefix(sectionItemsLimit))
++        #else
+         let videoList = limitedBookmarks.map { $0.toVideo() }
++        #endif
+ 
+         return VStack(alignment: .leading, spacing: 0) {
+             sectionHeader(title: "Favorites") {
+@@ -1715,12 +1802,27 @@ struct HomeView: View {
              }
  
              if sectionLayout == .grid {
@@ -3152,20 +3740,22 @@ index 1c2c13c..f27b91f 100644
              } else {
              VideoListContent(listStyle: listStyle) {
                  ForEach(Array(limitedBookmarks.enumerated()), id: \.element.videoID) { index, bookmark in
-@@ -1765,7 +1847,12 @@ struct HomeView: View {
+@@ -1765,8 +1867,14 @@ struct HomeView: View {
      }
  
      private var historySection: some View {
 +        #if os(iOS)
-+        // Hours-long mixes stay on the History page.
-+        let limitedHistory = Array(recentHistory.filter { !$0.toVideo().isLongMix }.prefix(sectionItemsLimit))
++        let videoList = Array(singleSongs.prefix(sectionItemsLimit))
++        let shown = Set(videoList.map(\.id.videoID))
++        let limitedHistory = recentHistory.filter { shown.contains($0.videoID) }
 +        #else
          let limitedHistory = Array(recentHistory.prefix(sectionItemsLimit))
-+        #endif
          let videoList = limitedHistory.map { $0.toVideo() }
++        #endif
  
          return VStack(alignment: .leading, spacing: 0) {
-@@ -1774,12 +1861,27 @@ struct HomeView: View {
+             sectionHeader(title: "History") {
+@@ -1774,12 +1882,27 @@ struct HomeView: View {
              }
  
              if sectionLayout == .grid {
@@ -3193,7 +3783,7 @@ index 1c2c13c..f27b91f 100644
              } else {
              VideoListContent(listStyle: listStyle) {
                  ForEach(Array(limitedHistory.enumerated()), id: \.element.videoID) { index, entry in
-@@ -1834,12 +1936,21 @@ struct HomeView: View {
+@@ -1834,12 +1957,21 @@ struct HomeView: View {
              }
  
              if sectionLayout == .grid {
@@ -3215,6 +3805,42 @@ index 1c2c13c..f27b91f 100644
              } else {
                  VideoListContent(listStyle: listStyle) {
                      ForEach(Array(videos.enumerated()), id: \.element.id) { index, video in
+@@ -2061,6 +2193,9 @@ struct HomeView: View {
+     private func loadBookmarksData() {
+         bookmarksCount = dataManager?.bookmarksCount() ?? 0
+         recentBookmarks = dataManager?.bookmarks(limit: 50) ?? []
++        #if os(iOS)
++        savedSongs = recentBookmarks.map { $0.toVideo() }
++        #endif
+     }
+ 
+     private func loadContinueWatchingData() {
+@@ -2080,8 +2215,25 @@ struct HomeView: View {
+     private func loadLocalHistoryData() {
+         historyCount = dataManager?.watchHistoryCount() ?? 0
+         recentHistory = dataManager?.watchHistory(limit: 50) ?? []
++        #if os(iOS)
++        historySongs = recentHistory.map { $0.toVideo() }
++        singleSongs = historySongs.filter { !$0.isLongMix }
++        #endif
+     }
+ 
++    #if os(iOS)
++    /// A song change writes to the history more than once, and closing the player
++    /// moves the whole screen. One reload after that is enough.
++    private func reloadHistorySoon() {
++        historyReload?.cancel()
++        historyReload = Task {
++            try? await Task.sleep(for: .milliseconds(500))
++            guard !Task.isCancelled else { return }
++            loadLocalHistoryData()
++        }
++    }
++    #endif
++
+     /// One probe of the account's server history: the count for the card, the
+     /// leading rows for the section.
+     private func loadServerHistoryIfNeeded() {
 diff --git a/Yattee/Views/Home/LocalPlaylistCardView.swift b/Yattee/Views/Home/LocalPlaylistCardView.swift
 index 088d7f3..756de90 100644
 --- a/Yattee/Views/Home/LocalPlaylistCardView.swift
@@ -3668,7 +4294,7 @@ index c5036a3..85bc7fd 100644
                          .frame(width: videoWidth, height: videoHeight)
                          .opacity(showThumbnail ? 1 : 0)
 diff --git a/Yattee/Views/Player/ExpandedPlayerSheet+Overlays.swift b/Yattee/Views/Player/ExpandedPlayerSheet+Overlays.swift
-index b4e9f4a..6679c79 100644
+index b4e9f4a..0fd5edb 100644
 --- a/Yattee/Views/Player/ExpandedPlayerSheet+Overlays.swift
 +++ b/Yattee/Views/Player/ExpandedPlayerSheet+Overlays.swift
 @@ -36,9 +36,15 @@ extension ExpandedPlayerSheet {
@@ -3688,8 +4314,30 @@ index b4e9f4a..6679c79 100644
          }
      }
  
+@@ -70,6 +76,9 @@ extension ExpandedPlayerSheet {
+             if isIdle {
+                 PlayerOverlayButton(icon: "play.fill", action: startPlayback)
+                     .transition(.opacity)
++            } else if isEnded, isGoingOn {
++                // The next song starts in a moment.
++                Color.clear
+             } else if isEnded {
+                 endedOverlay
+                     .transition(.opacity)
+@@ -92,6 +101,11 @@ extension ExpandedPlayerSheet {
+ 
+     // MARK: - State Overlays
+ 
++    /// Whether a song has ended and the next one follows without a countdown.
++    private var isGoingOn: Bool {
++        isAutoPlayEnabled && nextQueuedVideo != nil && autoPlayCountdownDuration == 0
++    }
++
+     /// Overlay shown while video is loading.
+     @ViewBuilder
+     var loadingOverlay: some View {
 diff --git a/Yattee/Views/Player/ExpandedPlayerSheet.swift b/Yattee/Views/Player/ExpandedPlayerSheet.swift
-index 95ba43f..81e54e9 100644
+index 95ba43f..de8ecb6 100644
 --- a/Yattee/Views/Player/ExpandedPlayerSheet.swift
 +++ b/Yattee/Views/Player/ExpandedPlayerSheet.swift
 @@ -88,6 +88,10 @@ struct ExpandedPlayerSheet: View {
@@ -3703,6 +4351,16 @@ index 95ba43f..81e54e9 100644
      /// Whether we're in transition and should freeze the thumbnail
      @State var isThumbnailFrozen: Bool = false
      /// Whether we need to scroll to top when player height changes (during video transition)
+@@ -222,7 +226,8 @@ struct ExpandedPlayerSheet: View {
+                 startAutoplayCountdown: startAutoplayCountdown,
+                 startPreloadingComments: startPreloadingComments,
+                 cancelCommentsPreload: cancelCommentsPreload,
+-                isAutoPlayEnabled: isAutoPlayEnabled,
++                // Without a countdown the player itself goes on to the next song.
++                isAutoPlayEnabled: isAutoPlayEnabled && autoPlayCountdownDuration > 0,
+                 nextQueuedVideo: nextQueuedVideo
+             ))
+             #if os(iOS)
 diff --git a/Yattee/Views/Player/ExpandedPlayerWindow.swift b/Yattee/Views/Player/ExpandedPlayerWindow.swift
 index 3332787..69bbe89 100644
 --- a/Yattee/Views/Player/ExpandedPlayerWindow.swift
@@ -4064,10 +4722,35 @@ index 564ee37..5209ce8 100644
                  view.listStyle(.plain)
              }, else: { view in
 diff --git a/Yattee/Views/Player/PortraitDetailsPanel.swift b/Yattee/Views/Player/PortraitDetailsPanel.swift
-index 3c2ab4d..70f015a 100644
+index 3c2ab4d..c778bf9 100644
 --- a/Yattee/Views/Player/PortraitDetailsPanel.swift
 +++ b/Yattee/Views/Player/PortraitDetailsPanel.swift
-@@ -159,36 +159,46 @@ struct PortraitDetailsPanel: View {
+@@ -10,6 +10,24 @@ import SwiftUI
+ 
+ #if os(iOS)
+ 
++/// A song in the list under the player, known by its place in the queue or by its ID.
++private struct PlayerSongRow: Identifiable {
++    let id: String
++    let video: Video
++    let index: Int
++
++    static func rows(_ songs: [Video], queue: [QueuedVideo]) -> [PlayerSongRow] {
++        var seen: [String: Int] = [:]
++        return songs.enumerated().map { index, video in
++            if queue.indices.contains(index) { return PlayerSongRow(id: queue[index].id, video: video, index: index) }
++            // The same song may be in a list twice.
++            let name = video.id.videoID
++            seen[name, default: 0] += 1
++            return PlayerSongRow(id: "\(name) \(seen[name, default: 1])", video: video, index: index)
++        }
++    }
++}
++
+ struct PortraitDetailsPanel: View {
+     @Environment(\.appEnvironment) private var appEnvironment
+ 
+@@ -159,36 +177,49 @@ struct PortraitDetailsPanel: View {
      var body: some View {
          if onMusicDeckVisibilityChanged != nil, let playerService, video != nil {
              ScrollView {
@@ -4078,8 +4761,10 @@ index 3c2ab4d..70f015a 100644
                          audioOnly: appEnvironment?.settingsManager.audioOnlyModeEnabled ?? false
                      )
                      let related = playerService.state.currentVideo?.relatedVideos ?? []
-                     let queued = playerService.state.queue.map { $0.video }
+-                    let queued = playerService.state.queue.map { $0.video }
 -                    let songs = related.isEmpty ? queued : related
++                    let queue = playerService.state.queue
++                    let queued = queue.map { $0.video }
 +                    // With Shuffle on, what it picked is the list to see.
 +                    let showsQueue = related.isEmpty || (playerService.state.queueMode == .shuffle && !queued.isEmpty)
 +                    let songs = showsQueue ? queued : related
@@ -4089,12 +4774,15 @@ index 3c2ab4d..70f015a 100644
 -                            .font(.title3.weight(.bold))
 -                            .padding(.horizontal, 20)
 -                        LazyVStack(spacing: 10) {
+-                            ForEach(Array(songs.enumerated()), id: \.offset) { index, song in
 +                        Text(showsQueue ? "Up Next" : "Related Songs")
 +                            .font(.playerDisplay(.headline))
 +                            .padding(.horizontal, PlayerSleeve.inset)
 +                            .padding(.top, 10)
 +                        LazyVStack(spacing: 16) {
-                             ForEach(Array(songs.enumerated()), id: \.offset) { index, song in
++                            // Each song keeps its own row, so covers don't flicker when the queue moves up.
++                            ForEach(PlayerSongRow.rows(songs, queue: showsQueue ? queue : [])) { row in
++                                let song = row.video, index = row.index
                                  VideoRowView(video: song, style: .regular, disableInternalTapHandling: true)
                                      .tappableVideo(song, queueSource: .manual,
 -                                                   sourceLabel: related.isEmpty ? "Up Next" : "Related Songs",
@@ -4633,7 +5321,7 @@ index 01f2646..d58f888 100644
              Section {
                  content()
 diff --git a/Yattee/Views/Settings/PlaybackSettingsView.swift b/Yattee/Views/Settings/PlaybackSettingsView.swift
-index 8aca793..9865385 100644
+index 8aca793..f64e4c9 100644
 --- a/Yattee/Views/Settings/PlaybackSettingsView.swift
 +++ b/Yattee/Views/Settings/PlaybackSettingsView.swift
 @@ -272,6 +272,7 @@ private struct BehaviorSection: View {
@@ -4652,6 +5340,21 @@ index 8aca793..9865385 100644
  
              #if !os(macOS)
              // macOS never suspends apps, so playback always continues in the
+@@ -358,12 +360,12 @@ private struct QueueSection: View {
+             #else
+             Stepper(
+                 value: $settings.queueAutoPlayCountdown,
+-                in: 1...15
++                in: 0...15
+             ) {
+                 HStack {
+                     Text(String(localized: "settings.playback.queue.autoPlayCountdown"))
+                     Spacer()
+-                    Text("\(settings.queueAutoPlayCountdown)s")
++                    Text(settings.queueAutoPlayCountdown == 0 ? "None" : "\(settings.queueAutoPlayCountdown)s")
+                         .foregroundStyle(.secondary)
+                 }
+             }
 diff --git a/Yattee/Views/Settings/SettingsView.swift b/Yattee/Views/Settings/SettingsView.swift
 index bc0e97b..330070c 100644
 --- a/Yattee/Views/Settings/SettingsView.swift

@@ -246,8 +246,8 @@ final class PlayerAmbience {
     func palette(for video: Video) async -> PlayerPalette? {
         let id = video.id.videoID
         if let known = cache[id] { return known }
-        for url in video.thumbnailURLsByQuality.reversed() {
-            // The smallest picture is enough for color, and is usually cached.
+        // The picture that rows show is enough for color, and is usually here already.
+        for url in PlayerCoverURLs.fitting(50, video.thumbnailURLsByQuality) {
             guard let image = try? await ImagePipeline.shared.image(for: ImageRequest(url: url)).cgImage else {
                 if Task.isCancelled { return nil }
                 continue
@@ -312,6 +312,8 @@ extension LazyImageState {
 struct PlayerArtwork: View {
     let urls: [URL]
     var cornerRadius: CGFloat = 8
+    /// For the song that plays: its large picture is loaded already.
+    var usesLargePicture = false
 
     nonisolated static func isLetterboxed(_ size: CGSize) -> Bool {
         guard size.height > 0 else { return false }
@@ -322,13 +324,16 @@ struct PlayerArtwork: View {
     var body: some View {
         Color.primary.opacity(0.07)
             .overlay {
-                FallbackLazyImage(urls: urls) { state in
-                    if let image = state.image {
-                        image.resizable().scaledToFill()
-                            .scaleEffect(state.isLetterboxed ? 4 / 3 : 1)
-                    } else {
-                        Image(systemName: "music.note").font(.title3).foregroundStyle(.tertiary)
+                GeometryReader { geometry in
+                    FallbackLazyImage(urls: usesLargePicture ? urls : PlayerCoverURLs.fitting(geometry.size.height, urls)) { state in
+                        if let image = state.image {
+                            image.resizable().scaledToFill()
+                                .scaleEffect(state.isLetterboxed ? 4 / 3 : 1)
+                        } else {
+                            Image(systemName: "music.note").font(.title3).foregroundStyle(.tertiary)
+                        }
                     }
+                    .frame(width: geometry.size.width, height: geometry.size.height)
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))

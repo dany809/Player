@@ -12,7 +12,14 @@ with wave.open(sys.argv[1], "wb") as file:
         file.writeframes(array.array("h", (int(6000 * math.sin(2 * math.pi * pitch * n / rate)) for n in range(rate))).tobytes())
 PY
 afconvert -f m4af -d aac "$out/tone.wav" "$out/tone.m4a"
-rm "$out/tone.wav"
+python3 - "$out/tone.wav" "$out/short.wav" <<'PY'
+import sys, wave
+with wave.open(sys.argv[1], "rb") as long, wave.open(sys.argv[2], "wb") as short:
+    short.setparams(long.getparams())
+    short.writeframes(long.readframes(44100 * 9))
+PY
+afconvert -f m4af -d aac "$out/short.wav" "$out/short.m4a"
+rm "$out/tone.wav" "$out/short.wav"
 swiftc -parse-as-library "$(dirname "$0")/make_clip.swift" -o /tmp/make-clip
 /tmp/make-clip "$out/clip.mp4"
 ls -la "$out"/tone.m4a "$out"/clip.mp4
