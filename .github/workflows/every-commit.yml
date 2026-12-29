@@ -1,0 +1,44 @@
+# Builds every commit of the branch by itself. The result shows as a check mark
+# or a cross beside each commit on GitHub.
+name: Build every commit
+on:
+  push:
+    branches: [player-5.0-fixes]
+    # Raise the number in checks/RUN to start it.
+    paths: ['checks/RUN']
+concurrency:
+  group: every-commit-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+  statuses: write
+jobs:
+  build:
+    # Whichever Macs are free share the commits.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { label: macos-latest, place: 0 }
+          - { label: macos-15, place: 2 }
+          - { label: macos-26, place: 1 }
+          - { label: xcode-27, place: 3 }
+          - { label: macos-26-intel, place: 0 }
+    runs-on: ${{ matrix.label }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Choose the newest Xcode
+        run: |
+          newest=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)
+          [ "${{ matrix.label }}" = xcode-27 ] || sudo xcode-select -s "$newest"
+          xcodebuild -version
+      - name: Build each commit that has no result yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+          XCODE: ${{ matrix.label == 'xcode-27' && '27' || '26' }}
+        run: |
+          git fetch -q origin redesign-5.0
+          bash checks/every-commit.sh "$(git merge-base origin/redesign-5.0 HEAD)" ${{ matrix.place }}

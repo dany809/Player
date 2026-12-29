@@ -4,7 +4,7 @@ name: Preview screenshots
 on:
   workflow_dispatch:
   push:
-    branches: [redesign-5.0]
+    branches: [redesign-5.0, player-5.0-fixes]
     # Raise the number in preview/RUN to take pictures.
     paths: ['preview/RUN']
 concurrency:

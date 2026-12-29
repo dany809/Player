@@ -2,7 +2,7 @@ name: Build Player 5.0 redesign
 on:
   workflow_dispatch:
   push:
-    branches: [redesign-5.0]
+    branches: [redesign-5.0, player-5.0-fixes]
     # Raise the number in ipa/BUILD to make an IPA.
     paths: ['ipa/BUILD']
 concurrency:
@@ -35,7 +35,7 @@ jobs:
         if: steps.claim.outputs.mine == 'yes'
         with:
           # The newest code, also when this waited a long time for a Mac.
-          ref: redesign-5.0
+          ref: ${{ github.ref_name }}
       - name: Verify toolchain
         if: steps.claim.outputs.mine == 'yes'
         run: |
@@ -54,25 +54,9 @@ jobs:
           set -euo pipefail
           bash redesign/assemble.sh
           [ "${{ matrix.label }}" = xcode-27 ] || python3 redesign/xcode26.py
-      - name: Run readiness logic regression tests
+      - name: Run the logic tests
         if: steps.claim.outputs.mine == 'yes'
-        run: |
-          set -euo pipefail
-          swiftc validation/PlayerReadiness.swift validation/ReadinessTests.swift -o /tmp/player-readiness-tests
-          /tmp/player-readiness-tests
-      - name: Run lyrics matching tests
-        if: steps.claim.outputs.mine == 'yes'
-        run: |
-          set -euo pipefail
-          swiftc redesign/new/Views/Components/PlayerLyricsMatcher.swift validation/LyricsTests.swift -o /tmp/player-lyrics-tests
-          /tmp/player-lyrics-tests
-      - name: Run song suggestion tests
-        if: steps.claim.outputs.mine == 'yes'
-        run: |
-          set -euo pipefail
-          swiftc -parse-as-library redesign/new/Services/Player/PlayerSongRadio.swift \
-            redesign/new/Views/Components/PlayerLyricsMatcher.swift validation/SongRadioTests.swift -o /tmp/player-song-tests
-          /tmp/player-song-tests
+        run: bash validation/run.sh
       - name: Compile Player
         if: steps.claim.outputs.mine == 'yes'
         working-directory: Player-Yattee
