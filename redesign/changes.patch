@@ -22,6 +22,22 @@ index b27cb7c..e527422 100644
                  #elseif os(macOS)
                  unifiedContentView(appEnvironment: appEnvironment)
                  #elseif os(tvOS)
+diff --git a/Yattee/Core/Settings/SettingsKey.swift b/Yattee/Core/Settings/SettingsKey.swift
+index e0602ac..17dfe85 100644
+--- a/Yattee/Core/Settings/SettingsKey.swift
++++ b/Yattee/Core/Settings/SettingsKey.swift
+@@ -34,11 +34,6 @@ enum SettingsKey: String, CaseIterable {
+     case allowSoftwareDecodedFormats
+     case audioOnlyMode
+ 
+-    // SponsorBlock
+-    case sponsorBlockEnabled
+-    case sponsorBlockCategories
+-    case sponsorBlockAPIURL
+-
+     // Return YouTube Dislike
+     case returnYouTubeDislikeEnabled
+ 
 diff --git a/Yattee/Core/Settings/SettingsManager+General.swift b/Yattee/Core/Settings/SettingsManager+General.swift
 index 5679212..f6c1e52 100644
 --- a/Yattee/Core/Settings/SettingsManager+General.swift
@@ -159,6 +175,100 @@ index 4518496..c56d6f1 100644
              }
              return behavior
          }
+diff --git a/Yattee/Core/Settings/SettingsTypes.swift b/Yattee/Core/Settings/SettingsTypes.swift
+index 2905136..9a8c90e 100644
+--- a/Yattee/Core/Settings/SettingsTypes.swift
++++ b/Yattee/Core/Settings/SettingsTypes.swift
+@@ -280,63 +280,6 @@ enum HapticEvent {
+     case seekGestureBoundary
+ }
+ 
+-// MARK: - SponsorBlock
+-
+-/// Categories of segments that can be skipped via SponsorBlock.
+-enum SponsorBlockCategory: String, CaseIterable, Codable, Sendable {
+-    case sponsor
+-    case selfpromo
+-    case interaction
+-    case intro
+-    case outro
+-    case preview
+-    case musicOfftopic = "music_offtopic"
+-    case filler
+-    case highlight = "poi_highlight"
+-
+-    static var defaultEnabled: Set<SponsorBlockCategory> {
+-        [.sponsor, .selfpromo, .interaction, .intro, .outro]
+-    }
+-
+-    var displayName: String {
+-        switch self {
+-        case .sponsor: return String(localized: "sponsorBlock.category.sponsor")
+-        case .selfpromo: return String(localized: "sponsorBlock.category.selfpromo")
+-        case .interaction: return String(localized: "sponsorBlock.category.interaction")
+-        case .intro: return String(localized: "sponsorBlock.category.intro")
+-        case .outro: return String(localized: "sponsorBlock.category.outro")
+-        case .preview: return String(localized: "sponsorBlock.category.preview")
+-        case .musicOfftopic: return String(localized: "sponsorBlock.category.musicOfftopic")
+-        case .filler: return String(localized: "sponsorBlock.category.filler")
+-        case .highlight: return String(localized: "sponsorBlock.category.highlight")
+-        }
+-    }
+-
+-    var localizedDescription: String {
+-        switch self {
+-        case .sponsor: return String(localized: "sponsorBlock.category.sponsor.description")
+-        case .selfpromo: return String(localized: "sponsorBlock.category.selfpromo.description")
+-        case .interaction: return String(localized: "sponsorBlock.category.interaction.description")
+-        case .intro: return String(localized: "sponsorBlock.category.intro.description")
+-        case .outro: return String(localized: "sponsorBlock.category.outro.description")
+-        case .preview: return String(localized: "sponsorBlock.category.preview.description")
+-        case .musicOfftopic: return String(localized: "sponsorBlock.category.musicOfftopic.description")
+-        case .filler: return String(localized: "sponsorBlock.category.filler.description")
+-        case .highlight: return String(localized: "sponsorBlock.category.highlight.description")
+-        }
+-    }
+-
+-    /// Whether this category should auto-skip by default.
+-    var defaultAutoSkip: Bool {
+-        switch self {
+-        case .sponsor, .selfpromo, .interaction, .intro, .outro:
+-            return true
+-        case .preview, .musicOfftopic, .filler, .highlight:
+-            return false
+-        }
+-    }
+-}
+-
+ // MARK: - Floating Panel
+ 
+ /// Which side the details panel appears on in the standard wide layout.
+diff --git a/Yattee/Core/SettingsManager.swift b/Yattee/Core/SettingsManager.swift
+index ee70486..5832eb2 100644
+--- a/Yattee/Core/SettingsManager.swift
++++ b/Yattee/Core/SettingsManager.swift
+@@ -49,11 +49,6 @@ final class SettingsManager {
+     var _allowSoftwareDecodedFormats: Bool?
+     var _audioOnlyModeEnabled: Bool?
+ 
+-    // SponsorBlock
+-    var _sponsorBlockEnabled: Bool?
+-    var _sponsorBlockCategories: Set<SponsorBlockCategory>?
+-    var _sponsorBlockAPIURL: String?
+-
+     // Return YouTube Dislike & DeArrow
+     var _returnYouTubeDislikeEnabled: Bool?
+     var _deArrowEnabled: Bool?
+@@ -450,9 +445,6 @@ final class SettingsManager {
+         _tvOSMenuButtonClosesVideo = nil
+         _allowSoftwareDecodedFormats = nil
+         _audioOnlyModeEnabled = nil
+-        _sponsorBlockEnabled = nil
+-        _sponsorBlockCategories = nil
+-        _sponsorBlockAPIURL = nil
+         _returnYouTubeDislikeEnabled = nil
+         _deArrowEnabled = nil
+         _deArrowReplaceTitles = nil
 diff --git a/Yattee/Data/Bookmark.swift b/Yattee/Data/Bookmark.swift
 index 2d5aee1..44e9833 100644
 --- a/Yattee/Data/Bookmark.swift
@@ -334,7 +444,7 @@ index d329e06..9e24d0a 100644
  	<key>NSBonjourServices</key>
  	<array>
 diff --git a/Yattee/Localizable.xcstrings b/Yattee/Localizable.xcstrings
-index 91e7df6..267ec27 100644
+index 91e7df6..815a9ff 100644
 --- a/Yattee/Localizable.xcstrings
 +++ b/Yattee/Localizable.xcstrings
 @@ -2966,7 +2966,7 @@
@@ -450,7 +560,438 @@ index 91e7df6..267ec27 100644
            }
          }
        }
-@@ -20890,7 +20890,7 @@
+@@ -15683,16 +15683,6 @@
+         }
+       }
+     },
+-    "settings.playerControls.progressBar.segmentColors" : {
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Segment Colors"
+-          }
+-        }
+-      }
+-    },
+     "settings.playerControls.progressBar.showChapters" : {
+       "localizations" : {
+         "en" : {
+@@ -15703,26 +15693,6 @@
+         }
+       }
+     },
+-    "settings.playerControls.progressBar.showSponsorSegments" : {
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Show Sponsor Segments"
+-          }
+-        }
+-      }
+-    },
+-    "settings.playerControls.progressBar.sponsorSegments" : {
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Sponsor Segments"
+-          }
+-        }
+-      }
+-    },
+     "settings.playerControls.rename" : {
+       "localizations" : {
+         "en" : {
+@@ -16404,142 +16374,6 @@
+         }
+       }
+     },
+-    "settings.sponsorBlock.about.description" : {
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "SponsorBlock is a community-driven database that lets you skip sponsors, intros, and other unwanted segments in videos."
+-          }
+-        }
+-      }
+-    },
+-    "settings.sponsorBlock.about.header" : {
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "About"
+-          }
+-        }
+-      }
+-    },
+-    "settings.sponsorBlock.about.learnMore" : {
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Learn More"
+-          }
+-        }
+-      }
+-    },
+-    "settings.sponsorBlock.advanced.header" : {
+-      "comment" : "Header for advanced SponsorBlock settings section",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Advanced"
+-          }
+-        }
+-      }
+-    },
+-    "settings.sponsorBlock.apiURL" : {
+-      "comment" : "Label for SponsorBlock API URL field",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "API Instance URL"
+-          }
+-        }
+-      }
+-    },
+-    "settings.sponsorBlock.apiURL.footer" : {
+-      "comment" : "Footer explaining the API URL field",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Use a custom SponsorBlock API instance. Leave empty to use the default instance."
+-          }
+-        }
+-      }
+-    },
+-    "settings.sponsorBlock.apiURL.reset" : {
+-      "comment" : "Button to reset API URL to default",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Reset to Default"
+-          }
+-        }
+-      }
+-    },
+-    "settings.sponsorBlock.categories.footer" : {
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Select which segment types to skip automatically."
+-          }
+-        }
+-      }
+-    },
+-    "settings.sponsorBlock.categories.header" : {
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Categories"
+-          }
+-        }
+-      }
+-    },
+-    "settings.sponsorBlock.enabled" : {
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Enable SponsorBlock"
+-          }
+-        }
+-      }
+-    },
+-    "settings.sponsorBlock.footer" : {
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Automatically skip sponsored segments in videos."
+-          }
+-        }
+-      }
+-    },
+-    "settings.sponsorBlock.sectionTitle" : {
+-      "comment" : "Settings section for SponsorBlock",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "SponsorBlock"
+-          }
+-        }
+-      }
+-    },
+-    "settings.sponsorBlock.title" : {
+-      "comment" : "Title for SponsorBlock settings section",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "SponsorBlock Settings"
+-          }
+-        }
+-      }
+-    },
+     "settings.subscriptions.account.footer" : {
+       "localizations" : {
+         "en" : {
+@@ -17369,16 +17203,6 @@
+         }
+       }
+     },
+-    "settings.youtubeEnhancements.sponsorBlock.footer" : {
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Automatically skip sponsors, intros, and other unwanted segments."
+-          }
+-        }
+-      }
+-    },
+     "settings.youtubeEnhancements.title" : {
+       "localizations" : {
+         "en" : {
+@@ -18989,226 +18813,6 @@
+     },
+     "Speed" : {
+ 
+-    },
+-    "sponsorBlock.category.filler" : {
+-      "comment" : "Filler segment category",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Filler"
+-          }
+-        }
+-      }
+-    },
+-    "sponsorBlock.category.filler.description" : {
+-      "comment" : "SponsorBlock filler category description",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Tangential content or jokes"
+-          }
+-        }
+-      }
+-    },
+-    "sponsorBlock.category.highlight" : {
+-      "comment" : "Highlight/POI segment category",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Highlight"
+-          }
+-        }
+-      }
+-    },
+-    "sponsorBlock.category.highlight.description" : {
+-      "comment" : "SponsorBlock highlight category description",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "The most important point of the video"
+-          }
+-        }
+-      }
+-    },
+-    "sponsorBlock.category.interaction" : {
+-      "comment" : "Interaction reminder segment category",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Interaction Reminder"
+-          }
+-        }
+-      }
+-    },
+-    "sponsorBlock.category.interaction.description" : {
+-      "comment" : "SponsorBlock interaction category description",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Reminders to like, subscribe, or follow"
+-          }
+-        }
+-      }
+-    },
+-    "sponsorBlock.category.intro" : {
+-      "comment" : "Intro segment category",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Intro"
+-          }
+-        }
+-      }
+-    },
+-    "sponsorBlock.category.intro.description" : {
+-      "comment" : "SponsorBlock intro category description",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Intermission or intro animation"
+-          }
+-        }
+-      }
+-    },
+-    "sponsorBlock.category.musicOfftopic" : {
+-      "comment" : "Non-music segment in music videos",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Non-Music"
+-          }
+-        }
+-      }
+-    },
+-    "sponsorBlock.category.musicOfftopic.description" : {
+-      "comment" : "SponsorBlock music_offtopic category description",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Non-music section in music videos"
+-          }
+-        }
+-      }
+-    },
+-    "sponsorBlock.category.outro" : {
+-      "comment" : "Outro segment category",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Outro"
+-          }
+-        }
+-      }
+-    },
+-    "sponsorBlock.category.outro.description" : {
+-      "comment" : "SponsorBlock outro category description",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "End credits or outro"
+-          }
+-        }
+-      }
+-    },
+-    "sponsorBlock.category.preview" : {
+-      "comment" : "Preview/recap segment category",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Preview"
+-          }
+-        }
+-      }
+-    },
+-    "sponsorBlock.category.preview.description" : {
+-      "comment" : "SponsorBlock preview category description",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Preview of upcoming content"
+-          }
+-        }
+-      }
+-    },
+-    "sponsorBlock.category.selfpromo" : {
+-      "comment" : "Self-promotion segment category",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Self Promotion"
+-          }
+-        }
+-      }
+-    },
+-    "sponsorBlock.category.selfpromo.description" : {
+-      "comment" : "SponsorBlock selfpromo category description",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Self-promotion, credits, or calls to subscribe"
+-          }
+-        }
+-      }
+-    },
+-    "sponsorBlock.category.sponsor" : {
+-      "comment" : "Sponsor segment category",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Sponsor"
+-          }
+-        }
+-      }
+-    },
+-    "sponsorBlock.category.sponsor.description" : {
+-      "comment" : "SponsorBlock sponsor category description",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Paid promotion, sponsorship, or endorsement"
+-          }
+-        }
+-      }
+-    },
+-    "sponsorBlock.skip" : {
+-      "comment" : "Skip segment button",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Skip"
+-          }
+-        }
+-      }
+-    },
+-    "sponsorBlock.skipPrompt" : {
+-      "comment" : "Prompt to skip segment",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "Tap to skip"
+-          }
+-        }
+-      }
+     },
+     "Start Time" : {
+ 
+@@ -20890,7 +20494,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -459,6 +1000,210 @@ index 91e7df6..267ec27 100644
            }
          }
        }
+diff --git a/Yattee/Models/PlayerControls/BuiltInPresets.swift b/Yattee/Models/PlayerControls/BuiltInPresets.swift
+index c26f4e5..beb9589 100644
+--- a/Yattee/Models/PlayerControls/BuiltInPresets.swift
++++ b/Yattee/Models/PlayerControls/BuiltInPresets.swift
+@@ -275,8 +275,7 @@ extension LayoutPreset {
+         let miniPlayerSettings = MiniPlayerSettings()
+ 
+         let progressBarSettings = ProgressBarSettings(
+-            showChapters: false,
+-            sponsorBlockSettings: SponsorBlockSegmentSettings(showSegments: false)
++            showChapters: false
+         )
+ 
+         return PlayerControlsLayout(
+@@ -293,7 +292,7 @@ extension LayoutPreset {
+     }
+ 
+     /// Minimal layout for macOS: bare play/pause and settings in the capsule,
+-    /// close-only top bar, no chapters or SponsorBlock markers.
++    /// close-only top bar, no chapters.
+     private static func macOSMinimalLayout() -> PlayerControlsLayout {
+         let topButtons: [ControlButtonConfiguration] = [
+             .flexibleSpacer(),
+@@ -327,8 +326,7 @@ extension LayoutPreset {
+         )
+ 
+         let progressBarSettings = ProgressBarSettings(
+-            showChapters: false,
+-            sponsorBlockSettings: SponsorBlockSegmentSettings(showSegments: false)
++            showChapters: false
+         )
+ 
+         return PlayerControlsLayout(
+diff --git a/Yattee/Models/PlayerControls/ButtonSettings.swift b/Yattee/Models/PlayerControls/ButtonSettings.swift
+index 18b436e..9f9fec4 100644
+--- a/Yattee/Models/PlayerControls/ButtonSettings.swift
++++ b/Yattee/Models/PlayerControls/ButtonSettings.swift
+@@ -161,13 +161,13 @@ enum TimeDisplayFormat: String, Codable, Hashable, Sendable, CaseIterable {
+     /// Shows current and total time (e.g., "5:32 / 12:45").
+     case currentAndTotal
+ 
+-    /// Shows current and total, excluding SponsorBlock segments (e.g., "5:32 / 11:20").
++    /// The same as `currentAndTotal`. Kept so that saved layouts still open.
+     case currentAndTotalExcludingSponsor
+ 
+     /// Shows current and remaining time (e.g., "5:32 / -7:13").
+     case currentAndRemaining
+ 
+-    /// Shows current and remaining, excluding SponsorBlock segments.
++    /// The same as `currentAndRemaining`. Kept so that saved layouts still open.
+     case currentAndRemainingExcludingSponsor
+ 
+     /// Localized display name.
+diff --git a/Yattee/Models/PlayerControls/GlobalLayoutSettings.swift b/Yattee/Models/PlayerControls/GlobalLayoutSettings.swift
+index 1b5fe90..c977934 100644
+--- a/Yattee/Models/PlayerControls/GlobalLayoutSettings.swift
++++ b/Yattee/Models/PlayerControls/GlobalLayoutSettings.swift
+@@ -200,102 +200,6 @@ struct CodableColor: Codable, Hashable, Sendable {
+     }
+ }
+ 
+-// MARK: - SponsorBlock Segment Settings
+-
+-/// Settings for a single SponsorBlock category's appearance on the progress bar.
+-struct SponsorBlockCategorySettings: Codable, Hashable, Sendable {
+-    /// Whether this category is visible on the progress bar.
+-    var isVisible: Bool
+-
+-    /// The color to use for this category's segments.
+-    var color: CodableColor
+-
+-    /// Creates category settings.
+-    /// - Parameters:
+-    ///   - isVisible: Whether the category is visible. Defaults to `true`.
+-    ///   - color: The color for segments. Defaults to gray.
+-    init(isVisible: Bool = true, color: CodableColor = CodableColor(red: 0.5, green: 0.5, blue: 0.5)) {
+-        self.isVisible = isVisible
+-        self.color = color
+-    }
+-}
+-
+-/// Settings for SponsorBlock segment display on the progress bar.
+-struct SponsorBlockSegmentSettings: Codable, Hashable, Sendable {
+-    /// Global toggle for showing sponsor segments on the progress bar.
+-    var showSegments: Bool
+-
+-    /// Per-category settings, keyed by SponsorBlockCategory raw value.
+-    var categorySettings: [String: SponsorBlockCategorySettings]
+-
+-    /// Creates sponsor block segment settings.
+-    /// - Parameters:
+-    ///   - showSegments: Whether to show segments. Defaults to `true`.
+-    ///   - categorySettings: Per-category settings. Defaults to default colors for all categories.
+-    init(
+-        showSegments: Bool = true,
+-        categorySettings: [String: SponsorBlockCategorySettings]? = nil
+-    ) {
+-        self.showSegments = showSegments
+-        self.categorySettings = categorySettings ?? Self.defaultCategorySettings
+-    }
+-
+-    /// Default settings with all categories visible using their default overlay colors.
+-    static let `default` = SponsorBlockSegmentSettings()
+-
+-    /// Default category settings using default colors for each category.
+-    /// Colors match the SponsorBlockCategory.overlayColor values.
+-    static var defaultCategorySettings: [String: SponsorBlockCategorySettings] {
+-        [
+-            "sponsor": SponsorBlockCategorySettings(isVisible: true, color: CodableColor(.green)),
+-            "selfpromo": SponsorBlockCategorySettings(isVisible: true, color: CodableColor(.yellow)),
+-            "interaction": SponsorBlockCategorySettings(isVisible: true, color: CodableColor(.purple)),
+-            "intro": SponsorBlockCategorySettings(isVisible: true, color: CodableColor(.cyan)),
+-            "outro": SponsorBlockCategorySettings(isVisible: true, color: CodableColor(.blue)),
+-            "preview": SponsorBlockCategorySettings(isVisible: true, color: CodableColor(.indigo)),
+-            "music_offtopic": SponsorBlockCategorySettings(isVisible: true, color: CodableColor(.orange)),
+-            "filler": SponsorBlockCategorySettings(isVisible: true, color: CodableColor(.gray)),
+-            "poi_highlight": SponsorBlockCategorySettings(isVisible: true, color: CodableColor(.pink)),
+-        ]
+-    }
+-
+-    /// Gets settings for a specific category key, returning defaults if not found.
+-    /// - Parameter categoryKey: The category raw value key.
+-    /// - Returns: The category settings.
+-    func settings(forKey categoryKey: String) -> SponsorBlockCategorySettings {
+-        categorySettings[categoryKey] ?? Self.defaultCategorySettings[categoryKey]
+-            ?? SponsorBlockCategorySettings()
+-    }
+-
+-    /// Returns a copy with updated settings for a specific category key.
+-    /// - Parameters:
+-    ///   - categoryKey: The category raw value key.
+-    ///   - settings: The new settings.
+-    /// - Returns: Updated SponsorBlockSegmentSettings.
+-    func withUpdatedSettings(
+-        forKey categoryKey: String,
+-        _ settings: SponsorBlockCategorySettings
+-    ) -> SponsorBlockSegmentSettings {
+-        var newCategorySettings = categorySettings
+-        newCategorySettings[categoryKey] = settings
+-        return SponsorBlockSegmentSettings(
+-            showSegments: showSegments,
+-            categorySettings: newCategorySettings
+-        )
+-    }
+-}
+-
+-// MARK: - SponsorBlockCategory Integration
+-
+-extension SponsorBlockSegmentSettings {
+-    /// Gets settings for a specific category, returning defaults if not found.
+-    /// - Parameter category: The category to get settings for.
+-    /// - Returns: The category settings.
+-    func settings(for category: SponsorBlockCategory) -> SponsorBlockCategorySettings {
+-        settings(forKey: category.rawValue)
+-    }
+-}
+-
+ // MARK: - Font Style
+ 
+ /// Font style options for player controls text.
+@@ -354,22 +258,16 @@ struct ProgressBarSettings: Codable, Hashable, Sendable {
+     /// Whether to show chapter markers on the progress bar.
+     var showChapters: Bool
+ 
+-    /// Settings for SponsorBlock segment display.
+-    var sponsorBlockSettings: SponsorBlockSegmentSettings
+-
+     /// Creates progress bar settings.
+     /// - Parameters:
+     ///   - playedColor: Color for the played portion. Defaults to red.
+     ///   - showChapters: Whether to show chapter markers. Defaults to `true`.
+-    ///   - sponsorBlockSettings: Settings for SponsorBlock segments. Defaults to `.default`.
+     init(
+         playedColor: CodableColor = CodableColor(.red),
+-        showChapters: Bool = true,
+-        sponsorBlockSettings: SponsorBlockSegmentSettings = .default
++        showChapters: Bool = true
+     ) {
+         self.playedColor = playedColor
+         self.showChapters = showChapters
+-        self.sponsorBlockSettings = sponsorBlockSettings
+     }
+ 
+     /// Default progress bar settings.
+diff --git a/Yattee/Models/Toast.swift b/Yattee/Models/Toast.swift
+index 26367cd..0f5003a 100644
+--- a/Yattee/Models/Toast.swift
++++ b/Yattee/Models/Toast.swift
+@@ -24,7 +24,6 @@ enum ToastCategory: Hashable, Sendable {
+     case loading        // "Loading video..."
+     case retry          // "Retrying stream..."
+     case remoteControl  // "Receiving remote commands..."
+-    case sponsorBlock   // "Skipping sponsor"
+     case playerStatus   // Generic player status messages
+     case download       // Download-related messages
+     case error          // Error messages
+@@ -35,7 +34,6 @@ enum ToastCategory: Hashable, Sendable {
+     var priority: Int {
+         switch self {
+         case .error: return 100
+-        case .sponsorBlock: return 90
+         case .retry: return 80
+         case .loading: return 70
+         case .remoteControl: return 60
 diff --git a/Yattee/Models/Video.swift b/Yattee/Models/Video.swift
 index c095a52..b2bd2e1 100644
 --- a/Yattee/Models/Video.swift
@@ -814,9 +1559,18 @@ index c75cd3a..e3e5e37 100644
              let start = Date()
              try await Task.sleep(for: .seconds(wait))
 diff --git a/Yattee/Services/Player/MPVBackend.swift b/Yattee/Services/Player/MPVBackend.swift
-index 83effe7..0b4d41f 100644
+index 83effe7..7a194e4 100644
 --- a/Yattee/Services/Player/MPVBackend.swift
 +++ b/Yattee/Services/Player/MPVBackend.swift
+@@ -832,7 +832,7 @@ final class MPVBackend: PlayerBackend {
+         hasReachedEOF = false
+ 
+         // For initial resume seeks (before playback has really started),
+-        // or when explicitly requested (e.g., SponsorBlock intro skip),
++        // or when explicitly requested (so that no wrong picture shows),
+         // reset ready state so we keep showing loading until video at new position is visible
+         let shouldShowLoading = !hasStartedPlayback || showLoading
+ 
 @@ -2007,7 +2007,15 @@ extension MPVBackend: MPVClientDelegate {
      private func reactivateAudioSession() {
          do {
@@ -911,11 +1665,49 @@ index 2874b8b..96e43ec 100644
      private func loadArtwork(from url: URL?, localPath: URL?, generation: UUID) async {
          guard generation == artworkGeneration, !Task.isCancelled else { return }
          // 1. Try local path first (for offline playback of downloaded videos)
+diff --git a/Yattee/Services/Player/PlayerBackend.swift b/Yattee/Services/Player/PlayerBackend.swift
+index bd1c6b2..84c947d 100644
+--- a/Yattee/Services/Player/PlayerBackend.swift
++++ b/Yattee/Services/Player/PlayerBackend.swift
+@@ -162,7 +162,7 @@ protocol PlayerBackend: AnyObject {
+     /// Seek to a specific time.
+     /// - Parameters:
+     ///   - time: The time to seek to in seconds
+-    ///   - showLoading: If true, show loading state during seek (e.g., for SponsorBlock intro skips)
++    ///   - showLoading: If true, show loading state during seek
+     func seek(to time: TimeInterval, showLoading: Bool) async
+ 
+     /// Signal that an initial seek will be performed after load completes.
 diff --git a/Yattee/Services/Player/PlayerService.swift b/Yattee/Services/Player/PlayerService.swift
-index efa5f7c..1872ae1 100644
+index efa5f7c..ba639cc 100644
 --- a/Yattee/Services/Player/PlayerService.swift
 +++ b/Yattee/Services/Player/PlayerService.swift
-@@ -162,6 +162,14 @@ final class PlayerService {
+@@ -16,7 +16,6 @@ protocol PlayerServiceDelegate: AnyObject {
+     func playerService(_ service: PlayerService, didUpdateTime time: TimeInterval)
+     func playerService(_ service: PlayerService, didChangeState state: PlaybackState)
+     func playerService(_ service: PlayerService, didEncounterError error: Error)
+-    func playerService(_ service: PlayerService, shouldSkipSegment segment: SponsorBlockSegment) -> Bool
+     func playerServiceDidFinishPlaying(_ service: PlayerService)
+ }
+ 
+@@ -111,7 +110,6 @@ final class PlayerService {
+     // MARK: - Dependencies
+ 
+     private let contentService: ContentService
+-    private let sponsorBlockAPI: SponsorBlockAPI
+     private let returnYouTubeDislikeAPI: ReturnYouTubeDislikeAPI
+     private let dataManager: DataManager
+     private let backendFactory: BackendFactory
+@@ -143,8 +141,6 @@ final class PlayerService {
+     /// Service to prevent system sleep during playback.
+     private let sleepPreventionService = SleepPreventionService()
+ 
+-    /// Tracks the last skipped segment to prevent duplicate skips.
+-    private var lastSkippedSegmentID: String?
+ 
+     /// 5-second bucket of the last Now Playing elapsed-time update.
+     private var lastNowPlayingTimeBucket: Int?
+@@ -162,6 +158,14 @@ final class PlayerService {
      private var playbackGeneration = 0
  
      /// Current playback task - cancelled when video is closed or new video is opened.
@@ -930,7 +1722,15 @@ index efa5f7c..1872ae1 100644
      private var currentPlayTask: Task<Void, Never>?
  
      /// Video ID that we're currently loading - used to ignore stale time updates from previous video.
-@@ -327,6 +335,10 @@ final class PlayerService {
+@@ -190,7 +194,6 @@ final class PlayerService {
+     ) {
+         self.contentService = contentService
+         self.dataManager = dataManager
+-        self.sponsorBlockAPI = SponsorBlockAPI(httpClient: httpClient)
+         self.returnYouTubeDislikeAPI = ReturnYouTubeDislikeAPI(httpClient: httpClient)
+         self.state = PlayerState()
+ 
+@@ -327,6 +330,10 @@ final class PlayerService {
          // full stream list kept around for the picker survives the switch.
          if isNewVideo {
              availableStreams = []
@@ -941,7 +1741,35 @@ index efa5f7c..1872ae1 100644
          }
  
          // Embedded-track state: the mpv-reported list always refreshes on load,
-@@ -447,6 +459,9 @@ final class PlayerService {
+@@ -339,9 +346,6 @@ final class PlayerService {
+         }
+ 
+         // Clear sponsor block state from previous video
+-        state.sponsorSegments = []
+-        state.currentSegment = nil
+-        lastSkippedSegmentID = nil
+ 
+         // A retry of the same song must not reset its own retry budget.
+         if streamRefreshVideoID != video.id {
+@@ -369,17 +373,6 @@ final class PlayerService {
+         state.isBufferReady = false  // Reset until buffer is ready for smooth playback
+         state.setCurrentVideo(video, stream: stream, audioStream: audioStream)
+ 
+-        // Start fetching SponsorBlock segments early (in parallel with stream loading)
+-        // so we have them ready before playback starts
+-        var sponsorBlockTask: Task<Void, Never>?
+-        #if !os(iOS)
+-        if stream == nil, case .global = video.id.source, settingsManager?.sponsorBlockEnabled == true {
+-            sponsorBlockTask = Task {
+-                await fetchSponsorBlockSegments(for: video.id.videoID, generation: startupGeneration)
+-            }
+-        }
+-        #endif
+-
+         do {
+             let selectedStream: Stream
+             let selectedAudioStream: Stream?
+@@ -447,6 +440,9 @@ final class PlayerService {
                  CachedChannelData.cacheAuthor(fullVideo.author)
                  state.videoDetailsState = .loaded
                  lockDurationIfNeeded(for: fullVideo, stream: selectedStream)
@@ -951,7 +1779,7 @@ index efa5f7c..1872ae1 100644
  
                  // Notify observers that full video details are now available
                  NotificationCenter.default.post(name: .videoDetailsDidLoad, object: nil)
-@@ -492,7 +507,14 @@ final class PlayerService {
+@@ -492,7 +488,14 @@ final class PlayerService {
              } else if let startTime {
                  // Explicit startTime provided - use it (0 means play from beginning, >0 means resume)
                  // For quality switching with startTime > 0, honor the time unless video was completed
@@ -967,7 +1795,7 @@ index efa5f7c..1872ae1 100644
                      // User-requested timestamp (timed link, chapter tap) - always honor it,
                      // clamped so an out-of-range value can't seek past the end.
                      seekTime = effectiveDuration > 0 ? min(startTime, max(0, effectiveDuration - 1)) : startTime
-@@ -501,7 +523,8 @@ final class PlayerService {
+@@ -501,7 +504,8 @@ final class PlayerService {
                  } else {
                      seekTime = startTime
                  }
@@ -977,7 +1805,20 @@ index efa5f7c..1872ae1 100644
                  // No explicit startTime - use saved progress if video wasn't completed
                  seekTime = savedProgress
              } else {
-@@ -630,6 +653,9 @@ final class PlayerService {
+@@ -555,12 +559,10 @@ final class PlayerService {
+             // Music must not wait for a UI animation or optional network metadata.
+             #if !os(iOS)
+             await navigationCoordinator?.waitForPlayerSheetAnimation()
+-            await sponsorBlockTask?.value
+             #endif
+             try Task.checkCancellation()
+             guard startupGeneration == playbackGeneration else { return }
+ 
+-            // Resolve from available metadata now; refresh once optional segments arrive.
+             let videoForChapters = state.currentVideo ?? video
+             resolveChapters(for: videoForChapters)
+ 
+@@ -630,13 +632,15 @@ final class PlayerService {
              firstAdvanceProbe = (startupGeneration, startupStartedAt, seekTime)
              lastNowPlayingTimeBucket = nil
              backend.play()
@@ -987,7 +1828,14 @@ index efa5f7c..1872ae1 100644
              LoggingService.shared.logPlayer("Startup: play command after \(String(format: "%.2f", Date().timeIntervalSince(startupStartedAt)))s")
  
              // Update Handoff activity for cross-device continuation
-@@ -669,9 +695,10 @@ final class PlayerService {
+             handoffManager?.updateActivity(for: .video(.id(video.id)))
+ 
+             // Fetch dislike counts for YouTube videos (only for online content)
+-            // Note: SponsorBlock is fetched earlier in parallel with stream loading
+             // Note: Captions are now fetched together with video details and streams
+             #if !os(iOS)
+             if stream == nil, case .global = video.id.source {
+@@ -669,9 +673,10 @@ final class PlayerService {
                      try? await Task.sleep(for: .seconds(2))
                      guard let self, self.playbackGeneration == startupGeneration,
                            self.state.currentVideo?.id == seed.id else { return }
@@ -1001,7 +1849,41 @@ index efa5f7c..1872ae1 100644
                      guard self.playbackGeneration == startupGeneration,
                            let current = self.state.currentVideo, current.id == seed.id,
                            !related.isEmpty else { return }
-@@ -950,6 +977,9 @@ final class PlayerService {
+@@ -681,17 +686,6 @@ final class PlayerService {
+             }
+             #endif
+ 
+-            #if os(iOS)
+-            if let sponsorBlockTask {
+-                Task { [weak self] in
+-                    await sponsorBlockTask.value
+-                    guard let self, self.playbackGeneration == startupGeneration,
+-                          let currentVideo = self.state.currentVideo else { return }
+-                    self.resolveChapters(for: currentVideo)
+-                }
+-            }
+-            #endif
+-
+             LoggingService.shared.logPlayer("Playback started: \(video.id.id)", details: "Stream: \(selectedStream.qualityLabel)")
+             LoggingService.shared.logPlayer("Playback startup took \(String(format: "%.2f", Date().timeIntervalSince(startupStartedAt)))s")
+ 
+@@ -850,14 +844,13 @@ final class PlayerService {
+         desiredEmbeddedAudioTrackID = nil
+         desiredEmbeddedSubtitleTrackID = nil
+         didAutoSelectEmbeddedTracks = false
+-        lastSkippedSegmentID = nil
+         nowPlayingService.clearNowPlaying()
+     }
+ 
+     /// Seeks to a specific time.
+     /// - Parameters:
+     ///   - time: The time to seek to in seconds
+-    ///   - showLoading: If true, show loading state during seek (e.g., for early SponsorBlock skips)
++    ///   - showLoading: If true, show loading state during seek (so that no wrong picture shows)
+     func seek(to time: TimeInterval, showLoading: Bool = false) async {
+         state.isSeeking = true
+         await currentBackend?.seek(to: time, showLoading: showLoading)
+@@ -950,6 +943,9 @@ final class PlayerService {
      func playNext() async {
          guard state.queueMode == .repeatOne || !state.queue.isEmpty
                  || (state.queueMode == .repeatAll && !state.history.isEmpty) else { return }
@@ -1011,7 +1893,7 @@ index efa5f7c..1872ae1 100644
          if let mpv = currentBackend as? MPVBackend {
              mpv.silenceForTrackChange()
          }
-@@ -972,8 +1002,14 @@ final class PlayerService {
+@@ -972,8 +968,14 @@ final class PlayerService {
              // Fall through to normal advance behavior
  
          case .shuffle:
@@ -1026,7 +1908,7 @@ index efa5f7c..1872ae1 100644
              pushCurrentToHistoryIfNeeded()
              await playQueuedVideo(next)
              return
-@@ -1229,6 +1265,10 @@ final class PlayerService {
+@@ -1229,6 +1231,10 @@ final class PlayerService {
          // Live streams have no meaningful resume position - drop any passed one
          // so callers with a stale watch entry cannot seek into the live window.
          let startTime = video.isLive ? nil : startTime
@@ -1037,7 +1919,7 @@ index efa5f7c..1872ae1 100644
  
          // Check if MPV PiP is active - if so, don't expand the player
          #if os(iOS) || os(macOS)
-@@ -1298,6 +1338,10 @@ final class PlayerService {
+@@ -1298,6 +1304,10 @@ final class PlayerService {
      ///   - download: Optional download to load local storyboards and captions from
      ///   - captions: Optional array of external captions (e.g., from WebDAV subtitle files)
      func openVideo(_ video: Video, stream: Stream, audioStream: Stream? = nil, download: Download? = nil, captions: [Caption] = []) {
@@ -1048,7 +1930,7 @@ index efa5f7c..1872ae1 100644
          // Check if MPV PiP is active - if so, don't expand the player
          #if os(iOS) || os(macOS)
          let mpvPiPActive = (currentBackend as? MPVBackend)?.isPiPActive ?? false
-@@ -1310,9 +1354,20 @@ final class PlayerService {
+@@ -1310,9 +1320,20 @@ final class PlayerService {
              if !mpvPiPActive {
                  navigationCoordinator?.expandPlayer()
              }
@@ -1069,7 +1951,7 @@ index efa5f7c..1872ae1 100644
              return
          }
  
-@@ -1429,7 +1484,13 @@ final class PlayerService {
+@@ -1429,7 +1450,13 @@ final class PlayerService {
              publishPendingNowPlaying(previous.video)
              #endif
              // Play the previous video, resuming from saved position
@@ -1084,7 +1966,7 @@ index efa5f7c..1872ae1 100644
          } else {
              // No history, just restart current video
              await seek(to: 0)
-@@ -1441,7 +1502,9 @@ final class PlayerService {
+@@ -1441,7 +1468,9 @@ final class PlayerService {
  
      /// Refreshes stream URLs and resumes playback at the specified time.
      /// Called when mid-playback failure is detected (e.g., expired stream URLs).
@@ -1095,7 +1977,7 @@ index efa5f7c..1872ae1 100644
          guard let video = state.currentVideo else {
              LoggingService.shared.logPlayerError("Cannot refresh streams: no current video")
              return
-@@ -1885,12 +1948,62 @@ final class PlayerService {
+@@ -1885,12 +1914,62 @@ final class PlayerService {
          return (stream, audioStream)
      }
  
@@ -1158,7 +2040,7 @@ index efa5f7c..1872ae1 100644
  
          // Nothing playing: just persist the setting.
          guard state.currentVideo != nil else { return }
-@@ -1903,12 +2016,20 @@ final class PlayerService {
+@@ -1903,12 +1982,20 @@ final class PlayerService {
                    let downloadManager,
                    let (downloadedVideo, localStream, localAudio, captionURL, _) = downloadManager.videoAndStream(for: currentDownload)
              else { return }
@@ -1184,7 +2066,7 @@ index efa5f7c..1872ae1 100644
          }
  
          // No stream list to reselect from (e.g. still loading): just persist.
-@@ -1926,7 +2047,32 @@ final class PlayerService {
+@@ -1926,7 +2013,32 @@ final class PlayerService {
              await play(video: video, stream: bestAudio, audioStream: nil, startTime: currentTime)
          } else {
              // Re-run normal selection with the mode now off
@@ -1217,7 +2099,7 @@ index efa5f7c..1872ae1 100644
              guard let stream = selection.stream else { return }
              // Audio-only content still selects audio - no reload needed
              if stream.isAudioOnly, state.currentStream?.isAudioOnly == true { return }
-@@ -2184,6 +2330,23 @@ final class PlayerService {
+@@ -2184,6 +2296,23 @@ final class PlayerService {
                      self?.handleAudioSessionInterruption(type: type, optionsValue: optionsValue)
                  }
              }
@@ -1241,7 +2123,7 @@ index efa5f7c..1872ae1 100644
          } catch {
              LoggingService.shared.logPlayerError("Audio session setup failed", error: error)
          }
-@@ -2272,9 +2435,10 @@ final class PlayerService {
+@@ -2272,9 +2401,10 @@ final class PlayerService {
              let generation = playbackGeneration
              let started = Date()
              do {
@@ -1254,7 +2136,7 @@ index efa5f7c..1872ae1 100644
                  try Task.checkCancellation()
                  guard generation == playbackGeneration else { throw CancellationError() }
                  guard selectStreamAndBackend(from: streams).stream != nil else {
-@@ -2514,15 +2678,17 @@ final class PlayerService {
+@@ -2514,15 +2644,17 @@ final class PlayerService {
          )
      }
  
@@ -1275,7 +2157,7 @@ index efa5f7c..1872ae1 100644
                  return (stream, audioStream, backendType)
              }
          }
-@@ -2536,7 +2702,7 @@ final class PlayerService {
+@@ -2536,7 +2668,7 @@ final class PlayerService {
          return (result.stream, result.audioStream)
      }
  
@@ -1284,7 +2166,7 @@ index efa5f7c..1872ae1 100644
          let supportedFormats = backendType.supportedFormats
  
          // Get user's original quality preference (before network adjustments)
-@@ -2604,7 +2770,7 @@ final class PlayerService {
+@@ -2604,7 +2736,7 @@ final class PlayerService {
          }
  
          // Get the maximum resolution based on effective quality preference
@@ -1293,7 +2175,7 @@ index efa5f7c..1872ae1 100644
  
          // For live streams, always prefer HLS/DASH (designed for live streaming)
          // Live streams with direct MP4 URLs (live=1&hang=1) don't work reliably
-@@ -2626,7 +2792,7 @@ final class PlayerService {
+@@ -2626,7 +2758,7 @@ final class PlayerService {
          // Live streams are already handled above with HLS/DASH preference.
  
          #if os(iOS)
@@ -1302,7 +2184,86 @@ index efa5f7c..1872ae1 100644
             let combined = muxedStreams.filter({
                 $0.isMuxed && $0.format.lowercased() == "mp4"
                     && ($0.resolution?.height ?? 0) > 0
-@@ -3245,10 +3411,12 @@ final class PlayerService {
+@@ -3032,22 +3164,6 @@ final class PlayerService {
+         return instancesManager.instance(for: video)
+     }
+ 
+-    private func fetchSponsorBlockSegments(for videoID: String, generation: Int) async {
+-        // Update SponsorBlock API URL from settings
+-        if let urlString = settingsManager?.sponsorBlockAPIURL,
+-           let url = URL(string: urlString) {
+-            await sponsorBlockAPI.setBaseURL(url)
+-        }
+-
+-        do {
+-            let segments = try await sponsorBlockAPI.segments(for: videoID)
+-            guard generation == playbackGeneration, state.currentVideo?.id.videoID == videoID else { return }
+-            state.sponsorSegments = segments
+-        } catch {
+-            LoggingService.shared.logPlayerError("SponsorBlock fetch failed", error: error)
+-        }
+-    }
+-
+     private func fetchReturnYouTubeDislikeCounts(for videoID: String) async {
+         guard settingsManager?.returnYouTubeDislikeEnabled == true else { return }
+ 
+@@ -3182,55 +3298,6 @@ final class PlayerService {
+         saveProgressAndSync()
+     }
+ 
+-    private func checkSponsorBlockSegments(at time: Double) {
+-        PerfCounter.count("player.sponsorBlockCheck")
+-        // Read settings - use defaults if settings manager not available
+-        let enabled = settingsManager?.sponsorBlockEnabled ?? true
+-        let enabledCategories = settingsManager?.sponsorBlockCategories ?? SponsorBlockCategory.defaultEnabled
+-
+-        guard enabled else { return }
+-
+-        // Find segment at current time that matches enabled categories
+-        let applicableSegments = state.sponsorSegments.skippable().inCategories(enabledCategories)
+-        if let segment = applicableSegments.segment(at: time) {
+-            // Auto-skip all enabled categories
+-            // Prevent duplicate skips for the same segment
+-            guard lastSkippedSegmentID != segment.id else { return }
+-
+-            if delegate?.playerService(self, shouldSkipSegment: segment) ?? true {
+-                lastSkippedSegmentID = segment.id
+-                Task {
+-                    await skipSegment(segment)
+-                }
+-            }
+-        } else {
+-            if state.currentSegment != nil {
+-                state.currentSegment = nil
+-            }
+-            // Clear last skipped when not in any segment (allows re-skip if user seeks back)
+-            lastSkippedSegmentID = nil
+-        }
+-    }
+-
+-    /// Skips a specific segment by seeking past it.
+-    private func skipSegment(_ segment: SponsorBlockSegment) async {
+-        let skipTarget = segment.endTime + 0.1
+-
+-        // Don't skip if target is past video duration - this would cause an infinite loop
+-        // since we'd seek to end, still be "in" the segment, and skip again
+-        guard state.duration > 0, skipTarget < state.duration else {
+-            LoggingService.shared.logPlayer("SponsorBlock: not skipping \(segment.category.rawValue) segment (extends past video end)", details: "\(segment.startTime)s - \(segment.endTime)s, duration: \(state.duration)s")
+-            return
+-        }
+-
+-        LoggingService.shared.logPlayer("SponsorBlock: skipping \(segment.category.rawValue) segment", details: "\(segment.startTime)s - \(segment.endTime)s")
+-        // Show loading for early skips (intro, early sponsors) to avoid brief video flash
+-        // But only if we haven't already shown video (still in loading state)
+-        let isEarlySkip = segment.startTime < 30
+-        let isStillLoading = state.playbackState == .loading
+-        await seek(to: skipTarget, showLoading: isEarlySkip && isStillLoading)
+-    }
+-
+     private func cleanup() {
+         // Whatever was playing is gone from here on
+         playbackGeneration += 1
+@@ -3245,10 +3312,12 @@ final class PlayerService {
          lastNowPlayingTimeBucket = nil
  
          // Remove audio session interruption observer
@@ -1316,7 +2277,44 @@ index efa5f7c..1872ae1 100644
  
          // Cancel any ongoing play task
          currentPlayTask?.cancel()
-@@ -3495,9 +3663,13 @@ extension PlayerService: PlayerBackendDelegate {
+@@ -3302,8 +3371,7 @@ final class PlayerService {
+ 
+     // MARK: - Chapter Resolution
+ 
+-    /// Resolves chapters for the video using source hierarchy.
+-    /// Priority: SponsorBlock chapters > description parsing
++    /// Reads the chapters from the video's description.
+     /// - Parameter video: The video to resolve chapters for.
+     private func resolveChapters(for video: Video) {
+         let videoDuration = video.duration > 0 ? video.duration : state.duration
+@@ -3312,18 +3380,6 @@ final class PlayerService {
+             return
+         }
+ 
+-        // 1. Try SponsorBlock chapters (if enabled and segments available)
+-        let sponsorBlockEnabled = settingsManager?.sponsorBlockEnabled ?? true
+-        if sponsorBlockEnabled {
+-            let chapters = state.sponsorSegments.extractChapters(videoDuration: videoDuration)
+-            if chapters.count >= 2 {
+-                state.chapters = chapters
+-                LoggingService.shared.logPlayer("Chapters: \(chapters.count) from SponsorBlock")
+-                return
+-            }
+-        }
+-
+-        // 2. Fall back to description parsing
+         if let description = video.description {
+             let introTitle = String(localized: "player.chapters.intro")
+             let chapters = ChapterParser.parse(
+@@ -3359,7 +3415,6 @@ extension PlayerService: PlayerBackendDelegate {
+ 
+         state.currentTime = time
+         delegate?.playerService(self, didUpdateTime: time)
+-        checkSponsorBlockSegments(at: time)
+ 
+         // Update Now Playing time once per 5-second bucket. Time updates arrive
+         // every frame, so a plain `Int(time) % 5 == 0` check would fire for every
+@@ -3495,9 +3550,13 @@ extension PlayerService: PlayerBackendDelegate {
          // Repeat one: restart immediately - no countdown, independent of queue contents
          // and the auto-play-next setting (that setting governs advancing to the next video)
          if state.queueMode == .repeatOne {
@@ -1330,7 +2328,7 @@ index efa5f7c..1872ae1 100644
              return
          }
  
-@@ -3511,10 +3683,21 @@ extension PlayerService: PlayerBackendDelegate {
+@@ -3511,10 +3570,21 @@ extension PlayerService: PlayerBackendDelegate {
              let isInBackground = currentScenePhase == .background
              let isPiPActive = state.pipState == .active
  
@@ -1352,7 +2350,7 @@ index efa5f7c..1872ae1 100644
              } else {
                  // UI will handle countdown - allow sleep while waiting
                  // (preventSleep will be called again when next video starts)
-@@ -3526,6 +3709,27 @@ extension PlayerService: PlayerBackendDelegate {
+@@ -3526,6 +3596,27 @@ extension PlayerService: PlayerBackendDelegate {
          }
      }
  
@@ -1380,7 +2378,7 @@ index efa5f7c..1872ae1 100644
      /// Called when a video starts playing to trigger proactive continuation loading.
      func notifyVideoStarted() {
          queueManager?.onVideoStarted()
-@@ -3543,6 +3747,20 @@ extension PlayerService: PlayerBackendDelegate {
+@@ -3543,6 +3634,20 @@ extension PlayerService: PlayerBackendDelegate {
          let isInBackground = currentScenePhase == .background
          let isPiPActive = state.pipState == .active
  
@@ -1402,7 +2400,7 @@ index efa5f7c..1872ae1 100644
          if isSheetCollapsed || isInBackground || isPiPActive {
              // Show toast notification
 diff --git a/Yattee/Services/Player/PlayerState.swift b/Yattee/Services/Player/PlayerState.swift
-index 7fb7b4e..c3ad976 100644
+index 7fb7b4e..3149c10 100644
 --- a/Yattee/Services/Player/PlayerState.swift
 +++ b/Yattee/Services/Player/PlayerState.swift
 @@ -227,7 +227,15 @@ final class PlayerState {
@@ -1443,7 +2441,7 @@ index 7fb7b4e..c3ad976 100644
      /// Whether playback is muted.
      var isMuted: Bool = false
  
-@@ -371,9 +386,13 @@ final class PlayerState {
+@@ -371,24 +386,12 @@ final class PlayerState {
      var queueMode: QueueMode = .loadSaved() {
          didSet {
              queueMode.save()
@@ -1451,13 +2449,36 @@ index 7fb7b4e..c3ad976 100644
          }
      }
  
+-    // MARK: - SponsorBlock
+-
+-    /// SponsorBlock segments for current video.
+-    var sponsorSegments: [SponsorBlockSegment] = []
+-
+-    /// Categories to auto-skip.
+-    var autoSkipCategories: Set<SponsorBlockCategory> = Set(
+-        SponsorBlockCategory.allCases.filter { $0.defaultAutoSkip }
+-    )
+-
+-    /// Whether SponsorBlock is enabled.
+-    var sponsorBlockEnabled: Bool = true
+-
+-    /// Current segment being shown (for skip notification).
+-    var currentSegment: SponsorBlockSegment?
 +    /// Lets the queue follow the mode, such as when Shuffle is turned on.
 +    @ObservationIgnored var onQueueModeChange: (@MainActor () -> Void)?
-+
-     // MARK: - SponsorBlock
  
-     /// SponsorBlock segments for current video.
-@@ -727,6 +746,11 @@ final class PlayerState {
+     // MARK: - Return YouTube Dislike
+ 
+@@ -585,8 +588,6 @@ final class PlayerState {
+         duration = 0
+         bufferedTime = 0
+         isDurationLockedFromAPI = false
+-        sponsorSegments = []
+-        currentSegment = nil
+         dislikeCount = nil
+         chapters = []
+         storyboards = []
+@@ -727,6 +728,11 @@ final class PlayerState {
          queue.insert(item, at: adjustedDestination)
      }
  
@@ -4694,6 +5715,26 @@ index 49ff06a..28882c4 100644
                  }
              }
          }
+diff --git a/Yattee/Views/Player/ControlsSectionRenderer.swift b/Yattee/Views/Player/ControlsSectionRenderer.swift
+index 6235ef8..2a189d7 100644
+--- a/Yattee/Views/Player/ControlsSectionRenderer.swift
++++ b/Yattee/Views/Player/ControlsSectionRenderer.swift
+@@ -644,7 +644,6 @@ struct ControlsSectionRenderer: View {
+                     }
+ 
+                 case .currentAndTotalExcludingSponsor:
+-                    // TODO: Calculate SponsorBlock-adjusted duration
+                     HStack(spacing: 0) {
+                         Text(formattedCurrentTime)
+                             .font(timeFont)
+@@ -675,7 +674,6 @@ struct ControlsSectionRenderer: View {
+                     }
+ 
+                 case .currentAndRemainingExcludingSponsor:
+-                    // TODO: Calculate SponsorBlock-adjusted remaining
+                     HStack(spacing: 0) {
+                         Text(formattedCurrentTime)
+                             .font(timeFont)
 diff --git a/Yattee/Views/Player/ExpandedPlayerSheet+Autoplay.swift b/Yattee/Views/Player/ExpandedPlayerSheet+Autoplay.swift
 index 5bc30ac..35f6494 100644
 --- a/Yattee/Views/Player/ExpandedPlayerSheet+Autoplay.swift
@@ -5503,6 +6544,21 @@ index 564ee37..5209ce8 100644
              .if(listStyle == .plain, then: { view in
                  view.listStyle(.plain)
              }, else: { view in
+diff --git a/Yattee/Views/Player/PlayerControlsView.swift b/Yattee/Views/Player/PlayerControlsView.swift
+index f3d014b..70d9ef9 100644
+--- a/Yattee/Views/Player/PlayerControlsView.swift
++++ b/Yattee/Views/Player/PlayerControlsView.swift
+@@ -1091,9 +1091,7 @@ struct PlayerControlsView: View {
+                         gapWidth: 2,
+                         playedColor: activeLayout.progressBarSettings.playedColor.color,
+                         bufferedColor: .white.opacity(0.5),
+-                        backgroundColor: .white.opacity(0.3),
+-                        sponsorSegments: playerState.sponsorSegments,
+-                        sponsorBlockSettings: activeLayout.progressBarSettings.sponsorBlockSettings
++                        backgroundColor: .white.opacity(0.3)
+                     )
+                     .clipShape(Capsule())
+ 
 diff --git a/Yattee/Views/Player/PortraitDetailsPanel.swift b/Yattee/Views/Player/PortraitDetailsPanel.swift
 index 3c2ab4d..8adba73 100644
 --- a/Yattee/Views/Player/PortraitDetailsPanel.swift
@@ -5741,6 +6797,354 @@ index 9ac5a9d..ec3b158 100644
          }
          #if os(macOS)
          // Default Menu style stretches full-width on macOS; keep the button
+diff --git a/Yattee/Views/Player/SegmentedProgressBar.swift b/Yattee/Views/Player/SegmentedProgressBar.swift
+index 99b5872..f07db9b 100644
+--- a/Yattee/Views/Player/SegmentedProgressBar.swift
++++ b/Yattee/Views/Player/SegmentedProgressBar.swift
+@@ -2,15 +2,13 @@
+ //  SegmentedProgressBar.swift
+ //  Yattee
+ //
+-//  Progress bar with visual chapter segments separated by gaps,
+-//  and optional SponsorBlock segment overlays.
++//  Progress bar with visual chapter segments separated by gaps.
+ //
+ 
+ import SwiftUI
+ 
+ /// A progress bar that displays chapter boundaries as visual segments with gaps.
+ /// When no chapters are available, renders as a single continuous bar.
+-/// Optionally displays SponsorBlock segments as colored overlays.
+ struct SegmentedProgressBar: View {
+     let chapters: [VideoChapter]
+     let duration: TimeInterval
+@@ -22,12 +20,6 @@ struct SegmentedProgressBar: View {
+     let bufferedColor: Color
+     let backgroundColor: Color
+ 
+-    /// SponsorBlock segments to display on the progress bar.
+-    var sponsorSegments: [SponsorBlockSegment] = []
+-
+-    /// Settings for SponsorBlock segment display.
+-    var sponsorBlockSettings: SponsorBlockSegmentSettings = .default
+-
+     /// Progress as a fraction (0-1).
+     private var progress: Double {
+         guard duration > 0 else { return 0 }
+@@ -40,14 +32,6 @@ struct SegmentedProgressBar: View {
+         return min(bufferedTime / duration, 1)
+     }
+ 
+-    /// Filtered sponsor segments that should be displayed.
+-    private var visibleSponsorSegments: [SponsorBlockSegment] {
+-        guard sponsorBlockSettings.showSegments else { return [] }
+-        return sponsorSegments.filter { segment in
+-            sponsorBlockSettings.settings(for: segment.category).isVisible
+-        }
+-    }
+-
+     var body: some View {
+         let _ = PerfCounter.body("SegmentedProgressBar")
+         GeometryReader { geometry in
+@@ -78,13 +62,6 @@ struct SegmentedProgressBar: View {
+             Rectangle()
+                 .fill(playedColor)
+                 .frame(width: geometry.size.width * progress)
+-
+-            // SponsorBlock segments (on top)
+-            sponsorSegmentsOverlay(
+-                totalWidth: geometry.size.width,
+-                rangeStart: 0,
+-                rangeEnd: duration
+-            )
+         }
+     }
+ 
+@@ -109,9 +86,7 @@ struct SegmentedProgressBar: View {
+                     bufferedProgress: fraction(of: bufferedTime, from: chapter.startTime, to: chapterEnd),
+                     playedColor: playedColor,
+                     bufferedColor: bufferedColor,
+-                    backgroundColor: backgroundColor,
+-                    sponsorSegments: segmentsInRange(start: chapter.startTime, end: chapterEnd),
+-                    sponsorBlockSettings: sponsorBlockSettings
++                    backgroundColor: backgroundColor
+                 )
+                 .equatable()
+                 .frame(width: segmentWidth, height: height)
+@@ -119,38 +94,6 @@ struct SegmentedProgressBar: View {
+         }
+     }
+ 
+-    // MARK: - Sponsor Segments Overlay
+-
+-    @ViewBuilder
+-    private func sponsorSegmentsOverlay(
+-        totalWidth: CGFloat,
+-        rangeStart: TimeInterval,
+-        rangeEnd: TimeInterval
+-    ) -> some View {
+-        let rangeDuration = rangeEnd - rangeStart
+-
+-        ForEach(visibleSponsorSegments, id: \.uuid) { segment in
+-            if rangeDuration > 0 {
+-                let segmentStart = max(segment.startTime, rangeStart)
+-                let segmentEnd = min(segment.endTime, rangeEnd)
+-
+-                // Only render if segment overlaps with range
+-                if segmentStart < segmentEnd {
+-                    let startFraction = (segmentStart - rangeStart) / rangeDuration
+-                    let endFraction = (segmentEnd - rangeStart) / rangeDuration
+-                    let segmentWidthFraction = endFraction - startFraction
+-
+-                    let categorySettings = sponsorBlockSettings.settings(for: segment.category)
+-
+-                    Rectangle()
+-                        .fill(categorySettings.color.color)
+-                        .frame(width: totalWidth * segmentWidthFraction)
+-                        .offset(x: totalWidth * startFraction)
+-                }
+-            }
+-        }
+-    }
+-
+     // MARK: - Helpers
+ 
+     private func segmentWidth(for chapter: VideoChapter, index: Int, availableWidth: CGFloat) -> CGFloat {
+@@ -177,12 +120,6 @@ struct SegmentedProgressBar: View {
+         return min(max((time - start) / length, 0), 1)
+     }
+ 
+-    /// Returns sponsor segments that overlap with the given time range.
+-    private func segmentsInRange(start: TimeInterval, end: TimeInterval) -> [SponsorBlockSegment] {
+-        visibleSponsorSegments.filter { segment in
+-            segment.startTime < end && segment.endTime > start
+-        }
+-    }
+ }
+ 
+ // MARK: - Chapter Segment View
+@@ -198,8 +135,6 @@ private struct ChapterSegmentView: View, Equatable {
+     let playedColor: Color
+     let bufferedColor: Color
+     let backgroundColor: Color
+-    let sponsorSegments: [SponsorBlockSegment]
+-    let sponsorBlockSettings: SponsorBlockSegmentSettings
+ 
+     static func == (lhs: Self, rhs: Self) -> Bool {
+         lhs.chapter.id == rhs.chapter.id
+@@ -210,8 +145,6 @@ private struct ChapterSegmentView: View, Equatable {
+             && lhs.playedColor == rhs.playedColor
+             && lhs.bufferedColor == rhs.bufferedColor
+             && lhs.backgroundColor == rhs.backgroundColor
+-            && lhs.sponsorSegments.map(\.uuid) == rhs.sponsorSegments.map(\.uuid)
+-            && lhs.sponsorBlockSettings == rhs.sponsorBlockSettings
+     }
+ 
+     var body: some View {
+@@ -231,37 +164,10 @@ private struct ChapterSegmentView: View, Equatable {
+                 Rectangle()
+                     .fill(playedColor)
+                     .frame(width: geometry.size.width * playedProgress)
+-
+-                // SponsorBlock segments (on top)
+-                sponsorSegmentsOverlay(geometry: geometry)
+             }
+         }
+     }
+ 
+-    @ViewBuilder
+-    private func sponsorSegmentsOverlay(geometry: GeometryProxy) -> some View {
+-        let chapterDuration = nextChapterStart - chapter.startTime
+-
+-        ForEach(sponsorSegments, id: \.uuid) { segment in
+-            if chapterDuration > 0 {
+-                let segmentStart = max(segment.startTime, chapter.startTime)
+-                let segmentEnd = min(segment.endTime, nextChapterStart)
+-
+-                if segmentStart < segmentEnd {
+-                    let startFraction = (segmentStart - chapter.startTime) / chapterDuration
+-                    let endFraction = (segmentEnd - chapter.startTime) / chapterDuration
+-                    let segmentWidthFraction = endFraction - startFraction
+-
+-                    let categorySettings = sponsorBlockSettings.settings(for: segment.category)
+-
+-                    Rectangle()
+-                        .fill(categorySettings.color.color)
+-                        .frame(width: geometry.size.width * segmentWidthFraction)
+-                        .offset(x: geometry.size.width * startFraction)
+-                }
+-            }
+-        }
+-    }
+ }
+ 
+ // MARK: - Preview
+@@ -302,88 +208,3 @@ private struct ChapterSegmentView: View, Equatable {
+     .padding()
+     .background(Color.black)
+ }
+-
+-#Preview("With SponsorBlock Segments") {
+-    VStack(spacing: 20) {
+-        // Single bar with sponsor segments
+-        SegmentedProgressBar(
+-            chapters: [],
+-            duration: 600,
+-            currentTime: 150,
+-            bufferedTime: 300,
+-            height: 4,
+-            gapWidth: 2,
+-            playedColor: .red,
+-            bufferedColor: .white.opacity(0.5),
+-            backgroundColor: .white.opacity(0.3),
+-            sponsorSegments: [
+-                SponsorBlockSegment(
+-                    uuid: "1",
+-                    category: .sponsor,
+-                    actionType: .skip,
+-                    segment: [30.0, 90.0],
+-                    videoDuration: 600,
+-                    locked: nil,
+-                    votes: nil,
+-                    segmentDescription: nil
+-                ),
+-                SponsorBlockSegment(
+-                    uuid: "2",
+-                    category: .intro,
+-                    actionType: .skip,
+-                    segment: [0.0, 15.0],
+-                    videoDuration: 600,
+-                    locked: nil,
+-                    votes: nil,
+-                    segmentDescription: nil
+-                ),
+-            ],
+-            sponsorBlockSettings: .default
+-        )
+-        .frame(width: 300)
+-
+-        // Segmented bar with sponsor segments
+-        SegmentedProgressBar(
+-            chapters: [
+-                VideoChapter(title: "Intro", startTime: 0, endTime: 60),
+-                VideoChapter(title: "Topic A", startTime: 60, endTime: 180),
+-                VideoChapter(title: "Topic B", startTime: 180, endTime: 400),
+-                VideoChapter(title: "Outro", startTime: 400, endTime: 600),
+-            ],
+-            duration: 600,
+-            currentTime: 150,
+-            bufferedTime: 300,
+-            height: 4,
+-            gapWidth: 2,
+-            playedColor: .red,
+-            bufferedColor: .white.opacity(0.5),
+-            backgroundColor: .white.opacity(0.3),
+-            sponsorSegments: [
+-                SponsorBlockSegment(
+-                    uuid: "1",
+-                    category: .sponsor,
+-                    actionType: .skip,
+-                    segment: [30.0, 90.0],
+-                    videoDuration: 600,
+-                    locked: nil,
+-                    votes: nil,
+-                    segmentDescription: nil
+-                ),
+-                SponsorBlockSegment(
+-                    uuid: "2",
+-                    category: .outro,
+-                    actionType: .skip,
+-                    segment: [500.0, 600.0],
+-                    videoDuration: 600,
+-                    locked: nil,
+-                    votes: nil,
+-                    segmentDescription: nil
+-                ),
+-            ],
+-            sponsorBlockSettings: .default
+-        )
+-        .frame(width: 300)
+-    }
+-    .padding()
+-    .background(Color.black)
+-}
+diff --git a/Yattee/Views/Player/macOS/MacOSControlBar.swift b/Yattee/Views/Player/macOS/MacOSControlBar.swift
+index 51686d3..598acd4 100644
+--- a/Yattee/Views/Player/macOS/MacOSControlBar.swift
++++ b/Yattee/Views/Player/macOS/MacOSControlBar.swift
+@@ -27,10 +27,6 @@ struct MacOSControlBar: View {
+     let onSeek: (TimeInterval) async -> Void
+     /// Whether to show chapter markers on the progress bar (default: true)
+     var showChapters: Bool = true
+-    /// SponsorBlock segments to display on the progress bar.
+-    var sponsorSegments: [SponsorBlockSegment] = []
+-    /// Settings for SponsorBlock segment display.
+-    var sponsorBlockSettings: SponsorBlockSegmentSettings = .default
+     /// Color for the played portion of the progress bar.
+     var playedColor: Color = .red
+ 
+@@ -173,9 +169,7 @@ struct MacOSControlBar: View {
+                     gapWidth: 2,
+                     playedColor: playedColor,
+                     bufferedColor: .primary.opacity(0.3),
+-                    backgroundColor: .primary.opacity(0.2),
+-                    sponsorSegments: sponsorSegments,
+-                    sponsorBlockSettings: sponsorBlockSettings
++                    backgroundColor: .primary.opacity(0.2)
+                 )
+ 
+                 // Scrubber handle
+diff --git a/Yattee/Views/Player/macOS/MacOSPlayerControlsView.swift b/Yattee/Views/Player/macOS/MacOSPlayerControlsView.swift
+index bdc18e9..aaca62a 100644
+--- a/Yattee/Views/Player/macOS/MacOSPlayerControlsView.swift
++++ b/Yattee/Views/Player/macOS/MacOSPlayerControlsView.swift
+@@ -309,8 +309,6 @@ struct MacOSPlayerControlsView: View {
+                             actions: controlsActions(layout: layout),
+                             onSeek: onSeek,
+                             showChapters: layout.progressBarSettings.showChapters,
+-                            sponsorSegments: playerState.sponsorSegments,
+-                            sponsorBlockSettings: layout.progressBarSettings.sponsorBlockSettings,
+                             playedColor: layout.progressBarSettings.playedColor.color,
+                             onInteractionStarted: {
+                                 isInteracting = true
+diff --git a/Yattee/Views/Player/tvOS/TVPlayerControlsView.swift b/Yattee/Views/Player/tvOS/TVPlayerControlsView.swift
+index bb6ebe3..ffefe34 100644
+--- a/Yattee/Views/Player/tvOS/TVPlayerControlsView.swift
++++ b/Yattee/Views/Player/tvOS/TVPlayerControlsView.swift
+@@ -85,7 +85,6 @@ struct TVPlayerControlsView: View {
+                     },
+                     onScrubbingChanged: onScrubbingChanged,
+                     isLive: playerState?.isLive ?? false,
+-                    sponsorSegments: playerState?.sponsorSegments ?? [],
+                     remoteSeekTime: remoteSeekTime,
+                     onRemoteSeek: onRemoteSeek,
+                     cancelScrubTrigger: cancelScrubTrigger
+diff --git a/Yattee/Views/Player/tvOS/TVPlayerProgressBar.swift b/Yattee/Views/Player/tvOS/TVPlayerProgressBar.swift
+index 7f5b359..8ff7d1e 100644
+--- a/Yattee/Views/Player/tvOS/TVPlayerProgressBar.swift
++++ b/Yattee/Views/Player/tvOS/TVPlayerProgressBar.swift
+@@ -23,10 +23,6 @@ struct TVPlayerProgressBar: View {
+     let isLive: Bool
+     /// Whether to show chapter markers on the progress bar (default: true)
+     var showChapters: Bool = true
+-    /// SponsorBlock segments to display on the progress bar.
+-    var sponsorSegments: [SponsorBlockSegment] = []
+-    /// Settings for SponsorBlock segment display.
+-    var sponsorBlockSettings: SponsorBlockSegmentSettings = .default
+     /// Color for the played portion of the progress bar.
+     var playedColor: Color = .red
+     /// Pending target time from the parent's accumulating remote-seek flow
+@@ -178,9 +174,7 @@ struct TVPlayerProgressBar: View {
+                             gapWidth: 4,
+                             playedColor: isFocused ? playedColor : .white,
+                             bufferedColor: .white.opacity(0.4),
+-                            backgroundColor: .white.opacity(0.2),
+-                            sponsorSegments: sponsorSegments,
+-                            sponsorBlockSettings: sponsorBlockSettings
++                            backgroundColor: .white.opacity(0.2)
+                         )
+ 
+                         // Scrub handle (visible when focused)
 diff --git a/Yattee/Views/Playlist/UnifiedPlaylistDetailView.swift b/Yattee/Views/Playlist/UnifiedPlaylistDetailView.swift
 index d2c74e8..f0d243b 100644
 --- a/Yattee/Views/Playlist/UnifiedPlaylistDetailView.swift
@@ -6936,7 +8340,7 @@ index f722ae0..6cba90e 100644
  }
 +#endif
 diff --git a/Yattee/Views/Settings/PlayerControls/ProgressBarSettingsView.swift b/Yattee/Views/Settings/PlayerControls/ProgressBarSettingsView.swift
-index 9044b29..cfaa144 100644
+index 9044b29..4e3cc69 100644
 --- a/Yattee/Views/Settings/PlayerControls/ProgressBarSettingsView.swift
 +++ b/Yattee/Views/Settings/PlayerControls/ProgressBarSettingsView.swift
 @@ -5,6 +5,7 @@
@@ -6947,7 +8351,130 @@ index 9044b29..cfaa144 100644
  import SwiftUI
  
  /// View for configuring progress bar settings.
-@@ -197,3 +198,4 @@ struct ProgressBarSettingsView: View {
+@@ -13,18 +14,11 @@ struct ProgressBarSettingsView: View {
+ 
+     @State private var playedColor: Color = .red
+     @State private var showChapters: Bool = true
+-    @State private var showSponsorSegments: Bool = true
+-    @State private var categorySettings: [String: SponsorBlockCategorySettings] = [:]
+ 
+     var body: some View {
+         Form {
+             appearanceSection
+             chaptersSection
+-            sponsorSegmentsSection
+-
+-            if showSponsorSegments {
+-                segmentColorsSection
+-            }
+         }
+         .navigationTitle(String(localized: "settings.playerControls.progressBar"))
+         #if os(iOS)
+@@ -85,103 +79,12 @@ struct ProgressBarSettingsView: View {
+         }
+     }
+ 
+-    // MARK: - Sponsor Segments Section
+-
+-    private var sponsorSegmentsSection: some View {
+-        Section {
+-            Toggle(
+-                String(localized: "settings.playerControls.progressBar.showSponsorSegments"),
+-                isOn: $showSponsorSegments
+-            )
+-            .onChange(of: showSponsorSegments) { _, newValue in
+-                viewModel.updateProgressBarSettingsSync {
+-                    $0.sponsorBlockSettings.showSegments = newValue
+-                }
+-            }
+-            .disabled(!viewModel.canEditActivePreset)
+-        } header: {
+-            Text(String(localized: "settings.playerControls.progressBar.sponsorSegments"))
+-        }
+-    }
+-
+-    // MARK: - Segment Colors Section
+-
+-    private var segmentColorsSection: some View {
+-        Section {
+-            ForEach(SponsorBlockCategory.allCases, id: \.rawValue) { category in
+-                categoryRow(for: category)
+-            }
+-        } header: {
+-            Text(String(localized: "settings.playerControls.progressBar.segmentColors"))
+-        }
+-    }
+-
+-    @ViewBuilder
+-    private func categoryRow(for category: SponsorBlockCategory) -> some View {
+-        let settings = categorySettings[category.rawValue]
+-            ?? SponsorBlockSegmentSettings.defaultCategorySettings[category.rawValue]
+-            ?? SponsorBlockCategorySettings()
+-
+-        let isVisible = Binding<Bool>(
+-            get: { settings.isVisible },
+-            set: { newValue in
+-                updateCategorySettings(for: category) { $0.isVisible = newValue }
+-            }
+-        )
+-
+-        let color = Binding<Color>(
+-            get: { settings.color.color },
+-            set: { newValue in
+-                updateCategorySettings(for: category) { $0.color = CodableColor(newValue) }
+-            }
+-        )
+-
+-        HStack {
+-            Toggle(category.displayName, isOn: isVisible)
+-                .disabled(!viewModel.canEditActivePreset)
+-
+-            Spacer()
+-
+-            #if !os(tvOS)
+-            ColorPicker("", selection: color, supportsOpacity: false)
+-                .labelsHidden()
+-                .disabled(!viewModel.canEditActivePreset || !settings.isVisible)
+-            #else
+-            Circle()
+-                .fill(color.wrappedValue)
+-                .frame(width: 24, height: 24)
+-                .opacity(settings.isVisible ? 1 : 0.4)
+-            #endif
+-        }
+-    }
+-
+     // MARK: - Helpers
+ 
+     private func loadSettings() {
+         let progressBarSettings = viewModel.progressBarSettings
+         playedColor = progressBarSettings.playedColor.color
+         showChapters = progressBarSettings.showChapters
+-        showSponsorSegments = progressBarSettings.sponsorBlockSettings.showSegments
+-        categorySettings = progressBarSettings.sponsorBlockSettings.categorySettings
+-    }
+-
+-    private func updateCategorySettings(
+-        for category: SponsorBlockCategory,
+-        mutation: (inout SponsorBlockCategorySettings) -> Void
+-    ) {
+-        var settings = categorySettings[category.rawValue]
+-            ?? SponsorBlockSegmentSettings.defaultCategorySettings[category.rawValue]
+-            ?? SponsorBlockCategorySettings()
+-
+-        mutation(&settings)
+-        categorySettings[category.rawValue] = settings
+-
+-        viewModel.updateProgressBarSettingsSync {
+-            $0.sponsorBlockSettings = $0.sponsorBlockSettings.withUpdatedSettings(
+-                forKey: category.rawValue,
+-                settings
+-            )
+-        }
+     }
+ }
+ 
+@@ -197,3 +100,4 @@ struct ProgressBarSettingsView: View {
          )
      }
  }
@@ -7039,6 +8566,47 @@ index bc0e97b..99caf75 100644
          }
      }
      #endif
+diff --git a/Yattee/Views/Settings/YouTubeEnhancementsSettingsView.swift b/Yattee/Views/Settings/YouTubeEnhancementsSettingsView.swift
+index c91716c..3ba77ae 100644
+--- a/Yattee/Views/Settings/YouTubeEnhancementsSettingsView.swift
++++ b/Yattee/Views/Settings/YouTubeEnhancementsSettingsView.swift
+@@ -13,7 +13,6 @@ struct YouTubeEnhancementsSettingsView: View {
+     var body: some View {
+         SettingsFormContainer {
+             if let settings = appEnvironment?.settingsManager {
+-                SponsorBlockSection(settings: settings)
+                 ReturnYouTubeDislikeSection(settings: settings)
+                 DeArrowSection(settings: settings)
+                 #if !os(tvOS)
+@@ -32,28 +31,6 @@ struct YouTubeEnhancementsSettingsView: View {
+     }
+ }
+ 
+-// MARK: - SponsorBlock Section
+-
+-private struct SponsorBlockSection: View {
+-    @Bindable var settings: SettingsManager
+-
+-    var body: some View {
+-        SettingsFormSection(footer: "settings.youtubeEnhancements.sponsorBlock.footer") {
+-            SettingsNavigationRow(
+-                "settings.sponsorBlock.sectionTitle",
+-                systemImage: "forward",
+-                trailing: {
+-                    Text(settings.sponsorBlockEnabled
+-                         ? String(localized: "common.enabled")
+-                         : String(localized: "common.disabled"))
+-                }
+-            ) {
+-                SponsorBlockSettingsView()
+-            }
+-        }
+-    }
+-}
+-
+ // MARK: - Return YouTube Dislike Section
+ 
+ private struct ReturnYouTubeDislikeSection: View {
 diff --git a/Yattee/Views/Settings/iCloudSettingsView.swift b/Yattee/Views/Settings/iCloudSettingsView.swift
 index 19033e8..00064ec 100644
 --- a/Yattee/Views/Settings/iCloudSettingsView.swift
@@ -7070,6 +8638,33 @@ index 19033e8..00064ec 100644
                  case .pending:
                      Image(systemName: "clock.fill")
                          .foregroundStyle(.orange)
+diff --git a/Yattee/Views/Toast/ToastCardView.swift b/Yattee/Views/Toast/ToastCardView.swift
+index 72e6eef..5c66a99 100644
+--- a/Yattee/Views/Toast/ToastCardView.swift
++++ b/Yattee/Views/Toast/ToastCardView.swift
+@@ -216,22 +216,6 @@ struct ToastCardView: View {
+             onDismiss: {},
+             onAction: nil
+         )
+-
+-        ToastCardView(
+-            toast: Toast(
+-                category: .sponsorBlock,
+-                title: "Skipping Sponsor",
+-                subtitle: "30 seconds",
+-                icon: "forward.fill",
+-                iconColor: .green,
+-                action: ToastAction(
+-                    label: "Undo",
+-                    systemImage: "arrow.uturn.backward"
+-                ) {}
+-            ),
+-            onDismiss: {},
+-            onAction: {}
+-        )
+     }
+     .padding()
+     .background(Color.gray.opacity(0.3))
 diff --git a/Yattee/YatteeApp.swift b/Yattee/YatteeApp.swift
 index 5bbb42e..d4b8532 100644
 --- a/Yattee/YatteeApp.swift
@@ -7096,3 +8691,250 @@ index 5bbb42e..d4b8532 100644
                  #if os(macOS)
                  .frame(minWidth: 800, minHeight: 500)
                  // Required on the view to prevent new windows on URL open
+diff --git a/YatteeTests/PlayerTests.swift b/YatteeTests/PlayerTests.swift
+index a1658b8..8fcd94d 100644
+--- a/YatteeTests/PlayerTests.swift
++++ b/YatteeTests/PlayerTests.swift
+@@ -2,148 +2,13 @@
+ //  PlayerTests.swift
+ //  YatteeTests
+ //
+-//  Tests for player service and SponsorBlock integration.
++//  Tests for the player service.
+ //
+ 
+ import Testing
+ import Foundation
+ @testable import Yattee
+ 
+-// MARK: - SponsorBlock Category Extended Tests
+-
+-@Suite("SponsorBlock Category Extended Tests")
+-struct SponsorBlockCategoryExtendedTests {
+-    @Test("All categories have descriptions")
+-    func descriptions() {
+-        for category in SponsorBlockCategory.allCases {
+-            #expect(!category.localizedDescription.isEmpty)
+-        }
+-    }
+-
+-    @Test("Default auto-skip categories")
+-    func defaultAutoSkip() {
+-        #expect(SponsorBlockCategory.sponsor.defaultAutoSkip)
+-        #expect(SponsorBlockCategory.selfpromo.defaultAutoSkip)
+-        #expect(SponsorBlockCategory.interaction.defaultAutoSkip)
+-        #expect(!SponsorBlockCategory.filler.defaultAutoSkip)
+-        #expect(!SponsorBlockCategory.highlight.defaultAutoSkip)
+-    }
+-
+-    @Test("Highlight category exists")
+-    func highlightCategory() {
+-        #expect(SponsorBlockCategory.highlight.rawValue == "poi_highlight")
+-        #expect(SponsorBlockCategory.highlight.displayName == "Highlight")
+-    }
+-}
+-
+-// MARK: - SponsorBlock Segment Tests
+-
+-@Suite("SponsorBlock Segment Tests")
+-struct SponsorBlockSegmentTests {
+-    @Test("Segment timing calculations")
+-    func segmentTiming() throws {
+-        let json = """
+-        {
+-            "UUID": "test-uuid",
+-            "category": "sponsor",
+-            "actionType": "skip",
+-            "segment": [10.5, 30.0],
+-            "videoDuration": 600.0,
+-            "votes": 10,
+-            "description": "Sponsor segment"
+-        }
+-        """
+-
+-        let segment = try JSONDecoder().decode(SponsorBlockSegment.self, from: json.data(using: .utf8)!)
+-
+-        #expect(segment.uuid == "test-uuid")
+-        #expect(segment.startTime == 10.5)
+-        #expect(segment.endTime == 30.0)
+-        #expect(segment.duration == 19.5)
+-        #expect(segment.category == .sponsor)
+-        #expect(segment.actionType == .skip)
+-        #expect(!segment.isPointOfInterest)
+-        #expect(segment.segmentDescription == "Sponsor segment")
+-    }
+-
+-    @Test("Point of interest detection")
+-    func pointOfInterest() throws {
+-        let json = """
+-        {
+-            "UUID": "poi-uuid",
+-            "category": "poi_highlight",
+-            "actionType": "poi",
+-            "segment": [120.0, 120.0]
+-        }
+-        """
+-
+-        let segment = try JSONDecoder().decode(SponsorBlockSegment.self, from: json.data(using: .utf8)!)
+-
+-        #expect(segment.isPointOfInterest)
+-        #expect(segment.startTime == segment.endTime)
+-    }
+-}
+-
+-// MARK: - Segment Array Extension Tests
+-
+-@Suite("Segment Array Extensions")
+-struct SegmentArrayTests {
+-    let segments: [SponsorBlockSegment]
+-
+-    init() throws {
+-        let json = """
+-        [
+-            {"UUID": "1", "category": "sponsor", "actionType": "skip", "segment": [10.0, 20.0]},
+-            {"UUID": "2", "category": "intro", "actionType": "skip", "segment": [0.0, 5.0]},
+-            {"UUID": "3", "category": "selfpromo", "actionType": "mute", "segment": [30.0, 40.0]},
+-            {"UUID": "4", "category": "outro", "actionType": "skip", "segment": [580.0, 600.0]}
+-        ]
+-        """
+-        self.segments = try JSONDecoder().decode([SponsorBlockSegment].self, from: json.data(using: .utf8)!)
+-    }
+-
+-    @Test("Filter skippable segments")
+-    func skippable() {
+-        let skippable = segments.skippable()
+-        #expect(skippable.count == 3)
+-        #expect(!skippable.contains { $0.uuid == "3" }) // mute action excluded
+-    }
+-
+-    @Test("Filter by categories")
+-    func inCategories() {
+-        let sponsorOnly = segments.inCategories([.sponsor])
+-        #expect(sponsorOnly.count == 1)
+-        #expect(sponsorOnly.first?.uuid == "1")
+-
+-        let multiple = segments.inCategories([.sponsor, .intro])
+-        #expect(multiple.count == 2)
+-    }
+-
+-    @Test("Find segment at time")
+-    func segmentAtTime() {
+-        let atStart = segments.segment(at: 2.0)
+-        #expect(atStart?.uuid == "2") // intro 0-5
+-
+-        let atSponsor = segments.segment(at: 15.0)
+-        #expect(atSponsor?.uuid == "1") // sponsor 10-20
+-
+-        let atNothing = segments.segment(at: 25.0)
+-        #expect(atNothing == nil)
+-    }
+-
+-    @Test("Find next segment after time")
+-    func nextSegmentAfterTime() {
+-        let afterStart = segments.nextSegment(after: 6.0)
+-        #expect(afterStart?.uuid == "1") // sponsor at 10.0
+-
+-        let afterSponsor = segments.nextSegment(after: 25.0)
+-        #expect(afterSponsor?.uuid == "3") // selfpromo at 30.0
+-
+-        let afterAll = segments.nextSegment(after: 590.0)
+-        #expect(afterAll == nil)
+-    }
+-}
+-
+ // MARK: - Player State Tests
+ 
+ @Suite("Player State Tests")
+@@ -262,16 +127,6 @@ struct PlayerStateTests {
+         state.clearQueue()
+         #expect(state.queue.isEmpty)
+     }
+-
+-    @Test("SponsorBlock auto-skip categories")
+-    func autoSkipCategories() {
+-        let state = PlayerState()
+-
+-        // Default should include common skip categories
+-        #expect(state.autoSkipCategories.contains(.sponsor))
+-        #expect(state.autoSkipCategories.contains(.selfpromo))
+-        #expect(!state.autoSkipCategories.contains(.filler))
+-    }
+ }
+ 
+ // MARK: - Playback Rate Tests
+diff --git a/YatteeTests/SettingsTests.swift b/YatteeTests/SettingsTests.swift
+index ee5c2a3..56d606a 100644
+--- a/YatteeTests/SettingsTests.swift
++++ b/YatteeTests/SettingsTests.swift
+@@ -199,71 +199,6 @@ struct VideoQualityTests {
+     }
+ }
+ 
+-// MARK: - SponsorBlockCategory Tests
+-
+-@Suite("SponsorBlockCategory Tests")
+-@MainActor
+-struct SponsorBlockCategoryTests {
+-
+-    @Test("SponsorBlockCategory cases")
+-    func allCases() {
+-        let cases = SponsorBlockCategory.allCases
+-        #expect(cases.contains(.sponsor))
+-        #expect(cases.contains(.selfpromo))
+-        #expect(cases.contains(.interaction))
+-        #expect(cases.contains(.intro))
+-        #expect(cases.contains(.outro))
+-        #expect(cases.contains(.preview))
+-        #expect(cases.contains(.musicOfftopic))
+-        #expect(cases.contains(.filler))
+-        #expect(cases.contains(.highlight))
+-    }
+-
+-    @Test("SponsorBlockCategory display names are not empty")
+-    func displayNames() {
+-        // Display names use localized strings, so we just verify they're not empty
+-        for category in SponsorBlockCategory.allCases {
+-            #expect(!category.displayName.isEmpty)
+-        }
+-    }
+-
+-    @Test("SponsorBlockCategory raw values")
+-    func rawValues() {
+-        #expect(SponsorBlockCategory.sponsor.rawValue == "sponsor")
+-        #expect(SponsorBlockCategory.musicOfftopic.rawValue == "music_offtopic")
+-    }
+-
+-    @Test("SponsorBlockCategory defaultEnabled set")
+-    func defaultEnabled() {
+-        let defaults = SponsorBlockCategory.defaultEnabled
+-        #expect(defaults.contains(.sponsor))
+-        #expect(defaults.contains(.selfpromo))
+-        #expect(defaults.contains(.interaction))
+-        #expect(defaults.contains(.intro))
+-        #expect(defaults.contains(.outro))
+-        #expect(!defaults.contains(.preview))
+-        #expect(!defaults.contains(.musicOfftopic))
+-        #expect(!defaults.contains(.filler))
+-    }
+-
+-    @Test("SponsorBlockCategory is Codable")
+-    func codable() throws {
+-        for category in SponsorBlockCategory.allCases {
+-            let encoded = try JSONEncoder().encode(category)
+-            let decoded = try JSONDecoder().decode(SponsorBlockCategory.self, from: encoded)
+-            #expect(category == decoded)
+-        }
+-    }
+-
+-    @Test("SponsorBlockCategory Set is Codable")
+-    func setCodable() throws {
+-        let categories: Set<SponsorBlockCategory> = [.sponsor, .intro, .outro]
+-        let encoded = try JSONEncoder().encode(categories)
+-        let decoded = try JSONDecoder().decode(Set<SponsorBlockCategory>.self, from: encoded)
+-        #expect(categories == decoded)
+-    }
+-}
+-
+ // MARK: - UserAgentGenerator Tests
+ 
+ @Suite("UserAgentGenerator Tests")
