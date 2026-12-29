@@ -3481,7 +3481,7 @@ index 99311c2..0e5f184 100644
          .tappableVideo(
              video,
 diff --git a/Yattee/Views/Downloads/DownloadRowView.swift b/Yattee/Views/Downloads/DownloadRowView.swift
-index 70ab8c5..e32be49 100644
+index 70ab8c5..9ad7322 100644
 --- a/Yattee/Views/Downloads/DownloadRowView.swift
 +++ b/Yattee/Views/Downloads/DownloadRowView.swift
 @@ -162,19 +162,24 @@ struct DownloadRowView: View {
@@ -3511,8 +3511,30 @@ index 70ab8c5..e32be49 100644
                      .font(.caption)
                      .foregroundStyle(.secondary)
  
+@@ -302,11 +307,10 @@ struct DownloadRowView: View {
+             if isCompleted {
+                 Image(systemName: "checkmark.circle.fill")
+                     .font(.caption2)
+-                    .foregroundStyle(.green)
++                    .foregroundStyle(.tint)
+             } else {
+                 ProgressView(value: progress)
+                     .frame(width: 50)
+-                    .tint(.orange)
+ 
+                 Text("\(Int(progress * 100))%")
+                     .font(.caption2.monospacedDigit())
+@@ -381,7 +385,7 @@ struct DownloadRowView: View {
+             if isCompleted {
+                 Image(systemName: "checkmark.circle.fill")
+                     .font(.caption2)
+-                    .foregroundStyle(.green)
++                    .foregroundStyle(.tint)
+             } else if isSizeUnknown {
+                 // Indeterminate: show bytes downloaded instead of percentage
+                 Text(formatBytes(downloadedBytes))
 diff --git a/Yattee/Views/Downloads/DownloadsStorageView.swift b/Yattee/Views/Downloads/DownloadsStorageView.swift
-index 2610e06..7767169 100644
+index 2610e06..30f4cbb 100644
 --- a/Yattee/Views/Downloads/DownloadsStorageView.swift
 +++ b/Yattee/Views/Downloads/DownloadsStorageView.swift
 @@ -183,7 +183,7 @@ struct DownloadsStorageView: View {
@@ -3524,6 +3546,15 @@ index 2610e06..7767169 100644
                          .font(.caption)
                          .foregroundStyle(.secondary)
  
+@@ -195,7 +195,7 @@ struct DownloadsStorageView: View {
+                         if isWatched {
+                             Image(systemName: "checkmark.circle.fill")
+                                 .font(.caption)
+-                                .foregroundStyle(.green)
++                                .foregroundStyle(.tint)
+                         }
+                     }
+                 }
 diff --git a/Yattee/Views/Downloads/DownloadsView.swift b/Yattee/Views/Downloads/DownloadsView.swift
 index 20c2302..74cafb9 100644
 --- a/Yattee/Views/Downloads/DownloadsView.swift
@@ -4334,6 +4365,28 @@ index 088d7f3..78aba36 100644
                      .font(titleFont)
                      .fontWeight(.medium)
                      .lineLimit(2)
+diff --git a/Yattee/Views/Home/OpenLinkSheet.swift b/Yattee/Views/Home/OpenLinkSheet.swift
+index 9d041ad..49d78e4 100644
+--- a/Yattee/Views/Home/OpenLinkSheet.swift
++++ b/Yattee/Views/Home/OpenLinkSheet.swift
+@@ -335,7 +335,7 @@ struct OpenLinkFormView: View {
+                                 case .extracting:
+                                     ProgressView().controlSize(.small)
+                                 case .success:
+-                                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
++                                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint)
+                                 case .failed:
+                                     Image(systemName: "xmark.circle.fill").foregroundStyle(.red)
+                                 }
+@@ -478,7 +478,7 @@ struct OpenLinkFormView: View {
+                                     .controlSize(.small)
+                             case .success:
+                                 Image(systemName: "checkmark.circle.fill")
+-                                    .foregroundStyle(.green)
++                                    .foregroundStyle(.tint)
+                             case .failed:
+                                 Image(systemName: "xmark.circle.fill")
+                                     .foregroundStyle(.red)
 diff --git a/Yattee/Views/Home/PlaylistRowView.swift b/Yattee/Views/Home/PlaylistRowView.swift
 index bb80c8e..b92399a 100644
 --- a/Yattee/Views/Home/PlaylistRowView.swift
@@ -5621,6 +5674,19 @@ index d2c74e8..f0d243b 100644
              }
              .menuIndicator(.hidden)
              #if os(macOS)
+diff --git a/Yattee/Views/RemoteControl/RemoteControlContentView.swift b/Yattee/Views/RemoteControl/RemoteControlContentView.swift
+index 4eea013..6daaadb 100644
+--- a/Yattee/Views/RemoteControl/RemoteControlContentView.swift
++++ b/Yattee/Views/RemoteControl/RemoteControlContentView.swift
+@@ -137,7 +137,7 @@ struct RemoteControlContentView: View {
+             Spacer()
+             if networkService?.isHosting == true {
+                 Image(systemName: "checkmark.circle.fill")
+-                    .foregroundStyle(.green)
++                    .foregroundStyle(.tint)
+                 Text(String(localized: "remoteControl.status.discoverable"))
+                     .foregroundStyle(.secondary)
+             } else {
 diff --git a/Yattee/Views/Search/SearchView.swift b/Yattee/Views/Search/SearchView.swift
 index 24fd09e..15cfb9b 100644
 --- a/Yattee/Views/Search/SearchView.swift
@@ -6010,6 +6076,19 @@ index 24fd09e..15cfb9b 100644
                  // Single grid with mixed content preserving order
                  VideoGridContent(columns: gridConfig.effectiveColumns) {
                      ForEach(Array(unifiedResults.enumerated()), id: \.element.id) { resultIndex, item in
+diff --git a/Yattee/Views/Settings/AddSource/AddRemoteServerView.swift b/Yattee/Views/Settings/AddSource/AddRemoteServerView.swift
+index 5b2982d..88366d7 100644
+--- a/Yattee/Views/Settings/AddSource/AddRemoteServerView.swift
++++ b/Yattee/Views/Settings/AddSource/AddRemoteServerView.swift
+@@ -473,7 +473,7 @@ struct AddRemoteServerView: View {
+                         .foregroundStyle(.green)
+                     Spacer()
+                     Image(systemName: "checkmark.circle.fill")
+-                        .foregroundStyle(.green)
++                        .foregroundStyle(.tint)
+                 }
+                 .accessibilityIdentifier("addRemoteServer.detectedType")
+             } header: {
 diff --git a/Yattee/Views/Settings/AppearanceSettingsView.swift b/Yattee/Views/Settings/AppearanceSettingsView.swift
 index 77ae9f5..435fe12 100644
 --- a/Yattee/Views/Settings/AppearanceSettingsView.swift
@@ -6027,6 +6106,41 @@ index 77ae9f5..435fe12 100644
                      .frame(width: 40, height: 40)
  
                  if isSelected {
+diff --git a/Yattee/Views/Settings/DeviceCapabilitiesView.swift b/Yattee/Views/Settings/DeviceCapabilitiesView.swift
+index 95b6294..46d72a3 100644
+--- a/Yattee/Views/Settings/DeviceCapabilitiesView.swift
++++ b/Yattee/Views/Settings/DeviceCapabilitiesView.swift
+@@ -33,7 +33,7 @@ struct DeviceCapabilitiesView: View {
+                     Spacer()
+                     if capability.supported {
+                         Image(systemName: "checkmark.circle.fill")
+-                            .foregroundStyle(.green)
++                            .foregroundStyle(.tint)
+                     } else {
+                         Image(systemName: "xmark.circle.fill")
+                             .foregroundStyle(.secondary)
+@@ -117,7 +117,7 @@ struct DeviceCapabilitiesView: View {
+     private func statusIndicator(_ isActive: Bool) -> some View {
+         if isActive {
+             Image(systemName: "checkmark.circle.fill")
+-                .foregroundStyle(.green)
++                .foregroundStyle(.tint)
+         } else {
+             Image(systemName: "xmark.circle.fill")
+                 .foregroundStyle(.secondary)
+diff --git a/Yattee/Views/Settings/ImportPlaylistsView.swift b/Yattee/Views/Settings/ImportPlaylistsView.swift
+index 9c0d192..9732ecc 100644
+--- a/Yattee/Views/Settings/ImportPlaylistsView.swift
++++ b/Yattee/Views/Settings/ImportPlaylistsView.swift
+@@ -257,7 +257,7 @@ struct ImportPlaylistsView: View {
+                 importProgressView
+             } else if importedPlaylistIDs.contains(playlist.id.playlistID) {
+                 Image(systemName: "checkmark.circle.fill")
+-                    .foregroundStyle(.green)
++                    .foregroundStyle(.tint)
+                     .imageScale(.large)
+                     .accessibilityIdentifier(AccessibilityID.importedIndicator(playlist.id.playlistID))
+             } else {
 diff --git a/Yattee/Views/Settings/MacOSSettings.swift b/Yattee/Views/Settings/MacOSSettings.swift
 index 01f2646..d58f888 100644
 --- a/Yattee/Views/Settings/MacOSSettings.swift
@@ -6221,8 +6335,39 @@ index bc0e97b..99caf75 100644
          }
      }
      #endif
+diff --git a/Yattee/Views/Settings/iCloudSettingsView.swift b/Yattee/Views/Settings/iCloudSettingsView.swift
+index 19033e8..00064ec 100644
+--- a/Yattee/Views/Settings/iCloudSettingsView.swift
++++ b/Yattee/Views/Settings/iCloudSettingsView.swift
+@@ -347,7 +347,7 @@ struct iCloudSettingsView: View {
+                                 .controlSize(.small)
+                         } else {
+                             Image(systemName: "checkmark.circle.fill")
+-                                .foregroundStyle(.green)
++                                .foregroundStyle(.tint)
+                         }
+                         Text(progress.displayText)
+                             .foregroundStyle(.secondary)
+@@ -374,7 +374,7 @@ struct iCloudSettingsView: View {
+             switch cloudKitSync?.accountStatus {
+             case .available:
+                 Image(systemName: "checkmark.circle.fill")
+-                    .foregroundStyle(.green)
++                    .foregroundStyle(.tint)
+             case .noAccount, .restricted:
+                 Image(systemName: "exclamationmark.triangle.fill")
+                     .foregroundStyle(.orange)
+@@ -410,7 +410,7 @@ struct iCloudSettingsView: View {
+                     EmptyView()
+                 case .upToDate:
+                     Image(systemName: "checkmark.circle.fill")
+-                        .foregroundStyle(.green)
++                        .foregroundStyle(.tint)
+                 case .pending:
+                     Image(systemName: "clock.fill")
+                         .foregroundStyle(.orange)
 diff --git a/Yattee/YatteeApp.swift b/Yattee/YatteeApp.swift
-index 5bbb42e..a4d80e1 100644
+index 5bbb42e..d4b8532 100644
 --- a/Yattee/YatteeApp.swift
 +++ b/Yattee/YatteeApp.swift
 @@ -60,6 +60,10 @@ struct YatteeApp: App {
@@ -6236,3 +6381,14 @@ index 5bbb42e..a4d80e1 100644
          // TipKit: one-time hints such as the video info "tap thumbnail to play" tip.
          // TipKit opens its own SwiftData store, so on iOS it is configured from
          // `AppDelegate.didFinishLaunching` together with the app store, never
+@@ -107,6 +111,10 @@ struct YatteeApp: App {
+                 #if !os(tvOS)
+                 .tint(appEnvironment.settingsManager.resolvedAccentColor)
+                 #endif
++                #if os(iOS)
++                // For sheets as well, which don't belong to a tab.
++                .accentColor(appEnvironment.settingsManager.resolvedAccentColor)
++                #endif
+                 #if os(macOS)
+                 .frame(minWidth: 800, minHeight: 500)
+                 // Required on the view to prevent new windows on URL open

@@ -65,6 +65,9 @@ struct PlayerPalette: Equatable, Sendable {
     /// The next one that is clearly different, or a close neighbor.
     var side: RGB
 
+    /// The dot of the Player mark.
+    static let warm = RGB(r: 1, g: 168 / 255, b: 65 / 255)
+
     /// Used before any song has played.
     static let idle = PlayerPalette(main: RGB(r: 0.20, g: 0.26, b: 0.52), side: RGB(r: 0.30, g: 0.32, b: 0.40))
 }
@@ -212,10 +215,10 @@ final class PlayerAmbience {
         }
     }
 
-    /// The song's color for icons, links and switches. Black-and-white covers
-    /// leave it to the cobalt of the Player mark.
+    /// The song's color for tabs, checkmarks, links and switches. Black-and-white
+    /// covers leave it to the warm dot of the Player mark.
     var tint: Color {
-        let main = palette.main.isNeutral ? PlayerPalette.idle.main : palette.main
+        let main = palette.main.isNeutral ? PlayerPalette.warm : palette.main
         return Color(uiColor: UIColor { traits in
             traits.userInterfaceStyle == .dark ? main.uiColor(luminance: 0.46, gray: 0.2) : main.uiColor(luminance: 0.13)
         })
@@ -297,13 +300,25 @@ private struct PlayerAmbienceFollower: ViewModifier {
 
     func body(content: Content) -> some View {
         let current = environment.playerService.state.currentVideo
+        let tint = environment.settingsManager.resolvedAccentColor
         content
-            .tint(environment.settingsManager.resolvedAccentColor)
+            .tint(tint)
+            // Checkmarks and other marks that ask for the app's accent color.
+            .accentColor(tint)
+            // What the system draws itself, such as alerts and the text cursor.
+            .onChange(of: PlayerAmbience.shared.palette, initial: true) { Self.tintWindows(tint) }
+            .onChange(of: environment.settingsManager.accentColor) { Self.tintWindows(tint) }
             .task(id: current?.id.videoID) {
                 await PlayerAmbience.shared.follow(
                     current ?? environment.dataManager.watchHistory(limit: 1).first?.toVideo()
                 )
             }
+    }
+
+    private static func tintWindows(_ tint: Color) {
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            scene.windows.forEach { $0.tintColor = UIColor(tint) }
+        }
     }
 }
 
