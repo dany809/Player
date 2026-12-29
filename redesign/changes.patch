@@ -1323,7 +1323,7 @@ index 5630c54..7ee41f8 100644
                  
                  if showSourceBadge {
 diff --git a/Yattee/Views/Components/VideoThumbnailView.swift b/Yattee/Views/Components/VideoThumbnailView.swift
-index 0f15614..eb4fc97 100644
+index 0f15614..df7d5eb 100644
 --- a/Yattee/Views/Components/VideoThumbnailView.swift
 +++ b/Yattee/Views/Components/VideoThumbnailView.swift
 @@ -83,11 +83,20 @@ struct VideoThumbnailView: View {
@@ -1332,7 +1332,7 @@ index 0f15614..eb4fc97 100644
                      .aspectRatio(contentMode: .fill)
 +                    #if os(iOS)
 +                    // Crop the black bars built into 4:3 stills.
-+                    .scaleEffect(artworkAspectRatio < 1.3 && PlayerArtwork.isLetterboxed(state.imageContainer?.image.size ?? .zero) ? 4 / 3 : 1)
++                    .scaleEffect(artworkAspectRatio < 1.3 && state.isLetterboxed ? 4 / 3 : 1)
 +                    #endif
              } else {
                  Rectangle()
@@ -1924,7 +1924,7 @@ index 49ff06a..9a1a618 100644
          // this is showing, and nothing else on screen says so.
          .safeAreaInset(edge: .top, spacing: 0) {
 diff --git a/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift b/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift
-index c5036a3..de62270 100644
+index c5036a3..391961a 100644
 --- a/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift
 +++ b/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift
 @@ -111,7 +111,13 @@ extension ExpandedPlayerSheet {
@@ -2029,7 +2029,7 @@ index c5036a3..de62270 100644
 -                                if let newImage { displayedThumbnailImage = newImage }
 +                                if let newImage {
 +                                    #if os(iOS)
-+                                    displayedArtworkIsLetterboxed = PlayerArtwork.isLetterboxed(state.imageContainer?.image.size ?? .zero)
++                                    displayedArtworkIsLetterboxed = state.isLetterboxed
 +                                    #endif
 +                                    displayedThumbnailImage = newImage
 +                                }
@@ -2038,7 +2038,7 @@ index c5036a3..de62270 100644
 -                                if let image = state.image { displayedThumbnailImage = image }
 +                                if let image = state.image {
 +                                    #if os(iOS)
-+                                    displayedArtworkIsLetterboxed = PlayerArtwork.isLetterboxed(state.imageContainer?.image.size ?? .zero)
++                                    displayedArtworkIsLetterboxed = state.isLetterboxed
 +                                    #endif
 +                                    displayedThumbnailImage = image
 +                                }
@@ -2153,7 +2153,7 @@ index 3332787..69bbe89 100644
          if aspect > 0 {
              if renderRect.width / renderRect.height > aspect {
 diff --git a/Yattee/Views/Player/MiniPlayerView.swift b/Yattee/Views/Player/MiniPlayerView.swift
-index f2e2bfb..bb7d488 100644
+index f2e2bfb..f349cad 100644
 --- a/Yattee/Views/Player/MiniPlayerView.swift
 +++ b/Yattee/Views/Player/MiniPlayerView.swift
 @@ -198,50 +198,92 @@ struct MiniPlayerView: View {
@@ -2366,7 +2366,7 @@ index f2e2bfb..bb7d488 100644
                      .resizable()
                      .aspectRatio(contentMode: .fill)
 +                    #if os(iOS)
-+                    .scaleEffect(showsCover && PlayerArtwork.isLetterboxed(state.imageContainer?.image.size ?? .zero) ? 4 / 3 : 1)
++                    .scaleEffect(showsCover && state.isLetterboxed ? 4 / 3 : 1)
 +                    #endif
              } else {
                  Rectangle()

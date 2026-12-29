@@ -96,7 +96,7 @@ enum PlayerPaletteReader {
             hue = (hue < 0 ? hue + 6 : hue) / 6
             let index = min(binCount - 1, Int(hue * Double(binCount)))
             // Vivid and bright areas are what the eye remembers.
-            let weight = chroma * (0.35 + 0.65 * high)
+            let weight = pow(chroma, 1.8) * (0.4 + 0.6 * high)
             bins[index].weight += weight
             bins[index].r += r * weight
             bins[index].g += g * weight
@@ -109,7 +109,8 @@ enum PlayerPaletteReader {
         let total = bins.reduce(0) { $0 + $1.weight }
         guard gray.weight > 0 else { return nil }
         // Nearly colorless pictures stay neutral.
-        guard total / gray.weight > 0.025,
+        let colorfulness = total / gray.weight
+        guard colorfulness > 0.008,
               let top = bins.indices.max(by: { bins[$0].weight < bins[$1].weight }) else {
             let tone = rgb(gray)
             return PlayerPalette(main: tone, side: tone)
@@ -120,8 +121,37 @@ enum PlayerPaletteReader {
                 return min(distance, binCount - distance) >= 3 && bins[index].weight > bins[top].weight * 0.18
             }
             .max(by: { bins[$0].weight < bins[$1].weight })
-        let main = rgb(bins[top])
-        return PlayerPalette(main: main, side: second.map { rgb(bins[$0]) } ?? main)
+        let amount = min(1, colorfulness / 0.05)
+        let main = enriched(rgb(bins[top]), by: amount)
+        return PlayerPalette(main: main, side: second.map { enriched(rgb(bins[$0]), by: amount) } ?? main)
+    }
+
+    /// Puts back the richness that averaging takes out, and leans yellow
+    /// toward orange, because yellow turns olive when it is darkened.
+    nonisolated private static func enriched(_ color: PlayerPalette.RGB, by amount: Double) -> PlayerPalette.RGB {
+        let high = max(color.r, color.g, color.b), low = min(color.r, color.g, color.b)
+        let chroma = high - low
+        guard chroma > 0.001 else { return color }
+        var hue: Double
+        if high == color.r {
+            hue = (color.g - color.b) / chroma
+        } else if high == color.g {
+            hue = 2 + (color.b - color.r) / chroma
+        } else {
+            hue = 4 + (color.r - color.g) / chroma
+        }
+        hue = (hue < 0 ? hue + 6 : hue) * 60
+        if hue > 34, hue <= 60 { hue = 34 + (hue - 34) * 0.3 } else if hue > 60, hue < 80 { hue = 41.8 + (hue - 60) * 1.91 }
+
+        var saturation = chroma / high
+        saturation += max(0, min(1, 0.35 + 0.75 * saturation) - saturation) * amount
+
+        // Back to RGB at the same brightness.
+        func channel(_ offset: Double) -> Double {
+            let k = (offset + hue / 60).truncatingRemainder(dividingBy: 6)
+            return high * (1 - saturation * max(0, min(k, 4 - k, 1)))
+        }
+        return PlayerPalette.RGB(r: channel(5), g: channel(3), b: channel(1))
     }
 }
 
@@ -250,6 +280,13 @@ struct PlayerPageBackground: View {
 
 // MARK: - Artwork
 
+extension LazyImageState {
+    /// Whether the loaded picture has black bars built in.
+    @MainActor var isLetterboxed: Bool {
+        PlayerArtwork.isLetterboxed(imageContainer?.image.size ?? .zero)
+    }
+}
+
 /// Artwork cropped to fill its frame. YouTube stills are 16:9, or 4:3 with
 /// black bars built in; the bars are always cropped away.
 struct PlayerArtwork: View {
@@ -268,7 +305,7 @@ struct PlayerArtwork: View {
                 FallbackLazyImage(urls: urls) { state in
                     if let image = state.image {
                         image.resizable().scaledToFill()
-                            .scaleEffect(Self.isLetterboxed(state.imageContainer?.image.size ?? .zero) ? 4 / 3 : 1)
+                            .scaleEffect(state.isLetterboxed ? 4 / 3 : 1)
                     } else {
                         Image(systemName: "music.note").font(.title3).foregroundStyle(.tertiary)
                     }
