@@ -1716,7 +1716,7 @@ index 00f084f..ea853bd 100644
              Color(nsColor: .windowBackgroundColor)
              #else
 diff --git a/Yattee/Views/Components/PlayerVisualStyle.swift b/Yattee/Views/Components/PlayerVisualStyle.swift
-index 9c3966c..256fec7 100644
+index 9c3966c..b8c5dcb 100644
 --- a/Yattee/Views/Components/PlayerVisualStyle.swift
 +++ b/Yattee/Views/Components/PlayerVisualStyle.swift
 @@ -1,167 +1,158 @@
@@ -2100,7 +2100,7 @@ index 9c3966c..256fec7 100644
  /// A single app-session timer, independent of the lifetime of the player panel.
  @MainActor @Observable
  final class PlayerSleepTimer {
-@@ -219,215 +269,477 @@ final class PlayerSleepTimer {
+@@ -219,215 +269,538 @@ final class PlayerSleepTimer {
      }
  }
  
@@ -2329,13 +2329,13 @@ index 9c3966c..256fec7 100644
 -                    .foregroundStyle(.white)
 -                    .background(Color.playerCobalt, in: Circle())
 -                    .contentTransition(.symbolEffect(.replace))
--                }
+                 }
 -                .disabled(!canControl)
 -                .accessibilityLabel(isPlaying ? "Pause" : "Play")
 -                .frame(maxWidth: .infinity)
 -                control("Next", icon: "forward.end.fill") {
 -                    Task { await player.playNext() }
-                 }
+-                }
 -                .disabled(!state.hasNext && state.queueMode != .repeatOne && !(state.queueMode == .repeatAll && !state.history.isEmpty))
 -                .frame(maxWidth: .infinity)
 -                Button {
@@ -2349,8 +2349,8 @@ index 9c3966c..256fec7 100644
 +            .accessibilityLabel(isPlaying ? "Pause" : "Play")
 +            .frame(maxWidth: .infinity)
 +            skip("Next", icon: "forward.fill") { Task { await player.playNext() } }
-+                .disabled(!canSkip)
-+                .opacity(canSkip ? 1 : 0.35)
++                .disabled(!Self.canSkip(state))
++                .opacity(Self.canSkip(state) ? 1 : 0.35)
 +            if showsModes {
 +                mode("Repeat mode: " + state.queueMode.displayName,
 +                     icon: state.queueMode == .repeatOne ? "repeat.1" : "repeat",
@@ -2369,18 +2369,12 @@ index 9c3966c..256fec7 100644
                  }
 -                .accessibilityLabel("Repeat mode: " + state.queueMode.displayName)
 -                .frame(maxWidth: .infinity)
-             }
--            .buttonStyle(.plain)
--            .padding(.vertical, 12)
--            HStack(spacing: 8) {
--                Image(systemName: "speaker.fill").font(.caption)
--                PlayerMusicVolume().frame(height: 34)
--                Image(systemName: "speaker.wave.3.fill").font(.caption)
++            }
 +        }
 +        .environment(\.layoutDirection, .leftToRight)
 +    }
 +
-+    private var canSkip: Bool {
++    static func canSkip(_ state: PlayerState) -> Bool {
 +        state.hasNext || state.queueMode == .repeatOne || (state.queueMode == .repeatAll && !state.history.isEmpty)
 +    }
 +
@@ -2418,12 +2412,77 @@ index 9c3966c..256fec7 100644
 +    }
 +}
 +
++/// The song and its buttons in one row, while the page is scrolled down to the
++/// songs that follow.
++struct PlayerPinnedControls: View {
++    @Environment(\.appEnvironment) private var appEnvironment
++    let player: PlayerService
++    let onTitleTap: () -> Void
++    private var state: PlayerState { player.state }
++
++    var body: some View {
++        let isPlaying = state.playbackState == .playing
++        HStack(spacing: 0) {
++            Button(action: onTitleTap) {
++                VStack(alignment: .leading, spacing: 1) {
++                    PlayerName(state.currentVideo?.songTitle(using: appEnvironment?.deArrowBrandingProvider) ?? "")
++                        .font(.subheadline.weight(.semibold))
++                    PlayerName(state.currentVideo?.songArtist ?? "")
++                        .font(.caption)
++                        .foregroundStyle(.secondary)
++                }
++                .lineLimit(1)
++                .frame(maxWidth: .infinity, alignment: .leading)
++                .contentShape(Rectangle())
+             }
+             .buttonStyle(.plain)
+-            .padding(.vertical, 12)
+-            HStack(spacing: 8) {
+-                Image(systemName: "speaker.fill").font(.caption)
+-                PlayerMusicVolume().frame(height: 34)
+-                Image(systemName: "speaker.wave.3.fill").font(.caption)
++            .accessibilityHint("Goes back up to the player")
++            .padding(.trailing, 8)
++            button("Previous", icon: "backward.fill") { Task { await player.playPrevious() } }
++            button(isPlaying ? "Pause" : "Play", icon: isPlaying ? "pause.fill" : "play.fill", size: 22) { player.togglePlayPause() }
++                .disabled(!PlayerTransport.canControl(state))
++            button("Next", icon: "forward.fill") { Task { await player.playNext() } }
++                .disabled(!PlayerTransport.canSkip(state))
++                .opacity(PlayerTransport.canSkip(state) ? 1 : 0.35)
++        }
++        .padding(.leading, 20)
++        .padding(.trailing, 8)
++        .padding(.vertical, 5)
++        .glassBackground(.regular, in: .capsule, fallback: .ultraThinMaterial)
++        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
++        .accessibilityElement(children: .contain)
++        .accessibilityIdentifier("player.pinnedControls")
++    }
++
++    private func button(_ title: String, icon: String, size: CGFloat = 17, action: @escaping () -> Void) -> some View {
++        Button {
++            UIImpactFeedbackGenerator(style: .light).impactOccurred()
++            action()
++        } label: {
++            Image(systemName: icon).font(.system(size: size, weight: .semibold))
++                .contentTransition(.symbolEffect(.replace))
++                .frame(width: 44, height: 44)
++                .contentShape(Rectangle())
++        }
++        .buttonStyle(PlayerPressStyle(scale: 0.85))
++        .foregroundStyle(.primary)
++        .accessibilityLabel(title)
++    }
++}
++
 +/// Extra music controls use the same live state and callbacks as the native player.
 +/// Existing video, queue, details and playback controls remain available.
 +struct PlayerMusicDeck: View {
 +    @Environment(\.appEnvironment) private var appEnvironment
 +    let player: PlayerService
 +    let audioOnly: Bool
++    /// Tells whether the play button is scrolled away.
++    var onControlsLeave: ((Bool) -> Void)?
 +    @State private var timer = PlayerSleepTimer.shared
 +    @State private var changingMode = false
 +    @State private var showsLyrics = false
@@ -2438,6 +2497,7 @@ index 9c3966c..256fec7 100644
 +            PlayerScrubber(player: player, isEnabled: PlayerTransport.canControl(state))
 +                .padding(.top, 6)
 +            PlayerTransport(player: player)
++                .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView).midY < 16 } action: { onControlsLeave?($0) }
 +                .padding(.top, 8)
 +                .padding(.horizontal, -8)
 +            HStack(spacing: 10) {
@@ -5296,7 +5356,7 @@ index 564ee37..5209ce8 100644
                  view.listStyle(.plain)
              }, else: { view in
 diff --git a/Yattee/Views/Player/PortraitDetailsPanel.swift b/Yattee/Views/Player/PortraitDetailsPanel.swift
-index 3c2ab4d..e4d7e60 100644
+index 3c2ab4d..8adba73 100644
 --- a/Yattee/Views/Player/PortraitDetailsPanel.swift
 +++ b/Yattee/Views/Player/PortraitDetailsPanel.swift
 @@ -10,6 +10,24 @@ import SwiftUI
@@ -5324,7 +5384,17 @@ index 3c2ab4d..e4d7e60 100644
  struct PortraitDetailsPanel: View {
      @Environment(\.appEnvironment) private var appEnvironment
  
-@@ -65,6 +83,9 @@ struct PortraitDetailsPanel: View {
+@@ -47,6 +65,9 @@ struct PortraitDetailsPanel: View {
+     @State private var selectedPage: PanelPageType = .info
+     @State private var scrollOffset: CGFloat = 0
+     @State private var scrollToTopTrigger: Bool = false
++    /// The page with the controls and Up Next, and whether its controls are scrolled away.
++    @State private var musicPage = ScrollPosition()
++    @State private var showsPinnedControls = false
+     @Environment(\.presentAppSheet) private var presentAppSheet
+ 
+     private var settingsManager: SettingsManager? { appEnvironment?.settingsManager }
+@@ -65,6 +86,9 @@ struct PortraitDetailsPanel: View {
      // Queue helpers
      private var queue: [QueuedVideo] { playerState?.queue ?? [] }
  
@@ -5334,7 +5404,7 @@ index 3c2ab4d..e4d7e60 100644
      // Player pill helpers
      private var playerPillSettings: PlayerPillSettings {
          playerControlsLayout.effectivePlayerPillSettings
-@@ -159,37 +180,52 @@ struct PortraitDetailsPanel: View {
+@@ -159,37 +183,64 @@ struct PortraitDetailsPanel: View {
      var body: some View {
          if onMusicDeckVisibilityChanged != nil, let playerService, video != nil {
              ScrollView {
@@ -5342,7 +5412,9 @@ index 3c2ab4d..e4d7e60 100644
 +                VStack(alignment: .leading, spacing: 18) {
                      PlayerMusicDeck(
                          player: playerService,
-                         audioOnly: appEnvironment?.settingsManager.audioOnlyModeEnabled ?? false
+-                        audioOnly: appEnvironment?.settingsManager.audioOnlyModeEnabled ?? false
++                        audioOnly: appEnvironment?.settingsManager.audioOnlyModeEnabled ?? false,
++                        onControlsLeave: { left in withAnimation(.smooth(duration: 0.25)) { showsPinnedControls = left } }
                      )
                      let related = playerService.state.currentVideo?.relatedVideos ?? []
 -                    let queued = playerService.state.queue.map { $0.video }
@@ -5382,6 +5454,7 @@ index 3c2ab4d..e4d7e60 100644
 -                .padding(.bottom, 16)
 +                .padding(.bottom, 40)
              }
++            .scrollPosition($musicPage)
              .scrollIndicators(.hidden)
              .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
 -            .background(Color.playerPage)
@@ -5393,6 +5466,16 @@ index 3c2ab4d..e4d7e60 100644
 +                    Color.black
 +                }
 +                .ignoresSafeArea()
++            }
++            .overlay(alignment: .top) {
++                if showsPinnedControls {
++                    PlayerPinnedControls(player: playerService) {
++                        withAnimation(.smooth(duration: 0.35)) { musicPage.scrollTo(edge: .top) }
++                    }
++                    .padding(.horizontal, 14)
++                    .padding(.top, 6)
++                    .transition(.move(edge: .top).combined(with: .opacity))
++                }
 +            }
 +            .environment(\.colorScheme, .dark)
              .onAppear { onMusicDeckVisibilityChanged?(true) }
