@@ -303,6 +303,7 @@ struct PlayerLyricsView: View {
     @State private var isBrowsing = false
     @State private var browseEnd: Task<Void, Never>?
     @State private var attempt = 0
+    @State private var showsStyles = false
 
     private var video: Video? { player.state.currentVideo }
     private var isPaper: Bool { style == .booklet }
@@ -312,6 +313,7 @@ struct PlayerLyricsView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
+            if showsStyles { styles }
             words
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             VStack(spacing: 4) {
@@ -354,15 +356,12 @@ struct PlayerLyricsView: View {
                 Text(video?.songArtist ?? "").font(.subheadline).opacity(0.65).lineLimit(1)
             }
             Spacer(minLength: 4)
-            Menu {
-                Picker("Lyrics style", selection: $style) {
-                    ForEach(PlayerLyricStyle.allCases, id: \.self) { style in
-                        Label(style.name, systemImage: style.icon).tag(style)
-                    }
-                }
+            Button {
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { showsStyles.toggle() }
             } label: {
                 Image(systemName: "textformat").roundButton()
             }
+            .buttonStyle(PlayerPressStyle(scale: 0.88))
             .accessibilityLabel("Lyrics style")
             .accessibilityValue(style.name)
             Button { dismiss() } label: { Image(systemName: "chevron.down").roundButton() }
@@ -376,6 +375,36 @@ struct PlayerLyricsView: View {
         .gesture(DragGesture(minimumDistance: 20).onEnded { value in
             if value.translation.height > 60 { dismiss() }
         })
+    }
+
+    /// The three looks. They step aside again once one is picked.
+    private var styles: some View {
+        HStack(spacing: 8) {
+            ForEach(PlayerLyricStyle.allCases, id: \.self) { item in
+                Button {
+                    UISelectionFeedbackGenerator().selectionChanged()
+                    style = item
+                    Task {
+                        try? await Task.sleep(for: .milliseconds(700))
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { showsStyles = false }
+                    }
+                } label: {
+                    Label(item.name, systemImage: item.icon)
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .padding(.horizontal, 8)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(ink.opacity(item == style ? 0.22 : 0.09), in: Capsule())
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(PlayerPressStyle())
+                .accessibilityAddTraits(item == style ? .isSelected : [])
+            }
+        }
+        .padding(.horizontal, 26)
+        .padding(.bottom, 10)
+        .transition(.move(edge: .top).combined(with: .opacity))
     }
 
     // MARK: Words

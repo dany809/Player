@@ -72,15 +72,28 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.reply(200, json.dumps([song] if song else []).encode(), "application/json")
         file = ART / pathlib.Path(url.path).name
         if file.is_file():
-            return self.reply(200, file.read_bytes(), "image/jpeg")
+            kind = {".m4a": "audio/mp4", ".mp4": "video/mp4"}.get(file.suffix, "image/jpeg")
+            body, wanted = file.read_bytes(), self.headers.get("Range", "")
+            if wanted.startswith("bytes="):
+                first, _, last = wanted[6:].partition("-")
+                first = int(first or 0)
+                last = min(int(last or len(body) - 1), len(body) - 1)
+                return self.reply(206, body[first:last + 1], kind, f"bytes {first}-{last}/{len(body)}")
+            return self.reply(200, body, kind)
         self.reply(404, b"", "text/plain")
 
-    def reply(self, status, body, kind):
+    def reply(self, status, body, kind, part=None):
         self.send_response(status)
         self.send_header("Content-Type", kind)
+        self.send_header("Accept-Ranges", "bytes")
+        if part:
+            self.send_header("Content-Range", part)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(body)
+        try:
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError):
+            pass  # The player skipped ahead.
 
     def log_message(self, *args):
         print(self.path, args[1], flush=True)

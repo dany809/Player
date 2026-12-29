@@ -1038,7 +1038,7 @@ index 00f084f..ea853bd 100644
              Color(nsColor: .windowBackgroundColor)
              #else
 diff --git a/Yattee/Views/Components/PlayerVisualStyle.swift b/Yattee/Views/Components/PlayerVisualStyle.swift
-index 9c3966c..ff7fa4e 100644
+index 9c3966c..0c5d8a5 100644
 --- a/Yattee/Views/Components/PlayerVisualStyle.swift
 +++ b/Yattee/Views/Components/PlayerVisualStyle.swift
 @@ -1,167 +1,158 @@
@@ -1422,7 +1422,7 @@ index 9c3966c..ff7fa4e 100644
  /// A single app-session timer, independent of the lifetime of the player panel.
  @MainActor @Observable
  final class PlayerSleepTimer {
-@@ -219,215 +269,424 @@ final class PlayerSleepTimer {
+@@ -219,215 +269,476 @@ final class PlayerSleepTimer {
      }
  }
  
@@ -1651,13 +1651,13 @@ index 9c3966c..ff7fa4e 100644
 -                    .foregroundStyle(.white)
 -                    .background(Color.playerCobalt, in: Circle())
 -                    .contentTransition(.symbolEffect(.replace))
-                 }
+-                }
 -                .disabled(!canControl)
 -                .accessibilityLabel(isPlaying ? "Pause" : "Play")
 -                .frame(maxWidth: .infinity)
 -                control("Next", icon: "forward.end.fill") {
 -                    Task { await player.playNext() }
--                }
+                 }
 -                .disabled(!state.hasNext && state.queueMode != .repeatOne && !(state.queueMode == .repeatAll && !state.history.isEmpty))
 -                .frame(maxWidth: .infinity)
 -                Button {
@@ -1749,6 +1749,7 @@ index 9c3966c..ff7fa4e 100644
 +    @State private var timer = PlayerSleepTimer.shared
 +    @State private var changingMode = false
 +    @State private var showsLyrics = false
++    @State private var showsTimer = false
 +    private var state: PlayerState { player.state }
 +    private var isBusy: Bool { state.playbackState == .loading || state.playbackState == .buffering }
 +    private var currentVideo: Video? { state.currentVideo }
@@ -1788,6 +1789,9 @@ index 9c3966c..ff7fa4e 100644
 +        .frame(maxWidth: .infinity, alignment: .leading)
 +        .fullScreenCover(isPresented: $showsLyrics) {
 +            PlayerLyricsView(player: player)
++        }
++        .sheet(isPresented: $showsTimer) {
++            PlayerSleepTimerSheet(player: player)
 +        }
 +    }
 +
@@ -1856,25 +1860,89 @@ index 9c3966c..ff7fa4e 100644
 +                appEnvironment?.navigationCoordinator.presenter.present(.queue(halfHeight: true))
 +            }
 +            .frame(maxWidth: .infinity)
-+            Menu {
-+                ForEach([5, 10, 15, 30, 45, 60, 90, 120], id: \.self) { minutes in
-+                    Button("\(minutes) minutes") { timer.start(minutes: minutes, player: player) }
++            // A sheet, because a system menu froze the app when it opened from here.
++            tool("Sleep timer", icon: timer.deadline == nil ? "moon" : "moon.fill", width: Self.toolWidth) { showsTimer = true }
++                .frame(maxWidth: .infinity)
++            if let currentVideo {
++                ShareLink(item: appEnvironment?.shareURL(for: currentVideo) ?? currentVideo.shareURL) {
++                    Image(systemName: "square.and.arrow.up")
++                        .font(.system(size: 19, weight: .medium))
++                        .foregroundStyle(.primary)
++                        .frame(width: Self.toolWidth, height: 44)
                  }
--                .frame(maxWidth: .infinity)
+                 .frame(maxWidth: .infinity)
 -                Menu {
 -                    ForEach([5, 10, 15, 30, 45, 60, 90, 120], id: \.self) { minutes in
 -                        Button("\(minutes) minutes") { timer.start(minutes: minutes, player: player) }
--                    }
++                .accessibilityLabel("Share")
++            }
++        }
++        .buttonStyle(PlayerPressStyle(scale: 0.88))
++        .padding(.horizontal, 6)
++        .padding(.vertical, 3)
++        .glassBackground(.regular, in: .capsule, fallback: .ultraThinMaterial)
++    }
++
++    private func tool(_ title: String, icon: String, width: CGFloat = 44, action: @escaping () -> Void) -> some View {
++        Button(action: action) {
++            Image(systemName: icon).font(.system(size: 19, weight: .medium))
++                .contentTransition(.symbolEffect(.replace))
++                .frame(width: width, height: 44)
++                .foregroundStyle(Color.primary)
++                .contentShape(Rectangle())
++        }
++        .buttonStyle(PlayerPressStyle(scale: 0.88))
++        .accessibilityLabel(title)
++    }
++}
++
++/// Pick when the music stops.
++private struct PlayerSleepTimerSheet: View {
++    let player: PlayerService
++    @State private var timer = PlayerSleepTimer.shared
++    @Environment(\.dismiss) private var dismiss
++
++    var body: some View {
++        ScrollView {
++            VStack(alignment: .leading, spacing: 20) {
++                VStack(alignment: .leading, spacing: 4) {
++                    Text("Sleep timer").font(.playerDisplay(.title2))
++                    Group {
++                        if let deadline = timer.deadline {
++                            Text("The music stops at \(deadline.formatted(date: .omitted, time: .shortened)).")
++                        } else {
++                            Text("The music stops after the time you pick.")
++                        }
+                     }
 -                    if timer.deadline != nil {
 -                        Button("Cancel timer", role: .destructive) { timer.cancel() }
--                    }
++                    .font(.subheadline)
++                    .foregroundStyle(.secondary)
++                }
++                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 4), spacing: 10) {
++                    ForEach([5, 10, 15, 30, 45, 60, 90, 120], id: \.self) { minutes in
++                        Button {
++                            UISelectionFeedbackGenerator().selectionChanged()
++                            timer.start(minutes: minutes, player: player)
++                            dismiss()
++                        } label: {
++                            VStack(spacing: 1) {
++                                Text(verbatim: "\(minutes)").font(.playerDisplay(.title3))
++                                Text("min").font(.caption).foregroundStyle(.secondary)
++                            }
++                            .frame(maxWidth: .infinity, minHeight: 64)
++                            .background(Color.primary.opacity(0.10), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
++                            .playerEdge(RoundedRectangle(cornerRadius: 18, style: .continuous), strength: 0.6)
++                            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
++                        }
++                        .buttonStyle(PlayerPressStyle())
++                        .accessibilityLabel("\(minutes) minutes")
+                     }
 -                } label: {
 -                    Image(systemName: timer.deadline == nil ? "moon" : "moon.fill")
 -                        .font(.system(size: 20, weight: .semibold))
 -                        .foregroundStyle(timer.deadline == nil ? Color.secondary : Color.playerReadableAccent)
 -                        .frame(width: 44, height: 44)
-+                if timer.deadline != nil {
-+                    Button("Cancel timer", role: .destructive) { timer.cancel() }
                  }
 -                .frame(maxWidth: .infinity)
 -                .accessibilityLabel("Sleep timer")
@@ -1884,62 +1952,37 @@ index 9c3966c..ff7fa4e 100644
 -                            .font(.system(size: 20, weight: .semibold))
 -                            .foregroundStyle(.primary)
 -                            .frame(width: 44, height: 44)
--                    }
++                if timer.deadline != nil {
++                    Button("Turn off the timer") {
++                        timer.cancel()
++                        dismiss()
+                     }
 -                    .frame(maxWidth: .infinity)
 -                    .accessibilityLabel("Share")
-+            } label: {
-+                Image(systemName: timer.deadline == nil ? "moon" : "moon.fill")
-+                    .font(.system(size: 19, weight: .medium))
-+                    .foregroundStyle(.primary)
-+                    .frame(width: Self.toolWidth, height: 44)
-+            }
-+            .frame(maxWidth: .infinity)
-+            .accessibilityLabel("Sleep timer")
-+            if let currentVideo {
-+                ShareLink(item: appEnvironment?.shareURL(for: currentVideo) ?? currentVideo.shareURL) {
-+                    Image(systemName: "square.and.arrow.up")
-+                        .font(.system(size: 19, weight: .medium))
-+                        .foregroundStyle(.primary)
-+                        .frame(width: Self.toolWidth, height: 44)
++                    .buttonStyle(PlayerPillStyle())
                  }
-+                .frame(maxWidth: .infinity)
-+                .accessibilityLabel("Share")
              }
 -            .buttonStyle(.plain)
++            .padding(.horizontal, 24)
++            .padding(.top, 30)
++            .padding(.bottom, 16)
          }
 -        .padding(.horizontal, 20)
 -        .padding(.vertical, 12)
 -        .frame(maxWidth: .infinity, alignment: .leading)
-+        .buttonStyle(PlayerPressStyle(scale: 0.88))
-+        .padding(.horizontal, 6)
-+        .padding(.vertical, 3)
-+        // Behind the buttons rather than around them, so that it stays out of their taps.
-+        .background { Color.clear.glassBackground(.regular, in: .capsule, fallback: .ultraThinMaterial).allowsHitTesting(false) }
++        .scrollBounceBehavior(.basedOnSize)
++        .presentationDetents([.height(timer.deadline == nil ? 270 : 340), .large])
++        .presentationDragIndicator(.visible)
++        .presentationBackground { PlayerNowPlayingBackdrop().overlay(Color.black.opacity(0.3)) }
++        .environment(\.colorScheme, .dark)
      }
++}
  
 -    private func formatTime(_ value: Double) -> String {
 -        guard value.isFinite, value >= 0, value < Double(Int.max) else { return "0:00" }
 -        let seconds = Int(value)
 -        return String(format: "%d:%02d", seconds / 60, seconds % 60)
 -    }
--
--    private func control(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
-+    private func tool(_ title: String, icon: String, width: CGFloat = 44, action: @escaping () -> Void) -> some View {
-         Button(action: action) {
--            Image(systemName: icon).font(.system(size: 20, weight: .semibold))
--                .frame(width: 44, height: 44)
-+            Image(systemName: icon).font(.system(size: 19, weight: .medium))
-+                .contentTransition(.symbolEffect(.replace))
-+                .frame(width: width, height: 44)
-                 .foregroundStyle(Color.primary)
-+                .contentShape(Rectangle())
-         }
--        .buttonStyle(.plain)
-+        .buttonStyle(PlayerPressStyle(scale: 0.88))
-         .accessibilityLabel(title)
-     }
-+}
- 
 +/// Audio or video, with the one in use lit and named. A tap changes to the other.
 +private struct PlayerModeSwitch: View {
 +    let isAudio: Bool
@@ -1948,14 +1991,21 @@ index 9c3966c..ff7fa4e 100644
 +    let change: () -> Void
 +    @Namespace private var space
  
+-    private func control(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
+-        Button(action: action) {
+-            Image(systemName: icon).font(.system(size: 20, weight: .semibold))
+-                .frame(width: 44, height: 44)
+-                .foregroundStyle(Color.primary)
 +    var body: some View {
 +        // Small phones have no room for the name.
 +        ViewThatFits(in: .horizontal) {
 +            face(showsName: true)
 +            face(showsName: false)
-+        }
-+    }
-+
+         }
+-        .buttonStyle(.plain)
+-        .accessibilityLabel(title)
+     }
+ 
 +    private func face(showsName: Bool) -> some View {
 +        let accent = PlayerAccent(PlayerAmbience.shared.palette, .dark)
 +        return Button(action: change) {
@@ -1971,7 +2021,7 @@ index 9c3966c..ff7fa4e 100644
 +        .buttonStyle(PlayerPressStyle(scale: 0.95))
 +        .accessibilityLabel(isAudio ? "Show video" : "Audio only")
 +    }
-+
+ 
 +    private func side(_ name: LocalizedStringKey, icon: String, isOn: Bool, showsName: Bool, accent: PlayerAccent) -> some View {
 +        HStack(spacing: 5) {
 +            Image(systemName: icon).font(.system(size: 14, weight: .semibold))

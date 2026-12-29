@@ -14,9 +14,17 @@ limit 600 xcrun simctl bootstatus "$udid" -b >/dev/null
 limit 300 xcrun simctl install "$udid" "$app"
 folder="$HOME/Library/Caches/player-taps"; rm -rf "$folder"; mkdir -p "$folder"
 cd "$here/taps"
+# Looks at what the app is doing now and then, to explain a freeze.
+( while sleep 7; do
+    pid=$(pgrep -f 'Yattee.app/Yattee' | tail -1); [ -n "$pid" ] || continue
+    [ "$(ps -o %cpu= -p "$pid" | cut -d. -f1)" -gt 85 ] 2>/dev/null || continue
+    count=$(ls "$folder"/busy-*.txt 2>/dev/null | wc -l); [ "$count" -lt 14 ] || continue
+    sample "$pid" 2 -mayDie -file "$folder/busy-$(date +%H%M%S).txt" >/dev/null 2>&1
+  done ) & looker=$!
 limit 1500 xcodebuild test -project Taps.xcodeproj -scheme Taps -destination "id=$udid" \
   -derivedDataPath "${RUNNER_TEMP:-/tmp}/taps" > "$out/taps.log" 2>&1
 echo "xcodebuild: $?"
+kill $looker 2>/dev/null
 date +"%T done"
 for file in "$folder"/*.png; do
   [ -f "$file" ] && sips --resampleWidth 480 -s format jpeg -s formatOptions 80 "$file" --out "$out/$(basename "${file%.png}").jpg" >/dev/null
@@ -25,5 +33,9 @@ done
   xcrun simctl list runtimes | grep iOS
   grep -E "^Test Case.*(passed|failed|skipped)|error:|Testing failed|TEST (SUCCEEDED|FAILED)" "$out/taps.log" | sort -u
   echo; cat "$folder/notes.txt" 2>/dev/null
+  for file in "$folder"/busy-*.txt; do
+    [ -f "$file" ] || continue
+    echo; echo "== $(basename "$file")"; sed -n '/Call graph/,/^$/p' "$file" | head -75 | cut -c1-190
+  done
 } | tee "$out/taps.txt"
 rm -f "$out/taps.log.gz"; tail -c 60000 "$out/taps.log" > "$out/taps-log.txt"; rm "$out/taps.log"

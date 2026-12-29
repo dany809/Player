@@ -70,6 +70,7 @@ jobs:
         run: |
           python3 -m pip install --quiet --break-system-packages pillow || python3 -m pip install --quiet pillow
           python3 preview/make_art.py art
+          bash preview/make_media.sh art
           python3 preview/server.py art > server.log 2>&1 &
           sleep 1
           ! grep -q "^TAPS=yes" preview/screens.env || bash preview/taps.sh Player-Yattee/build/Build/Products/Debug-iphonesimulator/Yattee.app shots

@@ -12,11 +12,6 @@ import SwiftUI
 enum DemoHarness {
     static let screen = ProcessInfo.processInfo.environment["PLAYER_DEMO"] ?? ""
     private static let theme = ProcessInfo.processInfo.environment["PLAYER_THEME"] ?? "dark"
-    /// The player's button row and lyrics card as they were when their taps got mixed up.
-    nonisolated static let usesOldLayout = ProcessInfo.processInfo.environment["PLAYER_OLD"] == "all"
-    /// Only the glass as it was: around the buttons instead of behind them.
-    nonisolated static let usesOldGlass = usesOldLayout || ProcessInfo.processInfo.environment["PLAYER_OLD"] == "glass"
-
     private static let songs: [(title: String, channel: String, length: Double)] = [
         ("Nova Lane - Paper Moon (Official Audio)", "Nova Lane", 214),
         ("Slow Harbour", "The Lanterns - Topic", 187),
@@ -43,6 +38,17 @@ enum DemoHarness {
         ("YlDAzMpbZso", "فيروز - فيروزيات الصباح", "Fairuz Lovers", 5227),
         ("uPudE8nDog0", "Don't You Want Me", "The Human League", 207)
     ]
+
+    /// Sound that is there at once and a picture that comes later, the way YouTube
+    /// often serves them. YouTube itself turns down the machines that run this.
+    static func streams(for id: String) -> [(stream: Stream, delay: Double)]? {
+        guard screen.hasPrefix("local") else { return nil }
+        let base = "http://127.0.0.1:8123/"
+        return [
+            (Stream(url: URL(string: base + "tone.m4a")!, format: "m4a", audioCodec: "mp4a", bitrate: 128_000, isAudioOnly: true), 0),
+            (Stream(url: URL(string: base + "clip.mp4")!, resolution: StreamResolution(width: 1280, height: 720), format: "mp4", videoCodec: "avc1"), 9)
+        ]
+    }
 
     /// Tells the tap test what the player is doing.
     private static func report(_ env: AppEnvironment) {
@@ -165,8 +171,8 @@ enum DemoHarness {
             nav.expandPlayer(animated: false)
             try? await Task.sleep(for: .seconds(2))
             nav.presenter.present(.queue(halfHeight: false))
-        case "real":
-            env.settingsManager.audioOnlyModeEnabled = true
+        case "local", "local-video":
+            env.settingsManager.audioOnlyModeEnabled = screen == "local"
             env.playerService.state.queueMode = .normal
             let videos = realSongs.map { song in
                 Video(
@@ -187,32 +193,6 @@ enum DemoHarness {
         case "lyrics-hebrew": play(env, 5, audio: true); showLyrics.wrappedValue = true
         case "lyrics-none": play(env, 3, audio: true); showLyrics.wrappedValue = true
         default: break
-        }
-    }
-}
-
-/// The lyrics card, as it is or as it was.
-struct DemoStrip: View {
-    let player: PlayerService
-    let video: Video
-    let open: () -> Void
-
-    var body: some View {
-        if DemoHarness.usesOldLayout {
-            OldLyricStrip(player: player, video: video, open: open)
-        } else {
-            PlayerLyricStrip(player: player, video: video, open: open)
-        }
-    }
-}
-
-/// The glass of the button row, as it is or as it was.
-struct DemoRowGlass: ViewModifier {
-    func body(content: Content) -> some View {
-        if DemoHarness.usesOldGlass {
-            content.glassBackground(.regular, in: .capsule, fallback: .ultraThinMaterial)
-        } else {
-            content.background { Color.clear.glassBackground(.regular, in: .capsule, fallback: .ultraThinMaterial).allowsHitTesting(false) }
         }
     }
 }

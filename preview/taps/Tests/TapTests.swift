@@ -1,28 +1,33 @@
 import XCTest
 
-/// Uses the app like a finger does, and checks what each tap opens.
-/// The songs, artwork and lyrics are made up, except in the last two tests,
-/// which play real songs.
+/// Uses the app like a finger does, and checks what each tap opens. Artwork,
+/// lyrics, sound and picture come from this Mac. Shuffle asks YouTube Music.
 @MainActor
 final class TapTests: XCTestCase {
     private var app: XCUIApplication!
-    private let environment = ProcessInfo.processInfo.environment
     /// On the Mac, not in the simulator, so that the workflow can pick it up.
     private var folder: URL {
-        let url = URL(fileURLWithPath: environment["SIMULATOR_HOST_HOME"] ?? NSHomeDirectory())
-            .appendingPathComponent("Library/Caches/player-taps")
+        let home = ProcessInfo.processInfo.environment["SIMULATOR_HOST_HOME"] ?? NSHomeDirectory()
+        let url = URL(fileURLWithPath: home).appendingPathComponent("Library/Caches/player-taps")
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url
     }
 
-    override func setUp() async throws { continueAfterFailure = true }
+    override func setUp() async throws { continueAfterFailure = false }
+    override func tearDown() async throws { app?.terminate() }
 
-    private func start(_ screen: String, old: String = "") {
+    // MARK: Helpers
+
+    private func start(_ screen: String) {
         app = XCUIApplication(bundleIdentifier: "stream.yattee.app")
-        app.launchEnvironment = ["PLAYER_DEMO": screen, "PLAYER_THEME": "dark", "PLAYER_OLD": old, "PLAYER_REPORT": folder.appendingPathComponent("state.json").path]
+        app.launchEnvironment = ["PLAYER_DEMO": screen, "PLAYER_THEME": "dark", "PLAYER_REPORT": folder.appendingPathComponent("state.json").path]
         try? FileManager.default.removeItem(at: folder.appendingPathComponent("state.json"))
         app.launch()
+        XCTAssertTrue(app.buttons["Queue"].waitForExistence(timeout: 40), "the player opens")
+        rest(2.2)
     }
+
+    private func rest(_ seconds: Double) { RunLoop.current.run(until: Date().addingTimeInterval(seconds)) }
 
     private func picture(_ name: String) {
         try? XCUIScreen.main.screenshot().pngRepresentation.write(to: folder.appendingPathComponent(name + ".png"))
@@ -40,137 +45,165 @@ final class TapTests: XCTestCase {
         guard let data = try? Data(contentsOf: folder.appendingPathComponent("state.json")) else { return [:] }
         return (try? JSONSerialization.jsonObject(with: data) as? [String: Any]) ?? [:]
     }
+    private var stream: String { state["stream"] as? String ?? "" }
+    private var isPlaying: Bool { state["playback"] as? String == "playing" }
+    private var time: Double { state["time"] as? Double ?? 0 }
+    private var title: String { state["title"] as? String ?? "" }
+    private var queue: [String] { state["queue"] as? [String] ?? [] }
+    private var summary: String {
+        "\(state["playback"] ?? "") \(stream) \(state["size"] ?? "") at \(Int(time)) s, waits for picture: \(state["awaitsPicture"] ?? ""), \(title)"
+    }
 
     private func wait(_ seconds: Double, until condition: () -> Bool) -> Bool {
         let limit = Date().addingTimeInterval(seconds)
         while Date() < limit {
             if condition() { return true }
-            RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+            rest(0.25)
         }
         return condition()
     }
 
-    private func tap(_ point: CGPoint) {
-        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y)).tap()
-    }
-
-    private var lyricsAreOpen: Bool { app.buttons["Close lyrics"].exists }
-
-    private static let row = ["AirPlay", "Lyrics", "Queue", "Sleep timer", "Share"]
-
-    private func button(_ name: String) -> XCUIElement {
+    /// Taps the place where a button is, as a finger would, whatever is on top of it.
+    private func tap(_ name: String, at share: Double = 0.5) {
         // The lyrics card is called Lyrics too. The one in the row is the small one.
         let found = app.buttons.matching(NSPredicate(format: "label == %@", name)).allElementsBoundByIndex
-        return found.filter(\.exists).min { $0.frame.width < $1.frame.width } ?? app.otherElements[name].firstMatch
+        guard let frame = found.map(\.frame).min(by: { $0.width < $1.width }) else { return XCTFail("no button \(name)") }
+        app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: frame.midX, dy: frame.minY + frame.height * share)).tap()
     }
 
-    /// Where every button of the row takes its taps: in the middle and near its top and bottom.
-    private func tapRow(_ screen: String, old: String = "", edges: Bool = false) -> [String] {
-        var wrong: [String] = []
-        for name in Self.row {
-            for (place, share) in edges ? [("middle", 0.5), ("top", 0.1), ("bottom", 0.9)] : [("middle", 0.5)] {
-                start(screen, old: old)
-                guard app.buttons["Queue"].waitForExistence(timeout: 40) else { wrong.append("\(name): no player"); break }
-                // Lyrics are moving by then.
-                RunLoop.current.run(until: Date().addingTimeInterval(2.2))
-                let frame = button(name).frame
-                tap(CGPoint(x: frame.midX, y: frame.minY + frame.height * share))
-                RunLoop.current.run(until: Date().addingTimeInterval(1.6))
-                let lyrics = lyricsAreOpen
-                var opened = lyrics ? "lyrics" : "something else"
-                switch name {
-                case "Queue": if app.navigationBars.count > 0, !lyrics { opened = "queue" }
-                case "Sleep timer": if app.buttons["15 minutes"].exists { opened = "timer" }
-                case "Share": if app.otherElements["ActivityListView"].exists || app.navigationBars["UIActivityContentView"].exists { opened = "share sheet" }
-                default: break
-                }
-                note("\(old.isEmpty ? "now" : "old " + old) \(screen) \(name) \(place) \(NSCoder.string(for: frame)) -> \(opened)")
-                if place == "middle" { picture("tap-\(old.isEmpty ? "" : "old-" + old + "-")\(screen)-\(name.lowercased().replacingOccurrences(of: " ", with: "-"))") }
-                if lyrics != (name == "Lyrics") { wrong.append("\(name) (\(place)) opened \(opened)") }
-                app.terminate()
-            }
+    // MARK: The button row
+
+    private func check(_ name: String, opens expected: @autoclosure () -> Bool, on screen: String = "player") {
+        for (place, share) in [("middle", 0.5), ("top", 0.1), ("bottom", 0.9)] {
+            start(screen)
+            tap(name, at: share)
+            let opened = wait(8) { expected() }
+            rest(1)
+            let lyrics = app.buttons["Close lyrics"].exists
+            note("\(name) \(place) on \(screen): \(opened ? "opens" : "DOES NOT OPEN"), lyrics: \(lyrics)")
+            if place == "middle" { picture("tap-\(name.lowercased().replacingOccurrences(of: " ", with: "-"))") }
+            XCTAssertTrue(opened && lyrics == (name == "Lyrics"), "\(name) at its \(place)")
+            app.terminate()
         }
-        return wrong
     }
 
-    func testEveryButtonDoesItsOwnJob() {
-        XCTAssertEqual(tapRow("player", edges: true), [])
+    func testRow1Lyrics() { check("Lyrics", opens: app.buttons["Close lyrics"].exists) }
+    func testRow2Queue() { check("Queue", opens: app.navigationBars["Queue"].exists) }
+    func testRow3SleepTimer() { check("Sleep timer", opens: app.buttons["15 minutes"].exists) }
+    func testRow4Share() {
+        check("Share", opens: app.otherElements["ActivityListView"].exists || app.cells["Copy"].exists || app.buttons["Copy"].exists)
     }
 
-    func testEveryButtonDoesItsOwnJobInVideoMode() {
-        XCTAssertEqual(tapRow("player-video"), [])
-    }
-
-    /// The layout before the fix. Shows whether these taps can find the bug at all.
-    func testLayoutBeforeTheFix() {
-        note("before the fix, wrong: \(tapRow("player", old: "all"))")
-        note("only the glass from before, wrong: \(tapRow("player", old: "glass"))")
-    }
-
-    func testLyricsCardAndSwitch() {
+    func testRow5AirPlay() {
         start("player")
-        XCTAssertTrue(app.buttons["Queue"].waitForExistence(timeout: 40))
-        RunLoop.current.run(until: Date().addingTimeInterval(3))
+        tap("AirPlay")
+        rest(2)
+        picture("tap-airplay")
+        XCTAssertFalse(app.buttons["Close lyrics"].exists, "AirPlay leaves the lyrics alone")
+    }
+
+    func testSleepTimerIsSet() {
+        start("player")
+        tap("Sleep timer")
+        XCTAssertTrue(app.buttons["15 minutes"].waitForExistence(timeout: 6))
+        app.buttons["15 minutes"].tap()
+        XCTAssertTrue(wait(5) { !app.buttons["15 minutes"].exists }, "the sheet closes")
+        tap("Sleep timer")
+        XCTAssertTrue(app.buttons["Turn off the timer"].waitForExistence(timeout: 6), "the timer runs")
+        rest(1)
+        picture("sleep-timer-set")
+    }
+
+    func testLyricsCardAndStyles() {
+        start("player")
         let cards = app.buttons.matching(NSPredicate(format: "label == %@", "Lyrics")).allElementsBoundByIndex
-        let card = cards.max { $0.frame.width < $1.frame.width }
-        tap(CGPoint(x: card?.frame.midX ?? 0, y: card?.frame.midY ?? 0))
-        XCTAssertTrue(app.buttons["Close lyrics"].waitForExistence(timeout: 4), "the card opens the lyrics")
+        cards.max { $0.frame.width < $1.frame.width }?.tap()
+        XCTAssertTrue(app.buttons["Lyrics style"].waitForExistence(timeout: 6), "the card opens the lyrics")
+        app.buttons["Lyrics style"].tap()
+        XCTAssertTrue(app.buttons["Stage"].waitForExistence(timeout: 4), "the styles show")
+        rest(1)
+        picture("lyrics-styles")
+        app.buttons["Stage"].tap()
+        XCTAssertTrue(wait(5) { !app.buttons["Booklet"].exists }, "the styles step aside")
+        picture("lyrics-stage-picked")
         app.buttons["Close lyrics"].tap()
-        XCTAssertTrue(wait(5) { !lyricsAreOpen }, "the lyrics close")
-        app.buttons["Show video"].tap()
-        XCTAssertTrue(app.buttons["Audio only"].waitForExistence(timeout: 4), "the switch changes to video")
+        XCTAssertTrue(wait(5) { !app.buttons["Close lyrics"].exists }, "the lyrics close")
     }
 
-    // MARK: - Real songs
+    // MARK: System menus elsewhere
 
-    /// YouTube sometimes turns down the machines that run this.
-    private func startRealSongs() throws {
-        start("real")
-        guard wait(60, until: { state["playback"] as? String == "playing" && (state["time"] as? Double ?? 0) > 1 }) else {
-            note("real songs: not playing after 60 s, \(state)")
-            picture("real-stuck")
-            throw XCTSkip("YouTube didn't play here: \(state)")
-        }
+    func testMenuInQueue() {
+        start("player")
+        tap("Queue")
+        XCTAssertTrue(app.navigationBars["Queue"].waitForExistence(timeout: 6))
+        rest(1)
+        app.navigationBars["Queue"].buttons.element(boundBy: 0).tap()
+        let opens = app.buttons["Shuffle"].waitForExistence(timeout: 10)
+        note("menu in the queue: \(opens ? "opens" : "DOES NOT OPEN")")
+        picture("menu-queue")
     }
 
-    func testVideoShowsThePicture() throws {
-        try startRealSongs()
-        note("real song started: \(state)")
-        XCTAssertEqual(state["stream"] as? String, "audio", "it starts with sound only")
-        picture("real-audio")
+    func testMenuOfASong() {
+        start("player-video")
+        app.staticTexts["Slow Harbour"].firstMatch.press(forDuration: 1.3)
+        let opens = app.buttons["Play Next"].waitForExistence(timeout: 10)
+        note("menu of a song: \(opens ? "opens" : "DOES NOT OPEN")")
+        picture("menu-song")
+    }
+
+    // MARK: Sound and picture
+
+    func testVideoComesWhenAskedFor() {
+        start("local")
+        XCTAssertTrue(wait(30) { isPlaying && time > 1 }, "it plays")
+        XCTAssertEqual(stream, "audio", "it starts with sound only")
+        note("audio mode: \(summary)")
         app.buttons["Show video"].tap()
-        let shows = wait(40) { state["stream"] as? String == "video" && state["playback"] as? String == "playing" }
-        RunLoop.current.run(until: Date().addingTimeInterval(4))
-        note("after a tap on Video: \(state)")
-        picture("real-video")
-        XCTAssertTrue(shows, "the picture is there")
+        XCTAssertTrue(wait(3) { state["awaitsPicture"] as? Bool == true }, "it says that the picture is on its way")
+        picture("video-waiting")
+        let before = time
+        rest(1.5)
+        XCTAssertTrue(isPlaying && time > before, "the sound goes on while it waits")
+        XCTAssertTrue(wait(25) { stream == "video" && isPlaying }, "the picture comes")
+        rest(4)
+        note("after a tap on Video: \(summary)")
+        picture("video-on")
+        XCTAssertTrue(isPlaying && time > before, "it goes on from the same place")
         app.buttons["Audio only"].tap()
-        XCTAssertTrue(wait(20) { state["stream"] as? String == "audio" && state["playback"] as? String == "playing" }, "it goes back to sound only")
-        note("after a tap on Audio: \(state)")
-        // A song that starts in video mode
-        app.buttons["Show video"].tap()
-        _ = wait(30) { state["stream"] as? String == "video" }
-        app.buttons["Next"].tap()
-        let title = state["title"] as? String
-        XCTAssertTrue(wait(60) { state["title"] as? String != title && state["stream"] as? String == "video" && state["playback"] as? String == "playing" }, "the next song has its picture too")
-        RunLoop.current.run(until: Date().addingTimeInterval(4))
-        note("next song in video mode: \(state)")
-        picture("real-video-next")
+        XCTAssertTrue(wait(15) { stream == "audio" && isPlaying }, "it goes back to sound only")
+        note("after a tap on Audio: \(summary)")
     }
 
-    func testShuffleFitsTheSong() throws {
-        try startRealSongs()
-        note("queue before shuffle: \(state["queue"] ?? "")")
+    func testVideoModeFromTheStart() {
+        start("local-video")
+        XCTAssertTrue(wait(30) { isPlaying }, "it plays")
+        note("video mode, start: \(summary)")
+        XCTAssertTrue(wait(25) { stream == "video" && isPlaying }, "the picture joins the sound")
+        rest(4)
+        note("video mode, later: \(summary)")
+        picture("video-from-start")
+    }
+
+    // MARK: Shuffle
+
+    func testShuffleFitsTheSong() {
+        start("local")
+        XCTAssertTrue(wait(30) { isPlaying && time > 1 }, "it plays")
+        note("queue before Shuffle: \(queue)")
+        XCTAssertFalse(queue.contains { $0.contains("1 Hour") }, "no hour-long mix waits in the queue")
         app.buttons["Shuffle"].tap()
-        XCTAssertTrue(wait(15) { (state["label"] as? String ?? "").hasPrefix("Songs like") }, "matching songs arrive")
-        note("queue after shuffle: \(state["label"] ?? "") \(state["queue"] ?? "")")
-        let next = (state["queue"] as? [String])?.first
-        app.buttons["Next"].tap()
-        XCTAssertTrue(wait(60) { state["title"] as? String == next && state["playback"] as? String == "playing" }, "what the queue shows is what plays")
-        note("playing: \(state["title"] ?? "")")
-        picture("real-shuffle")
-        app.buttons["Queue"].tap()
-        RunLoop.current.run(until: Date().addingTimeInterval(2))
-        picture("real-shuffle-queue")
+        XCTAssertTrue(wait(20) { (state["label"] as? String ?? "").hasPrefix("Songs like") }, "matching songs arrive")
+        note("queue after Shuffle: \(state["label"] ?? "") \(queue)")
+        picture("shuffle-on")
+        for _ in 1...2 {
+            let next = queue.first
+            app.buttons["Next"].tap()
+            XCTAssertTrue(wait(30) { title == next && isPlaying }, "what the queue shows is what plays")
+            note("playing: \(title)")
+        }
+        app.buttons["Shuffle"].tap()
+        rest(1)
+        note("queue after turning Shuffle off: \(queue.prefix(5))")
     }
 }
