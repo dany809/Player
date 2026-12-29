@@ -25,6 +25,12 @@ Leaves its fingerprints like rain
 
 In the glass garden
 We grow what we can"""
+ROUND = """Asking why the road would ever let me go, I'm still a passenger
+Sleeping on the shoulder of a town I never thought I would remember
+I don't mind if every other headlight passes by without me
+Morning takes the longest way around the hills, so I am following
+Nobody has told the river that the bridge is closed for winter
+Unforgettably, extraordinarily, irresponsibly late"""
 YAREACH = """ירח מלא מעל העיר
 ואני עוד מחכה
 כל החלונות דולקים
@@ -45,6 +51,7 @@ def timed(text, start=62.0, step=4.2):
 SONGS = {
     ("papermoon", "novalane"): dict(trackName="Paper Moon", artistName="Nova Lane", duration=214, plainLyrics=MOON, syncedLyrics=timed(MOON)),
     ("glassgarden", "halden"): dict(trackName="Glass Garden", artistName="Halden", duration=199, plainLyrics=GARDEN, syncedLyrics=None),
+    ("longwayround", "bramosei"): dict(trackName="Long Way Round", artistName="Bram Osei", duration=214, plainLyrics=ROUND, syncedLyrics=timed(ROUND, 80)),
     ("ירחמלא", "נועהלב"): dict(trackName="ירח מלא", artistName="נועה לב", duration=224, plainLyrics=YAREACH, syncedLyrics=timed(YAREACH)),
 }
 

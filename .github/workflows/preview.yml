@@ -62,13 +62,14 @@ jobs:
             CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO build > ../build.log 2>&1 \
             || { grep -E 'error:|fatal' ../build.log | sort -u | head -60; tail -5 ../build.log; exit 1; }
           grep -E 'warning:' ../build.log | grep -E 'Player(Lyrics|Karaoke|Ambience|Light|Looks|Visual|Home)' | sort -u | head -20 || true
-      - name: Take the pictures
+      - name: Tap through the app and take the pictures
         if: steps.claim.outputs.mine == 'yes'
         run: |
           python3 -m pip install --quiet --break-system-packages pillow || python3 -m pip install --quiet pillow
           python3 preview/make_art.py art
           python3 preview/server.py art > server.log 2>&1 &
           sleep 1
+          [ ! -f preview/TAPS ] || bash preview/taps.sh Player-Yattee/build/Build/Products/Debug-iphonesimulator/Yattee.app shots
           bash preview/shoot.sh Player-Yattee/build/Build/Products/Debug-iphonesimulator/Yattee.app shots
           sort server.log | uniq -c | sort -rn | head -40
       - name: Save the pictures
@@ -82,7 +83,7 @@ jobs:
           # Adds to the pictures that are there already.
           mkdir -p "$RUNNER_TEMP/p"
           git fetch -q --depth 1 origin previews && git archive FETCH_HEAD | tar x -C "$RUNNER_TEMP/p" || true
-          cp shots/*.jpg "$RUNNER_TEMP/p/"
+          cp shots/*.jpg shots/*.txt "$RUNNER_TEMP/p/" || true
           GIT_WORK_TREE="$RUNNER_TEMP/p" git add -A
           GIT_WORK_TREE="$RUNNER_TEMP/p" git commit -qm "Screenshots of ${GITHUB_SHA::7}"
           git push -f origin HEAD:previews

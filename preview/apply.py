@@ -21,6 +21,42 @@ shutil.copy("preview/DemoHarness.swift", root / "Views/DemoHarness.swift")
 edit("ContentView.swift", (".playerAmbience(appEnvironment)", ".playerAmbience(appEnvironment)\n                    .modifier(DemoHarnessModifier(environment: appEnvironment))"))
 edit("Views/Components/PlayerLyrics.swift", ('"https://lrclib.net/api/"', '"http://127.0.0.1:8123/api/"'))
 
+# The tap test compares the button row and lyrics card with how they were in build 5b0116c.
+OLD_BODY = """    var body: some View {
+        Button(action: open) {
+            content
+                .frame(maxWidth: .infinity, minHeight: hasWords ? 58 : 22, alignment: .leading)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 14)
+                .background(Color.primary.opacity(0.09), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .playerEdge(RoundedRectangle(cornerRadius: 22, style: .continuous), strength: 0.6)
+                .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
+        .buttonStyle(PlayerPressStyle(scale: 0.98))
+        .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { value in
+            if value.translation.height < -40, abs(value.translation.width) < 60 { open() }
+        })
+        .loadsLyrics(for: player)
+        .accessibilityLabel("Lyrics")
+        .accessibilityHint("Opens the lyrics")
+    }
+
+"""
+lyrics = root / "Views/Components/PlayerLyrics.swift"
+text = lyrics.read_text()
+strip = text[text.index("struct PlayerLyricStrip: View {"):text.index("// MARK: - Styles")]
+body = strip[strip.index("    var body: some View {"):strip.index("    /// The line being sung, for VoiceOver.")]
+strip = strip.replace(body, OLD_BODY).replace("struct PlayerLyricStrip", "struct OldLyricStrip")
+lyrics.write_text(text.replace("// MARK: - Styles", strip + "// MARK: - Styles", 1))
+edit("Views/Components/PlayerVisualStyle.swift",
+     ("PlayerLyricStrip(player: player, video: currentVideo) {", "DemoStrip(player: player, video: currentVideo) {"),
+     (".zIndex(1)\n            if let currentVideo", ".zIndex(DemoHarness.usesOldLayout ? 0 : 1)\n            if let currentVideo"),
+     (".background { Color.clear.glassBackground(.regular, in: .capsule, fallback: .ultraThinMaterial).allowsHitTesting(false) }", ".modifier(DemoRowGlass())"))
+edit("Views/Components/PlayerKaraoke.swift",
+     ("var displayPadding: EdgeInsets { EdgeInsets(top: 40, leading: 0, bottom: 40, trailing: 0) }",
+      "var displayPadding: EdgeInsets { let side: CGFloat = DemoHarness.usesOldLayout ? 40 : 0; return EdgeInsets(top: 40, leading: side, bottom: 40, trailing: side) }"))
+
 # iOS 27 SDK only
 hinge = root / "Views/Player/HingeLayoutObserver.swift"
 text = hinge.read_text()

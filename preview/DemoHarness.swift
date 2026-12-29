@@ -12,6 +12,8 @@ import SwiftUI
 enum DemoHarness {
     static let screen = ProcessInfo.processInfo.environment["PLAYER_DEMO"] ?? ""
     private static let theme = ProcessInfo.processInfo.environment["PLAYER_THEME"] ?? "dark"
+    /// The player's button row and lyrics card as they were when their taps got mixed up.
+    nonisolated static let usesOldLayout = ProcessInfo.processInfo.environment["PLAYER_OLD"] == "1"
 
     private static let songs: [(title: String, channel: String, length: Double)] = [
         ("Nova Lane - Paper Moon (Official Audio)", "Nova Lane", 214),
@@ -27,8 +29,39 @@ enum DemoHarness {
         ("Cassette Summer", "Polar Arcade", 221),
         ("Low Winter Sun", "Idris Vale - Topic", 276),
         ("Half a World Away From the Place We Used to Call Home", "Marlowe", 243),
-        ("Ember", "Sana Oduya - Topic", 158)
+        ("Ember", "Sana Oduya - Topic", 158),
+        ("Long Way Round", "Bram Osei - Topic", 214)
     ]
+
+    /// Real songs as mixed as somebody's history, with hours-long mixes among them.
+    private static let realSongs: [(id: String, title: String, channel: String, length: Double)] = [
+        ("fXFLjct5agw", "עומר אדם – קאקדילה (Prod. By Moshe & Ofek)", "עומר אדם - הערוץ הרשמי", 165),
+        ("dQw4w9WgXcQ", "Rick Astley - Never Gonna Give You Up (Official Video)", "Rick Astley", 214),
+        ("sTwmZksK8Ww", "1 Hour Chill Rap & RnB Mix", "gaurav kotecha", 3617),
+        ("YlDAzMpbZso", "فيروز - فيروزيات الصباح", "Fairuz Lovers", 5227),
+        ("uPudE8nDog0", "Don't You Want Me", "The Human League", 207)
+    ]
+
+    /// Tells the tap test what the player is doing.
+    private static func report(_ env: AppEnvironment) {
+        guard let path = ProcessInfo.processInfo.environment["PLAYER_REPORT"], !path.isEmpty else { return }
+        Task { @MainActor in
+            while !Task.isCancelled {
+                let state = env.playerService.state
+                let info: [String: Any] = [
+                    "playback": "\(state.playbackState)", "time": state.currentTime, "title": state.currentVideo?.title ?? "",
+                    "stream": state.currentStream.map { $0.isAudioOnly ? "audio" : "video" } ?? "none",
+                    "size": state.currentStream?.resolution.map { "\($0.width)x\($0.height)" } ?? "",
+                    "videoMode": !env.settingsManager.audioOnlyModeEnabled, "awaitsPicture": state.isAwaitingVideo,
+                    "queue": state.queue.map(\.video.title), "label": env.queueManager.currentQueueSourceLabel ?? ""
+                ]
+                if let data = try? JSONSerialization.data(withJSONObject: info) {
+                    try? data.write(to: URL(fileURLWithPath: path), options: .atomic)
+                }
+                try? await Task.sleep(for: .milliseconds(300))
+            }
+        }
+    }
 
     static func video(_ index: Int, related: [Video]? = nil) -> Video {
         let song = songs[index]
@@ -81,6 +114,7 @@ enum DemoHarness {
     static func run(_ env: AppEnvironment, showLyrics: Binding<Bool>) async {
         guard !screen.isEmpty else { return }
         env.settingsManager.onboardingCompleted = true
+        report(env)
         env.settingsManager.theme = theme == "light" ? .light : .dark
         let nav = env.navigationCoordinator
         UserDefaults.standard.removeObject(forKey: PlayerLyricStyle.key)
@@ -129,6 +163,19 @@ enum DemoHarness {
             nav.expandPlayer(animated: false)
             try? await Task.sleep(for: .seconds(2))
             nav.presenter.present(.queue(halfHeight: false))
+        case "real":
+            env.settingsManager.audioOnlyModeEnabled = true
+            env.playerService.state.queueMode = .normal
+            let videos = realSongs.map { song in
+                Video(
+                    id: .global(song.id), title: song.title, description: nil, author: Author(id: song.channel, name: song.channel),
+                    duration: song.length, publishedAt: nil, publishedText: nil, viewCount: nil, likeCount: nil,
+                    thumbnails: [Thumbnail(url: URL(string: "https://i.ytimg.com/vi/\(song.id)/hqdefault.jpg")!, quality: .high)],
+                    isLive: false, isUpcoming: false, scheduledStartTime: nil
+                )
+            }
+            env.queueManager.playFromList(videos: videos, index: 0, queueSource: .manual, sourceLabel: String(localized: "queue.source.history"))
+        case "lyrics-long": play(env, 14, audio: true); showLyrics.wrappedValue = true
         case "lyrics": play(env, 0, audio: true); showLyrics.wrappedValue = true
         case "lyrics-stage", "lyrics-booklet":
             UserDefaults.standard.set(String(screen.dropFirst(7)), forKey: PlayerLyricStyle.key)
@@ -138,6 +185,32 @@ enum DemoHarness {
         case "lyrics-hebrew": play(env, 5, audio: true); showLyrics.wrappedValue = true
         case "lyrics-none": play(env, 3, audio: true); showLyrics.wrappedValue = true
         default: break
+        }
+    }
+}
+
+/// The lyrics card, as it is or as it was.
+struct DemoStrip: View {
+    let player: PlayerService
+    let video: Video
+    let open: () -> Void
+
+    var body: some View {
+        if DemoHarness.usesOldLayout {
+            OldLyricStrip(player: player, video: video, open: open)
+        } else {
+            PlayerLyricStrip(player: player, video: video, open: open)
+        }
+    }
+}
+
+/// The glass of the button row, as it is or as it was.
+struct DemoRowGlass: ViewModifier {
+    func body(content: Content) -> some View {
+        if DemoHarness.usesOldLayout {
+            content.glassBackground(.regular, in: .capsule, fallback: .ultraThinMaterial)
+        } else {
+            content.background { Color.clear.glassBackground(.regular, in: .capsule, fallback: .ultraThinMaterial).allowsHitTesting(false) }
         }
     }
 }
