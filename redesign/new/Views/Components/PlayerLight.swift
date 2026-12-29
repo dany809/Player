@@ -197,6 +197,12 @@ final class PlayerBeamsView: UIView {
         if isMoving { addMotion() }
     }
 
+    /// Layers can lose their animations while they are off screen.
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window != nil, isMoving { addMotion() }
+    }
+
     func setMoving(_ moving: Bool) {
         guard moving != isMoving else { return }
         isMoving = moving

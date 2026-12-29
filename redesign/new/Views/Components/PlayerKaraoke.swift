@@ -28,6 +28,9 @@ final class PlayerSongClock {
         shown = abs(guess - shown) < 0.3 ? max(guess, shown) : guess
         return shown
     }
+
+    /// Forgets the last report, so that a long pause doesn't count as playing.
+    func rest() { reported = -1 }
 }
 
 /// Tells the renderer which word a piece of text belongs to.
@@ -210,7 +213,11 @@ struct PlayerKaraokeText: View {
     private func time(at date: Date, isPlaying: Bool) -> Double {
         // A line that has passed fades out with all its words lit.
         guard isActive else { return .greatestFiniteMagnitude }
-        return isPlaying ? clock.time(of: state, at: date) : state.currentTime
+        guard isPlaying else {
+            clock.rest()
+            return state.currentTime
+        }
+        return clock.time(of: state, at: date)
     }
 
     private var words: Text {

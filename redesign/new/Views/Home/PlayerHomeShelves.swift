@@ -27,6 +27,9 @@ struct PlayerHomeHero: View {
     private var player: PlayerService? { appEnvironment?.playerService }
     private var isCurrent: Bool { player?.state.currentVideo?.id == video.id }
     private var isPlaying: Bool { isCurrent && player?.state.playbackState == .playing }
+    private var isLoading: Bool {
+        isCurrent && (player?.state.playbackState == .loading || player?.state.playbackState == .buffering)
+    }
     /// Nothing moves here while Now Playing covers the page.
     private var isMoving: Bool { isPlaying && appEnvironment?.navigationCoordinator.isPlayerExpanded != true }
 
@@ -71,7 +74,7 @@ struct PlayerHomeHero: View {
     private var status: some View {
         HStack(spacing: 8) {
             PlayerMark(isPlaying: isMoving, height: 15).accessibilityHidden(true)
-            Text(isPlaying ? "Playing" : isCurrent ? "Paused" : "Last played")
+            Text(isPlaying ? "Playing" : isLoading ? "Loading" : isCurrent ? "Paused" : "Last played")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.secondary)
         }
@@ -95,11 +98,14 @@ struct PlayerHomeHero: View {
 
     @ViewBuilder
     private var playButton: some View {
-        if isCurrent {
-            Button { player?.togglePlayPause() } label: {
+        if isCurrent, let player {
+            let isReady = PlayerTransport.canControl(player.state)
+            Button { player.togglePlayPause() } label: {
                 PlayerHeroPill(title: isPlaying ? "Pause" : "Play", icon: isPlaying ? "pause.fill" : "play.fill")
             }
             .buttonStyle(PlayerPressStyle(scale: 0.95))
+            .disabled(!isReady)
+            .opacity(isReady ? 1 : 0.55)
         } else {
             PlayerHeroPill(title: "Play", icon: "play.fill")
                 .tappableVideo(

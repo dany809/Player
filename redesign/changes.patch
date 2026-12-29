@@ -53,6 +53,24 @@ index 549c571..04d8888 100644
  
      var homeSectionItemsLimit: Int {
          get {
+diff --git a/Yattee/Core/Settings/SettingsManager+Playback.swift b/Yattee/Core/Settings/SettingsManager+Playback.swift
+index 226d723..32c242d 100644
+--- a/Yattee/Core/Settings/SettingsManager+Playback.swift
++++ b/Yattee/Core/Settings/SettingsManager+Playback.swift
+@@ -146,8 +146,13 @@ extension SettingsManager {
+     /// Default is `.continueWatching` to maintain existing behavior.
+     var resumeAction: ResumeAction {
+         get {
++            #if os(iOS)
++            // Songs always start from the beginning. There is no question and no setting.
++            return .startFromBeginning
++            #else
+             if let cached = _resumeAction { return cached }
+             return ResumeAction(rawValue: string(for: .resumeAction) ?? "") ?? .ask
++            #endif
+         }
+         set {
+             _resumeAction = newValue
 diff --git a/Yattee/Extensions/ToolbarContent+Close.swift b/Yattee/Extensions/ToolbarContent+Close.swift
 index 5bcc61b..5d2f5b3 100644
 --- a/Yattee/Extensions/ToolbarContent+Close.swift
@@ -241,6 +259,31 @@ index 4cafbc5..8444bae 100644
 +    var playlistSide: CGFloat { coverSide + 10 }
 +    #endif
  }
+diff --git a/Yattee/Services/Player/PlayerService.swift b/Yattee/Services/Player/PlayerService.swift
+index efa5f7c..a269b92 100644
+--- a/Yattee/Services/Player/PlayerService.swift
++++ b/Yattee/Services/Player/PlayerService.swift
+@@ -501,7 +501,8 @@ final class PlayerService {
+                 } else {
+                     seekTime = startTime
+                 }
+-            } else if let savedProgress, savedProgress > 0, savedProgress < completionThreshold {
++            } else if settingsManager?.resumeAction != .startFromBeginning,
++                      let savedProgress, savedProgress > 0, savedProgress < completionThreshold {
+                 // No explicit startTime - use saved progress if video wasn't completed
+                 seekTime = savedProgress
+             } else {
+@@ -1441,7 +1442,9 @@ final class PlayerService {
+ 
+     /// Refreshes stream URLs and resumes playback at the specified time.
+     /// Called when mid-playback failure is detected (e.g., expired stream URLs).
+-    private func refreshStreamsAndResume(atTime resumeTime: TimeInterval?) async {
++    private func refreshStreamsAndResume(atTime requestedTime: TimeInterval?) async {
++        // Recovering a dropped stream goes on from where the listener was.
++        let resumeTime = requestedTime ?? (state.currentTime > 0 ? state.currentTime : nil)
+         guard let video = state.currentVideo else {
+             LoggingService.shared.logPlayerError("Cannot refresh streams: no current video")
+             return
 diff --git a/Yattee/Views/Components/BookmarkRowView.swift b/Yattee/Views/Components/BookmarkRowView.swift
 index 1965ed7..f45e9b7 100644
 --- a/Yattee/Views/Components/BookmarkRowView.swift
@@ -287,7 +330,7 @@ index 00f084f..ea853bd 100644
              Color(nsColor: .windowBackgroundColor)
              #else
 diff --git a/Yattee/Views/Components/PlayerVisualStyle.swift b/Yattee/Views/Components/PlayerVisualStyle.swift
-index 9c3966c..1e6f0b7 100644
+index 9c3966c..ef0c5ff 100644
 --- a/Yattee/Views/Components/PlayerVisualStyle.swift
 +++ b/Yattee/Views/Components/PlayerVisualStyle.swift
 @@ -1,167 +1,158 @@
@@ -671,7 +714,7 @@ index 9c3966c..1e6f0b7 100644
  /// A single app-session timer, independent of the lifetime of the player panel.
  @MainActor @Observable
  final class PlayerSleepTimer {
-@@ -219,215 +269,363 @@ final class PlayerSleepTimer {
+@@ -219,215 +269,416 @@ final class PlayerSleepTimer {
      }
  }
  
@@ -1063,37 +1106,42 @@ index 9c3966c..1e6f0b7 100644
 -                    }
 +                if !currentVideo.isFromLocalFolder {
 +                    PlayerFavoriteButton(video: currentVideo)
-                 }
--                .disabled(changingMode || isBusy)
++                }
 +            }
 +        }
 +    }
 +
++    private static let toolWidth: CGFloat = 40
++
 +    private var tools: some View {
 +        HStack(spacing: 0) {
-+            tool(audioOnly ? "Show video" : "Audio only", icon: audioOnly ? "video" : "headphones") {
++            PlayerModeSwitch(isAudio: audioOnly) {
 +                changingMode = true
++                UISelectionFeedbackGenerator().selectionChanged()
 +                Task { @MainActor in
 +                    await player.setAudioMode(!audioOnly)
 +                    changingMode = false
-+                }
+                 }
+-                .disabled(changingMode || isBusy)
 +            }
 +            .disabled(changingMode || isBusy)
-+            .frame(maxWidth: .infinity)
++            .padding(.trailing, 2)
++            // Measured first, so it shows its name wherever that fits.
++            .layoutPriority(1)
 +            AirPlayButton(tintColor: .label)
-+                .frame(width: 44, height: 44)
++                .frame(width: Self.toolWidth, height: 44)
                  .frame(maxWidth: .infinity)
 -                AirPlayButton(tintColor: .label)
 -                    .frame(width: 44, height: 44)
 +                .accessibilityLabel("AirPlay")
 +            if let currentVideo, !currentVideo.isFromLocalFolder {
-+                tool("Lyrics", icon: "quote.bubble") { showsLyrics = true }
++                tool("Lyrics", icon: "quote.bubble", width: Self.toolWidth) { showsLyrics = true }
                      .frame(maxWidth: .infinity)
 -                    .accessibilityLabel("AirPlay")
 -                control("Queue", icon: "list.bullet") {
 -                    appEnvironment?.navigationCoordinator.presenter.present(.queue(halfHeight: true))
 +            }
-+            tool("Queue", icon: "list.bullet") {
++            tool("Queue", icon: "list.bullet", width: Self.toolWidth) {
 +                appEnvironment?.navigationCoordinator.presenter.present(.queue(halfHeight: true))
 +            }
 +            .frame(maxWidth: .infinity)
@@ -1113,25 +1161,11 @@ index 9c3966c..1e6f0b7 100644
 -                    Image(systemName: timer.deadline == nil ? "moon" : "moon.fill")
 -                        .font(.system(size: 20, weight: .semibold))
 -                        .foregroundStyle(timer.deadline == nil ? Color.secondary : Color.playerReadableAccent)
+-                        .frame(width: 44, height: 44)
 +                if timer.deadline != nil {
 +                    Button("Cancel timer", role: .destructive) { timer.cancel() }
-+                }
-+            } label: {
-+                Image(systemName: timer.deadline == nil ? "moon" : "moon.fill")
-+                    .font(.system(size: 19, weight: .medium))
-+                    .foregroundStyle(.primary)
-+                    .frame(width: 44, height: 44)
-+            }
-+            .frame(maxWidth: .infinity)
-+            .accessibilityLabel("Sleep timer")
-+            if let currentVideo {
-+                ShareLink(item: appEnvironment?.shareURL(for: currentVideo) ?? currentVideo.shareURL) {
-+                    Image(systemName: "square.and.arrow.up")
-+                        .font(.system(size: 19, weight: .medium))
-+                        .foregroundStyle(.primary)
-                         .frame(width: 44, height: 44)
                  }
-                 .frame(maxWidth: .infinity)
+-                .frame(maxWidth: .infinity)
 -                .accessibilityLabel("Sleep timer")
 -                if let currentVideo {
 -                    ShareLink(item: appEnvironment?.shareURL(for: currentVideo) ?? currentVideo.shareURL) {
@@ -1142,7 +1176,22 @@ index 9c3966c..1e6f0b7 100644
 -                    }
 -                    .frame(maxWidth: .infinity)
 -                    .accessibilityLabel("Share")
--                }
++            } label: {
++                Image(systemName: timer.deadline == nil ? "moon" : "moon.fill")
++                    .font(.system(size: 19, weight: .medium))
++                    .foregroundStyle(.primary)
++                    .frame(width: Self.toolWidth, height: 44)
++            }
++            .frame(maxWidth: .infinity)
++            .accessibilityLabel("Sleep timer")
++            if let currentVideo {
++                ShareLink(item: appEnvironment?.shareURL(for: currentVideo) ?? currentVideo.shareURL) {
++                    Image(systemName: "square.and.arrow.up")
++                        .font(.system(size: 19, weight: .medium))
++                        .foregroundStyle(.primary)
++                        .frame(width: Self.toolWidth, height: 44)
+                 }
++                .frame(maxWidth: .infinity)
 +                .accessibilityLabel("Share")
              }
 -            .buttonStyle(.plain)
@@ -1150,25 +1199,26 @@ index 9c3966c..1e6f0b7 100644
 -        .padding(.horizontal, 20)
 -        .padding(.vertical, 12)
 -        .frame(maxWidth: .infinity, alignment: .leading)
--    }
--
--    private func formatTime(_ value: Double) -> String {
--        guard value.isFinite, value >= 0, value < Double(Int.max) else { return "0:00" }
--        let seconds = Int(value)
--        return String(format: "%d:%02d", seconds / 60, seconds % 60)
 +        .buttonStyle(PlayerPressStyle(scale: 0.88))
 +        .padding(.horizontal, 6)
 +        .padding(.vertical, 3)
 +        .glassBackground(.regular, in: .capsule, fallback: .ultraThinMaterial)
      }
  
+-    private func formatTime(_ value: Double) -> String {
+-        guard value.isFinite, value >= 0, value < Double(Int.max) else { return "0:00" }
+-        let seconds = Int(value)
+-        return String(format: "%d:%02d", seconds / 60, seconds % 60)
+-    }
+-
 -    private func control(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
-+    private func tool(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
++    private func tool(_ title: String, icon: String, width: CGFloat = 44, action: @escaping () -> Void) -> some View {
          Button(action: action) {
 -            Image(systemName: icon).font(.system(size: 20, weight: .semibold))
+-                .frame(width: 44, height: 44)
 +            Image(systemName: icon).font(.system(size: 19, weight: .medium))
 +                .contentTransition(.symbolEffect(.replace))
-                 .frame(width: 44, height: 44)
++                .frame(width: width, height: 44)
                  .foregroundStyle(Color.primary)
 +                .contentShape(Rectangle())
          }
@@ -1176,8 +1226,54 @@ index 9c3966c..1e6f0b7 100644
 +        .buttonStyle(PlayerPressStyle(scale: 0.88))
          .accessibilityLabel(title)
      }
--
--
++}
+ 
++/// Audio or video, with the one in use lit and named. A tap changes to the other.
++private struct PlayerModeSwitch: View {
++    let isAudio: Bool
++    let change: () -> Void
++    @Namespace private var space
+ 
++    var body: some View {
++        // Small phones have no room for the name.
++        ViewThatFits(in: .horizontal) {
++            face(showsName: true)
++            face(showsName: false)
++        }
++    }
++
++    private func face(showsName: Bool) -> some View {
++        let accent = PlayerAccent(PlayerAmbience.shared.palette, .dark)
++        return Button(action: change) {
++            HStack(spacing: 0) {
++                side("Audio", icon: "headphones", isOn: isAudio, showsName: showsName, accent: accent)
++                side("Video", icon: "video.fill", isOn: !isAudio, showsName: showsName, accent: accent)
++            }
++            .padding(3)
++            .background(Color.primary.opacity(0.12), in: Capsule())
++            .contentShape(Capsule())
++            .animation(.spring(response: 0.35, dampingFraction: 0.82), value: isAudio)
++        }
++        .buttonStyle(PlayerPressStyle(scale: 0.95))
++        .accessibilityLabel(isAudio ? "Show video" : "Audio only")
++    }
++
++    private func side(_ name: LocalizedStringKey, icon: String, isOn: Bool, showsName: Bool, accent: PlayerAccent) -> some View {
++        HStack(spacing: 5) {
++            Image(systemName: icon).font(.system(size: 14, weight: .semibold))
++            if isOn, showsName {
++                Text(name).font(.system(size: 13, weight: .bold)).fixedSize()
++            }
++        }
++        .foregroundStyle(isOn ? AnyShapeStyle(accent.ink) : AnyShapeStyle(.primary))
++        .frame(minWidth: 36, minHeight: 36)
++        .padding(.horizontal, isOn && showsName ? 10 : 0)
++        .background {
++            if isOn {
++                Capsule().fill(accent.fill).matchedGeometryEffect(id: showsName ? "named" : "plain", in: space)
++            }
++        }
++    }
  }
  
  private struct PlayerMusicVolume: UIViewRepresentable {
@@ -1220,6 +1316,22 @@ index 59f1886..b87e507 100644
                  .overlay(alignment: .bottomTrailing) {
                      if playlist.videoCount > 0 {
                          HStack(spacing: 4) {
+diff --git a/Yattee/Views/Components/QueueActionSheet.swift b/Yattee/Views/Components/QueueActionSheet.swift
+index 61891c7..8d5eabe 100644
+--- a/Yattee/Views/Components/QueueActionSheet.swift
++++ b/Yattee/Views/Components/QueueActionSheet.swift
+@@ -57,7 +57,11 @@ struct QueueActionSheet: View {
+             VStack(spacing: 0) {
+                 // Play Now (primary action)
+                 Button {
++                    #if os(iOS)
++                    appEnvironment?.playerService.openVideo(video, startTime: 0)
++                    #else
+                     appEnvironment?.playerService.openVideo(video)
++                    #endif
+                     dismiss()
+                 } label: {
+                     HStack {
 diff --git a/Yattee/Views/Components/SearchPlaylistRowView.swift b/Yattee/Views/Components/SearchPlaylistRowView.swift
 index f1c01aa..c09be1b 100644
 --- a/Yattee/Views/Components/SearchPlaylistRowView.swift
@@ -1253,6 +1365,22 @@ index f1c01aa..c09be1b 100644
              // Thumbnail
              LazyImage(url: playlist.thumbnailURL) { state in
                  if let image = state.image {
+diff --git a/Yattee/Views/Components/TappableVideoModifier.swift b/Yattee/Views/Components/TappableVideoModifier.swift
+index f7fc1a4..3e13065 100644
+--- a/Yattee/Views/Components/TappableVideoModifier.swift
++++ b/Yattee/Views/Components/TappableVideoModifier.swift
+@@ -249,7 +249,11 @@ struct TappableVideoModifier: ViewModifier {
+         } else if time > 0 {
+             env.playerService.openVideo(video, startTime: time)
+         } else {
++            #if os(iOS)
++            env.playerService.openVideo(video, startTime: 0)
++            #else
+             env.playerService.openVideo(video)
++            #endif
+         }
+     }
+ }
 diff --git a/Yattee/Views/Components/VideoCardView.swift b/Yattee/Views/Components/VideoCardView.swift
 index b359a1e..4d7c6e1 100644
 --- a/Yattee/Views/Components/VideoCardView.swift
@@ -1342,6 +1470,42 @@ index b359a1e..4d7c6e1 100644
  
              if let custom = customMetadata {
                  Text(custom)
+diff --git a/Yattee/Views/Components/VideoContextMenu.swift b/Yattee/Views/Components/VideoContextMenu.swift
+index 7fe49fc..d050f5f 100644
+--- a/Yattee/Views/Components/VideoContextMenu.swift
++++ b/Yattee/Views/Components/VideoContextMenu.swift
+@@ -223,11 +223,15 @@ struct VideoContextMenuContent: View {
+         // Play (hidden in player context since video is already playing)
+         if showPlayAction {
+             Button {
++                #if os(iOS)
++                appEnvironment?.playerService.openVideo(video, startTime: 0)
++                #else
+                 if let startTime {
+                     appEnvironment?.playerService.openVideo(video, startTime: startTime)
+                 } else {
+                     appEnvironment?.playerService.openVideo(video)
+                 }
++                #endif
+             } label: {
+                 Label(String(localized: "video.context.play"), systemImage: "play.fill")
+             }
+@@ -304,6 +308,7 @@ struct VideoContextMenuContent: View {
+         playDownloadShareButtons
+         #endif
+ 
++        #if !os(iOS)
+         // Play from Beginning (only shown when there's saved progress)
+         if showPlayAction, let startTime, startTime > 0 {
+             Button {
+@@ -312,6 +317,7 @@ struct VideoContextMenuContent: View {
+                 Label(String(localized: "video.context.playFromBeginning"), systemImage: "arrow.counterclockwise")
+             }
+         }
++        #endif
+ 
+         // Mark as Watched / Unwatched
+         if !video.isFromLocalFolder {
 diff --git a/Yattee/Views/Components/VideoListContainer.swift b/Yattee/Views/Components/VideoListContainer.swift
 index a477de5..192ffb3 100644
 --- a/Yattee/Views/Components/VideoListContainer.swift
@@ -1584,7 +1748,7 @@ index 5630c54..7ee41f8 100644
                  
                  if showSourceBadge {
 diff --git a/Yattee/Views/Components/VideoThumbnailView.swift b/Yattee/Views/Components/VideoThumbnailView.swift
-index 0f15614..91e47b5 100644
+index 0f15614..9290253 100644
 --- a/Yattee/Views/Components/VideoThumbnailView.swift
 +++ b/Yattee/Views/Components/VideoThumbnailView.swift
 @@ -78,16 +78,59 @@ struct VideoThumbnailView: View {
@@ -1648,7 +1812,7 @@ index 0f15614..91e47b5 100644
                              Text(title)
                                  .font(.caption)
                                  .fontWeight(.medium)
-@@ -99,24 +142,6 @@ struct VideoThumbnailView: View {
+@@ -99,30 +142,13 @@ struct VideoThumbnailView: View {
                      }
              }
          }
@@ -1673,19 +1837,22 @@ index 0f15614..91e47b5 100644
      }
  
      // MARK: - Overlays
-@@ -127,7 +152,11 @@ struct VideoThumbnailView: View {
+ 
+     @ViewBuilder
+     private var watchProgressBar: some View {
++        #if !os(iOS)
+         // Live streams have no fixed timeline, so a progress bar is meaningless
          if !isLive, let progress = watchProgress, progress > 0 && progress < 1 {
              GeometryReader { geo in
-                 Rectangle()
-+                    #if os(iOS)
-+                    .fill(Color.playerAmber)
-+                    #else
-                     .fill(.red)
-+                    #endif
-                     .frame(width: geo.size.width * progress, height: 3)
+@@ -132,6 +158,7 @@ struct VideoThumbnailView: View {
                      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
              }
-@@ -189,7 +218,7 @@ struct VideoThumbnailView: View {
+         }
++        #endif
+     }
+ 
+     @ViewBuilder
+@@ -189,7 +216,7 @@ struct VideoThumbnailView: View {
                  .padding(cornerRadius > 6 ? 4 : 2)
              #else
              Image(systemName: "checkmark.circle.fill")
@@ -1694,6 +1861,33 @@ index 0f15614..91e47b5 100644
                  .symbolRenderingMode(.palette)
                  .foregroundStyle(.background, .tint)
                  .padding(cornerRadius > 6 ? 3 : 2)
+diff --git a/Yattee/Views/Components/WatchEntryRowView.swift b/Yattee/Views/Components/WatchEntryRowView.swift
+index 99311c2..0e5f184 100644
+--- a/Yattee/Views/Components/WatchEntryRowView.swift
++++ b/Yattee/Views/Components/WatchEntryRowView.swift
+@@ -28,12 +28,21 @@ struct WatchEntryRowView: View {
+         entry.toVideo()
+     }
+ 
++    /// How much is left to play. Songs always start over, so iOS leaves it out.
++    private var remaining: String? {
++        #if os(iOS)
++        nil
++        #else
++        entry.isFinished ? nil : String(localized: "home.history.remaining \(entry.remainingTime)")
++        #endif
++    }
++
+     var body: some View {
+         VideoRowView(
+             video: video,
+             style: .regular,
+             watchProgress: entry.progress,
+-            customMetadata: entry.isFinished ? nil : String(localized: "home.history.remaining \(entry.remainingTime)")
++            customMetadata: remaining
+         )
+         .tappableVideo(
+             video,
 diff --git a/Yattee/Views/Downloads/DownloadRowView.swift b/Yattee/Views/Downloads/DownloadRowView.swift
 index 70ab8c5..19b9bec 100644
 --- a/Yattee/Views/Downloads/DownloadRowView.swift
@@ -1883,7 +2077,7 @@ index 8cb551a..b14ec05 100644
                  ForEach(Array(filteredBookmarks.enumerated()), id: \.element.videoID) { index, bookmark in
                      BookmarkCardView(
 diff --git a/Yattee/Views/Home/HistoryListView.swift b/Yattee/Views/Home/HistoryListView.swift
-index 7e0dcd1..c51a46e 100644
+index 7e0dcd1..ef34f05 100644
 --- a/Yattee/Views/Home/HistoryListView.swift
 +++ b/Yattee/Views/Home/HistoryListView.swift
 @@ -351,6 +351,7 @@ struct HistoryListView: View {
@@ -1894,6 +2088,20 @@ index 7e0dcd1..c51a46e 100644
                  .liquidGlassTransitionSource(id: "historyViewOptions", in: sheetTransition)
                  #if os(macOS)
                  .popover(isPresented: $showViewOptions, arrowEdge: .bottom) {
+@@ -619,8 +620,13 @@ struct HistoryListView: View {
+ 
+     /// How much of the video is left, when a local entry knows.
+     private func remainingMetadata(for row: HistoryRow) -> String? {
++        #if os(iOS)
++        // Songs always start over, so what was left doesn't matter.
++        return nil
++        #else
+         guard let entry = row.entry, !entry.isFinished, !entry.isLive else { return nil }
+         return String(localized: "home.history.remaining \(entry.remainingTime)")
++        #endif
+     }
+ 
+     // MARK: - Grid Layout
 diff --git a/Yattee/Views/Home/HomeItem.swift b/Yattee/Views/Home/HomeItem.swift
 index 247561f..c5c2e4f 100644
 --- a/Yattee/Views/Home/HomeItem.swift
@@ -2369,7 +2577,7 @@ index 5bc30ac..fd6e7b1 100644
                      .foregroundStyle(.white.opacity(0.7))
                      .lineLimit(1)
 diff --git a/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift b/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift
-index c5036a3..64910b1 100644
+index c5036a3..85bc7fd 100644
 --- a/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift
 +++ b/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift
 @@ -111,7 +111,13 @@ extension ExpandedPlayerSheet {
@@ -2525,7 +2733,7 @@ index c5036a3..64910b1 100644
                              }
                      }
                      .frame(width: 1, height: 1)
-@@ -777,30 +858,25 @@ extension ExpandedPlayerSheet {
+@@ -777,30 +858,27 @@ extension ExpandedPlayerSheet {
  
                      // Stable display - @State image never flashes during re-renders
                      Group {
@@ -2534,7 +2742,9 @@ index c5036a3..64910b1 100644
 +                            PlayerArtworkStage(
 +                                image: displayedThumbnailImage,
 +                                isLetterboxed: displayedArtworkIsLetterboxed,
-+                                player: playerService
++                                player: playerService,
++                                // The poster is part of the page, which full screen doesn't have.
++                                allowsPoster: !isFullscreen
 +                            )
 +                        } else if let thumbnailImage = displayedThumbnailImage {
 +                            thumbnailImage.resizable().aspectRatio(contentMode: .fill)
@@ -2570,7 +2780,7 @@ index c5036a3..64910b1 100644
                      }
                      .frame(width: safeVideoWidth, height: safeVideoHeight)
                      .opacity(showThumbnail ? 1 : 0)
-@@ -848,7 +924,16 @@ extension ExpandedPlayerSheet {
+@@ -848,7 +926,16 @@ extension ExpandedPlayerSheet {
                      isFailed: info.isFailed,
                      isLoading: info.isLoading || isWaitingForBuffer
                  )
@@ -2587,7 +2797,7 @@ index c5036a3..64910b1 100644
              }
  
              // Controls layer - covers full screen in fullscreen mode, fit size otherwise
-@@ -1516,7 +1601,11 @@ extension ExpandedPlayerSheet {
+@@ -1516,7 +1603,11 @@ extension ExpandedPlayerSheet {
  
          ZStack {
              // Black background fills entire space (extends under safe areas)
@@ -2599,7 +2809,7 @@ index c5036a3..64910b1 100644
  
              // Content container - constrained by safe area padding
              // Both video and controls share the same constrained space
-@@ -1541,10 +1630,20 @@ extension ExpandedPlayerSheet {
+@@ -1541,10 +1632,20 @@ extension ExpandedPlayerSheet {
                          FallbackLazyImage(urls: thumbnailURLs) { state in
                              Color.clear
                                  .onChange(of: state.image) { _, newImage in
@@ -2622,7 +2832,7 @@ index c5036a3..64910b1 100644
                                  }
                          }
                          .frame(width: 1, height: 1)
-@@ -1552,30 +1651,26 @@ extension ExpandedPlayerSheet {
+@@ -1552,30 +1653,26 @@ extension ExpandedPlayerSheet {
  
                          // Stable display - @State image never flashes during re-renders
                          Group {
@@ -2667,6 +2877,27 @@ index c5036a3..64910b1 100644
                          }
                          .frame(width: videoWidth, height: videoHeight)
                          .opacity(showThumbnail ? 1 : 0)
+diff --git a/Yattee/Views/Player/ExpandedPlayerSheet+Overlays.swift b/Yattee/Views/Player/ExpandedPlayerSheet+Overlays.swift
+index b4e9f4a..6679c79 100644
+--- a/Yattee/Views/Player/ExpandedPlayerSheet+Overlays.swift
++++ b/Yattee/Views/Player/ExpandedPlayerSheet+Overlays.swift
+@@ -36,9 +36,15 @@ extension ExpandedPlayerSheet {
+     /// Retries playback after a failure.
+     func retryPlayback() {
+         guard let playerService, let video = playerState?.currentVideo else { return }
++        #if os(iOS)
++        // A song that failed halfway goes on from there.
++        let position = playerState?.currentTime
++        #else
++        let position: TimeInterval? = nil
++        #endif
+ 
+         Task {
+-            await playerService.play(video: video)
++            await playerService.play(video: video, startTime: position)
+         }
+     }
+ 
 diff --git a/Yattee/Views/Player/ExpandedPlayerSheet.swift b/Yattee/Views/Player/ExpandedPlayerSheet.swift
 index 95ba43f..81e54e9 100644
 --- a/Yattee/Views/Player/ExpandedPlayerSheet.swift
@@ -3009,10 +3240,32 @@ index f2e2bfb..a577122 100644
  
  private extension View {
 diff --git a/Yattee/Views/Player/Panels/QueueListView.swift b/Yattee/Views/Player/Panels/QueueListView.swift
-index 564ee37..a345799 100644
+index 564ee37..5209ce8 100644
 --- a/Yattee/Views/Player/Panels/QueueListView.swift
 +++ b/Yattee/Views/Player/Panels/QueueListView.swift
-@@ -261,6 +261,7 @@ struct QueueListView: View {
+@@ -91,6 +91,12 @@ enum QueuePlaybackActions {
+             _ = playerState.retreatQueue()
+         }
+ 
++        #if os(iOS)
++        let startTime: TimeInterval? = 0
++        #else
++        let startTime = historyItem.startTime
++        #endif
++
+         // Play the selected history item
+         // Prefer downloaded content over stored network streams
+         Task {
+@@ -98,7 +104,7 @@ enum QueuePlaybackActions {
+                 video: historyItem.video,
+                 fallbackStream: historyItem.stream,
+                 fallbackAudioStream: historyItem.audioStream,
+-                startTime: historyItem.startTime
++                startTime: startTime
+             )
+         }
+     }
+@@ -261,6 +267,7 @@ struct QueueListView: View {
                  }
              }
              #if os(iOS)
@@ -3523,6 +3776,23 @@ index 24fd09e..2def0a9 100644
                  .overlay(
                      ScrollView {
                          if layout == .list {
+diff --git a/Yattee/Views/Settings/AppearanceSettingsView.swift b/Yattee/Views/Settings/AppearanceSettingsView.swift
+index 77ae9f5..435fe12 100644
+--- a/Yattee/Views/Settings/AppearanceSettingsView.swift
++++ b/Yattee/Views/Settings/AppearanceSettingsView.swift
+@@ -249,7 +249,12 @@ private struct AccentColorButton: View {
+         Button(action: onSelect) {
+             ZStack {
+                 Circle()
++                    #if os(iOS)
++                    // The default follows the song.
++                    .fill(accentColor == .default ? PlayerAmbience.shared.tint : accentColor.color)
++                    #else
+                     .fill(accentColor.color)
++                    #endif
+                     .frame(width: 40, height: 40)
+ 
+                 if isSelected {
 diff --git a/Yattee/Views/Settings/MacOSSettings.swift b/Yattee/Views/Settings/MacOSSettings.swift
 index 01f2646..d58f888 100644
 --- a/Yattee/Views/Settings/MacOSSettings.swift
@@ -3566,6 +3836,26 @@ index 01f2646..d58f888 100644
          if let header {
              Section {
                  content()
+diff --git a/Yattee/Views/Settings/PlaybackSettingsView.swift b/Yattee/Views/Settings/PlaybackSettingsView.swift
+index 8aca793..9865385 100644
+--- a/Yattee/Views/Settings/PlaybackSettingsView.swift
++++ b/Yattee/Views/Settings/PlaybackSettingsView.swift
+@@ -272,6 +272,7 @@ private struct BehaviorSection: View {
+             )
+             #endif
+ 
++            #if !os(iOS)
+             PlatformMenuPicker(
+                 String(localized: "settings.playback.resumeAction"),
+                 selection: $settings.resumeAction
+@@ -280,6 +281,7 @@ private struct BehaviorSection: View {
+                     Text(action.displayName).tag(action)
+                 }
+             }
++            #endif
+ 
+             #if !os(macOS)
+             // macOS never suspends apps, so playback always continues in the
 diff --git a/Yattee/Views/Settings/SettingsView.swift b/Yattee/Views/Settings/SettingsView.swift
 index bc0e97b..330070c 100644
 --- a/Yattee/Views/Settings/SettingsView.swift

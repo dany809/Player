@@ -5,7 +5,8 @@ on:
   workflow_dispatch:
   push:
     branches: [redesign-5.0]
-    paths: ['redesign/**', 'patches/**', 'preview/**', '.github/workflows/preview.yml']
+    # Raise the number in preview/RUN to take pictures.
+    paths: ['preview/RUN']
 concurrency:
   group: preview-shots
   cancel-in-progress: true
