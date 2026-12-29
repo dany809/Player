@@ -114,6 +114,38 @@ enum PlayerBeamStyle: Equatable {
     }
 }
 
+/// The color behind the shafts: the main color down the page, and the second
+/// one glowing in the top right corner. Values are luminances.
+struct PlayerWash: Equatable {
+    struct Stop: Equatable {
+        var place: Double
+        var luminance: Double
+    }
+    var stops: [Stop]
+    var corner = 0.0
+    var cornerOpacity = 0.0
+    var cornerReach: CGFloat = 320
+
+    static func page(isDark: Bool, depth: Double) -> PlayerWash {
+        let levels = isDark ? [0.066, 0.032, 0.017, 0.011].map { $0 * depth } : [0.62, 0.76, 0.86, 0.90]
+        return PlayerWash(
+            stops: zip([0, 0.36, 0.72, 1], levels).map { Stop(place: $0, luminance: $1) },
+            corner: isDark ? 0.10 * depth : 0.62, cornerOpacity: 0.6
+        )
+    }
+
+    static func nowPlaying(depth: Double) -> PlayerWash {
+        PlayerWash(
+            stops: [Stop(place: 0, luminance: 0.080 * depth), Stop(place: 0.46, luminance: 0.038 * depth), Stop(place: 1, luminance: 0.009 * depth)],
+            corner: 0.092 * depth, cornerOpacity: 0.9, cornerReach: 430
+        )
+    }
+
+    static func stage(depth: Double) -> PlayerWash {
+        PlayerWash(stops: [Stop(place: 0, luminance: 0.034 * depth), Stop(place: 0.5, luminance: 0.017 * depth), Stop(place: 1, luminance: 0.007 * depth)])
+    }
+}
+
 /// Slowly drifting light. Core Animation moves it, so it costs the app nothing
 /// while it runs. It rests when the music does, and with Reduce Motion or Low
 /// Power Mode on.
@@ -123,11 +155,14 @@ struct PlayerBeams: UIViewRepresentable {
     var luminance = 0.2
     var strength = 1.0
     var isMoving = false
+    var wash: PlayerWash?
+    /// How far down the shafts reach. Nil is all the way.
+    var reach: CGFloat?
 
     func makeUIView(context: Context) -> PlayerBeamsView { PlayerBeamsView() }
 
     func updateUIView(_ view: PlayerBeamsView, context: Context) {
-        view.show(PlayerBeamsView.Design(palette: palette, style: style, luminance: luminance, strength: strength))
+        view.show(PlayerBeamsView.Design(palette: palette, style: style, luminance: luminance, strength: strength, wash: wash, reach: reach))
         view.setMoving(isMoving && !UIAccessibility.isReduceMotionEnabled && !ProcessInfo.processInfo.isLowPowerModeEnabled)
     }
 }
@@ -138,8 +173,12 @@ final class PlayerBeamsView: UIView {
         var style: PlayerBeamStyle
         var luminance: Double
         var strength: Double
+        var wash: PlayerWash?
+        var reach: CGFloat?
     }
 
+    private let base = CAGradientLayer()
+    private let corner = CAGradientLayer()
     private let stage = CALayer()
     private var shown: Design?
     private var shafts: [(spec: PlayerShaft, layer: CALayer)] = []
@@ -150,7 +189,8 @@ final class PlayerBeamsView: UIView {
     override init(frame: CGRect) {
         super.init(frame: frame)
         isUserInteractionEnabled = false
-        layer.addSublayer(stage)
+        corner.type = .radial
+        [base, corner, stage].forEach(layer.addSublayer)
     }
 
     @available(*, unavailable)
@@ -165,6 +205,10 @@ final class PlayerBeamsView: UIView {
             layer.add(fade, forKey: "fade")
         }
         shown = design
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        defer { CATransaction.commit() }
+        wash(design)
         let isCone = design.style == .stage
         let main = Self.picture(design.palette.main.uiColor(luminance: design.luminance), isCone: isCone)
         let side = Self.picture(design.palette.side.uiColor(luminance: design.luminance), isCone: isCone)
@@ -181,15 +225,31 @@ final class PlayerBeamsView: UIView {
         setNeedsLayout()
     }
 
+    private func wash(_ design: Design) {
+        base.isHidden = design.wash == nil
+        corner.isHidden = (design.wash?.cornerOpacity ?? 0) == 0
+        guard let wash = design.wash else { return }
+        base.colors = wash.stops.map { design.palette.main.uiColor(luminance: $0.luminance).cgColor }
+        base.locations = wash.stops.map { NSNumber(value: $0.place) }
+        let light = design.palette.side.uiColor(luminance: wash.corner)
+        corner.colors = [light.withAlphaComponent(wash.cornerOpacity).cgColor, light.withAlphaComponent(0).cgColor]
+    }
+
     override func layoutSubviews() {
         super.layoutSubviews()
         guard bounds.size != laidOut, bounds.width > 0, bounds.height > 0 else { return }
         laidOut = bounds.size
         CATransaction.begin()
         CATransaction.setDisableActions(true)
+        base.frame = bounds
+        corner.frame = bounds
+        let cornerReach = shown?.wash?.cornerReach ?? 0
+        corner.startPoint = CGPoint(x: 0.95, y: 0)
+        corner.endPoint = CGPoint(x: 0.95 + cornerReach / bounds.width, y: cornerReach / bounds.height)
+        let height = shown?.reach ?? bounds.height
         for (spec, shaft) in shafts {
-            shaft.bounds = CGRect(x: 0, y: 0, width: spec.width * bounds.width, height: spec.height * bounds.height)
-            shaft.position = CGPoint(x: spec.x * bounds.width, y: spec.top * bounds.height)
+            shaft.bounds = CGRect(x: 0, y: 0, width: spec.width * bounds.width, height: spec.height * height)
+            shaft.position = CGPoint(x: spec.x * bounds.width, y: spec.top * height)
             shaft.setAffineTransform(CGAffineTransform(rotationAngle: spec.lean * .pi / 180))
         }
         CATransaction.commit()
@@ -347,29 +407,9 @@ struct PlayerNowPlayingBackdrop: View {
         let isPlaying = appEnvironment?.playerService.state.playbackState == .playing
         ZStack {
             if style == .stage {
-                LinearGradient(
-                    colors: [
-                        palette.main.color(luminance: 0.034 * depth), palette.main.color(luminance: 0.017 * depth),
-                        palette.main.color(luminance: 0.007 * depth)
-                    ],
-                    startPoint: .top, endPoint: .bottom
-                )
-                PlayerBeams(palette: palette, style: .stage, luminance: 0.30 * depth, strength: 0.95, isMoving: isPlaying)
+                PlayerBeams(palette: palette, style: .stage, luminance: 0.30 * depth, strength: 0.95, isMoving: isPlaying, wash: .stage(depth: depth))
             } else {
-                MeshGradient(
-                    width: 3, height: 3,
-                    points: [
-                        [0, 0], [0.55, 0], [1, 0],
-                        [0, 0.45], [0.42, 0.52], [1, 0.38],
-                        [0, 1], [0.5, 1], [1, 1]
-                    ],
-                    colors: [
-                        palette.main.color(luminance: 0.082 * depth), palette.main.color(luminance: 0.070 * depth), palette.side.color(luminance: 0.092 * depth),
-                        palette.main.color(luminance: 0.044 * depth), palette.main.color(luminance: 0.036 * depth), palette.side.color(luminance: 0.042 * depth),
-                        palette.side.color(luminance: 0.012 * depth), palette.main.color(luminance: 0.008 * depth), palette.main.color(luminance: 0.010 * depth)
-                    ]
-                )
-                PlayerBeams(palette: palette, luminance: 0.22 * depth, strength: 0.80, isMoving: isPlaying)
+                PlayerBeams(palette: palette, luminance: 0.22 * depth, strength: 0.80, isMoving: isPlaying, wash: .nowPlaying(depth: depth))
             }
             PlayerGrain()
         }
@@ -387,20 +427,11 @@ struct PlayerPageBackground: View {
         let palette = PlayerAmbience.shared.palette
         let dark = colorScheme == .dark
         let depth = dark ? palette.depth : 1
-        let corner = palette.side.color(luminance: dark ? 0.10 * depth : 0.62)
-        ZStack(alignment: .top) {
-            LinearGradient(
-                stops: [
-                    .init(color: palette.main.color(luminance: dark ? 0.066 * depth : 0.62), location: 0),
-                    .init(color: palette.main.color(luminance: dark ? 0.032 * depth : 0.76), location: 0.36),
-                    .init(color: palette.main.color(luminance: dark ? 0.017 * depth : 0.86), location: 0.72),
-                    .init(color: palette.main.color(luminance: dark ? 0.011 * depth : 0.90), location: 1)
-                ],
-                startPoint: .top, endPoint: .bottom
+        ZStack {
+            PlayerBeams(
+                palette: palette, luminance: dark ? 0.17 * depth : 0.88, strength: dark ? 0.50 : 0.55,
+                wash: .page(isDark: dark, depth: depth), reach: 540
             )
-            RadialGradient(colors: [corner.opacity(0.6), corner.opacity(0)], center: UnitPoint(x: 0.95, y: 0), startRadius: 0, endRadius: 320)
-            PlayerBeams(palette: palette, luminance: dark ? 0.17 * depth : 0.88, strength: dark ? 0.50 : 0.55)
-                .frame(height: 540)
             PlayerGrain()
         }
         .ignoresSafeArea()

@@ -11,6 +11,7 @@ bundle=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist"
 limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
 [ "$(uname -m)" = arm64 ] && first=14 next=8 || first=40 next=20
 
+running=""
 shoot() { # device name, theme, file prefix, screens...
   local device="$1" theme="$2" prefix="$3"; shift 3
   [ $# -gt 0 ] || return 0
@@ -21,15 +22,20 @@ name = sys.argv[1]
 found = [d["udid"] for k, v in sorted(json.load(sys.stdin)["devices"].items()) if "iOS" in k for d in v if d["name"] == name]
 print(found[-1] if found else "")' "$device")
   [ -n "$udid" ] || { echo "No simulator called $device"; return 0; }
-  date +"%T booting $device ($theme)"
-  limit 600 xcrun simctl bootstatus "$udid" -b >/dev/null || echo "slow boot: $device"
-  date +"%T booted"
-  xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
-  xcrun simctl ui "$udid" appearance "$theme" || true
-  xcrun simctl ui "$udid" content_size "${TEXT_SIZE:-large}" || true
-  xcrun simctl uninstall "$udid" "$bundle" >/dev/null 2>&1 || true
-  limit 300 xcrun simctl install "$udid" "$app"
-  local pause=$first
+  # One phone stays on for all its groups. Starting it and installing is the slow part.
+  if [ "$udid" != "$running" ]; then
+    [ -z "$running" ] || limit 60 xcrun simctl shutdown "$running" || true
+    running="$udid"
+    date +"%T booting $device"
+    limit 600 xcrun simctl bootstatus "$udid" -b >/dev/null || echo "slow boot: $device"
+    date +"%T booted"
+    limit 60 xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
+    limit 300 xcrun simctl install "$udid" "$app"
+    date +"%T installed"
+  fi
+  limit 60 xcrun simctl ui "$udid" appearance "$theme" || true
+  limit 60 xcrun simctl ui "$udid" content_size "${TEXT_SIZE:-large}" || true
+  local pause=$first; first=$next
   for screen in "$@"; do
     SIMCTL_CHILD_PLAYER_DEMO="$screen" SIMCTL_CHILD_PLAYER_THEME="$theme" \
       limit 90 xcrun simctl launch --terminate-running-process "$udid" "$bundle" >/dev/null || echo "launch failed: $screen"
@@ -40,7 +46,6 @@ print(found[-1] if found else "")' "$device")
     limit 60 xcrun simctl terminate "$udid" "$bundle" >/dev/null 2>&1 || echo "NOT RUNNING at the end: $screen"
     date +"%T $screen"
   done
-  xcrun simctl shutdown "$udid" || true
 }
 
 pro=$(xcrun simctl list devices available | grep -oE 'iPhone [12][0-9] Pro \(' | sed 's/ ($//' | sort -V | tail -1)

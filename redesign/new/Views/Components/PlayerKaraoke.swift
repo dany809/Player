@@ -46,9 +46,7 @@ private struct PlayerKaraokeRenderer: TextRenderer {
     var dim: Double
     /// 0 while the line waits, 1 while it is sung.
     var light: Double
-    var glow: Color?
-    var glowRadius: CGFloat
-    var dotSize: CGFloat
+    var dotSize: CGFloat = 0
     var dotRim: Color?
 
     var animatableData: AnimatablePair<Double, Double> {
@@ -59,16 +57,9 @@ private struct PlayerKaraokeRenderer: TextRenderer {
         }
     }
 
-    /// Room for the glow and the dot around the text.
-    private static let room: CGFloat = 40
-    var displayPadding: EdgeInsets { EdgeInsets(top: Self.room, leading: Self.room, bottom: Self.room, trailing: Self.room) }
-
-    /// iOS counts that room as part of the line when text is centered or runs
-    /// right to left, which pushes it sideways. The widest line belongs at zero.
-    private static func slip(of layout: Text.Layout) -> CGFloat {
-        let left = layout.map { $0.typographicBounds.rect.minX }.min() ?? 0
-        return (left / room).rounded() * room
-    }
+    /// Room above for the dot. None at the sides, because iOS would break and
+    /// align the lines as if the text were that much wider than the page.
+    var displayPadding: EdgeInsets { EdgeInsets(top: 40, leading: 0, bottom: 40, trailing: 0) }
 
     private struct Frame {
         var rect: CGRect
@@ -76,12 +67,12 @@ private struct PlayerKaraokeRenderer: TextRenderer {
         var top: CGFloat
     }
 
-    func draw(layout: Text.Layout, in target: inout GraphicsContext) {
-        var context = target
-        context.translateBy(x: -Self.slip(of: layout), y: 0)
-        var quiet = context
-        quiet.opacity = dim
-        for line in layout { quiet.draw(line) }
+    func draw(layout: Text.Layout, in context: inout GraphicsContext) {
+        if dim > 0 {
+            var quiet = context
+            quiet.opacity = dim
+            for line in layout { quiet.draw(line) }
+        }
         guard light > 0.01 else { return }
 
         var frames: [Int: Frame] = [:]
@@ -99,23 +90,19 @@ private struct PlayerKaraokeRenderer: TextRenderer {
             }
         }
 
-        context.drawLayer { layer in
-            layer.opacity = light
-            if let glow { layer.addFilter(.shadow(color: glow, radius: glowRadius)) }
-            layer.drawLayer { sung in
-                for line in layout {
-                    for run in line {
-                        guard let index = run[PlayerWordMark.self]?.index, words.indices.contains(index) else { continue }
-                        let word = words[index]
-                        if time >= word.end {
-                            sung.draw(run)
-                        } else if time > word.start, let frame = frames[index] {
-                            let share = (time - word.start) / max(0.01, word.end - word.start)
-                            sung.drawLayer { part in
-                                Self.reveal(frame.rect, share: share, fromRight: word.isRightToLeft, in: &part)
-                                part.draw(run)
-                            }
-                        }
+        var sung = context
+        sung.opacity = light
+        for line in layout {
+            for run in line {
+                guard let index = run[PlayerWordMark.self]?.index, words.indices.contains(index) else { continue }
+                let word = words[index]
+                if time >= word.end {
+                    sung.draw(run)
+                } else if time > word.start, let frame = frames[index] {
+                    let share = (time - word.start) / max(0.01, word.end - word.start)
+                    sung.drawLayer { part in
+                        Self.reveal(frame.rect, share: share, fromRight: word.isRightToLeft, in: &part)
+                        part.draw(run)
                     }
                 }
             }
@@ -198,11 +185,21 @@ struct PlayerKaraokeText: View {
     var body: some View {
         let isPlaying = state.playbackState == .playing
         TimelineView(.animation(minimumInterval: 1 / 60, paused: !isActive || !isPlaying)) { timeline in
+            let now = time(at: timeline.date, isPlaying: isPlaying)
             words
                 .textRenderer(PlayerKaraokeRenderer(
-                    words: line.words, time: time(at: timeline.date, isPlaying: isPlaying), dim: dim, light: isActive ? 1 : 0,
-                    glow: glow, glowRadius: glowRadius, dotSize: reduceMotion ? 0 : dotSize, dotRim: dotRim
+                    words: line.words, time: now, dim: dim, light: isActive ? 1 : 0,
+                    dotSize: reduceMotion ? 0 : dotSize, dotRim: dotRim
                 ))
+                .background {
+                    // The glow is the shadow of a second copy, so it can spill past the text.
+                    if let glow, isActive {
+                        words
+                            .textRenderer(PlayerKaraokeRenderer(words: line.words, time: now, dim: 0, light: 1))
+                            .shadow(color: glow, radius: glowRadius)
+                            .transition(.opacity)
+                    }
+                }
                 .animation(.easeOut(duration: 0.35), value: isActive)
                 .animation(.easeOut(duration: 0.35), value: dim)
         }

@@ -178,7 +178,10 @@ enum PlayerPaletteReader {
 final class PlayerAmbience {
     static let shared = PlayerAmbience()
 
-    private(set) var palette = PlayerPalette.idle
+    private var current = PlayerPalette.idle
+    /// Counts announcements, so that every view that shows a color hears them.
+    private var echo = 0
+    @ObservationIgnored private var echoes: Task<Void, Never>?
     @ObservationIgnored private var videoID: String?
     @ObservationIgnored private var cache: [String: PlayerPalette] = [:]
     private static let key = "player.lastColors"
@@ -186,7 +189,27 @@ final class PlayerAmbience {
     /// Opens in the colors it closed with. Only the colors are kept, not the song.
     private init() {
         guard let saved = UserDefaults.standard.array(forKey: Self.key) as? [Double], saved.count == 6 else { return }
-        palette = PlayerPalette(main: .init(r: saved[0], g: saved[1], b: saved[2]), side: .init(r: saved[3], g: saved[4], b: saved[5]))
+        current = PlayerPalette(main: .init(r: saved[0], g: saved[1], b: saved[2]), side: .init(r: saved[3], g: saved[4], b: saved[5]))
+    }
+
+    var palette: PlayerPalette {
+        _ = echo
+        return current
+    }
+
+    /// Changes color in one step. The backgrounds do the fading themselves
+    /// (PlayerBeamsView). A window that is just opening can miss an animated
+    /// change and keep the last song's color, so this is also said again.
+    private func show(_ next: PlayerPalette) {
+        current = next
+        echoes?.cancel()
+        echoes = Task { @MainActor [weak self] in
+            for pause in [0.4, 1.0] {
+                try? await Task.sleep(for: .seconds(pause))
+                guard !Task.isCancelled, let self else { return }
+                self.echo += 1
+            }
+        }
     }
 
     /// The song's color for icons, links and switches. Black-and-white covers
@@ -211,8 +234,8 @@ final class PlayerAmbience {
         let id = video.id.videoID
         guard id != videoID, let found = await palette(for: video), !Task.isCancelled else { return }
         videoID = id
-        guard found != palette else { return }
-        withAnimation(.easeInOut(duration: 0.7)) { palette = found }
+        guard found != current else { return }
+        show(found)
         UserDefaults.standard.set([found.main.r, found.main.g, found.main.b, found.side.r, found.side.g, found.side.b], forKey: Self.key)
     }
 

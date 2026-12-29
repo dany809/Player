@@ -497,18 +497,21 @@ struct PlayerLyricsView: View {
             insertion: .scale(scale: 0.86).combined(with: .opacity), removal: .scale(scale: 1.10).combined(with: .opacity)
         )
         return VStack(spacing: 0) {
-            ZStack {
-                if let line, !line.isBreak {
-                    PlayerKaraokeText(
-                        line: line, state: player.state, isActive: true, dim: 0.26,
-                        glow: PlayerAccent(palette, .dark).bottom, glowRadius: 20, dotSize: 13
-                    )
-                    .font(stageFont(line.text))
-                    .lineSpacing(6)
-                    .multilineTextAlignment(.center)
-                } else {
-                    PlayerMark(isPlaying: player.state.playbackState == .playing, height: 84)
+            GeometryReader { geometry in
+                ZStack {
+                    if let line, !line.isBreak {
+                        PlayerKaraokeText(
+                            line: line, state: player.state, isActive: true, dim: 0.26,
+                            glow: PlayerAccent(palette, .dark).bottom, glowRadius: 20, dotSize: 13
+                        )
+                        .font(stageFont(line, width: geometry.size.width))
+                        .lineSpacing(6)
+                        .multilineTextAlignment(.center)
+                    } else {
+                        PlayerMark(isPlaying: player.state.playbackState == .playing, height: 84)
+                    }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .id(index)
             .transition(change)
@@ -532,16 +535,17 @@ struct PlayerLyricsView: View {
         .animation(.spring(response: 0.5, dampingFraction: 0.86), value: index)
     }
 
-    /// Short lines are set as large as the screen allows.
-    private func stageFont(_ text: String) -> Font {
-        let size: CGFloat = switch text.count {
+    /// Short lines are set as large as the screen allows, and no word is ever split.
+    private func stageFont(_ line: PlayerLyricLine, width: CGFloat) -> Font {
+        let size: CGFloat = switch line.text.count {
         case ...14: 48
         case ...26: 41
         case ...44: 35
         case ...70: 30
         default: 25
         }
-        return .system(size: size * min(1.25, typeScale), weight: .heavy).width(.expanded)
+        let longest = CGFloat(line.words.map(\.text.count).max() ?? line.text.count)
+        return .system(size: min(size * min(1.25, typeScale), width / max(1, longest * 0.70)), weight: .heavy).width(.expanded)
     }
 
     // MARK: Following
