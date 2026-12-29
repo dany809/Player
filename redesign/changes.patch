@@ -5387,7 +5387,7 @@ index d2c74e8..7f4ce8a 100644
              .menuIndicator(.hidden)
              #if os(macOS)
 diff --git a/Yattee/Views/Search/SearchView.swift b/Yattee/Views/Search/SearchView.swift
-index 24fd09e..070f446 100644
+index 24fd09e..42beb69 100644
 --- a/Yattee/Views/Search/SearchView.swift
 +++ b/Yattee/Views/Search/SearchView.swift
 @@ -28,8 +28,6 @@ struct SearchView: View {
@@ -5474,15 +5474,21 @@ index 24fd09e..070f446 100644
                      if !vm.suggestions.isEmpty && !hasResults {
                          suggestionsView
                      } else if vm.isFetchingSuggestions && !hasResults {
-@@ -408,6 +388,7 @@ struct SearchView: View {
+@@ -408,8 +388,13 @@ struct SearchView: View {
                          Spacer()
                              .frame(maxWidth: .infinity, maxHeight: .infinity)
                      }
 +                    #endif
                  } else if vm.isSearching && !hasResults {
++                    #if os(iOS)
++                    PlayerSearchLoading(query: searchTextBinding.wrappedValue, coverSide: rowStyle.coverSide)
++                    #else
                      resultsViewWithLoading
++                    #endif
                  } else if let error = vm.errorMessage, !hasResults {
-@@ -716,9 +697,62 @@ struct SearchView: View {
+                     errorView(error)
+                 } else if hasResults {
+@@ -716,9 +701,62 @@ struct SearchView: View {
          searchHistory.count > 5
      }
  
@@ -5546,7 +5552,7 @@ index 24fd09e..070f446 100644
                  // Empty state with icon
                  VStack(spacing: 24) {
                      Spacer(minLength: 60)
-@@ -740,7 +774,9 @@ struct SearchView: View {
+@@ -740,7 +778,9 @@ struct SearchView: View {
                  // Recent searches, channels, and playlists in scrollable view
                  ScrollView {
                      LazyVStack(alignment: .leading, spacing: 24, pinnedViews: []) {
@@ -5557,7 +5563,7 @@ index 24fd09e..070f446 100644
                          instancePickerView
                          #endif
  
-@@ -767,7 +803,11 @@ struct SearchView: View {
+@@ -767,7 +807,11 @@ struct SearchView: View {
                                  } label: {
                                      HStack {
                                          Text(String(localized: "search.recentSearches.title"))
@@ -5569,7 +5575,7 @@ index 24fd09e..070f446 100644
                                              .foregroundStyle(.primary)
                                          Spacer()
                                          if hasMoreSearchHistory {
-@@ -958,7 +998,9 @@ struct SearchView: View {
+@@ -958,7 +1002,9 @@ struct SearchView: View {
                  #if os(tvOS)
                  .scrollClipDisabled()
                  #endif
@@ -5579,7 +5585,7 @@ index 24fd09e..070f446 100644
                  .accessibilityLabel("search.recents")
                  .confirmationDialog(
                      String(localized: "search.clearAllRecents.confirm"),
-@@ -975,6 +1017,51 @@ struct SearchView: View {
+@@ -975,6 +1021,51 @@ struct SearchView: View {
          }
      }
  
@@ -5631,7 +5637,7 @@ index 24fd09e..070f446 100644
      @ViewBuilder
      private var suggestionsView: some View {
          if let vm = searchViewModel {
-@@ -1005,6 +1092,9 @@ struct SearchView: View {
+@@ -1005,6 +1096,9 @@ struct SearchView: View {
                  }
              }
              .listStyle(.plain)
@@ -5641,7 +5647,15 @@ index 24fd09e..070f446 100644
          }
      }
  
-@@ -1111,8 +1201,7 @@ struct SearchView: View {
+@@ -1102,6 +1196,7 @@ struct SearchView: View {
+         }
+     }
+ 
++    #if !os(iOS)
+     @ViewBuilder
+     private var resultsViewWithLoading: some View {
+         if searchViewModel != nil {
+@@ -1111,27 +1206,19 @@ struct SearchView: View {
                  .frame(maxWidth: .infinity)
                  .padding(.top, 40)
              #else
@@ -5650,8 +5664,32 @@ index 24fd09e..070f446 100644
 +            VideoListPageBackground(style: resultsBackgroundStyle)
                  .overlay(
                      ScrollView {
-                         VStack(spacing: 16) {
-@@ -1158,8 +1247,7 @@ struct SearchView: View {
+-                        VStack(spacing: 16) {
+-                            #if os(iOS)
+-                            if searchInstance?.supportsSearchFilters == true {
+-                                searchFiltersStrip
+-                            }
+-                            #endif
+-
+-                            ProgressView()
+-                                .accessibilityIdentifier("search.loading")
+-                                .frame(maxWidth: .infinity)
+-                                .padding(.top, 40)
+-                        }
++                        ProgressView()
++                            .accessibilityIdentifier("search.loading")
++                            .frame(maxWidth: .infinity)
++                            .padding(.top, 40)
+                     }
+                 )
+             #endif
+         }
+     }
++    #endif
+ 
+     @ViewBuilder
+     private var resultsView: some View {
+@@ -1158,8 +1245,7 @@ struct SearchView: View {
                  }
              )
              #else
