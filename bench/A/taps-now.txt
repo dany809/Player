@@ -111,3 +111,12 @@ ok      the album has clean texts []
 ok      Slow Harbour from Play on the album plays
         heard 1.46 s after the tap
 ok      the others follow in their order, not shuffled any more: ["Lamplight", "Rope and Tackle", "Gulls", "A Boat Called Tomorrow", "Half Tide", "What the Fog Keeps", "Last Ferry Home"]
+ok      a pull closes the player
+ok      the album shows Rope and Tackle
+ok      Rope and Tackle from the album plays
+        heard 0.58 s after the tap
+ok      the next one on the album follows: Gulls
+ok      the song itself plays, not its video: id=find0000013
+ok      a pull closes the player
+ok      an album is saved as a playlist
+ok      the name leads to the artist
