@@ -1,15 +1,16 @@
 iOS 27.0 (27.0 - 24A434) - com.apple.CoreSimulator.SimRuntime.iOS-27-0
 iOS 27.1 (27.1 - 24A94425) - com.apple.CoreSimulator.SimRuntime.iOS-27-1
-iOS 27.2 (27.2 - 24B91016s) - com.apple.CoreSimulator.SimRuntime.iOS-27-2-iPhone19-4
 iOS 27.2 (27.2 - 24B8117) - com.apple.CoreSimulator.SimRuntime.iOS-27-2
+iOS 27.2 (27.2 - 24B91016s) - com.apple.CoreSimulator.SimRuntime.iOS-27-2-iPhone19-4
 ** TEST SUCCEEDED **
-Test Case '-[TapTests.TapTests testMenuInQueue]' passed (29.451 seconds).
-Test Case '-[TapTests.TapTests testMenuOfASong]' passed (23.883 seconds).
+Test Case '-[TapTests.TapTests testLyricLinesChange]' passed (110.503 seconds).
+Test Case '-[TapTests.TapTests testRow4Share]' passed (90.014 seconds).
 
-== iPhone 16 Plus
-menu in the queue: opens
-menu of a song: opens
-Test Suite 'TapTests' started at 2026-12-30 11:55:54.631.
-Test Case '-[TapTests.TapTests testMenuInQueue]' started.
-Test Case '-[TapTests.TapTests testMenuOfASong]' started.
-Test Suite 'TapTests' passed at 2026-12-30 11:56:47.999.
+== iPhone 18 Pro
+Share {{327.33333333333331, 707.66666666666663}, {42.666666666666686, 44}} middle: opens, lyrics: false
+Share {{327.33333333333331, 707.66666666666663}, {42.666666666666686, 44}} top left: opens, lyrics: false
+Share {{327.33333333333331, 707.66666666666663}, {42.666666666666686, 44}} bottom right: opens, lyrics: false
+Test Suite 'TapTests' started at 2026-12-30 12:38:46.619.
+Test Case '-[TapTests.TapTests testLyricLinesChange]' started.
+Test Case '-[TapTests.TapTests testRow4Share]' started.
+Test Suite 'TapTests' passed at 2026-12-30 12:42:07.147.

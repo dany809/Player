@@ -1,43 +1,4 @@
-ap
-
-WriteAuxiliaryFile /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-own-target-headers.hmap (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    write-file /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-own-target-headers.hmap
-
-WriteAuxiliaryFile /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-generated-files.hmap (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    write-file /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-generated-files.hmap
-
-WriteAuxiliaryFile /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-all-target-headers.hmap (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    write-file /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-all-target-headers.hmap
-
-WriteAuxiliaryFile /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-all-non-framework-target-headers.hmap (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    write-file /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-all-non-framework-target-headers.hmap
-
-WriteAuxiliaryFile /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/ProductTypeInfoPlistAdditions.plist (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    write-file /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/ProductTypeInfoPlistAdditions.plist
-
-WriteAuxiliaryFile /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests_const_extract_protocols.json (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    write-file /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests_const_extract_protocols.json
-
-WriteAuxiliaryFile /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.SwiftFileList (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    write-file /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.SwiftFileList
-
-WriteAuxiliaryFile /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.SwiftConstValuesFileList (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    write-file /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.SwiftConstValuesFileList
-
-WriteAuxiliaryFile /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.LinkFileList (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    write-file /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.LinkFileList
-
-WriteAuxiliaryFile /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests-OutputFileMap.json (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
+Player/Player/preview/taps
     write-file /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests-OutputFileMap.json
 
 WriteAuxiliaryFile /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources/Entitlements-Simulated.plist (in target 'TapTests' from project 'Taps')
@@ -74,39 +35,39 @@ SwiftDriver TapTests normal arm64 com.apple.xcode.tools.swift.compiler (in targe
     cd /Users/runner/work/Player/Player/preview/taps
     builtin-SwiftDriver -- /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name TapTests -Onone @/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.SwiftFileList -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /Users/runner/work/_temp/taps/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/_temp/taps/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/_temp/taps/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-e829b21a6f8c9b70876ba0858053c0444d9d9db8bd6230e456490c80ea63f8ae.sdkstatcache -output-file-map /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/_temp/taps/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/_temp/taps/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/work/_temp/taps/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-generated-files.hmap -Xcc -I/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-own-target-headers.hmap -Xcc -I/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-project-headers.hmap -Xcc -I/Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests-Swift.h -working-directory /Users/runner/work/Player/Player/preview/taps -experimental-emit-module-separately -disable-cmo
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_Builtin_float-7H0IAV80BOMYTIXKX2CC4NIJO.pcm
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/ptrauth-AVQK81YMCDXTZQSEP0AE7YMJ5.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/DeveloperToolsSupport-E7WG2TKPNEKVJUH4SQPDTW8Y6.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/ptrauth-AVQK81YMCDXTZQSEP0AE7YMJ5.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_Builtin_stdarg-AY8SV9R5VSL3X1XA2YU4QWRFW.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/SwiftShims-AIAVFUUEIDLS1VYL3FGQONFZ3.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/ptrcheck-D4D8MEVCG2MCCBWJDU6GQLOJT.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_Builtin_stddef-4ENU9RLYTSJL4JE41U3MWES0F.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_AvailabilityInternal-3V76WAJS7RBB65DH3ETJR12QE.pcm
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_Builtin_float-7H0IAV80BOMYTIXKX2CC4NIJO.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_Builtin_stdbool-EM5Q7A9860TL9EW9YOZQMV2BU.pcm
 
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_Builtin_stdarg-AY8SV9R5VSL3X1XA2YU4QWRFW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_Builtin_stddef-4ENU9RLYTSJL4JE41U3MWES0F.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/ptrcheck-D4D8MEVCG2MCCBWJDU6GQLOJT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_AvailabilityInternal-3V76WAJS7RBB65DH3ETJR12QE.pcm
+
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_SwiftConcurrencyShims-3QZXDW8I4BG0R8LDRX3WBXDRP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/SwiftShims-AIAVFUUEIDLS1VYL3FGQONFZ3.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_DarwinFoundation1-A9J5MBADII6SFWK31U8A0377R.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_Builtin_limits-C1WXX5TVT0PXZHMB5FCQDZAUQ.pcm
-
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_DarwinFoundation2-2QD9H4MJ1VYZU8QUKKVDPN8VS.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/string_h-8BN4J0JMOEFPHLQRNOI16LRJJ.pcm
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_Builtin_limits-C1WXX5TVT0PXZHMB5FCQDZAUQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_Builtin_stdint-5SBXZKQ0U9QLCCXGQJUAOITFE.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_Builtin_tgmath-2ZJ06U58H6Z5FUZPVB0CUXXYE.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/sys_types-224I2BR9KTC2OJDAA48QTJHSA.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_Builtin_stdint-5SBXZKQ0U9QLCCXGQJUAOITFE.pcm
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/string_h-8BN4J0JMOEFPHLQRNOI16LRJJ.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_Builtin_intrinsics-38A2DN9NIOS3K6S4C4OJS2AT3.pcm
 
@@ -120,9 +81,11 @@ SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplic
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/simd-52DV3WSK8N1D6WP6NVNY0C9BW.pcm
 
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/MachO-7NMU4RMI56NZI9HTMDZEL338T.pcm
+
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/ObjectiveC-3NM6UXWSQN88KVCTL455SQUK.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/MachO-7NMU4RMI56NZI9HTMDZEL338T.pcm
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/Spatial-14OQFHUNRS8UDJMUK2FM8XYCE.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/os_object-6EZ981HD5XPAWFW7NNF2T6KLW.pcm
 
@@ -130,17 +93,15 @@ SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplic
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/Dispatch-5V8RCP9XYTJ9T421HHT6EOSR.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/Spatial-14OQFHUNRS8UDJMUK2FM8XYCE.pcm
-
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/CoreFoundation-BAWM28VXSX4Z2VVHG33Z2EFHB.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/XPC-3K3VQ00Y2906ODXLZUOWYU9NV.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/os-C3JSJBUS47R8RZ1PLTQJS6SQ9.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/Security-5NVM0JEDUISIRQKQWKMQ3LE0U.pcm
-
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/CFNetwork-CAF94WP2YWTCF5G3D6UC9UR2Q.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/Security-5NVM0JEDUISIRQKQWKMQ3LE0U.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/CoreGraphics-C36YG5KSW73XZTR1FXQR1FCQK.pcm
 
@@ -150,37 +111,37 @@ SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplic
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/CoreText-N9P49RKX26ICISDN8V0WHLFS.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/UIUtilities-E6DA4EY3M6WVE4MXE68AI7DUP.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/OSLog-EQ920MEJ0LXG3B0TY81M2KM1V.pcm
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/Accessibility-3I992O3NYBR5UTESFEX8PGQK4.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/DataDetection-C5SNNGAHIX6RL4W00HA1P9GMO.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/CoreTransferable-AC439T7GQB1GTCTBIEWJ3VFJL.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/FileProvider-262GQFZ3YWQDIV7XZ9PD3FRA1.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/Symbols-9ZOLCKJB0OTIF4SXY7DS6IX5U.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/UniformTypeIdentifiers-3706AA1JB98CM9ZPRSVNAWJH1.pcm
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/OpenGLES-902KFLS3QBPIRLUY8RLBKZ349.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/IOSurface-2932ZPN2DTFARNJYZW6A1U73I.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/OpenGLES-902KFLS3QBPIRLUY8RLBKZ349.pcm
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/OSLog-EQ920MEJ0LXG3B0TY81M2KM1V.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_LocationEssentials-6IRKJLEO6RAFTXRM4FJL65511.pcm
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/Symbols-9ZOLCKJB0OTIF4SXY7DS6IX5U.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/UserNotifications-89494KPCW6DRX83QXA1LW7GAY.pcm
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/UIUtilities-E6DA4EY3M6WVE4MXE68AI7DUP.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/Metal-68UA3JBT3ES1JWAM2JE192K2J.pcm
 
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_LocationEssentials-6IRKJLEO6RAFTXRM4FJL65511.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/CoreTransferable-AC439T7GQB1GTCTBIEWJ3VFJL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/UniformTypeIdentifiers-3706AA1JB98CM9ZPRSVNAWJH1.pcm
+
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/CoreLocation-6BO2FDLILZD1OAAFMLT9LCRW2.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/Accessibility-3I992O3NYBR5UTESFEX8PGQK4.pcm
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/UserNotifications-89494KPCW6DRX83QXA1LW7GAY.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/CoreMotion-1LXXI1FYXL72E67YQ9WCGMRAQ.pcm
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/FileProvider-262GQFZ3YWQDIV7XZ9PD3FRA1.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/CoreVideo-5LG9RHT5EJFRL7FQBKAVK68KB.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/CoreMotion-1LXXI1FYXL72E67YQ9WCGMRAQ.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/QuartzCore-C5B9Q6RF44BO36G74WMR4E9SO.pcm
 
@@ -192,9 +153,9 @@ SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplic
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-DXTO88BSSEE15W09AFTY95B9O.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-459DMK3IBT4OO4YVW2HHBK0PB.pcm
-
 SwiftExplicitDependencyCompileModuleFromInterface arm64 /Users/runner/work/_temp/taps/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-3TC2A341KHYO2.swiftmodule
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-459DMK3IBT4OO4YVW2HHBK0PB.pcm
 
 SwiftExplicitDependencyCompileModuleFromInterface arm64 /Users/runner/work/_temp/taps/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-85ML5OXYKPQQ.swiftmodule
 
@@ -204,17 +165,17 @@ SwiftCompile normal arm64 (in target 'TapTests' from project 'Taps')
     cd /Users/runner/work/Player/Player/preview/taps
     
 
-SwiftCompile normal arm64 Compiling\ TapTests.swift /Users/runner/work/Player/Player/preview/taps/Tests/TapTests.swift (in target 'TapTests' from project 'Taps')
-
-SwiftCompile normal arm64 /Users/runner/work/Player/Player/preview/taps/Tests/TapTests.swift (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    builtin-SwiftPerFileCompile TapTests.swift
-
 SwiftCompile normal arm64 Compiling\ PlayerTestCase.swift /Users/runner/work/Player/Player/preview/taps/Tests/PlayerTestCase.swift (in target 'TapTests' from project 'Taps')
 
 SwiftCompile normal arm64 /Users/runner/work/Player/Player/preview/taps/Tests/PlayerTestCase.swift (in target 'TapTests' from project 'Taps')
     cd /Users/runner/work/Player/Player/preview/taps
     builtin-SwiftPerFileCompile PlayerTestCase.swift
+
+SwiftCompile normal arm64 Compiling\ TapTests.swift /Users/runner/work/Player/Player/preview/taps/Tests/TapTests.swift (in target 'TapTests' from project 'Taps')
+
+SwiftCompile normal arm64 /Users/runner/work/Player/Player/preview/taps/Tests/TapTests.swift (in target 'TapTests' from project 'Taps')
+    cd /Users/runner/work/Player/Player/preview/taps
+    builtin-SwiftPerFileCompile TapTests.swift
 
 SwiftCompile normal arm64 Compiling\ ScreenTests.swift /Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift (in target 'TapTests' from project 'Taps')
 
@@ -228,9 +189,9 @@ SwiftDriver\ Compilation\ Requirements TapTests normal arm64 com.apple.xcode.too
     cd /Users/runner/work/Player/Player/preview/taps
     builtin-Swift-Compilation-Requirements -- /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name TapTests -Onone @/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.SwiftFileList -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /Users/runner/work/_temp/taps/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/_temp/taps/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/_temp/taps/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-e829b21a6f8c9b70876ba0858053c0444d9d9db8bd6230e456490c80ea63f8ae.sdkstatcache -output-file-map /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/_temp/taps/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/_temp/taps/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/work/_temp/taps/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-generated-files.hmap -Xcc -I/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-own-target-headers.hmap -Xcc -I/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-project-headers.hmap -Xcc -I/Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests-Swift.h -working-directory /Users/runner/work/Player/Player/preview/taps -experimental-emit-module-separately -disable-cmo
 
-SwiftDriverJobDiscovery normal arm64 Compiling TapTests.swift (in target 'TapTests' from project 'Taps')
-
 SwiftDriverJobDiscovery normal arm64 Compiling PlayerTestCase.swift (in target 'TapTests' from project 'Taps')
+
+SwiftDriverJobDiscovery normal arm64 Compiling TapTests.swift (in target 'TapTests' from project 'Taps')
 
 SwiftMergeGeneratedHeaders /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources/TapTests-Swift.h /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests-Swift.h (in target 'TapTests' from project 'Taps')
     cd /Users/runner/work/Player/Player/preview/taps
@@ -264,25 +225,25 @@ Ld /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-R
 
 GenerateDSYMFile /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest.dSYM /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/TapTests (in target 'TapTests' from project 'Taps')
     cd /Users/runner/work/Player/Player/preview/taps
-    export PATH\=/Applications/Xcode_27.1.app/Contents/SharedFrameworks/SwiftBuild.framework/Versions/A/PlugIns/SWBBuildService.bundle/Contents/PlugIns/SWBUniversalPlatformPlugin.bundle/Contents/Frameworks/SWBUniversalPlatform.framework/Resources:/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.DJIVwC/Metal.xctoolchain/usr/bin:/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.DJIVwC/Metal.xctoolchain/usr/local/bin:/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.DJIVwC/Metal.xctoolchain/usr/libexec:/Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin:/Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/local/bin:/Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/libexec:/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/usr/bin:/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/usr/local/bin:/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/bin:/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/local/bin:/Applications/Xcode_27.1.app/Contents/Developer/usr/bin:/Applications/Xcode_27.1.app/Contents/Developer/usr/local/bin:/opt/homebrew/opt/rustup/bin:/opt/homebrew/lib/ruby/gems/3.4.0/bin:/opt/homebrew/opt/ruby@3.4/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Users/runner/.yarn/bin:/Users/runner/Library/Android/sdk/tools:/Users/runner/Library/Android/sdk/platform-tools:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
+    export PATH\=/Applications/Xcode_27.1.app/Contents/SharedFrameworks/SwiftBuild.framework/Versions/A/PlugIns/SWBBuildService.bundle/Contents/PlugIns/SWBUniversalPlatformPlugin.bundle/Contents/Frameworks/SWBUniversalPlatform.framework/Resources:/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.BRnNSf/Metal.xctoolchain/usr/bin:/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.BRnNSf/Metal.xctoolchain/usr/local/bin:/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.BRnNSf/Metal.xctoolchain/usr/libexec:/Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin:/Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/local/bin:/Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/libexec:/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/usr/bin:/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/usr/local/bin:/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/bin:/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/local/bin:/Applications/Xcode_27.1.app/Contents/Developer/usr/bin:/Applications/Xcode_27.1.app/Contents/Developer/usr/local/bin:/opt/homebrew/opt/rustup/bin:/opt/homebrew/lib/ruby/gems/3.4.0/bin:/opt/homebrew/opt/ruby@3.4/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Users/runner/.yarn/bin:/Users/runner/Library/Android/sdk/tools:/Users/runner/Library/Android/sdk/platform-tools:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
     /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/TapTests -o /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest.dSYM
 
 ExtractAppIntentsMetadata (in target 'TapTests' from project 'Taps')
     cd /Users/runner/work/Player/Player/preview/taps
-    /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.DJIVwC/Metal.xctoolchain --module-name TapTests --sdk-root /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk --xcode-version 27A9275 --platform-family iOS --deployment-target 18.0 --bundle-identifier com.player.taps --output /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest --target-triple arm64-apple-ios18.0-simulator --binary-file /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/TapTests --dependency-file /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests_dependency_info.dat --stringsdata-file /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.SwiftFileList --metadata-file-list /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
-2026-12-30 11:55:29.664 appintentsmetadataprocessor[15612:48655] Starting appintentsmetadataprocessor export
-2026-12-30 11:55:29.680 appintentsmetadataprocessor[15612:48655] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+    /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.BRnNSf/Metal.xctoolchain --module-name TapTests --sdk-root /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk --xcode-version 27A9275 --platform-family iOS --deployment-target 18.0 --bundle-identifier com.player.taps --output /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest --target-triple arm64-apple-ios18.0-simulator --binary-file /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/TapTests --dependency-file /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests_dependency_info.dat --stringsdata-file /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.SwiftFileList --metadata-file-list /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-30 12:38:24.049 appintentsmetadataprocessor[14395:45631] Starting appintentsmetadataprocessor export
+2026-12-30 12:38:24.061 appintentsmetadataprocessor[14395:45631] warning: Metadata extraction skipped, no AppIntents.framework dependency found
 
 CopySwiftLibs /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest (in target 'TapTests' from project 'Taps')
     cd /Users/runner/work/Player/Player/preview/taps
-    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/TapTests --scan-folder /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Frameworks --scan-folder /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/PlugIns --scan-folder /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/SystemExtensions --scan-folder /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.DJIVwC/Metal.xctoolchain --toolchain /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/TapTests --scan-folder /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Frameworks --scan-folder /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/PlugIns --scan-folder /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/SystemExtensions --scan-folder /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.BRnNSf/Metal.xctoolchain --toolchain /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
 
 AppIntentsSSUTraining (in target 'TapTests' from project 'Taps')
     cd /Users/runner/work/Player/Player/preview/taps
     /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Info.plist --temp-dir-path /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/ssu --bundle-id com.player.taps --product-path /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest --extracted-metadata-path /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Metadata.appintents --metadata-file-list /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests.DependencyMetadataFileList --source-file /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Info.plist --archive-ssu-assets
-2026-12-30 11:55:29.948 appintentsnltrainingprocessor[15628:48690] Parsing options for appintentsnltrainingprocessor
-2026-12-30 11:55:29.950 appintentsnltrainingprocessor[15628:48690] Starting AppIntents SSU YAML Generation
-2026-12-30 11:55:29.960 appintentsnltrainingprocessor[15628:48690] No AppShortcuts found - Skipping.
+2026-12-30 12:38:24.124 appintentsnltrainingprocessor[14396:45636] Parsing options for appintentsnltrainingprocessor
+2026-12-30 12:38:24.125 appintentsnltrainingprocessor[14396:45636] Starting AppIntents SSU YAML Generation
+2026-12-30 12:38:24.132 appintentsnltrainingprocessor[14396:45636] No AppShortcuts found - Skipping.
 
 MkDir /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app (in target 'TapTests' from project 'Taps')
     cd /Users/runner/work/Player/Player/preview/taps
@@ -325,102 +286,165 @@ Touch /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTest
 
 PruneExplicitPrecompiledModules /Users/runner/work/_temp/taps/Build/Intermediates.noindex/ExplicitPrecompiledModules
 
-PruneExplicitPrecompiledModules /Users/runner/work/_temp/taps/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
-
 PruneExplicitPrecompiledModules /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules
 
+PruneExplicitPrecompiledModules /Users/runner/work/_temp/taps/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
 warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'TapTests' from project 'Taps')
-2026-12-30 11:55:32.141 xcodebuild[13812:43611] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
-2026-12-30 11:55:37.819973+0000 TapTests-Runner[15883:49397] [Default] Running tests...
+2026-12-30 12:38:27.343 xcodebuild[13161:41954] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-30 12:38:33.398800+0000 TapTests-Runner[14425:45945] [Default] Running tests...
+objc[14425]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.90L9EU/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x1068c8310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.90L9EU/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x1068fc398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
     t =      nans Interface orientation changed to Portrait
-Test Suite 'Selected tests' started at 2026-12-30 11:55:54.629.
-Test Suite 'TapTests.xctest' started at 2026-12-30 11:55:54.631.
-Test Suite 'TapTests' started at 2026-12-30 11:55:54.631.
-Test Case '-[TapTests.TapTests testMenuInQueue]' started.
-    t =     0.05s Start Test at 2026-12-30 11:55:54.679
-objc[15883]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.9b97lD/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10a4c8310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.9b97lD/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10a51c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
-    t =     1.00s Set Up
-    t =     1.04s Open stream.yattee.app
-    t =     1.04s     Launch stream.yattee.app
-    t =     3.52s         Setting up automation session
-    t =     6.40s         Wait for stream.yattee.app to idle
-    t =    14.54s Waiting 40.0s for "Queue" Button to exist
-    t =    15.60s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
-    t =    15.60s         Checking existence of `"Queue" Button`
-    t =    18.52s Checking existence of `"player.expandedSheet" Any`
-    t =    18.63s Get all elements bound by index for: Elements matching predicate 'label == "Queue"'
-    t =    18.85s Find the Button (Element at index 0)
-    t =    19.11s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (277.0, 754.7)
-    t =    19.12s     Wait for stream.yattee.app to idle
-    t =    19.21s     Find the Application 'stream.yattee.app'
-    t =    19.37s     Check for interrupting elements affecting "Player" Application
-    t =    19.65s     Synthesize event
-    t =    19.66s         Find the Application 'stream.yattee.app'
-    t =    19.77s         Find the Application 'stream.yattee.app'
-    t =    19.97s         Find the Application 'stream.yattee.app'
-    t =    20.57s     Wait for stream.yattee.app to idle
-    t =    21.77s Waiting 6.0s for "Queue" NavigationBar to exist
-    t =    22.81s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" NavigationBar`
-    t =    22.82s         Checking existence of `"Queue" NavigationBar`
-    t =    24.23s Tap Button (Element at index 0)
-    t =    24.23s     Wait for stream.yattee.app to idle
-    t =    24.24s     Find the Button (Element at index 0)
-    t =    24.61s     Check for interrupting elements affecting "xmark" Button
-    t =    24.84s     Synthesize event
-    t =    25.30s     Wait for stream.yattee.app to idle
-    t =    25.97s Waiting 10.0s for "Shuffle" Button to exist
-    t =    27.03s     Checking `Expect predicate `existsNoRetry == 1` for object "Shuffle" Button`
-    t =    27.04s         Checking existence of `"Shuffle" Button`
-NOTE menu in the queue: opens
-    t =    27.91s Tear Down
-    t =    27.92s     Terminate stream.yattee.app:16258
-Test Case '-[TapTests.TapTests testMenuInQueue]' passed (29.451 seconds).
-Test Case '-[TapTests.TapTests testMenuOfASong]' started.
-    t =     0.00s Start Test at 2026-12-30 11:56:24.116
-    t =     0.07s Set Up
-    t =     0.07s Open stream.yattee.app
-    t =     0.08s     Launch stream.yattee.app
-    t =     0.50s         Setting up automation session
-    t =     6.62s         Wait for stream.yattee.app to idle
-    t =    10.27s Waiting 40.0s for "Queue" Button to exist
-    t =    11.32s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
-    t =    11.32s         Checking existence of `"Queue" Button`
-    t =    14.52s Waiting 10.0s for Button (First Match) to exist
-    t =    15.58s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
-    t =    15.58s         Checking existence of `Button (First Match)`
-    t =    15.69s Find the Button (First Match)
-    t =    15.82s Find the "video.row.demo0000001-video.row.demo0000001-video.row.demo0000001-video.row.demo0000001" Button
-    t =    15.95s Press Application 'stream.yattee.app'[0.00, 0.00] -> (215.0, 759.0) for 2.5 seconds
-    t =    15.95s     Wait for stream.yattee.app to idle
-    t =    15.96s     Find the Application 'stream.yattee.app'
-    t =    16.14s     Check for interrupting elements affecting "Player" Application
-    t =    16.33s     Synthesize event
-    t =    16.34s         Find the Application 'stream.yattee.app'
-    t =    16.49s         Find the Application 'stream.yattee.app'
-    t =    16.64s         Find the Application 'stream.yattee.app'
-    t =    19.56s     Wait for stream.yattee.app to idle
-    t =    20.30s Waiting 10.0s for "Play Next" Button to exist
-    t =    21.33s     Checking `Expect predicate `existsNoRetry == 1` for object "Play Next" Button`
-    t =    21.33s         Checking existence of `"Play Next" Button`
-NOTE menu of a song: opens
-    t =    22.29s Tear Down
-    t =    22.29s     Terminate stream.yattee.app:16953
-Test Case '-[TapTests.TapTests testMenuOfASong]' passed (23.883 seconds).
-Test Suite 'TapTests' passed at 2026-12-30 11:56:47.999.
-	 Executed 2 tests, with 0 failures (0 unexpected) in 53.334 (53.368) seconds
-Test Suite 'TapTests.xctest' passed at 2026-12-30 11:56:48.000.
-	 Executed 2 tests, with 0 failures (0 unexpected) in 53.334 (53.369) seconds
-Test Suite 'Selected tests' passed at 2026-12-30 11:56:48.000.
-	 Executed 2 tests, with 0 failures (0 unexpected) in 53.334 (53.371) seconds
-2026-12-30 11:56:48.098 xcodebuild[13812:43611] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
-2026-12-30 11:56:48.115 xcodebuild[13812:43611] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
-2026-12-30 11:56:48.120 xcodebuild[13812:43611] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
-2026-12-30 11:56:48.536 xcodebuild[13812:43611] [MT] IDETestOperationsObserverDebug: 77.886 elapsed -- Testing started completed.
-2026-12-30 11:56:48.536 xcodebuild[13812:43611] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
-2026-12-30 11:56:48.536 xcodebuild[13812:43611] [MT] IDETestOperationsObserverDebug: 77.886 sec, +77.886 sec -- end
+Test Suite 'Selected tests' started at 2026-12-30 12:38:46.617.
+Test Suite 'TapTests.xctest' started at 2026-12-30 12:38:46.619.
+Test Suite 'TapTests' started at 2026-12-30 12:38:46.619.
+Test Case '-[TapTests.TapTests testLyricLinesChange]' started.
+    t =     0.01s Start Test at 2026-12-30 12:38:46.630
+    t =     1.01s Set Up
+    t =     1.05s Open stream.yattee.app
+    t =     1.05s     Launch stream.yattee.app
+    t =     1.06s         Terminate stream.yattee.app:12808
+    t =     3.68s         Setting up automation session
+    t =    10.48s         Wait for stream.yattee.app to idle
+    t =    16.32s Waiting 40.0s for "Queue" Button to exist
+    t =    17.38s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =    17.38s         Checking existence of `"Queue" Button`
+    t =    51.30s Checking existence of `"player.expandedSheet" Any`
+    t =    51.41s Get all elements bound by index for: Elements matching predicate 'label == "Lyrics"'
+    t =    51.53s Find the Button (Element at index 0)
+    t =    51.66s Find the Button (Element at index 1)
+    t =    51.78s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (220.2, 729.7)
+    t =    51.78s     Wait for stream.yattee.app to idle
+    t =    51.80s     Find the Application 'stream.yattee.app'
+    t =    51.98s     Check for interrupting elements affecting "Player" Application
+    t =    52.26s     Synthesize event
+    t =    52.27s         Find the Application 'stream.yattee.app'
+    t =    52.42s         Find the Application 'stream.yattee.app'
+    t =    52.59s         Find the Application 'stream.yattee.app'
+    t =    53.24s     Wait for stream.yattee.app to idle
+    t =    53.69s Waiting 12.0s for "Lyrics style" Button to exist
+    t =    54.73s     Checking `Expect predicate `existsNoRetry == 1` for object "Lyrics style" Button`
+    t =    54.73s         Checking existence of `"Lyrics style" Button`
+    t =    74.85s Terminate stream.yattee.app:14980
+    t =    75.87s Open stream.yattee.app
+    t =    75.87s     Launch stream.yattee.app
+    t =    79.28s         Setting up automation session
+    t =    82.37s         Wait for stream.yattee.app to idle
+    t =   107.88s Tear Down
+    t =   107.88s     Terminate stream.yattee.app:17341
+Test Case '-[TapTests.TapTests testLyricLinesChange]' passed (110.503 seconds).
+Test Case '-[TapTests.TapTests testRow4Share]' started.
+    t =     0.00s Start Test at 2026-12-30 12:40:37.132
+    t =     0.04s Set Up
+    t =     0.05s Open stream.yattee.app
+    t =     0.05s     Launch stream.yattee.app
+    t =     3.97s         Setting up automation session
+    t =     5.67s         Wait for stream.yattee.app to idle
+    t =     8.92s Waiting 40.0s for "Queue" Button to exist
+    t =     9.97s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     9.98s         Checking existence of `"Queue" Button`
+    t =    13.52s Get all elements bound by index for: Elements matching predicate 'label == "Share"'
+    t =    13.80s Find the Button (Element at index 0)
+    t =    14.21s Checking existence of `"player.expandedSheet" Any`
+    t =    14.44s Get all elements bound by index for: Elements matching predicate 'label == "Share"'
+    t =    14.55s Find the Button (Element at index 0)
+    t =    14.73s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (348.7, 729.7)
+    t =    14.73s     Wait for stream.yattee.app to idle
+    t =    14.90s     Find the Application 'stream.yattee.app'
+    t =    15.10s     Check for interrupting elements affecting "Player" Application
+    t =    15.24s     Synthesize event
+    t =    15.25s         Find the Application 'stream.yattee.app'
+    t =    15.38s         Find the Application 'stream.yattee.app'
+    t =    15.52s         Find the Application 'stream.yattee.app'
+    t =    15.96s     Wait for stream.yattee.app to idle
+    t =    17.41s Checking existence of `"ActivityListView" Other`
+    t =    17.88s Checking existence of `"Copy" Cell`
+    t =    18.16s Checking existence of `"Copy" Button`
+    t =    18.63s Checking existence of `"ActivityListView" Other`
+    t =    18.86s Checking existence of `"Copy" Cell`
+    t =    19.11s Checking existence of `"Copy" Button`
+    t =    19.52s Checking existence of `"ActivityListView" Other`
+    t =    19.76s Checking existence of `"Copy" Cell`
+    t =    20.02s Checking existence of `"Copy" Button`
+    t =    20.49s Checking existence of `"ActivityListView" Other`
+    t =    20.92s Checking existence of `"Copy" Cell`
+    t =    21.42s Checking existence of `"Copy" Button`
+    t =    21.96s Checking existence of `"ActivityListView" Other`
+    t =    23.25s Checking existence of `"Close lyrics" Button`
+NOTE Share {{327.33333333333331, 707.66666666666663}, {42.666666666666686, 44}} middle: opens, lyrics: false
+    t =    24.32s Terminate stream.yattee.app:18171
+    t =    26.37s Open stream.yattee.app
+    t =    26.37s     Launch stream.yattee.app
+    t =    26.83s         Setting up automation session
+    t =    31.88s         Wait for stream.yattee.app to idle
+    t =    35.50s Waiting 40.0s for "Queue" Button to exist
+    t =    36.56s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =    36.56s         Checking existence of `"Queue" Button`
+    t =    39.91s Get all elements bound by index for: Elements matching predicate 'label == "Share"'
+    t =    40.12s Find the Button (Element at index 0)
+    t =    40.51s Checking existence of `"player.expandedSheet" Any`
+    t =    40.59s Get all elements bound by index for: Elements matching predicate 'label == "Share"'
+    t =    40.76s Find the Button (Element at index 0)
+    t =    40.86s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (330.7, 711.2)
+    t =    40.86s     Wait for stream.yattee.app to idle
+    t =    40.92s     Find the Application 'stream.yattee.app'
+    t =    41.39s     Check for interrupting elements affecting "Player" Application
+    t =    41.69s     Synthesize event
+    t =    41.70s         Find the Application 'stream.yattee.app'
+    t =    41.88s         Find the Application 'stream.yattee.app'
+    t =    42.11s         Find the Application 'stream.yattee.app'
+    t =    42.66s     Wait for stream.yattee.app to idle
+    t =    43.02s Checking existence of `"ActivityListView" Other`
+    t =    43.51s Checking existence of `"Copy" Cell`
+    t =    43.96s Checking existence of `"Copy" Button`
+    t =    47.32s Checking existence of `"ActivityListView" Other`
+    t =    48.87s Checking existence of `"Close lyrics" Button`
+NOTE Share {{327.33333333333331, 707.66666666666663}, {42.666666666666686, 44}} top left: opens, lyrics: false
+    t =    49.24s Terminate stream.yattee.app:18492
+    t =    51.28s Open stream.yattee.app
+    t =    51.29s     Launch stream.yattee.app
+    t =    55.15s         Setting up automation session
+    t =    57.50s         Wait for stream.yattee.app to idle
+    t =    61.11s Waiting 40.0s for "Queue" Button to exist
+    t =    62.12s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =    62.12s         Checking existence of `"Queue" Button`
+    t =    66.01s Get all elements bound by index for: Elements matching predicate 'label == "Share"'
+    t =    66.31s Find the Button (Element at index 0)
+    t =    66.73s Checking existence of `"player.expandedSheet" Any`
+    t =    66.81s Get all elements bound by index for: Elements matching predicate 'label == "Share"'
+    t =    67.02s Find the Button (Element at index 0)
+    t =    67.22s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (366.6, 748.1)
+    t =    67.22s     Wait for stream.yattee.app to idle
+    t =    67.56s     Find the Application 'stream.yattee.app'
+    t =    67.97s     Check for interrupting elements affecting "Player" Application
+    t =    68.59s     Synthesize event
+    t =    68.66s         Find the Application 'stream.yattee.app'
+    t =    68.88s         Find the Application 'stream.yattee.app'
+    t =    69.47s         Find the Application 'stream.yattee.app'
+    t =    70.48s     Wait for stream.yattee.app to idle
+    t =    71.52s Checking existence of `"ActivityListView" Other`
+    t =    74.55s Checking existence of `"Copy" Cell`
+    t =    75.91s Checking existence of `"Close lyrics" Button`
+NOTE Share {{327.33333333333331, 707.66666666666663}, {42.666666666666686, 44}} bottom right: opens, lyrics: false
+    t =    76.24s Terminate stream.yattee.app:18939
+    t =    89.29s Tear Down
+    t =    89.29s     Terminate stream.yattee.app:0
+Test Case '-[TapTests.TapTests testRow4Share]' passed (90.014 seconds).
+Test Suite 'TapTests' passed at 2026-12-30 12:42:07.147.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 200.517 (200.527) seconds
+Test Suite 'TapTests.xctest' passed at 2026-12-30 12:42:07.152.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 200.517 (200.533) seconds
+Test Suite 'Selected tests' passed at 2026-12-30 12:42:07.152.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 200.517 (200.535) seconds
+2026-12-30 12:42:07.541 xcodebuild[13161:41954] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-30 12:42:07.587 xcodebuild[13161:41954] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-30 12:42:07.707 xcodebuild[13161:41954] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-30 12:42:08.241 xcodebuild[13161:41954] [MT] IDETestOperationsObserverDebug: 223.655 elapsed -- Testing started completed.
+2026-12-30 12:42:08.241 xcodebuild[13161:41954] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-30 12:42:08.241 xcodebuild[13161:41954] [MT] IDETestOperationsObserverDebug: 223.655 sec, +223.655 sec -- end
 
 Test session results, code coverage, and logs:
-	/Users/runner/work/_temp/taps/Logs/Test/Test-Taps-2026.12.30_11-54-18-+0000.xcresult
+	/Users/runner/work/_temp/taps/Logs/Test/Test-Taps-2026.12.30_12-37-46-+0000.xcresult
 
 ** TEST SUCCEEDED **
 
