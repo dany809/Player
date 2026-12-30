@@ -19,6 +19,7 @@ Test Case '-[TapTests.ScreenTests testSongsStartFast]' passed (53.680 seconds).
 Test Case '-[TapTests.ScreenTests testSoundSettings]' passed (58.847 seconds).
 Test Case '-[TapTests.ScreenTests testSwipePlaysNext]' passed (32.028 seconds).
 Test Case '-[TapTests.ScreenTests testTips]' passed (35.129 seconds).
+Test Case '-[TapTests.ScreenTests testVideoModeFromAList]' passed (26.837 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -200,3 +201,13 @@ ok      it says so
 ok      and the song is next: Marigold | Official Visualizer
 ok      the first list explains the swipe
 ok      it can be closed
+ok      Favorites open
+ok      Favorites in Video mode shows Violet Hour
+ok      Violet Hour from Favorites in Video mode plays
+        heard 2.72 s after the tap
+        playing video 1280x720 at 1 s, waits for picture: 0, Violet Hour
+ok      the picture joins: playing video 1280x720 at 1 s, waits for picture: 0, Violet Hour
+ok      and the song goes on: playing video 1280x720 at 5 s, waits for picture: 0, Violet Hour
+ok      a song from Next in Video mode plays
+        heard 2.72 s after the tap
+        loading video 1280x720 at 0 s, waits for picture: 0, Half a World Away From the Place We Used to Call Home
