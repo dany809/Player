@@ -129,9 +129,9 @@ enum PlayerSongOrder: String, CaseIterable {
     /// - Parameter songs: The last added first.
     func sorted(_ songs: [Video]) -> [Video] {
         guard self != .newest else { return songs }
-        return songs.map { song in
+        return songs.map { song -> (song: Video, key: String) in
             let title = PlayerSongText.title(song.title, channel: song.author.name), artist = song.songArtist
-            return (song: song, key: self == .title ? title + " " + artist : artist + " " + title)
+            return (song, self == .title ? title + " " + artist : artist + " " + title)
         }
         .sorted { $0.key.localizedStandardCompare($1.key) == .orderedAscending }
         .map(\.song)

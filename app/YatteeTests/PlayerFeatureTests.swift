@@ -283,7 +283,29 @@ struct WidgetTests {
         shelf.song = PlayerWidgetSong(id: "a", title: "Title", artist: "Artist", cover: Data([1, 2, 3]), tone: [0.1, 0.2, 0.3])
         shelf.isPlaying = true
         shelf.recent = [PlayerWidgetSong(id: "b", title: "Other", artist: "Artist")]
-        #expect(try JSONDecoder().decode(PlayerWidgetShelf.self, from: JSONEncoder().encode(shelf)) == shelf)
+        shelf.date = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        #expect(PlayerWidgetShelf(shelf.data) == shelf)
+    }
+
+    @Test("The app hands the shelf over when nothing is shared", .timeLimit(.minutes(1)))
+    func handedOver() async throws {
+        // As much as eight covers
+        let data = Data((0..<300_000).map { UInt8(truncatingIfNeeded: $0 &* 7) })
+        PlayerWidgetCounter.offer(data)
+        var got: Data?
+        for _ in 0..<20 where got == nil {
+            got = await PlayerWidgetCounter.ask()
+            if got == nil { try await Task.sleep(for: .milliseconds(100)) }
+        }
+        #expect(got == data)
+        // And the newest one next
+        PlayerWidgetCounter.offer(Data([1, 2, 3]))
+        var next: Data?
+        for _ in 0..<20 where next?.count != 3 {
+            try await Task.sleep(for: .milliseconds(100))
+            next = await PlayerWidgetCounter.ask()
+        }
+        #expect(next == Data([1, 2, 3]))
     }
 }
 

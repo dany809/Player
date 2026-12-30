@@ -105,6 +105,7 @@ enum DemoHarness {
                 round += 1
                 try? await Task.sleep(for: .milliseconds(25))
                 guard round % 4 == 0 else { continue }
+                let shelf = await PlayerWidgetPlace.read()
                 let info: [String: Any] = [
                     "playback": "\(state.playbackState)", "time": state.currentTime, "title": state.currentVideo?.title ?? "",
                     "stream": state.currentStream.map { $0.isAudioOnly ? "audio" : "video" } ?? "none",
@@ -117,7 +118,7 @@ enum DemoHarness {
                     "ready": isReady, "heardAfter": heardAfter, "inFront": UIApplication.shared.applicationState == .active,
                     "libraryProblem": env.dataManager.storeProblem != nil,
                     "favorites": env.dataManager.bookmarksCount(), "playlists": env.dataManager.playlists().count,
-                    "widgets": PlayerWidgetShelf.read().map { [$0.song?.title ?? "", "\($0.isPlaying)", "\($0.recent.count)"] } ?? [],
+                    "widgets": shelf.map { [$0.song?.title ?? "", "\($0.isPlaying)", "\($0.recent.count)"] } ?? [],
                     "setAside": (try? FileManager.default.contentsOfDirectory(atPath: LibraryStore.asideFolder.path).count) ?? 0
                 ]
                 if let data = try? JSONSerialization.data(withJSONObject: info) {
@@ -417,7 +418,7 @@ struct DemoWidgetGallery: View {
         .background(LinearGradient(colors: [.teal, .indigo], startPoint: .top, endPoint: .bottom).ignoresSafeArea())
         .task {
             for _ in 0..<40 {
-                if let read = PlayerWidgetShelf.read() { shelf = read }
+                if let read = await PlayerWidgetPlace.read() { shelf = read }
                 try? await Task.sleep(for: .milliseconds(500))
             }
         }

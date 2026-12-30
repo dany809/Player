@@ -47,13 +47,18 @@ struct ShelfProvider: TimelineProvider {
     func placeholder(in context: Context) -> ShelfEntry { ShelfEntry(date: .now, shelf: Self.sample) }
 
     func getSnapshot(in context: Context, completion: @escaping (ShelfEntry) -> Void) {
-        let shelf = PlayerWidgetShelf.read() ?? PlayerWidgetShelf()
-        completion(ShelfEntry(date: .now, shelf: context.isPreview && shelf.song == nil ? Self.sample : shelf))
+        let isPreview = context.isPreview
+        Task {
+            let shelf = await PlayerWidgetPlace.read() ?? PlayerWidgetShelf()
+            completion(ShelfEntry(date: .now, shelf: isPreview && shelf.song == nil ? Self.sample : shelf))
+        }
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<ShelfEntry>) -> Void) {
-        let entry = ShelfEntry(date: .now, shelf: PlayerWidgetShelf.read() ?? PlayerWidgetShelf())
-        completion(Timeline(entries: [entry], policy: .never))
+        Task {
+            let entry = ShelfEntry(date: .now, shelf: await PlayerWidgetPlace.read() ?? PlayerWidgetShelf())
+            completion(Timeline(entries: [entry], policy: .never))
+        }
     }
 }
 

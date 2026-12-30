@@ -451,29 +451,14 @@ final class PlayerService {
             let seekTime: TimeInterval
             // Use state.duration as fallback for quality switching when video.duration might be 0
             let effectiveDuration = video.duration > 0 ? video.duration : state.duration
-            let completionThreshold = effectiveDuration * 0.9
-            let savedProgress = dataManager.watchProgress(for: video.id.videoID)
-            LoggingService.shared.logPlayer("Replay check: savedProgress=\(savedProgress ?? -1), startTime=\(startTime ?? -1), duration=\(video.duration), threshold=\(completionThreshold)")
-
             if video.isLive || selectedStream.isLive {
                 // Live playback positions are relative to the live edge, so a stored
                 // or passed position means nothing - always start at the live edge.
                 seekTime = 0
             } else if let startTime {
-                // Explicit startTime provided - use it (0 means play from beginning, >0 means resume)
-                // For quality switching with startTime > 0, honor the time unless video was completed
                 // Songs start at 0, and only go on from another place when they were
                 // there already: a change to video, or a new try. Near the end too.
-                let keepsPlace = true
-                if keepsPlace {
-                    // User-requested timestamp (timed link, chapter tap) - always honor it,
-                    // clamped so an out-of-range value can't seek past the end.
-                    seekTime = effectiveDuration > 0 ? min(startTime, max(0, effectiveDuration - 1)) : startTime
-                } else if startTime > 0 && completionThreshold > 0 && startTime >= completionThreshold {
-                    seekTime = 0  // Video was completed, start over
-                } else {
-                    seekTime = startTime
-                }
+                seekTime = effectiveDuration > 0 ? min(startTime, max(0, effectiveDuration - 1)) : startTime
             } else {
                 // A song starts at its beginning
                 seekTime = 0
@@ -561,20 +546,6 @@ final class PlayerService {
             LoggingService.shared.logPlayer("Calling backend.play(), playbackState: \(state.playbackState)")
             loadingVideoID = nil  // Clear loading flag - time updates are now valid
             updateSleepPrevention()
-
-            // For MPV backend, wait for sufficient buffer before starting playback
-            // This prevents the brief pause/stutter that occurs when MPV starts playing
-            // before enough content is buffered
-            // Skip buffer wait for local files - they don't need network buffering
-            let isLocalFile = selectedStream.url.isFileURL
-            if !isLocalFile, let mpvBackend = backend as? MPVBackend {
-                let bufferTime = settingsManager?.mpvBufferSeconds ?? SettingsManager.defaultMpvBufferSeconds
-                // Honor a user's explicit larger buffer setting. Fast default caps
-                // the extra startup wait; MPV still buffers during playback.
-                // Playback can start as soon as the backend is ready.
-                // MPV continues its own cache handling while playing.
-                _ = bufferTime
-            }
 
             try Task.checkCancellation()
             guard startupGeneration == playbackGeneration else { return }
@@ -2695,45 +2666,14 @@ final class PlayerService {
     func setSettingsManager(_ manager: SettingsManager) {
         self.settingsManager = manager
         self.backendSwitcher.settingsManager = manager
-        // Reconfigure remote commands now that we have settings
-        nowPlayingService.configureRemoteCommands()
-        // Note: preferredBackendType is now computed directly from settingsManager
-    }
-
-    /// Reconfigures system control buttons (Control Center, Lock Screen) based on current settings.
-    /// Call this when system controls settings change.
-    func reconfigureSystemControls(
-        mode: SystemControlsMode? = nil,
-        duration: SystemControlsSeekDuration? = nil
-    ) {
-        nowPlayingService.configureRemoteCommands(mode: mode, duration: duration)
     }
 
     /// Observer for instance setting changes to re-apply proxy to cached streams.
     private var instanceChangeObserver: NSObjectProtocol?
 
-    /// Observer for preset changes to reconfigure system controls.
-    private var presetChangeObserver: NSObjectProtocol?
-
     /// Sets the player controls layout service for reading preset-specific settings.
     func setPlayerControlsLayoutService(_ service: PlayerControlsLayoutService) {
-        self.playerControlsLayoutService = service
-        nowPlayingService.playerControlsLayoutService = service
-
-        // Reconfigure with the actual saved settings now that layout service is available
-        nowPlayingService.configureRemoteCommands()
-
-        // Observe preset changes to reconfigure system controls
-        presetChangeObserver = NotificationCenter.default.addObserver(
-            forName: .playerControlsActivePresetDidChange,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            guard let self else { return }
-            Task { @MainActor [weak self] in
-                self?.reconfigureSystemControls()
-            }
-        }
+        playerControlsLayoutService = service
     }
 
     /// Sets the DeArrow branding provider for enhanced titles.

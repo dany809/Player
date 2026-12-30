@@ -273,34 +273,5 @@ enum VolumeMode: String, CaseIterable, Codable {
     }
 }
 
-// MARK: - System Controls
-
-/// Mode for system control buttons (Control Center, Lock Screen).
-enum SystemControlsMode: String, CaseIterable, Codable {
-    /// Skip forward/backward by duration.
-    case seek
-    /// Navigate to previous/next video in queue.
-    case skipTrack
-
-    var displayName: String {
-        switch self {
-        case .seek: return String(localized: "settings.playback.systemControls.mode.seek")
-        case .skipTrack: return String(localized: "settings.playback.systemControls.mode.skipTrack")
-        }
-    }
-}
-
-/// Duration for seek operations in system controls.
-enum SystemControlsSeekDuration: Int, CaseIterable, Codable {
-    case fiveSeconds = 5
-    case tenSeconds = 10
-    case fifteenSeconds = 15
-    case thirtySeconds = 30
-    case sixtySeconds = 60
-
-    var displayName: String { "\(rawValue)s" }
-    var timeInterval: TimeInterval { TimeInterval(rawValue) }
-}
-
 // MARK: - Video Swipe Actions
 

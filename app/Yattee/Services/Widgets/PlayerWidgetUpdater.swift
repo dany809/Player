@@ -39,7 +39,7 @@ final class PlayerWidgetUpdater {
             _ = state.currentVideo?.id
             _ = state.playbackState
         } onChange: { [weak self] in
-            Task { @MainActor in
+            Task { @MainActor [weak self] in
                 self?.watch()
                 self?.updateSoon()
             }
@@ -71,7 +71,10 @@ final class PlayerWidgetUpdater {
         for other in played where other.id != song?.id && new.recent.count < 8 { new.recent.append(await self.song(other, side: 180)) }
         guard !Task.isCancelled, new != shown else { return }
         shown = new
-        if new.write() { WidgetCenter.shared.reloadAllTimelines() }
+        new.date = Date()
+        guard let data = new.data else { return }
+        await Task.detached { PlayerWidgetPlace.write(data) }.value
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     private func song(_ song: Video, side: CGFloat) async -> PlayerWidgetSong {

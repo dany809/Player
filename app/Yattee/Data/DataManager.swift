@@ -69,7 +69,7 @@ final class DataManager {
     var cachedBookmarkedVideoIDs: Set<String> = []
 
     /// Shared schema for all data models.
-    static let schema = Schema([
+    nonisolated static let schema = Schema([
         WatchEntry.self,
         Bookmark.self,
         LocalPlaylist.self,

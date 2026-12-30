@@ -89,8 +89,6 @@ extension LayoutPreset {
             style: .plain,
             buttonSize: .medium,
             fontStyle: .system,
-            systemControlsMode: .skipTrack,
-            systemControlsSeekDuration: .tenSeconds,
             volumeMode: .mpv
         )
 
@@ -180,8 +178,6 @@ extension LayoutPreset {
             style: .plain,
             buttonSize: .medium,
             fontStyle: .system,
-            systemControlsMode: .skipTrack,
-            systemControlsSeekDuration: .tenSeconds,
             volumeMode: .mpv
         )
 
@@ -243,8 +239,6 @@ extension LayoutPreset {
             style: .plain,
             buttonSize: .medium,
             fontStyle: .system,
-            systemControlsMode: .skipTrack,
-            systemControlsSeekDuration: .tenSeconds,
             volumeMode: .mpv
         )
 
@@ -320,8 +314,6 @@ extension LayoutPreset {
             style: .plain,
             buttonSize: .medium,
             fontStyle: .system,
-            systemControlsMode: .skipTrack,
-            systemControlsSeekDuration: .tenSeconds,
             volumeMode: .mpv
         )
 
