@@ -1,24 +1,4 @@
-15:55:28 compile demo
+16:09:29 compile demo
 Ready for Xcode 26.
 Preview build prepared.
-14 files changed
-15:56:48 COMPILES demo
-** BUILD SUCCEEDED **
-
-15:57:02 phone iPhone 15 Pro Max C2C441FF-D766-4987-A874-DAB7C3921474
-15:57:16 taps on        2 tests
-16:03:03 xcodebuild test: 65
-/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 81: 62840 Terminated: 15          ( while sleep 20; do
-    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
-done )
-/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:826: error: -[TapTests.ScreenTests testCrashLog] : failed - or forgotten
-Test Case '-[TapTests.ScreenTests testCrashLog]' failed (110.748 seconds).
-Test Case '-[TapTests.TapTests testLyricLinesChange]' passed (116.865 seconds).
-** TEST FAILED **
-ok      the app falls over
-ok      Settings have Advanced
-ok      one can report a problem
-ok      the crash was written down
-ok      and can be shared
-FAILED  or forgotten
-16:09:21 pictures now-: home-listener home-playing search search-results artist album favorites playlists playlist history recap mix settings player player-vinyl player-orbit player-poster player-tape player-video player-nolyrics player-loading queue lyrics lyrics-stage lyrics-booklet
+28 files changed
