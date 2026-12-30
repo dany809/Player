@@ -1,11 +1,11 @@
-"""Lets the app compile with Xcode 26. Run after assemble.sh, from the repository root.
+"""Lets the app compile with Xcode 26. Usage, from the repository root: xcode26.py [FOLDER]
 
 Removes the few calls that need the iOS 27 SDK. They only place the player on
 iPhones that fold, so other iPhones get the same app.
 """
-import pathlib, re
+import pathlib, re, sys
 
-root = pathlib.Path("Player-Yattee/Yattee")
+root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "app") / "Yattee"
 
 hinge = root / "Views/Player/HingeLayoutObserver.swift"
 text = hinge.read_text()
@@ -26,10 +26,4 @@ text, a = re.subn(r"    @available\(iOS 27\.1, \*\)\n    override var preferredV
 assert a == 1
 window.write_text(text)
 
-feed = root / "Views/Subscriptions/SubscriptionsView.swift"  # gone since the channels were removed
-text = feed.read_text() if feed.exists() else None
-if text:
-    text, a = re.subn(r"        guard #available\(iOS 27\.1, \*\) else \{ return \[\] \}.*?\n    \}\n", "        []\n    }\n", text, count=1, flags=re.S)
-    assert a == 1
-    feed.write_text(text)
 print("Ready for Xcode 26.")

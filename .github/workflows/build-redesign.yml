@@ -43,23 +43,15 @@ jobs:
           [ "${{ matrix.label }}" = xcode-27 ] || sudo xcode-select -s "$newest"
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
-      - name: Extract source
-        if: steps.claim.outputs.mine == 'yes'
-        run: |
-          unzip -tq Player-Ultimate-Undefeated-2-source.zip
-          unzip -q -o Player-Ultimate-Undefeated-2-source.zip
-      - name: Apply the 5.0 patches and the redesign
-        if: steps.claim.outputs.mine == 'yes'
-        run: |
-          set -euo pipefail
-          bash redesign/assemble.sh
-          [ "${{ matrix.label }}" = xcode-27 ] || python3 redesign/xcode26.py
+      - name: Fit the source to Xcode 26
+        if: steps.claim.outputs.mine == 'yes' && matrix.label != 'xcode-27'
+        run: python3 ipa/xcode26.py
       - name: Run the logic tests
         if: steps.claim.outputs.mine == 'yes'
         run: bash validation/run.sh
       - name: Compile Player
         if: steps.claim.outputs.mine == 'yes'
-        working-directory: Player-Yattee
+        working-directory: app
         run: |
           set -o pipefail
           # The libraries come from GitHub, which sometimes needs a second try.
@@ -80,11 +72,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p Payload
-          cp -R Player-Yattee/build/Build/Products/Release-iphoneos/Yattee.app Payload/
+          cp -R app/build/Build/Products/Release-iphoneos/Yattee.app Payload/
           zip -qry Player.ipa Payload
       - name: Audit compiled IPA
         if: steps.claim.outputs.mine == 'yes'
-        run: python3 patches/audit-ipa.py
+        run: python3 ipa/audit.py
       - uses: actions/upload-artifact@v4
         if: steps.claim.outputs.mine == 'yes'
         with:

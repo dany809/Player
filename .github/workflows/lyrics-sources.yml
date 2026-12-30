@@ -3,7 +3,7 @@ name: Lyrics sources check
 # Asks the lyrics databases for real songs, to see how many each one has.
 on:
   push:
-    branches: [redesign-5.0]
+    branches: [redesign-5.0, player-5.0-fixes]
     paths: ["validation/LyricsSources.swift", "validation/LyricsTests.swift"]
   workflow_dispatch:
 
@@ -18,11 +18,11 @@ jobs:
       - uses: actions/checkout@v7
       - name: Lyrics tests
         run: |
-          swiftc -parse-as-library redesign/new/Views/Components/PlayerLyricsMatcher.swift validation/LyricsTests.swift -o /tmp/lyrics-tests
+          swiftc -parse-as-library app/Yattee/Views/Components/PlayerLyricsMatcher.swift validation/LyricsTests.swift -o /tmp/lyrics-tests
           /tmp/lyrics-tests | tail -45
       - name: Ask for real songs
         run: |
           set -euo pipefail
-          swiftc -parse-as-library redesign/new/Services/Player/PlayerSongRadio.swift \
-            redesign/new/Views/Components/PlayerLyricsMatcher.swift validation/LyricsSources.swift -o /tmp/lyrics-sources
+          swiftc -parse-as-library app/Yattee/Services/Player/PlayerSongRadio.swift \
+            app/Yattee/Views/Components/PlayerLyricsMatcher.swift validation/LyricsSources.swift -o /tmp/lyrics-sources
           /tmp/lyrics-sources "Central Cee BAND4BAND" "עדן חסון" "עומר אדם" "The Weeknd Blinding Lights"

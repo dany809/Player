@@ -41,18 +41,15 @@ jobs:
           newest=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)
           [ "${{ matrix.label }}" = xcode-27 ] || sudo xcode-select -s "$newest"
           xcodebuild -version
-      - name: Put the source together
-        if: steps.claim.outputs.mine == 'yes'
-        run: |
-          unzip -q -o Player-Ultimate-Undefeated-2-source.zip
-          bash redesign/assemble.sh
-          [ "${{ matrix.label }}" = xcode-27 ] || python3 redesign/xcode26.py
+      - name: Fit the source to Xcode 26
+        if: steps.claim.outputs.mine == 'yes' && matrix.label != 'xcode-27'
+        run: python3 ipa/xcode26.py
       - name: Run the logic tests
         if: steps.claim.outputs.mine == 'yes'
         run: bash validation/run.sh
       - name: Run the app's own tests
         if: steps.claim.outputs.mine == 'yes' && !cancelled()
-        run: bash checks/unit.sh Player-Yattee
+        run: bash checks/unit.sh app
   build:
     # Whichever Macs are free share the commits.
     strategy:

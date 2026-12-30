@@ -58,18 +58,14 @@ jobs:
           [ "${{ matrix.label }}" = xcode-27 ] || sudo xcode-select -s "$newest"
           xcodebuild -version
           xcrun simctl list runtimes | grep iOS
-      - name: Rebuild the 5.0 source with the redesign
+      - name: Prepare the test build
         if: steps.claim.outputs.mine == 'yes'
-        run: |
-          set -euo pipefail
-          unzip -q -o Player-Ultimate-Undefeated-2-source.zip
-          bash redesign/assemble.sh
-          python3 preview/apply.py
+        run: python3 preview/apply.py
       - name: Compile for the simulator
         if: steps.claim.outputs.mine == 'yes'
         run: |
           set -o pipefail
-          cd Player-Yattee
+          cd app
           # The libraries come from GitHub, which sometimes needs a second try.
           for try in 1 2 3 4; do
             xcodebuild -resolvePackageDependencies -project Yattee.xcodeproj -scheme Yattee -derivedDataPath build > ../packages.log 2>&1 && break
@@ -83,7 +79,7 @@ jobs:
           grep -E 'warning:' ../build.log | grep -E 'Player(Lyrics|Karaoke|Ambience|Light|Looks|Visual|Home)' | sort -u | head -20 || true
       - name: Use the app or photograph it
         if: steps.claim.outputs.mine == 'yes'
-        run: bash preview/part.sh ${{ matrix.part }} Player-Yattee/build/Build/Products/Debug-iphonesimulator/Yattee.app shots
+        run: bash preview/part.sh ${{ matrix.part }} app/build/Build/Products/Debug-iphonesimulator/Yattee.app shots
       - name: Save the pictures
         if: always() && steps.claim.outputs.mine == 'yes'
         run: |

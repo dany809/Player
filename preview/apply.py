@@ -1,11 +1,11 @@
-"""Turns the patched source into the preview build. Never used for the IPA.
+"""Turns the source into the preview build. Never used for the IPA.
 
 Adds the demo harness, points lyrics at the local stand-in, and removes the few
 calls that need the iOS 27 SDK, so that the build also runs on Xcode 26.
 """
 import pathlib, runpy, shutil
 
-root = pathlib.Path("Player-Yattee/Yattee")
+root = pathlib.Path("app/Yattee")
 
 
 def edit(path, *pairs):
@@ -41,5 +41,5 @@ assert text.count('"https://www.googleapis.com/youtube/v3/') == 1 and 'credentia
 catalog.write_text(text.replace('"https://www.googleapis.com/youtube/v3/', '"http://127.0.0.1:8123/youtube/v3/')
                    .replace('credentials.value(forKey: "api-key")', "DemoHarness.searchKey"))
 
-runpy.run_path("redesign/xcode26.py")
+runpy.run_path("ipa/xcode26.py")
 print("Preview build prepared.")

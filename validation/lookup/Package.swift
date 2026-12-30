@@ -4,6 +4,6 @@ import PackageDescription
 let package = Package(
     name: "lookup",
     platforms: [.macOS(.v14)],
-    dependencies: [.package(path: "../../Player-Yattee/Vendor/YouTubeKit")],
+    dependencies: [.package(path: "../../app/Vendor/YouTubeKit")],
     targets: [.executableTarget(name: "lookup", dependencies: [.product(name: "YouTubeKit", package: "YouTubeKit")])]
 )

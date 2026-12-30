@@ -17,10 +17,15 @@ taken() { # whether a commit is known to build, or a Mac of this run has it
 attempt() { # sha
   local tree="$work/tree"; rm -rf "$tree"; mkdir -p "$tree"
   git archive "$1" | tar x -C "$tree" && cd "$tree" || return 1
-  unzip -q -o Player-Ultimate-Undefeated-2-source.zip && bash redesign/assemble.sh >/dev/null || { echo "The patches don't apply."; cd "$root"; return 1; }
-  [ "${XCODE:-}" = 27 ] || python3 redesign/xcode26.py >/dev/null || { cd "$root"; return 1; }
+  local source=app fit=ipa/xcode26.py
+  if [ ! -f "$fit" ]; then
+    # Older commits hold a zip and patches instead of the source.
+    source=Player-Yattee; fit=redesign/xcode26.py
+    unzip -q -o Player-Ultimate-Undefeated-2-source.zip && bash redesign/assemble.sh >/dev/null || { echo "The patches don't apply."; cd "$root"; return 1; }
+  fi
+  [ "${XCODE:-}" = 27 ] || python3 "$fit" >/dev/null || { cd "$root"; return 1; }
   # Only what changed is copied, so only that is compiled again.
-  python3 "$root/checks/sync.py" Player-Yattee "$work/app"
+  python3 "$root/checks/sync.py" "$source" "$work/app"
   cd "$work/app" || return 1
   if [ ! -d build ]; then
     for try in 1 2 3 4; do
@@ -36,7 +41,7 @@ attempt() { # sha
   cd "$root"; return $result
 }
 
-# Every commit needs YouTubeKit. It is fetched once, so that a lost connection
+# The older commits need YouTubeKit. It is fetched once, so that a lost connection
 # doesn't count against a commit.
 kit=https://github.com/alexeichhorn/YouTubeKit.git
 for try in 1 2 3 4; do

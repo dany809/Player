@@ -4,8 +4,8 @@ name: Song suggestions check
 # see whether it still answers in the shape the app expects.
 on:
   push:
-    branches: [redesign-5.0]
-    paths: ["validation/SongRadioTests.swift", "redesign/new/Services/Player/PlayerSongRadio.swift"]
+    branches: [redesign-5.0, player-5.0-fixes]
+    paths: ["validation/SongRadioTests.swift", "app/Yattee/Services/Player/PlayerSongRadio.swift"]
   workflow_dispatch:
 
 permissions:
@@ -20,7 +20,7 @@ jobs:
       - name: Ask for songs like these
         run: |
           set -euo pipefail
-          swiftc -parse-as-library redesign/new/Services/Player/PlayerSongRadio.swift \
-            redesign/new/Views/Components/PlayerLyricsMatcher.swift validation/SongRadioTests.swift -o /tmp/song-radio-tests
+          swiftc -parse-as-library app/Yattee/Services/Player/PlayerSongRadio.swift \
+            app/Yattee/Views/Components/PlayerLyricsMatcher.swift validation/SongRadioTests.swift -o /tmp/song-radio-tests
           # A pop video, a lyrics upload, two Hebrew songs, an hour-long mix, an Arabic mix
           /tmp/song-radio-tests dQw4w9WgXcQ XwxLwG2_Sxk fXFLjct5agw ZTNmNJnvdzc sTwmZksK8Ww YlDAzMpbZso
