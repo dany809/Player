@@ -127,9 +127,10 @@ struct PlayerPillStyle: ButtonStyle {
     /// Hugs its label instead of filling the width.
     var isCompact = false
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.playerPalette) private var own
 
     func makeBody(configuration: Configuration) -> some View {
-        let accent = PlayerAccent(PlayerAmbience.shared.palette, colorScheme)
+        let accent = PlayerAccent(own ?? PlayerAmbience.shared.palette, colorScheme)
         return configuration.label
             .font(.body.weight(.semibold))
             .lineLimit(1)

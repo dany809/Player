@@ -113,9 +113,11 @@ enum PlayerCoverURLs {
     }
 
     /// The sharpest picture of a song that needs no loading.
-    static func pictureInMemory(for video: Video) -> UIImage? {
+    static func pictureInMemory(for video: Video) -> UIImage? { pictureInMemory(video.thumbnailURLsByQuality) }
+
+    static func pictureInMemory(_ urls: [URL]) -> UIImage? {
         let cache = ImagePipeline.shared.cache
-        for url in video.thumbnailURLsByQuality + fitting(180, video.thumbnailURLsByQuality) + fitting(50, video.thumbnailURLsByQuality) {
+        for url in urls + fitting(180, urls) + fitting(50, urls) {
             if let picture = cache[ImageRequest(url: url)]?.image { return picture }
         }
         return nil

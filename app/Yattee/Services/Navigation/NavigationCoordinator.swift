@@ -349,7 +349,7 @@ final class NavigationCoordinator {
         navigate(to: destination)
     }
 
-    /// Shows more from a song's artist: what the search finds for the name.
+    /// Shows a song's artist. Without a page for the name, what the search finds for it.
     /// For media source videos (SMB, WebDAV, local), navigates to the parent directory.
     func navigateToArtist(of video: Video, collapsePlayer: Bool = false) {
         if collapsePlayer {
@@ -366,7 +366,7 @@ final class NavigationCoordinator {
             navigate(to: .mediaBrowser(source, path: directoryPath))
         } else {
             #if os(iOS)
-            navigate(to: .search(video.songArtist))
+            navigate(to: .music(video.artistPlace))
             #else
             navigate(to: .search(video.author.name))
             #endif

@@ -22,6 +22,8 @@ struct PlayerAccent {
     let ink: Color
     /// The light it gives off.
     let glow: Color
+    /// Names that lead somewhere.
+    let link: Color
 
     init(_ palette: PlayerPalette, _ scheme: ColorScheme) {
         let main = palette.main
@@ -30,11 +32,13 @@ struct PlayerAccent {
             bottom = main.color(luminance: 0.50, gray: 0.22)
             ink = main.color(luminance: 0.012)
             glow = main.color(luminance: 0.40, gray: 0.22)
+            link = bottom
         } else {
             top = main.color(luminance: 0.16)
             bottom = main.color(luminance: 0.10)
             ink = .white
             glow = main.color(luminance: 0.22)
+            link = bottom
         }
     }
 
@@ -60,6 +64,12 @@ extension View {
             .allowsHitTesting(false)
         }
     }
+}
+
+extension EnvironmentValues {
+    /// The colors of a page about one album or artist. Other pages have those
+    /// of the current song.
+    @Entry var playerPalette: PlayerPalette?
 }
 
 // MARK: - Beams
@@ -419,12 +429,14 @@ struct PlayerNowPlayingBackdrop: View {
     }
 }
 
-/// The page behind the rest of the app, lit by the song from top to bottom.
+/// The page behind the rest of the app, lit by the song from top to bottom, or
+/// by the cover that the page is about.
 struct PlayerPageBackground: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.playerPalette) private var own
 
     var body: some View {
-        let palette = PlayerAmbience.shared.palette
+        let palette = own ?? PlayerAmbience.shared.palette
         let dark = colorScheme == .dark
         let depth = dark ? palette.depth : 1
         ZStack {

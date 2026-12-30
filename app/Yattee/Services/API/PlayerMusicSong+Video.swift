@@ -60,6 +60,16 @@ extension PlayerMusicPicture {
 }
 
 extension Video {
+    /// Where the artist is. An upload names them in its title, and its channel
+    /// can be somebody else's.
+    var artistPlace: PlayerMusicPlace {
+        let named = isArtTrack ? "" : PlayerLyricsMatcher.names(title: title, channel: author.name).first?.artist ?? ""
+        guard !named.isEmpty, !PlayerLyricsMatcher.sharesArtist(named, songArtist) else {
+            return .artist(PlayerMusicArtist(id: author.id, name: named.isEmpty ? songArtist : named))
+        }
+        return .artist(PlayerMusicArtist(id: "", name: named), uploader: author.id)
+    }
+
     /// A song from YouTube Music: sound under its cover. The picture that
     /// YouTube has for it is that cover, standing still.
     var isArtTrack: Bool {
