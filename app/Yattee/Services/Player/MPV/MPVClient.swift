@@ -473,7 +473,7 @@ final class MPVClient: @unchecked Sendable {
         setOptionSync("framedrop", "decoder+vo")
 
         // Audio
-        setOptionSync("audio-client-name", "Yattee")
+        setOptionSync("audio-client-name", "Player")
         // Prefer avfoundation (AVSampleBufferAudioRenderer) everywhere: it is the
         // system media path, so it gets Spatial Audio / "Spatialize Stereo" and
         // head tracking, which audiounit/coreaudio output never does.
@@ -502,6 +502,9 @@ final class MPVClient: @unchecked Sendable {
         applySubtitleSettings()
 
         // Apply user-configured fixed audio delay on tvOS (in seconds; setting is ms)
+
+        let equalizer = PlayerSound.filter(PlayerSound.saved())
+        if !equalizer.isEmpty { setOptionSync("af", equalizer) }
 
         // Apply user's custom MPV options (these can override defaults)
         applyCustomOptions()

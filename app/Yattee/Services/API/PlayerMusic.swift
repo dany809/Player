@@ -288,6 +288,10 @@ enum PlayerMusic {
 
     // MARK: - Songs
 
+    static func loudness(of id: String) async -> Double? {
+        try? await ask(PlayerMusicAnswer.loudness(of: id)) { PlayerMusicAnswer.loudness(in: $0) }
+    }
+
     /// What is known about these songs, by ID. For any number of them.
     static func details(of ids: [String]) async -> [String: PlayerMusicSong] {
         var found: [String: PlayerMusicSong] = [:]

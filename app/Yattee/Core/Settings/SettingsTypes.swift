@@ -73,7 +73,7 @@ enum AccentColor: String, CaseIterable, Codable {
 }
 
 enum AppIcon: String, CaseIterable, Codable {
-    case `default`, night, paper, amber, dusk
+    case `default`, black, white, green, purple, rose
 
     /// The name of the icon file, but for the first one, which the app comes with.
     var alternateIconName: String? { self == .default ? nil : "Player" + displayName }
@@ -82,10 +82,11 @@ enum AppIcon: String, CaseIterable, Codable {
     var displayName: String {
         switch self {
         case .default: "Blue"
-        case .night: "Night"
-        case .paper: "Paper"
-        case .amber: "Amber"
-        case .dusk: "Dusk"
+        case .black: "Black"
+        case .white: "White"
+        case .green: "Green"
+        case .purple: "Purple"
+        case .rose: "Rose"
         }
     }
 }

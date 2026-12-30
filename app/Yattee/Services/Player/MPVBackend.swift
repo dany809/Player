@@ -43,17 +43,87 @@ final class MPVBackend: PlayerBackend {
     private var trackTransitionMuted = false
 
     func silenceForTrackChange() {
-        trackTransitionMuted = true
-        mpvClient?.setVolume(Double(_volume * 100), muted: true)
-        mpvClient?.pause()
+        let wasPlaying = isPlaying
         isPlaying = false
+        guard wasPlaying, PlayerSound.shared.choices.fades else { return silence() }
+        fade(to: 0, over: 0.14) { [weak self] in self?.silence() }
     }
+
+    private func silence() {
+        trackTransitionMuted = true
+        applyVolume()
+        mpvClient?.pause()
+    }
+
+    // MARK: - Fades
+
+    /// From 0, silent, to 1. On top of the volume.
+    private var fadeLevel: Float = 1
+    private var fadeTask: Task<Void, Never>?
+    /// How long the next start takes to swell.
+    private var swell = 0.0
+
+    private func applyVolume() {
+        mpvClient?.setVolume(Double(_volume * fadeLevel * 100), muted: _isMuted || trackTransitionMuted)
+    }
+
+    /// Moves the loudness evenly for the ear. The last call wins, and what an
+    /// earlier one wanted to do afterwards doesn't happen.
+    func fade(to target: Float, over seconds: Double, then done: (@MainActor () -> Void)? = nil) {
+        fadeTask?.cancel()
+        let from = fadeLevel
+        guard seconds > 0.02, abs(from - target) > 0.01 else {
+            fadeLevel = target
+            applyVolume()
+            done?()
+            return
+        }
+        fadeTask = Task { @MainActor [weak self] in
+            let start = ContinuousClock.now
+            while !Task.isCancelled {
+                guard let self else { return }
+                let part = min(1, (ContinuousClock.now - start) / .seconds(seconds))
+                // Two songs that cross stay as loud together as each was alone.
+                let way = target > from ? sin(part * .pi / 2) : 1 - cos(part * .pi / 2)
+                fadeLevel = from + (target - from) * Float(way)
+                applyVolume()
+                if part >= 1 { break }
+                try? await Task.sleep(for: .milliseconds(30))
+            }
+            guard !Task.isCancelled else { return }
+            self?.fadeTask = nil
+            done?()
+        }
+    }
+
+    /// The next `play()` swells over this many seconds.
+    func startSoftly(over seconds: Double) { swell = seconds }
+
+    private func startFade() {
+        let choices = PlayerSound.shared.choices
+        let seconds = swell > 0 ? swell : choices.fades ? 0.3 : 0
+        swell = 0
+        // A song that just fades out comes back from where it is.
+        if !isPlaying, seconds > 0 { if fadeTask == nil || fadeLevel >= 1 { fadeLevel = 0 } } else { fadeLevel = 1 }
+        fade(to: 1, over: seconds)
+    }
+
+    // MARK: - Sound
+
+    /// The equalizer, for the song that is on and the next ones.
+    func applyEqualizer() { mpvClient?.setProperty("af", PlayerSound.filter(PlayerSound.shared.choices)) }
+
+    /// Turns the song up or down by decibels, so that all are as loud.
+    func setGain(_ decibels: Double) { mpvClient?.setProperty("volume-gain", decibels) }
+
+    /// Seconds until the song is over, as far as it is known.
+    var timeLeft: Double { duration > 0 ? max(0, duration - currentTime) : .infinity }
 
     var volume: Float {
         get { _volume }
         set {
             _volume = newValue
-            mpvClient?.setVolume(Double(newValue * 100), muted: _isMuted || trackTransitionMuted)
+            applyVolume()
         }
     }
 
@@ -61,7 +131,7 @@ final class MPVBackend: PlayerBackend {
         get { _isMuted }
         set {
             _isMuted = newValue
-            mpvClient?.setVolume(Double(_volume * 100), muted: newValue || trackTransitionMuted)
+            applyVolume()
         }
     }
 
@@ -560,13 +630,17 @@ final class MPVBackend: PlayerBackend {
         guard isReady else {
             // Not ready yet - set pending flag to auto-play when ready
             LoggingService.shared.debug("MPV: play() called while not ready, setting pendingPlayAfterSeek", category: .mpv)
+            fadeTask?.cancel()
+            fadeTask = nil
+            (trackTransitionMuted, fadeLevel) = (false, 1)
+            applyVolume()
             pendingPlayAfterSeek = true
             return
         }
 
         LoggingService.shared.debug("MPV: play() called, isReady=\(isReady), cacheTime=\(demuxerCacheTime)s", category: .mpv)
         trackTransitionMuted = false
-        mpvClient?.setVolume(Double(_volume * 100), muted: _isMuted)
+        startFade()
         mpvClient?.play()
         isPlaying = true
         delegate?.backend(self, didChangeState: .playing)
@@ -677,8 +751,14 @@ final class MPVBackend: PlayerBackend {
     }
 
     func pause() {
-        mpvClient?.pause()
+        let wasPlaying = isPlaying
         isPlaying = false
+        if wasPlaying, PlayerSound.shared.choices.fades {
+            fade(to: 0, over: 0.22) { [weak self] in self?.mpvClient?.pause() }
+        } else if fadeTask == nil || fadeLevel <= 0.01 || !PlayerSound.shared.choices.fades {
+            // Not in the middle of a fade that ends with a pause
+            mpvClient?.pause()
+        }
         delegate?.backend(self, didChangeState: .paused)
     }
 

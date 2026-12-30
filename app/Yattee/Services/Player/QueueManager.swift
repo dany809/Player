@@ -35,6 +35,11 @@ final class QueueManager {
     /// Display label for the current queue source (e.g., playlist title, channel name).
     private(set) var currentQueueSourceLabel: String?
 
+    /// The songs come from an album's page, in its order.
+    var isPlayingAlbum: Bool {
+        if case .playlist(let id, _) = currentQueueSource { id.hasPrefix("MPREb") } else { false }
+    }
+
     /// Whether a continuation load is in progress.
     private(set) var isLoadingMore = false
 

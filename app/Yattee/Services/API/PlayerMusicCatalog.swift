@@ -116,6 +116,23 @@ enum PlayerMusicAnswer {
         return request
     }
 
+    /// Asks how loud a song is. Only apps are told, so this asks like one.
+    static func loudness(of id: String) -> URLRequest {
+        let client = ["clientName": "ANDROID_VR", "clientVersion": "1.65.10", "hl": "en"]
+        var request = URLRequest(url: URL(string: "https://www.youtube.com/youtubei/v1/player?prettyPrint=false")!)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 6
+        request.httpShouldHandleCookies = false
+        request.httpBody = try? JSONSerialization.data(withJSONObject: ["videoId": id, "context": ["client": client]])
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        return request
+    }
+
+    /// Decibels above what YouTube plays songs at.
+    static func loudness(in data: Data) -> Double? {
+        (box("audioConfig", in: read(data)["playerConfig"])?["loudnessDb"] as? NSNumber)?.doubleValue
+    }
+
     static func read(_ data: Data) -> Box { (try? JSONSerialization.jsonObject(with: data)) as? Box ?? [:] }
 
     /// The value of a key, wherever it is.

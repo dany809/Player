@@ -28,6 +28,15 @@ final class PlayerService {
     /// The current player backend.
     private(set) var currentBackend: (any PlayerBackend)?
 
+    /// The song before, while it still plays under the next one.
+    @ObservationIgnored var leaving: PlayerLeavingSong?
+    /// The next song was called by the end of the last one, which plays on.
+    @ObservationIgnored var isCrossing = false
+    /// An engine that is done with its song and waits for another one.
+    @ObservationIgnored var resting: MPVBackend?
+
+    func letGoOfBackend() { currentBackend = nil }
+
     /// The type of backend currently in use.
     var currentBackendType: PlayerBackendType {
         currentBackend?.backendType ?? preferredBackendType
@@ -108,11 +117,11 @@ final class PlayerService {
     private let dataManager: DataManager
     private let backendFactory: BackendFactory
     private let backendSwitcher: BackendSwitcher
-    private weak var settingsManager: SettingsManager?
+    private(set) weak var settingsManager: SettingsManager?
     private weak var navigationCoordinator: NavigationCoordinator?
     private weak var connectivityMonitor: ConnectivityMonitor?
     private weak var toastManager: ToastManager?
-    private weak var queueManager: QueueManager?
+    private(set) weak var queueManager: QueueManager?
     private weak var playerControlsLayoutService: PlayerControlsLayoutService?
     private weak var watchHistorySyncService: WatchHistorySyncService?
 
@@ -200,14 +209,17 @@ final class PlayerService {
             await factory.prewarmAllBackends()
         }
 
+        followSoundChoices()
+
         // Listen for memory warnings to drain backend pool
         NotificationCenter.default.addObserver(
             forName: .memoryWarning,
             object: nil,
             queue: .main
-        ) { [weak factory] _ in
-            Task { @MainActor [weak factory] in
+        ) { [weak factory, weak self] _ in
+            Task { @MainActor [weak factory, weak self] in
                 factory?.drainPool()
+                self?.resting = nil
             }
         }
 
@@ -566,8 +578,12 @@ final class PlayerService {
             // Without this, audio may start while thumbnail is still visible.
             try Task.checkCancellation()
             guard startupGeneration == playbackGeneration else { return }
+            await waitForLeavingSong()
+            try Task.checkCancellation()
+            guard startupGeneration == playbackGeneration else { return }
             firstAdvanceProbe = (startupGeneration, startupStartedAt, seekTime)
             lastNowPlayingTimeBucket = nil
+            if let engine = backend as? MPVBackend { startAfterLeavingSong(engine) }
             backend.play()
             failedInARow = 0
             LoggingService.shared.logPlayer("Startup: play command after \(String(format: "%.2f", Date().timeIntervalSince(startupStartedAt)))s")
@@ -656,6 +672,7 @@ final class PlayerService {
     /// - Parameter shouldSaveProgress: Whether to save watch progress. Set to `false` when video has
     ///   already ended (100% was saved in `backendDidFinishPlaying`).
     func pause(saveProgress shouldSaveProgress: Bool = true) {
+        if !isCrossing { finishLeaving() }
         sleepPreventionService.allowSleep()
         currentBackend?.pause()
         state.setPlaybackState(.paused)
@@ -836,6 +853,8 @@ final class PlayerService {
         guard state.queueMode == .repeatOne || !state.queue.isEmpty
                 || (state.queueMode == .repeatAll && !state.history.isEmpty) else { return }
         cameFromQueue = true
+        if !isCrossing { finishLeaving() }
+        isCrossing = false
         if let mpv = currentBackend as? MPVBackend {
             mpv.silenceForTrackChange()
         }
@@ -1051,6 +1070,8 @@ final class PlayerService {
         }
 
         // Stop hearing the old track immediately, before any new network request.
+        finishLeaving()
+        isCrossing = false
         if let mpv = currentBackend as? MPVBackend {
             mpv.silenceForTrackChange()
         } else {
@@ -1118,6 +1139,8 @@ final class PlayerService {
         }
 
         // Stop hearing the old track immediately, before any new network request.
+        finishLeaving()
+        isCrossing = false
         if let mpv = currentBackend as? MPVBackend {
             mpv.silenceForTrackChange()
         } else {
@@ -2574,7 +2597,8 @@ final class PlayerService {
         }
 
         // Create new backend
-        let backend = try backendFactory.createBackend(type: type)
+        let backend: any PlayerBackend = if let resting { resting } else { try backendFactory.createBackend(type: type) }
+        resting = nil
         backend.delegate = self
         currentBackend = backend
 
@@ -2931,6 +2955,7 @@ final class PlayerService {
         currentPlayTask?.cancel()
         currentPlayTask = nil
 
+        finishLeaving()
         currentBackend?.stop()
         // Keep backend alive for reuse - prevents race condition where old backend's
         // delayed deinit destroys render context that new backend is using
@@ -3023,6 +3048,7 @@ extension PlayerService: PlayerBackendDelegate {
 
         state.currentTime = time
         delegate?.playerService(self, didUpdateTime: time)
+        crossIfDue(at: time)
 
         // Update Now Playing time once per 5-second bucket. Time updates arrive
         // every frame, so a plain `Int(time) % 5 == 0` check would fire for every
@@ -3134,6 +3160,11 @@ extension PlayerService: PlayerBackendDelegate {
     func backendDidFinishPlaying(_ backend: any PlayerBackend) {
         guard let currentBackend, currentBackend === backend,
               loadingVideoID == nil else { return }
+        songEnded()
+    }
+
+    /// The song is over, or as good as over with the next one crossing in.
+    func songEnded() {
         // Mark that video ended naturally - prevents play() from saving progress again
         // when switching to next video (100% is already saved below)
         videoEndedNaturally = true
@@ -3159,6 +3190,13 @@ extension PlayerService: PlayerBackendDelegate {
         watchHistorySyncService?.endSession()
 
         delegate?.playerServiceDidFinishPlaying(self)
+
+        // "Stop after this song"
+        if PlayerSleepTimer.shared.takeStopAfterSong() {
+            sleepPreventionService.allowSleep()
+            nowPlayingService.updatePlaybackRate(isPlaying: false, currentTime: state.currentTime)
+            return
+        }
 
         // Repeat one: restart immediately - no countdown, independent of queue contents
         // and the auto-play-next setting (that setting governs advancing to the next video)
@@ -3217,6 +3255,7 @@ extension PlayerService: PlayerBackendDelegate {
     /// Called when a video starts playing to trigger proactive continuation loading.
     func notifyVideoStarted() {
         queueManager?.onVideoStarted()
+        lookUpLoudness(of: state.queue.first?.video)
     }
 
     /// Handles playback errors by auto-skipping to next video if available and player is not visible.
