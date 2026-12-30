@@ -13,6 +13,7 @@ import SwiftUI
 struct PlayerArtistPage: View {
     /// Can come with no more than a name, from a song that plays.
     let artist: PlayerMusicArtist
+    var uploader: String?
     @Environment(\.appEnvironment) private var appEnvironment
     @State private var loaded: PlayerMusic.Artist?
     @State private var isMissing = false
@@ -197,7 +198,7 @@ struct PlayerArtistPage: View {
         guard loaded == nil else { return }
         problem = nil
         do {
-            let page = try await PlayerMusic.page(of: artist)
+            let page = try await PlayerMusic.page(of: artist, uploader: uploader)
             withAnimation(.easeOut(duration: 0.25)) { loaded = page }
             async let ready: Void = LocalYouTubeKit.prepare(Array(page.songs.prefix(2)), using: appEnvironment)
             // Play starts sooner when the list is there already.

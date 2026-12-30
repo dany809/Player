@@ -366,7 +366,7 @@ final class NavigationCoordinator {
             navigate(to: .mediaBrowser(source, path: directoryPath))
         } else {
             #if os(iOS)
-            navigate(to: .artist(video.musicArtist))
+            navigate(to: .music(video.artistPlace))
             #else
             navigate(to: .search(video.author.name))
             #endif

@@ -10,8 +10,9 @@ import SwiftUI
 
 /// Something on YouTube Music that has a page of its own.
 enum PlayerMusicPlace: Hashable, Sendable {
-    /// Can come with no more than a name.
-    case artist(PlayerMusicArtist)
+    /// Can come with no more than a name. The uploader's page stands in when
+    /// there is nobody by that name.
+    case artist(PlayerMusicArtist, uploader: String? = nil)
     case album(PlayerMusicAlbum)
     /// Every song of an artist.
     case songs(PlayerMusicLink, title: String)
@@ -21,7 +22,7 @@ enum PlayerMusicPlace: Hashable, Sendable {
     @ViewBuilder
     var page: some View {
         switch self {
-        case .artist(let artist): PlayerArtistPage(artist: artist)
+        case .artist(let artist, let uploader): PlayerArtistPage(artist: artist, uploader: uploader)
         case .album(let album): PlayerAlbumPage(album: album)
         case .songs(let link, let title): PlayerAllSongsPage(link: link, title: title)
         case .albums(let link, let title): PlayerAllAlbumsPage(link: link, title: title)

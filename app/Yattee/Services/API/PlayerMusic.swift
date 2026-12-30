@@ -76,15 +76,27 @@ enum PlayerMusic {
     @concurrent private nonisolated static func ask<Value: Sendable>(
         _ request: URLRequest, _ read: @Sendable (Data) -> Value?
     ) async throws -> Value {
-        guard let (data, response) = try? await URLSession.shared.data(for: request) else {
-            try Task.checkCancellation()
-            throw PlayerMusicError.noAnswer
+        let place = request.url?.lastPathComponent ?? ""
+        // A connection that just got lost often works the second time. What a
+        // song waits for is asked for once.
+        for wait in request.timeoutInterval > 5 ? [5, request.timeoutInterval] : [request.timeoutInterval] {
+            var request = request
+            request.timeoutInterval = wait
+            do {
+                let (data, response) = try await URLSession.shared.data(for: request)
+                let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+                guard status == 200, let value = read(data) else {
+                    LoggingService.shared.logPlayer("YouTube Music: \(place) says \(status), which can't be read")
+                    throw PlayerMusicError.noAnswer
+                }
+                return value
+            } catch let error as URLError {
+                try Task.checkCancellation()
+                LoggingService.shared.logPlayer("YouTube Music: \(place) got no answer, \(error.localizedDescription)")
+                if error.code == .notConnectedToInternet { break }
+            }
         }
-        guard (response as? HTTPURLResponse)?.statusCode == 200, let value = read(data) else {
-            LoggingService.shared.logPlayer("YouTube Music: no answer (\((response as? HTTPURLResponse)?.statusCode ?? 0)) from \(request.url?.path() ?? "")")
-            throw PlayerMusicError.noAnswer
-        }
-        return value
+        throw PlayerMusicError.noAnswer
     }
 
     // MARK: - Search
@@ -135,20 +147,26 @@ enum PlayerMusic {
 
     // MARK: - Pages
 
-    /// - Parameter artist: Comes with a name at least. An uploader's own channel
-    ///   can be known by its ID and still have no music on it.
-    static func page(of artist: PlayerMusicArtist) async throws -> Artist {
+    /// - Parameters:
+    ///   - artist: Comes with a name at least. A channel can be known by its ID
+    ///     and still have no songs on its page.
+    ///   - uploader: Whose page to show when nobody has the name.
+    static func page(of artist: PlayerMusicArtist, uploader: String? = nil) async throws -> Artist {
         try await answer("artist|\(artist.id)|\(artist.name)") {
             var best: PlayerMusicArtistPage?
             if artist.id.hasPrefix("UC") {
                 best = try? await artistPage(artist.id)
                 if let best, !best.songs.isEmpty { return try await playable(best) }
             }
-            let name = best?.artist.name ?? artist.name
-            let found = try await search(name, .artists).artists
-            if let match = PlayerMusicCatalog.artist(named: name, in: found), match.id != artist.id,
-               let named = try? await artistPage(match.id), !named.isEmpty {
-                best = named
+            for name in [artist.name, best?.artist.name ?? ""] where !name.isEmpty {
+                let found = try await search(name, .artists).artists
+                if let match = PlayerMusicCatalog.artist(named: name, in: found), match.id != artist.id,
+                   let page = try? await artistPage(match.id), !page.songs.isEmpty {
+                    return try await playable(page)
+                }
+            }
+            if let uploader, uploader.hasPrefix("UC"), let page = try? await artistPage(uploader), !page.songs.isEmpty {
+                return try await playable(page)
             }
             guard let best, !best.isEmpty else { throw PlayerMusicError.noPage }
             return try await playable(best)
@@ -173,7 +191,17 @@ enum PlayerMusic {
             if video.artist.isEmpty { (video.artist, video.artistID) = (page.artist.name, page.artist.id) }
             return video.video
         }
-        return Artist(page: page, songs: songs, videos: videos)
+        // An album that is opened from here shows at once whose it is.
+        func own(_ albums: [PlayerMusicAlbum]) -> [PlayerMusicAlbum] {
+            albums.map { album in
+                var album = album
+                if album.artist.isEmpty { (album.artist, album.artistID) = (page.artist.name, page.artist.id) }
+                return album
+            }
+        }
+        var whole = page
+        (whole.albums, whole.singles) = (own(page.albums), own(page.singles))
+        return Artist(page: whole, songs: songs, videos: videos)
     }
 
     /// Every song of an artist, a hundred at a time.

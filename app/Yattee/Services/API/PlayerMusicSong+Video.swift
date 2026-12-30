@@ -60,12 +60,14 @@ extension PlayerMusicPicture {
 }
 
 extension Video {
-    /// Who the song is by, as far as it says. An upload names the artist in its
-    /// title, and its channel is somebody else's.
-    var musicArtist: PlayerMusicArtist {
-        let named = PlayerLyricsMatcher.names(title: title, channel: author.name).first?.artist ?? ""
-        let isOwn = named.isEmpty || PlayerLyricsMatcher.sharesArtist(named, songArtist)
-        return PlayerMusicArtist(id: isOwn ? author.id : "", name: isOwn ? songArtist : named)
+    /// Where the artist is. An upload names them in its title, and its channel
+    /// can be somebody else's.
+    var artistPlace: PlayerMusicPlace {
+        let named = isArtTrack ? "" : PlayerLyricsMatcher.names(title: title, channel: author.name).first?.artist ?? ""
+        guard !named.isEmpty, !PlayerLyricsMatcher.sharesArtist(named, songArtist) else {
+            return .artist(PlayerMusicArtist(id: author.id, name: named.isEmpty ? songArtist : named))
+        }
+        return .artist(PlayerMusicArtist(id: "", name: named), uploader: author.id)
     }
 
     /// A song from YouTube Music: sound under its cover. The picture that
