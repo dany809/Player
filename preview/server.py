@@ -125,7 +125,19 @@ def key(text):
     return "".join(c for c in text.lower() if c.isalnum())
 
 
+# While a test keeps this file, there is no connection.
+OFFLINE = pathlib.Path.home() / "Library/Caches/player-taps/offline"
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
+    def parse_request(self):
+        if not super().parse_request():
+            return False
+        if OFFLINE.exists():
+            self.close_connection = True
+            return False
+        return True
+
     def do_GET(self):
         url = urllib.parse.urlparse(self.path)
         query = {k: v[0] for k, v in urllib.parse.parse_qs(url.query).items()}

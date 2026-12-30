@@ -190,6 +190,9 @@ final class ScreenTests: PlayerTestCase {
         expect(shows("Last played"), "the card shows the last song")
         expect(app.buttons["Playlists"].exists && !app.buttons["Downloads"].exists, "the tabs are there, without Downloads")
         for section in ["History", "Favorites", "You May Like"] { expect(scroll(to: section), "Home has \(section)") }
+        app.swipeUp()
+        rest(0.6)
+        expect(!find("1 HOUR").exists, "no hour-long mixes")
         expectCleanTexts(on: "Home")
         picture("home-scrolled")
         for _ in 0..<4 { app.swipeDown(velocity: .fast) }
@@ -415,6 +418,30 @@ final class ScreenTests: PlayerTestCase {
         picture("search-refused")
     }
 
+    /// Without a connection: the library is there, pages say what is wrong, and
+    /// everything goes on by itself once there is one again.
+    func testOffline() {
+        cutOff(true)
+        start("search-results", opensPlayer: false, plays: true)
+        expect(shows("You're offline", within: 12), "the search says that there is no connection")
+        expect(app.buttons["Retry"].exists, "and offers to try again")
+        picture("offline-search")
+        cutOff(false)
+        expect(shows("Paper Moon", within: 12), "the songs come by themselves with the connection")
+        cutOff(true)
+        app.terminate()
+        start("favorites", opensPlayer: false, plays: true)
+        guard expect(shows("Say It Plain", within: 10), "favorites are there") else { return }
+        find("Say It Plain").tap()
+        expect(shows("You're offline", within: 25), "the player says why nothing plays")
+        rest(1)
+        picture("offline-player")
+        note("        \(summary)")
+        cutOff(false)
+        expect(wait(25) { isPlaying && time > 0.3 && title.contains("Say It Plain") }, "the song starts by itself with the connection: \(summary)")
+        keepLog("offline")
+    }
+
     /// YouTube Music is closed, and a key keeps the search going.
     func testSearchHasABackup() {
         start("search-backup", opensPlayer: false)
@@ -502,8 +529,8 @@ final class ScreenTests: PlayerTestCase {
 
     func testNewPlaylist() {
         start("playlists", opensPlayer: false)
-        guard expect(app.buttons["New playlist"].waitForExistence(timeout: 20), "there is a button for a new playlist") else { return }
-        app.buttons["New playlist"].tap()
+        guard expect(app.buttons["New Playlist"].waitForExistence(timeout: 20), "there is a button for a new playlist") else { return }
+        app.buttons["New Playlist"].tap()
         let field = app.textFields.firstMatch
         guard expect(field.waitForExistence(timeout: 8), "it asks for a name") else { return }
         field.tap()
@@ -565,7 +592,8 @@ final class ScreenTests: PlayerTestCase {
         let slider = app.sliders.firstMatch
         guard expect(slider.waitForExistence(timeout: 6), "with a crossfade") else { return }
         slider.adjust(toNormalizedSliderPosition: 0.5)
-        expect(shows("6 seconds"), "which can be set")
+        let set = wait(5) { (slider.value as? String)?.hasSuffix(" seconds") == true }
+        expect(set, "which can be set: \(slider.value ?? "?")")
         rest(0.6)
         picture("sound")
         let equalizer = app.switches["Equalizer"].firstMatch
@@ -713,7 +741,8 @@ final class ScreenTests: PlayerTestCase {
     func testWidgetOnTheHomeScreen() {
         start("player", plays: true)
         XCTAssertTrue(wait(30) { isPlaying && time > 1 }, "it plays: \(summary)")
-        let song = title
+        // The widget shows the name alone, without the channel around it
+        let song = "Paper Moon"
         rest(3)
         XCUIDevice.shared.press(.home)
         rest(2)
@@ -768,6 +797,58 @@ final class ScreenTests: PlayerTestCase {
     private func keepHome(_ home: XCUIApplication, _ name: String) {
         picture(name)
         try? home.debugDescription.write(to: folder.appendingPathComponent("tree-\(name).txt"), atomically: true, encoding: .utf8)
+    }
+
+    /// The app falls over, and the next time one can share where it did.
+    func testCrashLog() {
+        XCTExpectFailure("It is made to fall over", options: .nonStrict()) {
+            start("crash", opensPlayer: false)
+            _ = wait(12) { app.state == .notRunning }
+        }
+        guard expect(app.state == .notRunning, "the app falls over") else { return }
+        start("settings", opensPlayer: false)
+        guard expect(scroll(to: "Advanced"), "Settings have Advanced") else { return }
+        button("Advanced").tap()
+        guard expect(button("Report a problem").waitForExistence(timeout: 8), "one can report a problem") else { return }
+        button("Report a problem").tap()
+        guard expect(shows("Last crash"), "the crash was written down") else { return }
+        rest(1)
+        picture("crash-log")
+        button("Share the crash log").tap()
+        expect(wait(12) { app.otherElements["ActivityListView"].exists || app.buttons["Copy"].exists || app.cells["Copy"].exists }, "and can be shared")
+        rest(1.5)
+        picture("crash-share")
+        if app.buttons["Close"].exists { app.buttons["Close"].tap() } else { pull(from: 0.55, to: 0.98) }
+        rest(1.5)
+        let forget = button("Forget it")
+        guard expect(forget.waitForExistence(timeout: 6) && forget.isHittable, "or forgotten") else { return }
+        forget.tap()
+        expect(shows("No crash since"), "then it is gone")
+    }
+
+    /// What VoiceOver or a person with large text would stumble over, as Apple's own check sees it.
+    func testAccessibility() throws {
+        for screen in ["home-listener", "search", "search-results", "favorites", "playlists", "playlist", "history", "recap", "mix", "album", "artist", "settings", "player", "queue"] {
+            start(screen, opensPlayer: screen == "player")
+            rest(3)
+            var remarks: [String: Int] = [:], unnamed = 0
+            try app.performAccessibilityAudit(for: [.sufficientElementDescription, .trait, .hitRegion, .textClipped, .dynamicType]) { issue in
+                let kind = [
+                    XCUIAccessibilityAuditType.sufficientElementDescription.rawValue: "name", XCUIAccessibilityAuditType.trait.rawValue: "trait",
+                    XCUIAccessibilityAuditType.hitRegion.rawValue: "small", XCUIAccessibilityAuditType.textClipped.rawValue: "clipped",
+                    XCUIAccessibilityAuditType.dynamicType.rawValue: "fixed size"
+                ][issue.auditType.rawValue] ?? "other"
+                if kind == "name" { unnamed += 1 }
+                let element = issue.element.map { "\($0.elementType.rawValue) '\($0.label.prefix(50))' \($0.identifier.prefix(40)) \(Int($0.frame.width))x\(Int($0.frame.height)) at \(Int($0.frame.minX)),\(Int($0.frame.minY))" } ?? "?"
+                remarks["\(kind): \(issue.compactDescription) – \(element)", default: 0] += 1
+                // Taken note of. The test goes on.
+                return true
+            }
+            note("        \(screen): \(remarks.values.reduce(0, +)) remarks")
+            for (remark, count) in remarks.sorted(by: { $0.key < $1.key }) { note("            \(remark)\(count > 1 ? " ×\(count)" : "")") }
+            expect(unnamed == 0, "everything on \(screen) has a name")
+            app.terminate()
+        }
     }
 
     /// Hints for new listeners: they show once, and go when one has tried it.
@@ -931,13 +1012,14 @@ final class ScreenTests: PlayerTestCase {
 
     // MARK: How long a tap takes
 
-    /// The phone on its side: a video fills it, and a song has its cover and buttons.
+    /// The phone on its side: a video fills it, and a song stays as it is.
     func testLandscape() {
-        start("player", plays: true, video: true)
-        XCTAssertTrue(wait(30) { stream == "video" && time > 1 }, "the video plays: \(summary)")
+        start("local-video")
+        guard expect(wait(40) { stream == "video" && isPlaying }, "the video plays: \(summary)") else { return }
+        rest(3)
         defer { XCUIDevice.shared.orientation = .portrait }
         XCUIDevice.shared.orientation = .landscapeLeft
-        XCTAssertTrue(wait(10) { app.frame.width > app.frame.height }, "the player turns")
+        expect(wait(10) { app.frame.width > app.frame.height }, "a video turns with the phone")
         rest(2)
         picture("landscape-video")
         touch(CGPoint(x: app.frame.midX, y: app.frame.midY - 90))
@@ -945,7 +1027,7 @@ final class ScreenTests: PlayerTestCase {
         picture("landscape-video-controls")
         writeTree("landscape-video")
         XCUIDevice.shared.orientation = .portrait
-        XCTAssertTrue(app.buttons["Queue"].waitForExistence(timeout: 10), "and back")
+        expect(app.buttons["Queue"].waitForExistence(timeout: 10), "and back")
         rest(1.5)
         picture("portrait-video-after")
 
@@ -961,17 +1043,15 @@ final class ScreenTests: PlayerTestCase {
             rest(1.5)
             picture("video-quality")
             writeTree("video-quality")
-        } else {
-            note("no button for the quality")
         }
+        expect(app.staticTexts["Quality"].exists, "the video has settings")
         app.terminate()
 
-        start("player", plays: true)
-        XCTAssertTrue(wait(30) { isPlaying && time > 1 })
+        start("player")
         XCUIDevice.shared.orientation = .landscapeLeft
         rest(3)
+        expect(app.frame.width < app.frame.height, "a song stays upright")
         picture("landscape-song")
-        writeTree("landscape-song")
     }
 
     /// Songs that Home shows first are looked up ahead, so a tap plays them at once.

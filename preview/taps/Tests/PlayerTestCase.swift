@@ -21,8 +21,14 @@ class PlayerTestCase: XCTestCase {
         return url
     }
 
-    override func setUp() async throws { continueAfterFailure = false }
-    override func tearDown() async throws { app?.terminate() }
+    override func setUp() async throws { continueAfterFailure = false; cutOff(false) }
+    override func tearDown() async throws { app?.terminate(); cutOff(false) }
+
+    /// Takes the connection away, or gives it back.
+    func cutOff(_ isOffline: Bool) {
+        let file = folder.appendingPathComponent("offline")
+        if isOffline { try? Data().write(to: file) } else { try? FileManager.default.removeItem(at: file) }
+    }
 
     /// - Parameters:
     ///   - plays: Songs that are tapped really play, with sound from this Mac.
