@@ -201,7 +201,7 @@ struct PlayerPillButtonView: View {
     private var shareButton: some View {
         Group {
             if let video {
-                ShareLink(item: appEnvironment?.shareURL(for: video) ?? video.shareURL) {
+                PlayerShareLink(PlayerShared(video, in: appEnvironment)) {
                     genericButtonLabel
                 }
                 .buttonStyle(.plain)

@@ -198,7 +198,7 @@ struct VideoContextMenuContent: View {
 
         // Share
         #if !os(tvOS)
-        ShareLink(item: appEnvironment?.shareURL(for: video) ?? video.shareURL) {
+        PlayerShareLink(PlayerShared(video, in: appEnvironment)) {
             Label(String(localized: "video.context.share"), systemImage: "square.and.arrow.up")
         }
         #endif

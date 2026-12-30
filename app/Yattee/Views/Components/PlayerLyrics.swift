@@ -339,7 +339,9 @@ struct PlayerLyricStrip: View {
     let video: Video
     let open: () -> Void
     @State private var store = PlayerLyricsStore.shared
+    /// The line on show, -1 before the first one. Nil until the clock has said it.
     @State private var active: Int?
+    @State private var jumps = 0
     @State private var isPressed = false
 
     var body: some View {
@@ -368,6 +370,7 @@ struct PlayerLyricStrip: View {
                     .accessibilityValue(spokenLine)
                     .accessibilityHint("Opens the lyrics")
             }
+            .onChange(of: video.id.videoID) { active = nil }
             .loadsLyrics(for: player)
     }
 
@@ -402,30 +405,23 @@ struct PlayerLyricStrip: View {
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
         case .loaded(.synced(let lines)):
-            let index = active ?? -1
-            let current = lines.indices.contains(index) ? lines[index] : nil
-            let next = lines.indices.contains(index + 1) ? lines[index + 1] : nil
-            VStack(alignment: .leading, spacing: 6) {
-                if let current, !current.isBreak {
-                    PlayerKaraokeText(
-                        line: current, state: player.state, isActive: true,
-                        glow: PlayerAccent(PlayerAmbience.shared.palette, .dark).glow, glowRadius: 8, dotSize: 7
-                    )
-                    .font(.headline)
-                    .lineLimit(2)
-                } else {
-                    PlayerMark(isPlaying: player.state.playbackState == .playing, height: 20)
-                }
-                if let next, !next.isBreak {
-                    Text(verbatim: next.text).font(.subheadline.weight(.medium)).foregroundStyle(.secondary).lineLimit(1)
-                }
-            }
-            .multilineTextAlignment(.leading)
-            .id(index)
-            .transition(.push(from: .bottom))
-            .animation(.spring(response: 0.4, dampingFraction: 0.9), value: index)
-            .padding(.top, 5)
-            .background { PlayerLyricClock(state: player.state, lines: lines, active: $active) }
+            let now = active ?? PlayerLyricsMatcher.activeLine(in: lines, at: player.state.untrackedCurrentTime) ?? -1
+            PlayerRollingLines(lines: lines, state: player.state, index: now)
+                .id(jumps)
+                .transition(.playerSwap)
+                .padding(.top, 5)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background { PlayerLyricClock(state: player.state, lines: lines, active: following) }
+                .environment(\.layoutDirection, PlayerLyricsMatcher.isRightToLeft(lines) ? .rightToLeft : .leftToRight)
+        }
+    }
+
+    /// From one line to the next the words roll. Anywhere else they are swapped.
+    private var following: Binding<Int?> {
+        Binding { active } set: { line in
+            let line = line ?? -1
+            if let active, line != active, line != active + 1 { jumps += 1 }
+            active = line
         }
     }
 
@@ -433,6 +429,76 @@ struct PlayerLyricStrip: View {
         Label(text, systemImage: "quote.bubble")
             .font(.subheadline.weight(.medium))
             .foregroundStyle(.secondary)
+    }
+}
+
+/// The line being sung, and under it the one that follows. A line stays the same
+/// view while it moves up and lights up, so its words are never seen twice.
+private struct PlayerRollingLines: View {
+    let lines: [PlayerLyricLine]
+    let state: PlayerState
+    /// -1 before the first line.
+    let index: Int
+    @Environment(\.layoutDirection) private var direction
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// One row of words. A waiting line shows no more than that.
+    @ScaledMetric(relativeTo: .headline) private var row = 22.0
+
+    private struct Row: Identifiable {
+        let id: Int
+        /// Nil for a break, where the mark takes the place of the words.
+        let line: PlayerLyricLine?
+        let isNow: Bool
+    }
+
+    private var rows: [Row] {
+        func words(_ index: Int) -> PlayerLyricLine? {
+            lines.indices.contains(index) && !lines[index].isBreak ? lines[index] : nil
+        }
+        let next = words(index + 1)
+        return [Row(id: index, line: words(index), isNow: true)] + (next == nil ? [] : [Row(id: index + 1, line: next, isNow: false)])
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(rows) { row in
+                content(row)
+                    .transition(reduceMotion ? .playerSwap : .asymmetric(
+                        insertion: .move(edge: .bottom).combined(with: .opacity), removal: .move(edge: .top).combined(with: .opacity)
+                    ))
+            }
+        }
+        .animation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.94), value: index)
+    }
+
+    @ViewBuilder
+    private func content(_ item: Row) -> some View {
+        if let line = item.line {
+            PlayerKaraokeText(
+                line: line, state: state, isActive: item.isNow, dim: item.isNow ? 0.4 : 0.55,
+                glow: PlayerAccent(PlayerAmbience.shared.palette, .dark).glow, glowRadius: 8, dotSize: 7
+            )
+            .font(.headline)
+            .lineLimit(2)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            // The words break where they will when the line is sung, so that they don't jump then.
+            .frame(height: item.isNow ? nil : row, alignment: .topLeading)
+            .mask { Rectangle().padding(.horizontal, -60).padding(.vertical, item.isNow ? -60 : 0) }
+            .scaleEffect(item.isNow ? 1 : 0.9, anchor: direction == .rightToLeft ? .topTrailing : .topLeading)
+        } else {
+            PlayerMark(isPlaying: state.playbackState == .playing, height: 20)
+        }
+    }
+}
+
+extension AnyTransition {
+    /// One leaves before the other comes, for words that would be hard to read through each other.
+    static var playerSwap: AnyTransition {
+        .asymmetric(
+            insertion: .opacity.animation(.easeOut(duration: 0.24).delay(0.11)),
+            removal: .opacity.animation(.easeIn(duration: 0.11))
+        )
     }
 }
 
@@ -620,15 +686,11 @@ struct PlayerLyricsView: View {
                     if style == .stage { stage(lines) } else { scroll(lines) }
                 }
                 .background { PlayerLyricClock(state: player.state, lines: lines, active: $active) }
-                .environment(\.layoutDirection, isRightToLeft(lines) ? .rightToLeft : .leftToRight)
+                .environment(\.layoutDirection, PlayerLyricsMatcher.isRightToLeft(lines) ? .rightToLeft : .leftToRight)
             }
         } else {
             notice("Nothing is playing", detail: "Play a song to see its lyrics.")
         }
-    }
-
-    private func isRightToLeft(_ lines: [PlayerLyricLine]) -> Bool {
-        PlayerLyricsMatcher.isRightToLeft(lines.first { !$0.isBreak }?.text ?? "")
     }
 
     private var lineFont: Font {
@@ -690,7 +752,7 @@ struct PlayerLyricsView: View {
                             isBrowsing = false
                             Task { await player.seek(to: line.time) }
                         } label: {
-                            row(line)
+                            row(line, start: PlayerLyricsMatcher.isRightToLeft(lines) ? .trailing : .leading)
                         }
                         .buttonStyle(PlayerPressStyle(scale: 0.98))
                         .id(line.id)
@@ -703,13 +765,18 @@ struct PlayerLyricsView: View {
             .scrollIndicators(.hidden)
             .mask { edgeFade }
             .onScrollPhaseChange { _, phase in browse(phase) }
-            .onAppear { follow(proxy, animated: false) }
+            .onAppear {
+                // Opens at the line being sung, instead of rolling there from the top.
+                if active == nil { active = PlayerLyricsMatcher.activeLine(in: lines, at: player.state.untrackedCurrentTime) }
+                follow(proxy, animated: false)
+            }
             .onChange(of: active) { _, _ in follow(proxy, animated: true) }
             .onChange(of: isBrowsing) { _, browsing in if !browsing { follow(proxy, animated: true) } }
         }
     }
 
-    private func row(_ line: PlayerLyricLine) -> some View {
+    /// `start` is the side where the words begin. Scaling doesn't turn around by itself.
+    private func row(_ line: PlayerLyricLine, start: UnitPoint) -> some View {
         let distance = abs(line.id - (active ?? 0)) + (active == nil ? 1 : 0)
         let isActive = distance == 0
         let isPlaying = player.state.playbackState == .playing
@@ -734,7 +801,7 @@ struct PlayerLyricsView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         // Lines further away fall out of focus, or shrink on paper.
         .blur(radius: isPaper || isBrowsing || reduceMotion ? CGFloat(0) : min(2.6, CGFloat(max(0, distance - 1)) * 0.75))
-        .scaleEffect(isActive || reduceMotion ? 1 : isPaper ? 0.80 : 0.965, anchor: .leading)
+        .scaleEffect(isActive || reduceMotion ? 1 : isPaper ? 0.80 : 0.965, anchor: start)
         .padding(.vertical, isPaper ? 7 : 11)
         .contentShape(Rectangle())
         .animation(.spring(response: 0.45, dampingFraction: 0.85), value: isActive)
@@ -755,9 +822,10 @@ struct PlayerLyricsView: View {
         let index = active ?? -1
         let line = lines.indices.contains(index) ? lines[index] : nil
         let next = lines.indices.contains(index + 1) ? lines[index + 1] : nil
-        // Each line comes toward the listener and passes by.
-        let change: AnyTransition = reduceMotion ? .opacity : .asymmetric(
-            insertion: .scale(scale: 0.86).combined(with: .opacity), removal: .scale(scale: 1.10).combined(with: .opacity)
+        // Each line passes the listener quickly, and only then the next one comes.
+        let change: AnyTransition = reduceMotion ? .playerSwap : .asymmetric(
+            insertion: .scale(scale: 0.9).combined(with: .opacity).animation(.spring(response: 0.42, dampingFraction: 0.84).delay(0.11)),
+            removal: .scale(scale: 1.06).combined(with: .opacity).animation(.easeIn(duration: 0.12))
         )
         return VStack(spacing: 0) {
             GeometryReader { geometry in
@@ -790,7 +858,7 @@ struct PlayerLyricsView: View {
                 }
                 .buttonStyle(PlayerPressStyle(scale: 0.98))
                 .id(next.id)
-                .transition(.opacity)
+                .transition(.playerSwap)
             }
             credit(.caption2)
         }

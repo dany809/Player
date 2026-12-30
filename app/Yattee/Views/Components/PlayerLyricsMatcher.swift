@@ -482,6 +482,10 @@ enum PlayerLyricsMatcher {
         return false
     }
 
+    static func isRightToLeft(_ lines: [PlayerLyricLine]) -> Bool {
+        isRightToLeft(lines.first { !$0.isBreak }?.text ?? "")
+    }
+
     // MARK: - Keys
 
     /// Letters and digits only, without case or accents.
