@@ -1246,7 +1246,7 @@ index 2d1c835..595ba59 100644
              }
              return saved
 diff --git a/Yattee/Core/Settings/SettingsTypes.swift b/Yattee/Core/Settings/SettingsTypes.swift
-index 2905136..b67fdcb 100644
+index 2905136..420e51e 100644
 --- a/Yattee/Core/Settings/SettingsTypes.swift
 +++ b/Yattee/Core/Settings/SettingsTypes.swift
 @@ -272,7 +272,7 @@ enum HapticFeedbackIntensity: String, CaseIterable, Codable {
@@ -1322,6 +1322,15 @@ index 2905136..b67fdcb 100644
  // MARK: - Floating Panel
  
  /// Which side the details panel appears on in the standard wide layout.
+@@ -602,7 +545,7 @@ enum VideoSwipeAction: String, CaseIterable, Codable, Identifiable {
+         case .share: return "square.and.arrow.up"
+         case .videoInfo: return "info.circle"
+         case .goToChannel: return "person.circle"
+-        case .addToBookmarks: return "bookmark"
++        case .addToBookmarks: return "heart"
+         case .addToPlaylist: return "text.badge.plus"
+         case .markWatched: return "eye"
+         }
 diff --git a/Yattee/Core/Settings/TopShelfSection.swift b/Yattee/Core/Settings/TopShelfSection.swift
 index b4ed8ec..a89167c 100644
 --- a/Yattee/Core/Settings/TopShelfSection.swift
@@ -27910,7 +27919,7 @@ index 9cd8c21..0b1733c 100644
              return nil
          }
 diff --git a/Yattee/Services/Navigation/LinkActionPerformer.swift b/Yattee/Services/Navigation/LinkActionPerformer.swift
-index e4c874c..f36ce08 100644
+index e4c874c..b3e30d1 100644
 --- a/Yattee/Services/Navigation/LinkActionPerformer.swift
 +++ b/Yattee/Services/Navigation/LinkActionPerformer.swift
 @@ -46,10 +46,6 @@ struct LinkActionPerformer {
@@ -27924,6 +27933,15 @@ index e4c874c..f36ce08 100644
          case .player(let command):
              result = await perform(command)
          }
+@@ -165,7 +161,7 @@ struct LinkActionPerformer {
+             subject: video.title,
+             detail: video.author.name,
+             confirmTitle: String(localized: "linkAction.confirm.bookmark.button", defaultValue: "Bookmark"),
+-            systemImage: "bookmark"
++            systemImage: "heart"
+         )
+         guard confirmed else { return .cancelled }
+ 
 @@ -289,64 +285,6 @@ struct LinkActionPerformer {
          }
      }
@@ -31034,7 +31052,7 @@ index 00f084f..ea853bd 100644
              Color(nsColor: .windowBackgroundColor)
              #else
 diff --git a/Yattee/Views/Components/PlayerVisualStyle.swift b/Yattee/Views/Components/PlayerVisualStyle.swift
-index 9c3966c..ecfe044 100644
+index 9c3966c..002f22e 100644
 --- a/Yattee/Views/Components/PlayerVisualStyle.swift
 +++ b/Yattee/Views/Components/PlayerVisualStyle.swift
 @@ -1,167 +1,158 @@
@@ -31418,7 +31436,7 @@ index 9c3966c..ecfe044 100644
  /// A single app-session timer, independent of the lifetime of the player panel.
  @MainActor @Observable
  final class PlayerSleepTimer {
-@@ -219,215 +269,538 @@ final class PlayerSleepTimer {
+@@ -219,215 +269,555 @@ final class PlayerSleepTimer {
      }
  }
  
@@ -31647,13 +31665,13 @@ index 9c3966c..ecfe044 100644
 -                    .foregroundStyle(.white)
 -                    .background(Color.playerCobalt, in: Circle())
 -                    .contentTransition(.symbolEffect(.replace))
-                 }
+-                }
 -                .disabled(!canControl)
 -                .accessibilityLabel(isPlaying ? "Pause" : "Play")
 -                .frame(maxWidth: .infinity)
 -                control("Next", icon: "forward.end.fill") {
 -                    Task { await player.playNext() }
--                }
+                 }
 -                .disabled(!state.hasNext && state.queueMode != .repeatOne && !(state.queueMode == .repeatAll && !state.history.isEmpty))
 -                .frame(maxWidth: .infinity)
 -                Button {
@@ -31858,10 +31876,7 @@ index 9c3966c..ecfe044 100644
 +                    .font(.playerDisplay(.title3))
 +                    .lineLimit(2)
 +                    .minimumScaleFactor(0.8)
-+                PlayerName(currentVideo?.songArtist ?? "")
-+                    .font(.body)
-+                    .foregroundStyle(.secondary)
-+                    .lineLimit(1)
++                artist
 +            }
 +            Spacer(minLength: 8)
 +            if let currentVideo {
@@ -31886,6 +31901,26 @@ index 9c3966c..ecfe044 100644
 -                control("Queue", icon: "list.bullet") {
 -                    appEnvironment?.navigationCoordinator.presenter.present(.queue(halfHeight: true))
 +            }
++        }
++    }
++
++    /// A tap shows more songs of the artist.
++    @ViewBuilder
++    private var artist: some View {
++        let name = PlayerName(currentVideo?.songArtist ?? "")
++            .font(.body)
++            .foregroundStyle(.secondary)
++            .lineLimit(1)
++        if let currentVideo, !currentVideo.isFromLocalFolder, !currentVideo.songArtist.isEmpty {
++            Button {
++                appEnvironment?.navigationCoordinator.navigateToArtist(of: currentVideo, collapsePlayer: true)
++            } label: {
++                name.contentShape(Rectangle())
++            }
++            .buttonStyle(PlayerPressStyle(scale: 0.98))
++            .accessibilityHint("Shows more songs of this artist")
++        } else {
++            name
 +        }
 +    }
 +
@@ -32312,7 +32347,7 @@ index b359a1e..58784b1 100644
              if let custom = customMetadata {
                  Text(custom)
 diff --git a/Yattee/Views/Components/VideoContextMenu.swift b/Yattee/Views/Components/VideoContextMenu.swift
-index 7fe49fc..3511c70 100644
+index 7fe49fc..35b6b13 100644
 --- a/Yattee/Views/Components/VideoContextMenu.swift
 +++ b/Yattee/Views/Components/VideoContextMenu.swift
 @@ -223,11 +223,15 @@ struct VideoContextMenuContent: View {
@@ -32362,6 +32397,18 @@ index 7fe49fc..3511c70 100644
                      collapsePlayer: appEnvironment?.navigationCoordinator.isPlayerExpanded == true
                  )
              } label: {
+@@ -410,9 +416,9 @@ struct VideoContextMenuContent: View {
+                 }
+             } label: {
+                 if isBookmarked {
+-                    Label(String(localized: "video.context.removeFromBookmarks"), systemImage: "bookmark.slash")
++                    Label(String(localized: "video.context.removeFromBookmarks"), systemImage: "heart.slash")
+                 } else {
+-                    Label(String(localized: "video.context.addToBookmarks"), systemImage: "bookmark")
++                    Label(String(localized: "video.context.addToBookmarks"), systemImage: "heart")
+                 }
+             }
+         }
 diff --git a/Yattee/Views/Components/VideoListContainer.swift b/Yattee/Views/Components/VideoListContainer.swift
 index a477de5..192ffb3 100644
 --- a/Yattee/Views/Components/VideoListContainer.swift
@@ -32681,7 +32728,7 @@ index 5630c54..6301167 100644
      .padding()
  }
 diff --git a/Yattee/Views/Components/VideoSwipeActionsModifier.swift b/Yattee/Views/Components/VideoSwipeActionsModifier.swift
-index 7e6f412..1672c2e 100644
+index 7e6f412..8076bec 100644
 --- a/Yattee/Views/Components/VideoSwipeActionsModifier.swift
 +++ b/Yattee/Views/Components/VideoSwipeActionsModifier.swift
 @@ -82,7 +82,7 @@ struct VideoSwipeActionsModifier: ViewModifier {
@@ -32693,6 +32740,15 @@ index 7e6f412..1672c2e 100644
                  reset()
              }
  
+@@ -149,7 +149,7 @@ struct VideoSwipeActionsModifier: ViewModifier {
+         let isBookmarked = appEnvironment?.dataManager.isBookmarked(videoID: video.id.videoID) ?? false
+ 
+         return SwipeAction(
+-            symbolImage: isBookmarked ? "bookmark.slash" : action.symbolImage,
++            symbolImage: isBookmarked ? "heart.slash" : action.symbolImage,
+             tint: action.tint,
+             background: action.backgroundColor
+         ) { reset in
 diff --git a/Yattee/Views/Components/VideoThumbnailView.swift b/Yattee/Views/Components/VideoThumbnailView.swift
 index 0f15614..1bdbaa7 100644
 --- a/Yattee/Views/Components/VideoThumbnailView.swift
@@ -34560,7 +34616,7 @@ index 9d041ad..81d4f73 100644
          guard let url = parsedURLs.first, !isMultipleURLs, let appEnvironment else { return }
  
 diff --git a/Yattee/Views/Home/OpenedLinksView.swift b/Yattee/Views/Home/OpenedLinksView.swift
-index be2e025..73be6bb 100644
+index be2e025..aa55d4b 100644
 --- a/Yattee/Views/Home/OpenedLinksView.swift
 +++ b/Yattee/Views/Home/OpenedLinksView.swift
 @@ -105,8 +105,7 @@ struct OpenedLinksView: View {
@@ -34600,6 +34656,15 @@ index be2e025..73be6bb 100644
          case .unresolved(let destination, let message):
              NavigationLink(value: destination) {
                  LinkStatusRow(url: link.url, message: message, style: rowStyle, status: .unresolved)
+@@ -194,7 +180,7 @@ struct OpenedLinksView: View {
+         Button {
+             bookmarkAll()
+         } label: {
+-            Label(String(localized: "openedLinks.bookmarkAll"), systemImage: "bookmark")
++            Label(String(localized: "openedLinks.bookmarkAll"), systemImage: "heart")
+         }
+         .disabled(noVideos)
+ 
 diff --git a/Yattee/Views/Home/PlaylistRowView.swift b/Yattee/Views/Home/PlaylistRowView.swift
 index bb80c8e..b92399a 100644
 --- a/Yattee/Views/Home/PlaylistRowView.swift
@@ -37145,7 +37210,7 @@ index 4eea013..6daaadb 100644
                      .foregroundStyle(.secondary)
              } else {
 diff --git a/Yattee/Views/Search/SearchView.swift b/Yattee/Views/Search/SearchView.swift
-index 24fd09e..f88bbf3 100644
+index 24fd09e..1b7dd7c 100644
 --- a/Yattee/Views/Search/SearchView.swift
 +++ b/Yattee/Views/Search/SearchView.swift
 @@ -28,13 +28,10 @@ struct SearchView: View {
@@ -37258,7 +37323,7 @@ index 24fd09e..f88bbf3 100644
                          labelForOption: { $0.title }
                      )
  
-@@ -306,24 +281,15 @@ struct SearchView: View {
+@@ -306,26 +281,18 @@ struct SearchView: View {
          #else
          VStack(spacing: 8) {
              #if os(iOS)
@@ -37285,9 +37350,13 @@ index 24fd09e..f88bbf3 100644
 -        .background(Color.playerPage.ignoresSafeArea())
 +        .background { PlayerPageBackground() }
          #endif
-         .navigationTitle(String(localized: "tabs.search"))
+-        .navigationTitle(String(localized: "tabs.search"))
++        // Opened for an artist, the page carries the name.
++        .navigationTitle(initialQuery ?? String(localized: "tabs.search"))
          .toolbarTitleDisplayMode(.inlineLarge)
-@@ -335,6 +301,7 @@ struct SearchView: View {
+         .toolbar {
+             // View options first so it is the leftmost navigation item on macOS.
+@@ -335,6 +302,7 @@ struct SearchView: View {
                  } label: {
                      Label(String(localized: "viewOptions.title"), systemImage: "slider.horizontal.3")
                  }
@@ -37295,7 +37364,7 @@ index 24fd09e..f88bbf3 100644
                  .liquidGlassTransitionSource(id: "searchViewOptions", in: sheetTransition)
                  #if os(macOS)
                  .popover(isPresented: $showViewOptions, arrowEdge: .bottom) {
-@@ -399,6 +366,9 @@ struct SearchView: View {
+@@ -399,6 +367,9 @@ struct SearchView: View {
                  emptySearchView
              } else if let vm = searchViewModel {
                  if !vm.hasSearched {
@@ -37305,7 +37374,7 @@ index 24fd09e..f88bbf3 100644
                      if !vm.suggestions.isEmpty && !hasResults {
                          suggestionsView
                      } else if vm.isFetchingSuggestions && !hasResults {
-@@ -408,8 +378,13 @@ struct SearchView: View {
+@@ -408,8 +379,13 @@ struct SearchView: View {
                          Spacer()
                              .frame(maxWidth: .infinity, maxHeight: .infinity)
                      }
@@ -37319,7 +37388,7 @@ index 24fd09e..f88bbf3 100644
                  } else if let error = vm.errorMessage, !hasResults {
                      errorView(error)
                  } else if hasResults {
-@@ -449,7 +424,6 @@ struct SearchView: View {
+@@ -449,7 +425,6 @@ struct SearchView: View {
          searchViewModel?.hideShorts = hideShorts
          loadFilters()
          loadSearchHistory()
@@ -37327,7 +37396,7 @@ index 24fd09e..f88bbf3 100644
          loadRecentPlaylists()
      }
  
-@@ -576,7 +550,7 @@ struct SearchView: View {
+@@ -576,7 +551,7 @@ struct SearchView: View {
              get: { searchViewModel?.filters.type ?? .video },
              set: { searchViewModel?.filters.type = $0 }
          )) {
@@ -37336,7 +37405,7 @@ index 24fd09e..f88bbf3 100644
                  Text(type.title).tag(type)
              }
          }
-@@ -584,24 +558,6 @@ struct SearchView: View {
+@@ -584,24 +559,6 @@ struct SearchView: View {
      }
      #endif
  
@@ -37361,7 +37430,7 @@ index 24fd09e..f88bbf3 100644
      #if os(tvOS)
      private func filterMenu<T: Hashable & Identifiable & CaseIterable>(
          title: String,
-@@ -716,9 +672,62 @@ struct SearchView: View {
+@@ -716,9 +673,62 @@ struct SearchView: View {
          searchHistory.count > 5
      }
  
@@ -37425,7 +37494,7 @@ index 24fd09e..f88bbf3 100644
                  // Empty state with icon
                  VStack(spacing: 24) {
                      Spacer(minLength: 60)
-@@ -735,12 +744,15 @@ struct SearchView: View {
+@@ -735,12 +745,15 @@ struct SearchView: View {
                      Spacer()
                  }
                  .padding()
@@ -37444,7 +37513,7 @@ index 24fd09e..f88bbf3 100644
                          instancePickerView
                          #endif
  
-@@ -767,7 +779,11 @@ struct SearchView: View {
+@@ -767,7 +780,11 @@ struct SearchView: View {
                                  } label: {
                                      HStack {
                                          Text(String(localized: "search.recentSearches.title"))
@@ -37456,7 +37525,7 @@ index 24fd09e..f88bbf3 100644
                                              .foregroundStyle(.primary)
                                          Spacer()
                                          if hasMoreSearchHistory {
-@@ -840,59 +856,6 @@ struct SearchView: View {
+@@ -840,59 +857,6 @@ struct SearchView: View {
                              }
                          }
  
@@ -37516,7 +37585,7 @@ index 24fd09e..f88bbf3 100644
                          // Recent playlists section
                          if !recentPlaylists.isEmpty {
                              VStack(alignment: .leading, spacing: 12) {
-@@ -958,8 +921,10 @@ struct SearchView: View {
+@@ -958,8 +922,10 @@ struct SearchView: View {
                  #if os(tvOS)
                  .scrollClipDisabled()
                  #endif
@@ -37528,7 +37597,7 @@ index 24fd09e..f88bbf3 100644
                  .confirmationDialog(
                      String(localized: "search.clearAllRecents.confirm"),
                      isPresented: $showingClearAllRecentsConfirmation,
-@@ -975,6 +940,51 @@ struct SearchView: View {
+@@ -975,6 +941,51 @@ struct SearchView: View {
          }
      }
  
@@ -37580,7 +37649,7 @@ index 24fd09e..f88bbf3 100644
      @ViewBuilder
      private var suggestionsView: some View {
          if let vm = searchViewModel {
-@@ -1005,6 +1015,9 @@ struct SearchView: View {
+@@ -1005,6 +1016,9 @@ struct SearchView: View {
                  }
              }
              .listStyle(.plain)
@@ -37590,7 +37659,7 @@ index 24fd09e..f88bbf3 100644
          }
      }
  
-@@ -1020,7 +1033,11 @@ struct SearchView: View {
+@@ -1020,7 +1034,11 @@ struct SearchView: View {
  
      private func errorView(_ error: String) -> some View {
          ContentUnavailableView {
@@ -37602,7 +37671,7 @@ index 24fd09e..f88bbf3 100644
          } description: {
              Text(error)
          } actions: {
-@@ -1053,40 +1070,23 @@ struct SearchView: View {
+@@ -1053,40 +1071,23 @@ struct SearchView: View {
  
          switch vm.filters.type {
          case .video:
@@ -37647,7 +37716,7 @@ index 24fd09e..f88bbf3 100644
              break
          }
  
-@@ -1102,6 +1102,7 @@ struct SearchView: View {
+@@ -1102,6 +1103,7 @@ struct SearchView: View {
          }
      }
  
@@ -37655,7 +37724,7 @@ index 24fd09e..f88bbf3 100644
      @ViewBuilder
      private var resultsViewWithLoading: some View {
          if searchViewModel != nil {
-@@ -1111,27 +1112,19 @@ struct SearchView: View {
+@@ -1111,27 +1113,19 @@ struct SearchView: View {
                  .frame(maxWidth: .infinity)
                  .padding(.top, 40)
              #else
@@ -37689,7 +37758,7 @@ index 24fd09e..f88bbf3 100644
  
      @ViewBuilder
      private var resultsView: some View {
-@@ -1145,7 +1138,7 @@ struct SearchView: View {
+@@ -1145,7 +1139,7 @@ struct SearchView: View {
                  }
              }
              .scrollClipDisabled()
@@ -37698,7 +37767,7 @@ index 24fd09e..f88bbf3 100644
              .background(
                  GeometryReader { geometry in
                      Color.clear
-@@ -1158,8 +1151,7 @@ struct SearchView: View {
+@@ -1158,8 +1152,7 @@ struct SearchView: View {
                  }
              )
              #else
@@ -37708,7 +37777,7 @@ index 24fd09e..f88bbf3 100644
                  .overlay(
                      ScrollView {
                          if layout == .list {
-@@ -1168,7 +1160,7 @@ struct SearchView: View {
+@@ -1168,7 +1161,7 @@ struct SearchView: View {
                              gridResultsContent
                          }
                      }
@@ -37717,7 +37786,7 @@ index 24fd09e..f88bbf3 100644
                      .background(
                          GeometryReader { geometry in
                              Color.clear
-@@ -1200,13 +1192,6 @@ struct SearchView: View {
+@@ -1200,13 +1193,6 @@ struct SearchView: View {
      private var insetListContent: some View {
          if let vm = searchViewModel {
              VStack(spacing: 0) {
@@ -37731,7 +37800,7 @@ index 24fd09e..f88bbf3 100644
                  // Card container
                  VideoListContent(listStyle: .inset) {
                      ForEach(Array(unifiedResults.enumerated()), id: \.element.id) { resultIndex, item in
-@@ -1228,13 +1213,6 @@ struct SearchView: View {
+@@ -1228,13 +1214,6 @@ struct SearchView: View {
      private var plainListContent: some View {
          if let vm = searchViewModel {
              VStack(spacing: 0) {
@@ -37745,7 +37814,7 @@ index 24fd09e..f88bbf3 100644
                  VideoListContent(listStyle: .plain) {
                      ForEach(Array(unifiedResults.enumerated()), id: \.element.id) { resultIndex, item in
                          searchResultRow(item: item, resultIndex: resultIndex, vm: vm)
-@@ -1251,14 +1229,13 @@ struct SearchView: View {
+@@ -1251,14 +1230,13 @@ struct SearchView: View {
          }
      }
  
@@ -37761,7 +37830,7 @@ index 24fd09e..f88bbf3 100644
          ) {
              switch item {
              case .video(let video, let videoIndex):
-@@ -1294,23 +1271,6 @@ struct SearchView: View {
+@@ -1294,23 +1272,6 @@ struct SearchView: View {
                      }
                  }
  
@@ -37785,7 +37854,7 @@ index 24fd09e..f88bbf3 100644
              }
          }
      }
-@@ -1319,14 +1279,6 @@ struct SearchView: View {
+@@ -1319,14 +1280,6 @@ struct SearchView: View {
      private var gridResultsContent: some View {
          if let vm = searchViewModel {
              LazyVStack(spacing: 16) {
@@ -37800,7 +37869,7 @@ index 24fd09e..f88bbf3 100644
                  // Single grid with mixed content preserving order
                  VideoGridContent(columns: gridConfig.effectiveColumns) {
                      ForEach(Array(unifiedResults.enumerated()), id: \.element.id) { resultIndex, item in
-@@ -1367,24 +1319,6 @@ struct SearchView: View {
+@@ -1367,24 +1320,6 @@ struct SearchView: View {
                                  }
                              }
  
@@ -37825,7 +37894,7 @@ index 24fd09e..f88bbf3 100644
                          }
                      }
                  }
-@@ -1442,16 +1376,7 @@ struct SearchView: View {
+@@ -1442,16 +1377,7 @@ struct SearchView: View {
          Task { await searchViewModel?.search(query: query) }
      }
  
@@ -37843,7 +37912,7 @@ index 24fd09e..f88bbf3 100644
  
      private func loadRecentPlaylists() {
          guard appEnvironment?.settingsManager.saveRecentPlaylists != false else {
-@@ -1462,10 +1387,6 @@ struct SearchView: View {
+@@ -1462,10 +1388,6 @@ struct SearchView: View {
          recentPlaylists = appEnvironment?.dataManager.fetchRecentPlaylists(limit: limit) ?? []
      }
  
@@ -37854,7 +37923,7 @@ index 24fd09e..f88bbf3 100644
      private func deleteRecentPlaylist(_ playlist: RecentPlaylist) {
          appEnvironment?.dataManager.deleteRecentPlaylist(playlist)
      }
-@@ -1477,20 +1398,6 @@ struct SearchView: View {
+@@ -1477,20 +1399,6 @@ struct SearchView: View {
          isSearchHistoryExpanded = false
      }
  
@@ -39326,7 +39395,7 @@ index c91716c..3ba77ae 100644
  
  private struct ReturnYouTubeDislikeSection: View {
 diff --git a/Yattee/Views/Settings/iCloudSettingsView.swift b/Yattee/Views/Settings/iCloudSettingsView.swift
-index 19033e8..d0fdb38 100644
+index 19033e8..32fd137 100644
 --- a/Yattee/Views/Settings/iCloudSettingsView.swift
 +++ b/Yattee/Views/Settings/iCloudSettingsView.swift
 @@ -142,7 +142,7 @@ struct iCloudSettingsView: View {
@@ -39358,6 +39427,15 @@ index 19033e8..d0fdb38 100644
              Toggle(isOn: Binding(
                  get: { settingsManager?.syncBookmarks ?? true },
                  set: { newValue in
+@@ -207,7 +194,7 @@ struct iCloudSettingsView: View {
+                     }
+                 }
+             )) {
+-                Label(String(localized: "settings.icloud.category.bookmarks"), systemImage: "bookmark.fill")
++                Label(String(localized: "settings.icloud.category.bookmarks"), systemImage: "heart.fill")
+             }
+ 
+             Toggle(isOn: Binding(
 @@ -347,7 +334,7 @@ struct iCloudSettingsView: View {
                                  .controlSize(.small)
                          } else {
