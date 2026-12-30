@@ -14,6 +14,7 @@ Test Case '-[TapTests.ScreenTests testNewPlaylist]' failed (31.903 seconds).
 Test Case '-[TapTests.ScreenTests testPlayerGoesOn]' passed (37.907 seconds).
 Test Case '-[TapTests.ScreenTests testPlayerKeepsItsButtonsWhileScrolling]' passed (27.693 seconds).
 Test Case '-[TapTests.ScreenTests testPlaylists]' passed (23.372 seconds).
+Test Case '-[TapTests.ScreenTests testQueue]' passed (34.525 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -116,3 +117,7 @@ ok      a song can be dragged to another place: ["Mira Sol - Copper Sky [Officia
 ok      Clear empties it
 ok      with a way back
 ok      Undo brings it back
+ok      Settings open
+ok      there is Sound
+ok      Sound has clean texts []
+ok      Sound has nothing of the old app []
