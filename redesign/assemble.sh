@@ -12,6 +12,7 @@ git -C Player-Yattee/Vendor/YouTubeKit checkout --quiet 90a6270e62b6db94340e7bd4
 for patch in kit-performance kit-runtime-cache remote-track-transition kit-startup-cache; do
   python3 "patches/$patch.py"
 done
+python3 redesign/kit-session.py
 cp validation/PlayerReadiness.swift Player-Yattee/Yattee/Services/Player/PlayerReadiness.swift
 for patch in readiness-validation media-activation redesign; do
   python3 "patches/$patch.py"
