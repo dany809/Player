@@ -25,4 +25,4 @@ jobs:
           set -euo pipefail
           swiftc -parse-as-library app/Yattee/Services/API/PlayerMusicCatalog.swift app/Yattee/Services/Player/PlayerSongRadio.swift \
             app/Yattee/Views/Components/PlayerLyricsMatcher.swift validation/LyricsSources.swift -o /tmp/lyrics-sources
-          /tmp/lyrics-sources "Central Cee BAND4BAND" "עדן חסון" "עומר אדם" "The Weeknd Blinding Lights"
+          /tmp/lyrics-sources "Central Cee" "עדן חסון" "עומר אדם" "The Weeknd" "טונה" "נועה קירל"

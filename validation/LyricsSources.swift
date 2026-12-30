@@ -37,17 +37,19 @@ struct LyricsSources {
         return (429, Data())
     }
 
-    /// The first song YouTube Music finds.
-    static func firstSong(_ words: String) -> String? {
-        var request = PlayerSongRadio.request(like: "x")
-        request.url = URL(string: "https://music.youtube.com/youtubei/v1/search?prettyPrint=false")
-        guard var body = (try? JSONSerialization.jsonObject(with: request.httpBody ?? Data())) as? [String: Any] else { return nil }
-        body = ["context": body["context"]!, "query": words, "params": "EgWKAQIIAWoKEAkQBRAKEAMQBA=="]
-        request.httpBody = try? JSONSerialization.data(withJSONObject: body)
-        let text = String(decoding: send(request).data, as: UTF8.self)
-        guard let found = text.range(of: #""videoId":"[\w-]{11}""#, options: .regularExpression) else { return nil }
-        return String(text[found].dropFirst(11).dropLast())
+    /// What the search of the app finds.
+    static func songs(_ words: String) -> [PlayerMusicSong] {
+        PlayerMusicCatalog.songs(in: send(PlayerMusicCatalog.search(words, .songs)).data).items
     }
+
+    /// Another name of the artist, which YouTube Music knows by their ID.
+    static func otherName(_ song: PlayerMusicSong) -> String? {
+        guard let id = song.artistID, id.hasPrefix("UC") else { return nil }
+        let name = names[id] ?? PlayerMusicCatalog.artistPage(id, in: send(PlayerMusicCatalog.page(PlayerMusicLink(id: id))).data)?.artist.name ?? ""
+        names[id] = name
+        return name.isEmpty || PlayerLyricsMatcher.sharesArtist(name, song.artist) ? nil : name
+    }
+    nonisolated(unsafe) static var names: [String: String] = [:]
 
     /// What the app finds in LRCLIB.
     static func lrclib(_ song: PlayerMusicSong) -> PlayerLyrics {
@@ -62,9 +64,11 @@ struct LyricsSources {
             fallback = found
         }
         for name in names {
-            let answer = get("https://lrclib.net/api/search", ["track_name": M.searchTitle(name.song), "artist_name": name.artist])
-            let records = (try? JSONDecoder().decode([PlayerLyricsRecord].self, from: answer.data)) ?? []
-            if let found = M.best(in: records, for: names, duration: song.duration, isVariant: M.isVariant(song.title)) { return found }
+            for artist in M.searchArtists(name.artist) {
+                let answer = get("https://lrclib.net/api/search", ["track_name": M.searchTitle(name.song), "artist_name": artist])
+                let records = (try? JSONDecoder().decode([PlayerLyricsRecord].self, from: answer.data)) ?? []
+                if let found = M.best(in: records, for: names, duration: song.duration, isVariant: M.isVariant(song.title)) { return found }
+            }
         }
         return fallback ?? .missing
     }
@@ -78,42 +82,50 @@ struct LyricsSources {
         }
     }
 
-    /// Asks Lastwave Lyrics and decides the way the app does.
-    static func main() {
+    /// Asks Lastwave Lyrics too and decides the way the app does.
+    static func find(_ song: PlayerMusicSong) -> (kind: String, note: String) {
         typealias M = PlayerLyricsMatcher
+        let known = lrclib(song)
+        let names = Array(M.names(title: song.title, channel: song.artist).prefix(2))
+        for (title, artist) in names.flatMap({ name in M.searchArtists(name.artist).map { (name.song, $0) } }).prefix(3) {
+            let answer = get("https://clashgram.org/v1/lyrics", ["title": title, "artist": artist, "duration": String(Int(song.duration.rounded()))])
+            guard answer.status == 200, let timed = try? JSONDecoder().decode(PlayerTimedSong.self, from: answer.data) else { continue }
+            guard let lines = M.lines(in: timed, for: names, duration: song.duration, isVariant: M.isVariant(song.title)) else { continue }
+            let real = M.hasTimedWords(timed)
+            let gap: String = {
+                guard case .synced(let theirs) = known else { return "-" }
+                let place = Dictionary(theirs.map { (M.key($0.text), $0.time) }, uniquingKeysWith: { first, _ in first })
+                let gaps = lines.compactMap { line in place[M.key(line.text)].map { line.time - $0 } }.sorted()
+                return gaps.isEmpty ? "no equal lines" : String(format: "%+.2f s over %d lines", gaps[gaps.count / 2], gaps.count)
+            }()
+            if !M.agrees(lines, with: known) { return (kind(known), "Lastwave DISAGREES, \(gap)") }
+            if case .synced = known, !real { return (kind(known), "Lastwave has lines only, \(gap)") }
+            return (real ? "words" : "lines", "Lastwave, \(gap)")
+        }
+        return (kind(known), "")
+    }
+
+    static func main() {
         var before = [String: Int](), after = [String: Int](), total = 0
         for words in CommandLine.arguments.dropFirst() {
-            guard let seed = firstSong(words) else { print("no song for \(words)"); continue }
-            let all = PlayerSongRadio.songs(in: send(PlayerSongRadio.request(like: seed)).data)
-            let songs = Array((all.prefix(1) + PlayerSongRadio.suggestions(from: all, for: seed)).prefix(14))
             print("\n== \(words)")
-            for song in songs {
+            for song in songs(words).prefix(10) {
                 total += 1
-                let known = lrclib(song)
-                before[kind(known), default: 0] += 1
-                let names = Array(M.names(title: song.title, channel: song.artist).prefix(2))
-                var result = kind(known), note = ""
-                for name in names {
-                    let answer = get("https://clashgram.org/v1/lyrics", ["title": name.song, "artist": name.artist, "duration": String(Int(song.duration.rounded()))])
-                    guard answer.status == 200, let timed = try? JSONDecoder().decode(PlayerTimedSong.self, from: answer.data) else { note = "Lastwave \(answer.status)"; continue }
-                    guard let lines = M.lines(in: timed, for: names, duration: song.duration, isVariant: M.isVariant(song.title)) else { note = "another recording"; continue }
-                    let real = M.hasTimedWords(timed)
-                    let gap: String = {
-                        guard case .synced(let theirs) = known else { return "-" }
-                        let place = Dictionary(theirs.map { (M.key($0.text), $0.time) }, uniquingKeysWith: { first, _ in first })
-                        let gaps = lines.compactMap { line in place[M.key(line.text)].map { line.time - $0 } }.sorted()
-                        return gaps.isEmpty ? "no equal lines" : String(format: "%+.2f s over %d lines", gaps[gaps.count / 2], gaps.count)
-                    }()
-                    if !M.agrees(lines, with: known) { note = "DISAGREES, \(gap)" }
-                    else if case .synced = known, !real { note = "lines only, LRCLIB stays, \(gap)" }
-                    else { result = real ? "words" : "lines"; note = "\(lines.count) lines, \(gap)" }
-                    break
+                let own = find(song)
+                before[own.kind, default: 0] += 1
+                var result = own, name = ""
+                if own.kind == "none" || own.kind == "plain", let other = otherName(song),
+                   let title = PlayerLyricsMatcher.names(title: song.title, channel: song.artist).first?.song {
+                    var again = song
+                    (again.title, again.artist, name) = (title, other, " as " + other)
+                    let found = find(again)
+                    if own.kind == "none" || found.kind == "lines" || found.kind == "words" { result = found }
                 }
-                after[result, default: 0] += 1
-                print("  \(Int(song.duration))s \(song.title) | \(song.artist): \(kind(known)) -> \(result)  (\(note))")
+                after[result.kind, default: 0] += 1
+                print("  \(Int(song.duration))s \(song.title) | \(song.artist): \(own.kind) -> \(result.kind)\(name)  \(result.note)")
                 Thread.sleep(forTimeInterval: 0.9)
             }
         }
-        print("\nSongs \(total)\nWith LRCLIB alone: \(before)\nThe way the app does it now: \(after)")
+        print("\nSongs \(total)\nBy the name that the song has: \(before)\nAlso by the artist's other name: \(after)")
     }
 }

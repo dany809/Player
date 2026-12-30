@@ -54,10 +54,12 @@ enum PlayerLyricsService {
             fallback = found
         }
         for name in names {
-            let records: [PlayerLyricsRecord] = try await get(lrclib + "search", [
-                "track_name": PlayerLyricsMatcher.searchTitle(name.song), "artist_name": name.artist
-            ]) ?? []
-            if let found = PlayerLyricsMatcher.best(in: records, for: names, duration: duration, isVariant: variant) { return found }
+            for artist in PlayerLyricsMatcher.searchArtists(name.artist) {
+                let records: [PlayerLyricsRecord] = try await get(lrclib + "search", [
+                    "track_name": PlayerLyricsMatcher.searchTitle(name.song), "artist_name": artist
+                ]) ?? []
+                if let found = PlayerLyricsMatcher.best(in: records, for: names, duration: duration, isVariant: variant) { return found }
+            }
         }
         return fallback ?? .missing
     }
@@ -67,9 +69,9 @@ enum PlayerLyricsService {
     @concurrent static func timedLines(title: String, channel: String, duration: Double) async -> (lines: [PlayerLyricLine], hasWords: Bool)? {
         guard duration > 0, await lastwaveRestsUntil < Date() else { return nil }
         let names = Array(PlayerLyricsMatcher.names(title: title, channel: channel).prefix(2))
-        for name in names {
+        for (name, artist) in names.flatMap({ name in PlayerLyricsMatcher.searchArtists(name.artist).map { (name.song, $0) } }).prefix(3) {
             guard let song: PlayerTimedSong = try? await get(lastwave + "lyrics", [
-                "title": name.song, "artist": name.artist, "duration": String(Int(duration.rounded()))
+                "title": name, "artist": artist, "duration": String(Int(duration.rounded()))
             ]) else { continue }
             if let lines = PlayerLyricsMatcher.lines(in: song, for: names, duration: duration, isVariant: PlayerLyricsMatcher.isVariant(title)) {
                 return (lines, PlayerLyricsMatcher.hasTimedWords(song))
@@ -222,9 +224,24 @@ final class PlayerLyricsStore {
         var isHere = false
     }
 
-    /// Asks both databases at once.
+    /// Asks for the song as it is called here, and then by its artist's other name.
     private func find(_ video: Video, duration: Double) async throws -> PlayerFoundLyrics {
-        let title = video.title, channel = video.author.name
+        let known = try await find(video, title: video.title, channel: video.author.name, duration: duration)
+        switch known.lyrics {
+        case .synced, .instrumental: return known
+        case .plain, .missing: break
+        }
+        // The databases can know "עדן חסון" as "Eden Hason", or the other way round.
+        guard let song = PlayerLyricsMatcher.names(title: video.title, channel: video.author.name).first?.song,
+              PlayerLyricsMatcher.isVariant(song) == PlayerLyricsMatcher.isVariant(video.title),
+              let artist = await PlayerMusic.otherName(ofArtistOf: video),
+              let found = try? await find(video, title: song, channel: artist, duration: duration) else { return known }
+        if case .synced = found.lyrics { return found }
+        return known.lyrics == .missing ? found : known
+    }
+
+    /// Asks both databases at once.
+    private func find(_ video: Video, title: String, channel: String, duration: Double) async throws -> PlayerFoundLyrics {
         let lines = Answer<PlayerLyrics>()
         let timed = Answer<(lines: [PlayerLyricLine], hasWords: Bool)>()
         Task {

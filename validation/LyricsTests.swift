@@ -50,6 +50,8 @@ struct LyricsTests {
         check(M.best(in: [], for: name, duration: 200) == nil, "no records gives nothing")
         check(!M.sharesArtist("Eve", "Steve"), "an artist inside another name does not match")
         check(M.sharesArtist("The Lanterns", "Lanterns"), "a leading The is ignored")
+        check(M.searchArtists("Nova Lane & Rue, Ada") == ["Nova Lane & Rue, Ada", "Nova Lane"], "a credit is looked up whole, and then by its first artist")
+        check(M.searchArtists("עדן חסון & Anna Zak") == ["עדן חסון & Anna Zak", "עדן חסון"] && M.searchArtists("Rue") == ["Rue"], "in Hebrew too, and one artist once")
 
         // Timed lines
         let lines = M.parse(timed)

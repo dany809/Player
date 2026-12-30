@@ -506,9 +506,21 @@ enum PlayerLyricsMatcher {
         return !a.isEmpty && !a.isDisjoint(with: b)
     }
 
+    /// The names in a credit such as "Santan Dave & Central Cee".
+    private static func artists(in credit: String) -> [String] {
+        replace(credit, #"(?i)\s*(,|&|;|/|\+|\s+x\s+|\s+and\s+|\s+with\s+|\(?\bfeat\.?\s|\(?\bft\.?\s)\s*"#, "\u{1}")
+            .components(separatedBy: "\u{1}").filter { !key($0).isEmpty }
+    }
+
+    /// What to look for in a database: the whole credit, and then its first
+    /// artist, because a record often names only one of them.
+    static func searchArtists(_ credit: String) -> [String] {
+        guard let first = artists(in: credit).first, key(first) != key(credit) else { return [credit] }
+        return [credit, trim(first)]
+    }
+
     static func artistKeys(_ credit: String) -> Set<String> {
-        let split = replace(credit, #"(?i)\s*(,|&|;|/|\+|\s+x\s+|\s+and\s+|\s+with\s+|\(?\bfeat\.?\s|\(?\bft\.?\s)\s*"#, "\u{1}")
-        var keys = Set(split.components(separatedBy: "\u{1}").map(key).filter { !$0.isEmpty })
+        var keys = Set(artists(in: credit).map(key))
         let whole = key(credit)
         if !whole.isEmpty { keys.insert(whole) }
         // "The Beatles" and "Beatles"
