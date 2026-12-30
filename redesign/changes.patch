@@ -34535,7 +34535,7 @@ index bb80c8e..b92399a 100644
      }
  }
 diff --git a/Yattee/Views/Home/PlaylistsListView.swift b/Yattee/Views/Home/PlaylistsListView.swift
-index 49ff06a..28882c4 100644
+index 49ff06a..5726729 100644
 --- a/Yattee/Views/Home/PlaylistsListView.swift
 +++ b/Yattee/Views/Home/PlaylistsListView.swift
 @@ -210,6 +210,9 @@ struct PlaylistsListView: View {
@@ -34556,11 +34556,12 @@ index 49ff06a..28882c4 100644
                  .liquidGlassTransitionSource(id: "playlistsViewOptions", in: sheetTransition)
                  #if os(macOS)
                  .popover(isPresented: $showViewOptions, arrowEdge: .bottom) {
-@@ -262,6 +266,7 @@ struct PlaylistsListView: View {
+@@ -262,6 +266,8 @@ struct PlaylistsListView: View {
                      } label: {
                          Image(systemName: "plus")
                      }
 +                    .tint(Color.primary)
++                    .accessibilityLabel("New playlist")
                  }
              }
          }
@@ -35155,9 +35156,18 @@ index 771acf9..9240101 100644
  
      @ViewBuilder
 diff --git a/Yattee/Views/Player/ControlsSectionRenderer.swift b/Yattee/Views/Player/ControlsSectionRenderer.swift
-index 6235ef8..2a189d7 100644
+index 6235ef8..fe3c4ab 100644
 --- a/Yattee/Views/Player/ControlsSectionRenderer.swift
 +++ b/Yattee/Views/Player/ControlsSectionRenderer.swift
+@@ -87,7 +87,7 @@ struct ControlsSectionRenderer: View {
+                 .disabled(isLocked)
+                 .opacity(isLocked ? 0.5 : 1.0)
+                 .accessibilityIdentifier("player.closeButton")
+-                .accessibilityLabel("player.closeButton")
++                .accessibilityLabel(String(localized: "common.close"))
+             }
+ 
+         case .airplay:
 @@ -644,7 +644,6 @@ struct ControlsSectionRenderer: View {
                      }
  
@@ -35217,7 +35227,7 @@ index 5bc30ac..35f6494 100644
                      .foregroundStyle(.white.opacity(0.7))
                      .lineLimit(1)
 diff --git a/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift b/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift
-index c5036a3..729a19e 100644
+index c5036a3..4a2cc71 100644
 --- a/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift
 +++ b/Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift
 @@ -46,9 +46,7 @@ extension ExpandedPlayerSheet {
@@ -35279,7 +35289,7 @@ index c5036a3..729a19e 100644
          .geometryGroup()
          .id("player") // Stable identity for aspect ratio animations
  
-@@ -337,8 +356,34 @@ extension ExpandedPlayerSheet {
+@@ -337,8 +356,41 @@ extension ExpandedPlayerSheet {
  
          ZStack {
              // Black background - clear during dismiss to avoid black bar in safe area
@@ -35296,12 +35306,19 @@ index c5036a3..729a19e 100644
 +                        .transition(.opacity)
 +                }
 +                if showsSleeve {
-+                    // Hints that the card can be pulled down.
++                    // Hints that the card can be pulled down. VoiceOver can't
++                    // pull, so there it is a button.
 +                    Capsule().fill(.white.opacity(0.35))
 +                        .frame(width: 36, height: 5)
++                        .accessibilityElement()
++                        .accessibilityLabel("Close player")
++                        .accessibilityAddTraits(.isButton)
++                        .accessibilityAction {
++                            navigationCoordinator?.isPlayerCollapsing = true
++                            navigationCoordinator?.isPlayerExpanded = false
++                        }
 +                        .position(x: screenWidth / 2, y: 9)
 +                        .allowsHitTesting(false)
-+                        .accessibilityHidden(true)
 +                }
 +            } else {
 +                (isDismissing ? Color.clear : Color.black)
@@ -35314,7 +35331,7 @@ index c5036a3..729a19e 100644
  
              // Player positioned based on panel state
              playerView
-@@ -382,6 +427,9 @@ extension ExpandedPlayerSheet {
+@@ -382,6 +434,9 @@ extension ExpandedPlayerSheet {
                          .position(x: screenWidth / 2 + fullscreenPlayerXOffset, y: fullScreenHeight / 2 + fullscreenPlayerOffset)
                  }
              }
@@ -35324,7 +35341,7 @@ index c5036a3..729a19e 100644
              // Reveal gesture - swipe up to show panel when hidden (simultaneous so taps still work for controls)
              #if !os(tvOS)
              .simultaneousGesture(
-@@ -477,7 +525,7 @@ extension ExpandedPlayerSheet {
+@@ -477,7 +532,7 @@ extension ExpandedPlayerSheet {
  
                          PortraitDetailsPanel(
                              onChannelTap: video.author.hasRealChannelInfo ? {
@@ -35333,7 +35350,7 @@ index c5036a3..729a19e 100644
                              } : nil,
                              playerControlsLayout: playerControlsLayout,
                              onFullscreen: { [self] in toggleFullscreen() },
-@@ -690,6 +738,21 @@ extension ExpandedPlayerSheet {
+@@ -690,6 +745,21 @@ extension ExpandedPlayerSheet {
          }
      }
  
@@ -35355,7 +35372,7 @@ index c5036a3..729a19e 100644
      /// Toggle floating panel visibility (for tall videos only)
      private func toggleFloatingPanelVisibility() {
          let newValue = !isPortraitPanelVisible
-@@ -745,7 +808,13 @@ extension ExpandedPlayerSheet {
+@@ -745,7 +815,13 @@ extension ExpandedPlayerSheet {
              // Hidden during PiP (so system placeholder is visible) UNLESS dismissing (to prevent content leak)
              let isPiPActive = playerState?.pipState == .active
              let isDismissing = appEnvironment?.navigationCoordinator.isPlayerDismissGestureActive == true
@@ -35370,7 +35387,7 @@ index c5036a3..729a19e 100644
                  Color.black
                      .frame(width: safeScreenWidth, height: containerHeight)
              }
-@@ -758,7 +827,7 @@ extension ExpandedPlayerSheet {
+@@ -758,7 +834,7 @@ extension ExpandedPlayerSheet {
                      let isFirstFrameReady = playerState?.isFirstFrameReady ?? false
                      let isBufferReady = playerState?.isBufferReady ?? false
                      let isAudioOnly = playerState?.currentStream?.isAudioOnly == true
@@ -35379,7 +35396,7 @@ index c5036a3..729a19e 100644
                      // Use frozen URL during transition, otherwise current video's thumbnail chain
                      let thumbnailURLs = isThumbnailFrozen ? [displayedThumbnailURL].compactMap { $0 } : video.thumbnailURLsByQuality
  
-@@ -766,10 +835,20 @@ extension ExpandedPlayerSheet {
+@@ -766,10 +842,20 @@ extension ExpandedPlayerSheet {
                      FallbackLazyImage(urls: thumbnailURLs) { state in
                          Color.clear
                              .onChange(of: state.image) { _, newImage in
@@ -35402,7 +35419,7 @@ index c5036a3..729a19e 100644
                              }
                      }
                      .frame(width: 1, height: 1)
-@@ -777,30 +856,27 @@ extension ExpandedPlayerSheet {
+@@ -777,30 +863,27 @@ extension ExpandedPlayerSheet {
  
                      // Stable display - @State image never flashes during re-renders
                      Group {
@@ -35449,7 +35466,7 @@ index c5036a3..729a19e 100644
                      }
                      .frame(width: safeVideoWidth, height: safeVideoHeight)
                      .opacity(showThumbnail ? 1 : 0)
-@@ -826,8 +902,8 @@ extension ExpandedPlayerSheet {
+@@ -826,8 +909,8 @@ extension ExpandedPlayerSheet {
                      // Only show video when both first frame is ready AND buffer is ready
                      // This prevents showing a frozen frame before playback can start smoothly
                      // Hide for audio-only streams - show thumbnail instead
@@ -35460,7 +35477,7 @@ index c5036a3..729a19e 100644
                  }
  
                  // Fallback when no video is set
-@@ -848,7 +924,16 @@ extension ExpandedPlayerSheet {
+@@ -848,7 +931,16 @@ extension ExpandedPlayerSheet {
                      isFailed: info.isFailed,
                      isLoading: info.isLoading || isWaitingForBuffer
                  )
@@ -35477,7 +35494,7 @@ index c5036a3..729a19e 100644
              }
  
              // Controls layer - covers full screen in fullscreen mode, fit size otherwise
-@@ -1353,7 +1438,7 @@ extension ExpandedPlayerSheet {
+@@ -1353,7 +1445,7 @@ extension ExpandedPlayerSheet {
                  )
              },
              onChannelTap: video.author.hasRealChannelInfo ? {
@@ -35486,7 +35503,7 @@ index c5036a3..729a19e 100644
              } : nil,
              onFullscreen: {
                  #if os(iOS)
-@@ -1411,7 +1496,7 @@ extension ExpandedPlayerSheet {
+@@ -1411,7 +1503,7 @@ extension ExpandedPlayerSheet {
                  #endif
              },
              onChannelTap: video.author.hasRealChannelInfo ? {
@@ -35495,7 +35512,7 @@ index c5036a3..729a19e 100644
              } : nil,
              onFullscreen: {
                  #if os(iOS)
-@@ -1516,7 +1601,11 @@ extension ExpandedPlayerSheet {
+@@ -1516,7 +1608,11 @@ extension ExpandedPlayerSheet {
  
          ZStack {
              // Black background fills entire space (extends under safe areas)
@@ -35507,7 +35524,7 @@ index c5036a3..729a19e 100644
  
              // Content container - constrained by safe area padding
              // Both video and controls share the same constrained space
-@@ -1533,7 +1622,7 @@ extension ExpandedPlayerSheet {
+@@ -1533,7 +1629,7 @@ extension ExpandedPlayerSheet {
                          let isFirstFrameReady = playerState?.isFirstFrameReady ?? false
                          let isBufferReady = playerState?.isBufferReady ?? false
                          let isAudioOnly = playerState?.currentStream?.isAudioOnly == true
@@ -35516,7 +35533,7 @@ index c5036a3..729a19e 100644
                          // Use frozen URL during transition, otherwise current video's thumbnail chain
                          let thumbnailURLs = isThumbnailFrozen ? [displayedThumbnailURL].compactMap { $0 } : video.thumbnailURLsByQuality
  
-@@ -1541,10 +1630,20 @@ extension ExpandedPlayerSheet {
+@@ -1541,10 +1637,20 @@ extension ExpandedPlayerSheet {
                          FallbackLazyImage(urls: thumbnailURLs) { state in
                              Color.clear
                                  .onChange(of: state.image) { _, newImage in
@@ -35539,7 +35556,7 @@ index c5036a3..729a19e 100644
                                  }
                          }
                          .frame(width: 1, height: 1)
-@@ -1552,30 +1651,26 @@ extension ExpandedPlayerSheet {
+@@ -1552,30 +1658,26 @@ extension ExpandedPlayerSheet {
  
                          // Stable display - @State image never flashes during re-renders
                          Group {
@@ -35584,7 +35601,7 @@ index c5036a3..729a19e 100644
                          }
                          .frame(width: videoWidth, height: videoHeight)
                          .opacity(showThumbnail ? 1 : 0)
-@@ -1604,8 +1699,8 @@ extension ExpandedPlayerSheet {
+@@ -1604,8 +1706,8 @@ extension ExpandedPlayerSheet {
                          // Only show video when both first frame is ready AND buffer is ready
                          // This prevents showing a frozen frame before playback can start smoothly
                          // Hide for audio-only streams - show thumbnail instead
@@ -35639,7 +35656,7 @@ index b4e9f4a..0fd5edb 100644
      @ViewBuilder
      var loadingOverlay: some View {
 diff --git a/Yattee/Views/Player/ExpandedPlayerSheet.swift b/Yattee/Views/Player/ExpandedPlayerSheet.swift
-index 95ba43f..ad983d4 100644
+index 95ba43f..efe790c 100644
 --- a/Yattee/Views/Player/ExpandedPlayerSheet.swift
 +++ b/Yattee/Views/Player/ExpandedPlayerSheet.swift
 @@ -88,6 +88,8 @@ struct ExpandedPlayerSheet: View {
@@ -35669,7 +35686,18 @@ index 95ba43f..ad983d4 100644
                  nextQueuedVideo: nextQueuedVideo
              ))
              #if os(iOS)
-@@ -647,6 +651,7 @@ private struct PlayerEventHandlersModifier: ViewModifier {
+@@ -247,8 +251,9 @@ struct ExpandedPlayerSheet: View {
+     @ViewBuilder
+     private var playerContentWithCommentsOverlay: some View {
+         playerContent
++            // Of its own, so that what is in it keeps its names.
++            .accessibilityElement(children: .contain)
+             .accessibilityIdentifier("player.expandedSheet")
+-            .accessibilityLabel("player.expandedSheet")
+             .playerToastOverlay()
+             .overlay(alignment: .bottom) {
+                 expandedCommentsOverlay
+@@ -647,6 +652,7 @@ private struct PlayerEventHandlersModifier: ViewModifier {
      @Binding var isThumbnailFrozen: Bool
      @Binding var displayedThumbnailURL: URL?
      @Binding var displayedThumbnailImage: Image?
@@ -35677,7 +35705,7 @@ index 95ba43f..ad983d4 100644
      @Binding var isAutoplayCancelled: Bool
      @Binding var pendingScrollToTopOnHeightChange: Bool
      @Binding var playerControlsLayout: PlayerControlsLayout
-@@ -718,6 +723,15 @@ private struct PlayerEventHandlersModifier: ViewModifier {
+@@ -718,6 +724,15 @@ private struct PlayerEventHandlersModifier: ViewModifier {
          stopAutoplayCountdown()
          isAutoplayCancelled = false
  
@@ -35693,7 +35721,7 @@ index 95ba43f..ad983d4 100644
          // Clear loaded image so new video gets fresh thumbnail
          displayedThumbnailImage = nil
          // Capture thumbnail URL immediately and freeze to prevent flash during details load.
-@@ -725,6 +739,7 @@ private struct PlayerEventHandlersModifier: ViewModifier {
+@@ -725,6 +740,7 @@ private struct PlayerEventHandlersModifier: ViewModifier {
          // and the best advertised variant often 404s for older videos.
          displayedThumbnailURL = playerState?.currentVideo?.reliableThumbnailURL
          isThumbnailFrozen = true
@@ -35702,7 +35730,7 @@ index 95ba43f..ad983d4 100644
  
      private func handlePlaybackStateChange(oldState: PlaybackState?, newState: PlaybackState?) {
 diff --git a/Yattee/Views/Player/ExpandedPlayerWindow.swift b/Yattee/Views/Player/ExpandedPlayerWindow.swift
-index 3332787..69bbe89 100644
+index 3332787..d958009 100644
 --- a/Yattee/Views/Player/ExpandedPlayerWindow.swift
 +++ b/Yattee/Views/Player/ExpandedPlayerWindow.swift
 @@ -101,6 +101,11 @@ private final class ExpandedPlayerHostingController<Content: View>: UIHostingCon
@@ -35717,7 +35745,16 @@ index 3332787..69bbe89 100644
      /// The player is a video-first, mostly non-scrolling UI: keep the status bar horizontal
      /// (iPhone Duo exterior) instead of reserving a trailing column beside the video.
      @available(iOS 27.1, *)
-@@ -1238,7 +1243,14 @@ final class ExpandedPlayerWindowManager {
+@@ -817,6 +822,8 @@ final class ExpandedPlayerWindowManager {
+         // Create a new window at a level above normal content but below alerts
+         let window = UIWindow(windowScene: windowScene)
+         window.windowLevel = .normal + 1  // Above main content, below fullscreen player
++        // VoiceOver stays in the player instead of reading the page under it.
++        window.accessibilityViewIsModal = true
+         window.backgroundColor = .clear  // Clear for dismiss gesture; SwiftUI provides background
+ 
+         // Create status bar controller; seed the bar height while the main
+@@ -1238,7 +1245,14 @@ final class ExpandedPlayerWindowManager {
      /// The part of the render view that shows video: the aspect-fit picture,
      /// minus whatever the portrait details panel covers.
      private func visibleVideoRect(in renderRect: CGRect, panelFrame panel: CGRect, nav: NavigationCoordinator) -> CGRect {
@@ -35734,7 +35771,7 @@ index 3332787..69bbe89 100644
          if aspect > 0 {
              if renderRect.width / renderRect.height > aspect {
 diff --git a/Yattee/Views/Player/MiniPlayerView.swift b/Yattee/Views/Player/MiniPlayerView.swift
-index f2e2bfb..e0f4cdd 100644
+index f2e2bfb..3e247ac 100644
 --- a/Yattee/Views/Player/MiniPlayerView.swift
 +++ b/Yattee/Views/Player/MiniPlayerView.swift
 @@ -13,6 +13,9 @@ import UIKit
@@ -35764,7 +35801,19 @@ index f2e2bfb..e0f4cdd 100644
      }
  
      /// Whether the thumbnail is hidden: live video shows instead, or the
-@@ -198,50 +198,92 @@ struct MiniPlayerView: View {
+@@ -161,8 +161,10 @@ struct MiniPlayerView: View {
+             }
+             #endif
+         }
++        // Of its own, so that the buttons in it keep their names.
++        .accessibilityElement(children: .contain)
+         .accessibilityIdentifier("player.miniPlayer")
+-        .accessibilityLabel("player.miniPlayer")
++        .accessibilityLabel("Mini player")
+         #if !os(macOS)
+         // Hidden under the expanded player: stop the scrolling titles.
+         // (macOS shows the expanded player in its own window.)
+@@ -198,50 +200,92 @@ struct MiniPlayerView: View {
  
      // MARK: - Tab Accessory Layout (iOS 26+)
  
@@ -35841,26 +35890,26 @@ index f2e2bfb..e0f4cdd 100644
 +    }
 +
 +    private var songTitle: String {
-+        #if os(iOS)
-+        guard let currentVideo else { return displayTitle }
-+        return PlayerSongText.title(displayTitle, channel: currentVideo.author.name)
-+        #else
-+        return displayTitle
-+        #endif
-+    }
-+
-+    private var songArtist: String {
          #if os(iOS)
 -        .glassBackground(.regular, in: .rect(cornerRadius: 18), fallback: .regularMaterial)
 -        .overlay { RoundedRectangle(cornerRadius: 18).strokeBorder(Color.playerReadableAccent.opacity(0.14), lineWidth: 1).allowsHitTesting(false) }
 -        .overlay(alignment: .bottom) { progressLine.allowsHitTesting(false) }
 -        .clipShape(RoundedRectangle(cornerRadius: 18))
-+        currentVideo?.songArtist ?? ""
++        guard let currentVideo else { return displayTitle }
++        return PlayerSongText.title(displayTitle, channel: currentVideo.author.name)
 +        #else
-+        currentVideo?.author.name ?? ""
++        return displayTitle
          #endif
      }
  
++    private var songArtist: String {
++        #if os(iOS)
++        currentVideo?.songArtist ?? ""
++        #else
++        currentVideo?.author.name ?? ""
++        #endif
++    }
++
 +    /// Artwork and title. Opens Now Playing.
 +    private func openButton(previewSize: CGSize, cornerRadius: CGFloat) -> some View {
 +        Button {
@@ -35894,7 +35943,7 @@ index f2e2bfb..e0f4cdd 100644
      // MARK: - Capsule Layout (macOS + iOS 18 overlay)
  
      /// Preview size for the capsule: slightly larger on iOS for touch.
-@@ -249,7 +291,7 @@ struct MiniPlayerView: View {
+@@ -249,7 +293,7 @@ struct MiniPlayerView: View {
          #if os(macOS)
          CGSize(width: 44, height: 26)
          #else
@@ -35903,7 +35952,7 @@ index f2e2bfb..e0f4cdd 100644
          #endif
      }
  
-@@ -258,36 +300,11 @@ struct MiniPlayerView: View {
+@@ -258,36 +302,11 @@ struct MiniPlayerView: View {
      /// it floats above the tab bar with the same width limit.
      private var capsuleLayout: some View {
          HStack(spacing: 10) {
@@ -35942,7 +35991,7 @@ index f2e2bfb..e0f4cdd 100644
  
              // Safety net: keep a way to close when the preset has no close button
              if !miniPlayerSettings.buttons.contains(where: { $0.buttonType == .close }) {
-@@ -299,13 +316,12 @@ struct MiniPlayerView: View {
+@@ -299,13 +318,12 @@ struct MiniPlayerView: View {
          .frame(maxWidth: 420)
          #if os(iOS)
          .glassBackground(.regular, in: .capsule, fallback: .regularMaterial)
@@ -35957,7 +36006,7 @@ index f2e2bfb..e0f4cdd 100644
          .clipShape(Capsule())
          .shadow(color: .black.opacity(0.25), radius: 8, y: 4)
      }
-@@ -353,11 +369,7 @@ struct MiniPlayerView: View {
+@@ -353,11 +371,7 @@ struct MiniPlayerView: View {
          if playerState?.isLive != true {
              GeometryReader { geo in
                  Rectangle()
@@ -35969,7 +36018,7 @@ index f2e2bfb..e0f4cdd 100644
                      .frame(width: geo.size.width * (playerState?.progress ?? 0), height: 2)
              }
              .frame(height: 2)
-@@ -420,6 +432,9 @@ struct MiniPlayerView: View {
+@@ -420,6 +434,9 @@ struct MiniPlayerView: View {
                  image
                      .resizable()
                      .aspectRatio(contentMode: .fill)
@@ -35979,7 +36028,7 @@ index f2e2bfb..e0f4cdd 100644
              } else {
                  Rectangle()
                      .fill(.quaternary)
-@@ -435,8 +450,8 @@ struct MiniPlayerView: View {
+@@ -435,9 +452,20 @@ struct MiniPlayerView: View {
  
      /// Renders buttons from miniPlayerSettings.buttons
      @ViewBuilder
@@ -35988,9 +36037,21 @@ index f2e2bfb..e0f4cdd 100644
 +    private func buttonsView(onlyPlayPause: Bool) -> some View {
 +        ForEach(miniPlayerSettings.buttons.filter { !onlyPlayPause || $0.buttonType == .playPause }) { config in
              miniPlayerButton(for: config)
++                .accessibilityLabel(spokenName(of: config.buttonType))
++        }
++    }
++
++    private func spokenName(of button: ControlButtonType) -> String {
++        switch button {
++        case .playPause:
++            playPauseIcon == "play.fill" ? String(localized: "player.controls.play") : String(localized: "player.controls.pause")
++        case .playNext: String(localized: "player.next")
++        case .playPrevious: String(localized: "player.previous")
++        default: button.displayName
          }
      }
-@@ -482,8 +497,15 @@ struct MiniPlayerView: View {
+ 
+@@ -482,8 +510,15 @@ struct MiniPlayerView: View {
              playerService?.togglePlayPause()
          } label: {
              Image(systemName: playPauseIcon)
@@ -36006,7 +36067,7 @@ index f2e2bfb..e0f4cdd 100644
                  .contentShape(Rectangle())
                  .contentTransition(.symbolEffect(.replace, options: .speed(2)))
          }
-@@ -734,6 +756,37 @@ struct MiniPlayerView: View {
+@@ -734,6 +769,37 @@ struct MiniPlayerView: View {
      }
  }
  
@@ -36092,9 +36153,18 @@ index 564ee37..5209ce8 100644
                  view.listStyle(.plain)
              }, else: { view in
 diff --git a/Yattee/Views/Player/PlayerControlsView.swift b/Yattee/Views/Player/PlayerControlsView.swift
-index f3d014b..70d9ef9 100644
+index f3d014b..b1f8f7d 100644
 --- a/Yattee/Views/Player/PlayerControlsView.swift
 +++ b/Yattee/Views/Player/PlayerControlsView.swift
+@@ -952,7 +952,7 @@ struct PlayerControlsView: View {
+                         )
+                     }
+                     .accessibilityIdentifier("player.playPauseButton")
+-                    .accessibilityLabel("player.playPauseButton")
++                    .accessibilityLabel(playPauseIcon == "play.fill" ? String(localized: "player.controls.play") : String(localized: "player.controls.pause"))
+                 } else if playerState.isControlsLocked {
+                     // Show dimmed play/pause when locked
+                     centerButtonContent(
 @@ -1091,9 +1091,7 @@ struct PlayerControlsView: View {
                          gapWidth: 2,
                          playedColor: activeLayout.progressBarSettings.playedColor.color,
@@ -36235,6 +36305,26 @@ index 3c2ab4d..8adba73 100644
          } else if let video {
              ZStack(alignment: .top) {
                  // Unified page content (page bar + selected page)
+diff --git a/Yattee/Views/Player/QualitySelectorView+Sections.swift b/Yattee/Views/Player/QualitySelectorView+Sections.swift
+index f55d5b7..03ba410 100644
+--- a/Yattee/Views/Player/QualitySelectorView+Sections.swift
++++ b/Yattee/Views/Player/QualitySelectorView+Sections.swift
+@@ -387,6 +387,7 @@ extension QualitySelectorView {
+                 }
+                 .buttonStyle(.bordered)
+                 .disabled(previousRate() == nil)
++                .accessibilityLabel("Slower")
+ 
+                 Menu {
+                     ForEach(PlaybackRate.allCases) { rate in
+@@ -421,6 +422,7 @@ extension QualitySelectorView {
+                 }
+                 .buttonStyle(.bordered)
+                 .disabled(nextRate() == nil)
++                .accessibilityLabel("Faster")
+             }
+         }
+         #if os(tvOS)
 diff --git a/Yattee/Views/Player/QueueItemRow.swift b/Yattee/Views/Player/QueueItemRow.swift
 index e41a143..339de02 100644
 --- a/Yattee/Views/Player/QueueItemRow.swift
@@ -36319,7 +36409,7 @@ index e41a143..339de02 100644
      }
  }
 diff --git a/Yattee/Views/Player/QueueManagementSheet.swift b/Yattee/Views/Player/QueueManagementSheet.swift
-index 9ac5a9d..ec3b158 100644
+index 9ac5a9d..a2df515 100644
 --- a/Yattee/Views/Player/QueueManagementSheet.swift
 +++ b/Yattee/Views/Player/QueueManagementSheet.swift
 @@ -125,6 +125,9 @@ struct QueueManagementSheet: View {
@@ -36344,6 +36434,15 @@ index 9ac5a9d..ec3b158 100644
          }
          #if os(macOS)
          // Default Menu style stretches full-width on macOS; keep the button
+@@ -216,6 +223,8 @@ struct QueueManagementSheet: View {
+         .menuStyle(.borderlessButton)
+         .fixedSize()
+         #endif
++        .accessibilityLabel("Shuffle and repeat")
++        .accessibilityValue(playerState?.queueMode.displayName ?? QueueMode.normal.displayName)
+         #endif
+     }
+ 
 diff --git a/Yattee/Views/Player/SegmentedProgressBar.swift b/Yattee/Views/Player/SegmentedProgressBar.swift
 index 99b5872..f07db9b 100644
 --- a/Yattee/Views/Player/SegmentedProgressBar.swift
@@ -36911,7 +37010,7 @@ index 4eea013..6daaadb 100644
                      .foregroundStyle(.secondary)
              } else {
 diff --git a/Yattee/Views/Search/SearchView.swift b/Yattee/Views/Search/SearchView.swift
-index 24fd09e..5614c22 100644
+index 24fd09e..bf44524 100644
 --- a/Yattee/Views/Search/SearchView.swift
 +++ b/Yattee/Views/Search/SearchView.swift
 @@ -28,13 +28,10 @@ struct SearchView: View {
@@ -37170,9 +37269,13 @@ index 24fd09e..5614c22 100644
                  // Empty state with icon
                  VStack(spacing: 24) {
                      Spacer(minLength: 60)
-@@ -737,10 +740,12 @@ struct SearchView: View {
+@@ -735,12 +738,15 @@ struct SearchView: View {
+                     Spacer()
+                 }
                  .padding()
-                 .accessibilityLabel("search.empty")
+-                .accessibilityLabel("search.empty")
++                .accessibilityElement(children: .combine)
++                .accessibilityIdentifier("search.empty")
              } else {
 -                // Recent searches, channels, and playlists in scrollable view
 +                // Recent searches and playlists in scrollable view
@@ -37185,7 +37288,7 @@ index 24fd09e..5614c22 100644
                          instancePickerView
                          #endif
  
-@@ -767,7 +772,11 @@ struct SearchView: View {
+@@ -767,7 +773,11 @@ struct SearchView: View {
                                  } label: {
                                      HStack {
                                          Text(String(localized: "search.recentSearches.title"))
@@ -37197,7 +37300,7 @@ index 24fd09e..5614c22 100644
                                              .foregroundStyle(.primary)
                                          Spacer()
                                          if hasMoreSearchHistory {
-@@ -840,59 +849,6 @@ struct SearchView: View {
+@@ -840,59 +850,6 @@ struct SearchView: View {
                              }
                          }
  
@@ -37257,17 +37360,19 @@ index 24fd09e..5614c22 100644
                          // Recent playlists section
                          if !recentPlaylists.isEmpty {
                              VStack(alignment: .leading, spacing: 12) {
-@@ -958,7 +914,9 @@ struct SearchView: View {
+@@ -958,8 +915,10 @@ struct SearchView: View {
                  #if os(tvOS)
                  .scrollClipDisabled()
                  #endif
 +                #if !os(iOS)
                  .background(listStyle == .inset ? ListBackgroundStyle.grouped.color : ListBackgroundStyle.plain.color)
+-                .accessibilityLabel("search.recents")
 +                #endif
-                 .accessibilityLabel("search.recents")
++                .accessibilityIdentifier("search.recents")
                  .confirmationDialog(
                      String(localized: "search.clearAllRecents.confirm"),
-@@ -975,6 +933,51 @@ struct SearchView: View {
+                     isPresented: $showingClearAllRecentsConfirmation,
+@@ -975,6 +934,51 @@ struct SearchView: View {
          }
      }
  
@@ -37312,14 +37417,14 @@ index 24fd09e..5614c22 100644
 +        .listStyle(.plain)
 +        .scrollContentBackground(.hidden)
 +        .scrollDismissesKeyboard(.interactively)
-+        .accessibilityLabel("search.recents")
++        .accessibilityIdentifier("search.recents")
 +    }
 +    #endif
 +
      @ViewBuilder
      private var suggestionsView: some View {
          if let vm = searchViewModel {
-@@ -1005,6 +1008,9 @@ struct SearchView: View {
+@@ -1005,6 +1009,9 @@ struct SearchView: View {
                  }
              }
              .listStyle(.plain)
@@ -37329,7 +37434,19 @@ index 24fd09e..5614c22 100644
          }
      }
  
-@@ -1053,40 +1059,23 @@ struct SearchView: View {
+@@ -1020,7 +1027,11 @@ struct SearchView: View {
+ 
+     private func errorView(_ error: String) -> some View {
+         ContentUnavailableView {
++            #if os(iOS)
++            Label("Couldn't search", systemImage: "exclamationmark.triangle")
++            #else
+             Label(String(localized: "common.error"), systemImage: "exclamationmark.triangle")
++            #endif
+         } description: {
+             Text(error)
+         } actions: {
+@@ -1053,40 +1064,23 @@ struct SearchView: View {
  
          switch vm.filters.type {
          case .video:
@@ -37374,7 +37491,7 @@ index 24fd09e..5614c22 100644
              break
          }
  
-@@ -1102,6 +1091,7 @@ struct SearchView: View {
+@@ -1102,6 +1096,7 @@ struct SearchView: View {
          }
      }
  
@@ -37382,7 +37499,7 @@ index 24fd09e..5614c22 100644
      @ViewBuilder
      private var resultsViewWithLoading: some View {
          if searchViewModel != nil {
-@@ -1111,27 +1101,19 @@ struct SearchView: View {
+@@ -1111,27 +1106,19 @@ struct SearchView: View {
                  .frame(maxWidth: .infinity)
                  .padding(.top, 40)
              #else
@@ -37416,7 +37533,16 @@ index 24fd09e..5614c22 100644
  
      @ViewBuilder
      private var resultsView: some View {
-@@ -1158,8 +1140,7 @@ struct SearchView: View {
+@@ -1145,7 +1132,7 @@ struct SearchView: View {
+                 }
+             }
+             .scrollClipDisabled()
+-            .accessibilityLabel("search.results")
++            .accessibilityIdentifier("search.results")
+             .background(
+                 GeometryReader { geometry in
+                     Color.clear
+@@ -1158,8 +1145,7 @@ struct SearchView: View {
                  }
              )
              #else
@@ -37426,7 +37552,16 @@ index 24fd09e..5614c22 100644
                  .overlay(
                      ScrollView {
                          if layout == .list {
-@@ -1200,13 +1181,6 @@ struct SearchView: View {
+@@ -1168,7 +1154,7 @@ struct SearchView: View {
+                             gridResultsContent
+                         }
+                     }
+-                    .accessibilityLabel("search.results")
++                    .accessibilityIdentifier("search.results")
+                     .background(
+                         GeometryReader { geometry in
+                             Color.clear
+@@ -1200,13 +1186,6 @@ struct SearchView: View {
      private var insetListContent: some View {
          if let vm = searchViewModel {
              VStack(spacing: 0) {
@@ -37440,7 +37575,7 @@ index 24fd09e..5614c22 100644
                  // Card container
                  VideoListContent(listStyle: .inset) {
                      ForEach(Array(unifiedResults.enumerated()), id: \.element.id) { resultIndex, item in
-@@ -1228,13 +1202,6 @@ struct SearchView: View {
+@@ -1228,13 +1207,6 @@ struct SearchView: View {
      private var plainListContent: some View {
          if let vm = searchViewModel {
              VStack(spacing: 0) {
@@ -37454,7 +37589,7 @@ index 24fd09e..5614c22 100644
                  VideoListContent(listStyle: .plain) {
                      ForEach(Array(unifiedResults.enumerated()), id: \.element.id) { resultIndex, item in
                          searchResultRow(item: item, resultIndex: resultIndex, vm: vm)
-@@ -1251,14 +1218,13 @@ struct SearchView: View {
+@@ -1251,14 +1223,13 @@ struct SearchView: View {
          }
      }
  
@@ -37470,7 +37605,7 @@ index 24fd09e..5614c22 100644
          ) {
              switch item {
              case .video(let video, let videoIndex):
-@@ -1294,23 +1260,6 @@ struct SearchView: View {
+@@ -1294,23 +1265,6 @@ struct SearchView: View {
                      }
                  }
  
@@ -37494,7 +37629,7 @@ index 24fd09e..5614c22 100644
              }
          }
      }
-@@ -1319,14 +1268,6 @@ struct SearchView: View {
+@@ -1319,14 +1273,6 @@ struct SearchView: View {
      private var gridResultsContent: some View {
          if let vm = searchViewModel {
              LazyVStack(spacing: 16) {
@@ -37509,7 +37644,7 @@ index 24fd09e..5614c22 100644
                  // Single grid with mixed content preserving order
                  VideoGridContent(columns: gridConfig.effectiveColumns) {
                      ForEach(Array(unifiedResults.enumerated()), id: \.element.id) { resultIndex, item in
-@@ -1367,24 +1308,6 @@ struct SearchView: View {
+@@ -1367,24 +1313,6 @@ struct SearchView: View {
                                  }
                              }
  
@@ -37534,7 +37669,7 @@ index 24fd09e..5614c22 100644
                          }
                      }
                  }
-@@ -1442,16 +1365,7 @@ struct SearchView: View {
+@@ -1442,16 +1370,7 @@ struct SearchView: View {
          Task { await searchViewModel?.search(query: query) }
      }
  
@@ -37552,7 +37687,7 @@ index 24fd09e..5614c22 100644
  
      private func loadRecentPlaylists() {
          guard appEnvironment?.settingsManager.saveRecentPlaylists != false else {
-@@ -1462,10 +1376,6 @@ struct SearchView: View {
+@@ -1462,10 +1381,6 @@ struct SearchView: View {
          recentPlaylists = appEnvironment?.dataManager.fetchRecentPlaylists(limit: limit) ?? []
      }
  
@@ -37563,7 +37698,7 @@ index 24fd09e..5614c22 100644
      private func deleteRecentPlaylist(_ playlist: RecentPlaylist) {
          appEnvironment?.dataManager.deleteRecentPlaylist(playlist)
      }
-@@ -1477,20 +1387,6 @@ struct SearchView: View {
+@@ -1477,20 +1392,6 @@ struct SearchView: View {
          isSearchHistoryExpanded = false
      }
  
