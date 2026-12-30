@@ -277,6 +277,17 @@ final class ScreenTests: PlayerTestCase {
         picture("music-video-none")
     }
 
+    /// Some songs of an album are known as a music video only.
+    func testAlbumSongThatIsAVideo() {
+        start("album-film", opensPlayer: false, plays: true, video: true)
+        guard expect(shows("Half a World Away", within: 20), "the album opens") else { return }
+        rest(1)
+        button("Play").tap()
+        hear("Half a World Away", from: "an album in Video mode")
+        expect(wait(25) { stream == "video" && isPlaying }, "its picture joins: \(summary)")
+        expect((state["source"] as? String)?.contains("clip0000010") == true, "which is its own: \(state["source"] ?? "")")
+    }
+
     func testViewOptions() {
         start("search-results", opensPlayer: false)
         guard expect(app.buttons["View Options"].waitForExistence(timeout: 20), "a list has view options") else { return }

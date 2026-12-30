@@ -266,6 +266,7 @@ enum DemoHarness {
         case "artist": nav.navigate(to: .artist(PlayerMusicArtist(id: "UClanterns", name: "The Lanterns")))
         case "artist-named": nav.navigate(to: .artist(PlayerMusicArtist(id: "", name: "Juno Park")))
         case "album": nav.navigate(to: .album(PlayerMusicAlbum(id: "MPREbharbour", title: "Harbour Lights", artist: "The Lanterns")))
+        case "album-film": nav.navigate(to: .album(PlayerMusicAlbum(id: "MPREbhome", title: "Rooms by the Sea", artist: "Marlowe")))
         case "favorites": nav.navigate(to: .bookmarks)
         case "playlists": nav.navigate(to: .playlists)
         case "playlist":

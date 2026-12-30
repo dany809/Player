@@ -199,7 +199,9 @@ def search(body):
     if tab == "IY":
         return results([found_album(id) for id in sort(ALBUMS, lambda id: ALBUMS[id][0] + " " + ARTISTS[ALBUMS[id][3]][0])])
     songs = range(len(SONGS)) if "harbour" in query.lower() else FOUND
-    return results([found_song(n) for n in songs], more="more" if songs == FOUND else None)
+    # The only song of this album is known as a video, not as a song.
+    hidden = 10 if "rooms by the sea" in query.lower() else None
+    return results([found_song(n) for n in songs if n != hidden], more="more" if songs == FOUND else None)
 
 
 def hints(body):
