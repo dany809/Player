@@ -811,7 +811,7 @@ final class MPVClient: @unchecked Sendable {
     // MARK: - Properties
 
     /// ⚠️ **THREADING WARNING FOR SYNC GETTERS**: The synchronous property getters below
-    /// (getFlag, getDouble, getString, getInt, getCacheState, getVersionInfo, getDebugProperties)
+    /// (getFlag, getDouble, getString, getInt, getVersionInfo)
     /// use `mpvQueue.sync` which **blocks the calling thread** until the property is fetched.
     ///
     /// **NEVER call these from @MainActor code** - they cause UI hangs (300ms+) that trigger
@@ -843,6 +843,7 @@ final class MPVClient: @unchecked Sendable {
 
     /// Desired volume (0–100) and mute state; only touched on mpvQueue.
     private var desiredVolume: Double = 100
+    private var desiredFade: Double = 1
     private var desiredMute = false
 
     /// Set the playback volume (0–100) and mute state.
@@ -853,10 +854,12 @@ final class MPVClient: @unchecked Sendable {
     /// avfoundation is active, drive the renderer via `ao-volume`/`ao-mute`
     /// instead (instant) and keep software volume neutral. Other AOs
     /// (audiounit/coreaudio) keep using software volume.
-    func setVolume(_ volume: Double, muted: Bool) {
+    /// - Parameter fade: How much of that is heard while a song swells or fades, from 0 to 1.
+    func setVolume(_ volume: Double, fade: Double = 1, muted: Bool) {
         mpvQueue.async { [weak self] in
             guard let self else { return }
             self.desiredVolume = volume
+            self.desiredFade = fade
             self.desiredMute = muted
             self.applyVolumeUnsafe()
         }
@@ -873,10 +876,12 @@ final class MPVClient: @unchecked Sendable {
             mpv_free(cString)
         }
 
-        var softVolume = desiredVolume
+        // mpv raises its own volume to the third power, and Apple's renderer
+        // takes it as it is. A fade has to sound the same in both.
+        var softVolume = desiredVolume * cbrt(desiredFade)
         var softMute: Int32 = desiredMute ? 1 : 0
         if currentAo == "avfoundation" {
-            var aoVolume = desiredVolume
+            var aoVolume = desiredVolume * desiredFade
             var aoMute: Int32 = desiredMute ? 1 : 0
             let volumeResult = mpv_set_property(mpv, "ao-volume", MPV_FORMAT_DOUBLE, &aoVolume)
             let muteResult = mpv_set_property(mpv, "ao-mute", MPV_FORMAT_FLAG, &aoMute)
@@ -952,109 +957,6 @@ final class MPVClient: @unchecked Sendable {
         // Free the strdup'd strings
         for node in nodeList {
             free(node.u.string)
-        }
-    }
-
-    /// Raw debug properties fetched in a single sync block to minimize lock contention.
-    struct DebugProperties {
-        var videoCodec: String?
-        var hwdecCurrent: String?
-        var width: Int?
-        var height: Int?
-        var containerFps: Double?
-        var estimatedVfFps: Double?
-        var audioCodecName: String?
-        var audioSampleRate: Int?
-        var audioChannels: Int?
-        var frameDropCount: Int?
-        var mistimedFrameCount: Int?
-        var voDelayedFrameCount: Int?
-        var avsync: Double?
-        var estimatedFrameNumber: Int?
-        var demuxerCacheDuration: Double?
-        var fileFormat: String?
-        var cacheState: MPVCacheState?
-        // tvOS-specific
-        var videoSync: String?
-        var displayFps: Double?
-        var vsyncJitter: Double?
-        var videoSpeedCorrection: Double?
-        var audioSpeedCorrection: Double?
-        var framedrop: String?
-        var audioDelay: Double?
-        var currentVo: String?
-        var currentAo: String?
-        var audioDevice: String?
-        var displayWidth: Int?
-        var displayHeight: Int?
-        var displayNames: String?
-        var decoderFrameDropCount: Int?
-    }
-
-    /// Fetch all debug properties in a single sync block to avoid multiple lock acquisitions.
-    /// **⚠️ BLOCKS CALLING THREAD** - Use getDebugPropertiesAsync() from @MainActor code.
-    func getDebugProperties() -> DebugProperties {
-        mpvQueue.sync {
-            guard let mpv, !isDestroyed else { return DebugProperties() }
-
-            var props = DebugProperties()
-
-            // Helper functions for property fetching
-            func getString(_ name: String) -> String? {
-                guard let cString = mpv_get_property_string(mpv, name) else { return nil }
-                let string = String(cString: cString)
-                mpv_free(cString)
-                return string
-            }
-
-            func getDouble(_ name: String) -> Double? {
-                var value: Double = 0
-                let result = mpv_get_property(mpv, name, MPV_FORMAT_DOUBLE, &value)
-                return result >= 0 ? value : nil
-            }
-
-            func getInt(_ name: String) -> Int? {
-                var value: Int64 = 0
-                let result = mpv_get_property(mpv, name, MPV_FORMAT_INT64, &value)
-                return result >= 0 ? Int(value) : nil
-            }
-
-            // Video info
-            props.videoCodec = getString("video-codec")
-            props.hwdecCurrent = getString("hwdec-current")
-            props.width = getInt("width")
-            props.height = getInt("height")
-            props.containerFps = getDouble("container-fps")
-            props.estimatedVfFps = getDouble("estimated-vf-fps")
-
-            // Audio info
-            props.audioCodecName = getString("audio-codec-name")
-            props.audioSampleRate = getInt("audio-params/samplerate")
-            props.audioChannels = getInt("audio-params/channel-count")
-
-            // Playback stats
-            props.frameDropCount = getInt("frame-drop-count")
-            props.mistimedFrameCount = getInt("mistimed-frame-count")
-            props.voDelayedFrameCount = getInt("vo-delayed-frame-count")
-            props.avsync = getDouble("avsync")
-            props.estimatedFrameNumber = getInt("estimated-frame-number")
-
-            // Cache/Network
-            props.demuxerCacheDuration = getDouble("demuxer-cache-duration")
-
-            // Container
-            props.fileFormat = getString("file-format")
-
-            // Cache state (complex property)
-            var node = mpv_node()
-            if mpv_get_property(mpv, "demuxer-cache-state", MPV_FORMAT_NODE, &node) >= 0 {
-                props.cacheState = parseCacheStateSync(node)
-                mpv_free_node_contents(&node)
-            }
-
-            // Video Sync stats (tvOS)
-
-            return props
         }
     }
 
@@ -1151,132 +1053,6 @@ final class MPVClient: @unchecked Sendable {
                 continuation.resume(returning: info)
             }
         }
-    }
-
-    /// Fetch all debug properties asynchronously in a single operation (non-blocking).
-    /// Use this from MainActor code instead of getDebugProperties() to avoid blocking the UI.
-    /// This method batches all property fetches into one async operation for efficiency.
-    /// - Returns: A DebugProperties struct with all fetched values
-    func getDebugPropertiesAsync() async -> DebugProperties {
-        await withCheckedContinuation { continuation in
-            mpvQueue.async { [weak self] in
-                guard let self, let mpv = self.mpv, !self.isDestroyed else {
-                    continuation.resume(returning: DebugProperties())
-                    return
-                }
-                
-                var props = DebugProperties()
-                
-                // Helper functions for property fetching
-                func getString(_ name: String) -> String? {
-                    guard let cString = mpv_get_property_string(mpv, name) else { return nil }
-                    let string = String(cString: cString)
-                    mpv_free(cString)
-                    return string
-                }
-                
-                func getDouble(_ name: String) -> Double? {
-                    var value: Double = 0
-                    let result = mpv_get_property(mpv, name, MPV_FORMAT_DOUBLE, &value)
-                    return result >= 0 ? value : nil
-                }
-                
-                func getInt(_ name: String) -> Int? {
-                    var value: Int64 = 0
-                    let result = mpv_get_property(mpv, name, MPV_FORMAT_INT64, &value)
-                    return result >= 0 ? Int(value) : nil
-                }
-                
-                // Video info
-                props.videoCodec = getString("video-codec")
-                props.hwdecCurrent = getString("hwdec-current")
-                props.width = getInt("width")
-                props.height = getInt("height")
-                props.containerFps = getDouble("container-fps")
-                props.estimatedVfFps = getDouble("estimated-vf-fps")
-                
-                // Audio info
-                props.audioCodecName = getString("audio-codec-name")
-                props.audioSampleRate = getInt("audio-params/samplerate")
-                props.audioChannels = getInt("audio-params/channel-count")
-                
-                // Playback stats
-                props.frameDropCount = getInt("frame-drop-count")
-                props.mistimedFrameCount = getInt("mistimed-frame-count")
-                props.voDelayedFrameCount = getInt("vo-delayed-frame-count")
-                props.avsync = getDouble("avsync")
-                props.estimatedFrameNumber = getInt("estimated-frame-number")
-                
-                // Cache/Network
-                props.demuxerCacheDuration = getDouble("demuxer-cache-duration")
-                
-                // Container
-                props.fileFormat = getString("file-format")
-                
-                // Cache state (complex property)
-                var node = mpv_node()
-                if mpv_get_property(mpv, "demuxer-cache-state", MPV_FORMAT_NODE, &node) >= 0 {
-                    props.cacheState = self.parseCacheStateSync(node)
-                    mpv_free_node_contents(&node)
-                }
-                
-                // Video Sync stats (tvOS)
-
-                continuation.resume(returning: props)
-            }
-        }
-    }
-
-    /// Parse mpv_node map into MPVCacheState (sync version for use on mpvQueue).
-    private func parseCacheStateSync(_ node: mpv_node) -> MPVCacheState? {
-        guard node.format == MPV_FORMAT_NODE_MAP,
-              let list = node.u.list else { return nil }
-
-        var forwardBytes: Int64 = 0
-        var totalBytes: Int64 = 0
-        var inputRate: Int64 = 0
-        var eofCached = false
-        var cacheDuration: Double?
-
-        let count = Int(list.pointee.num)
-        for i in 0..<count {
-            guard let keyPtr = list.pointee.keys?[i] else { continue }
-            let key = String(cString: keyPtr)
-            let valueNode = list.pointee.values[i]
-
-            switch key {
-            case "fw-bytes":
-                if valueNode.format == MPV_FORMAT_INT64 {
-                    forwardBytes = valueNode.u.int64
-                }
-            case "total-bytes":
-                if valueNode.format == MPV_FORMAT_INT64 {
-                    totalBytes = valueNode.u.int64
-                }
-            case "raw-input-rate":
-                if valueNode.format == MPV_FORMAT_INT64 {
-                    inputRate = valueNode.u.int64
-                }
-            case "eof-cached":
-                if valueNode.format == MPV_FORMAT_FLAG {
-                    eofCached = valueNode.u.flag != 0
-                }
-            case "cache-duration":
-                if valueNode.format == MPV_FORMAT_DOUBLE {
-                    cacheDuration = valueNode.u.double_
-                }
-            default:
-                break
-            }
-        }
-
-        return MPVCacheState(
-            forwardBytes: forwardBytes,
-            totalBytes: totalBytes,
-            inputRate: inputRate,
-            eofCached: eofCached,
-            cacheDuration: cacheDuration
-        )
     }
 
     // MARK: - Property Observation

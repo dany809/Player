@@ -1167,8 +1167,6 @@ final class AppEnvironment {
             return pipedCredentialsManager
         case .yatteeServer:
             return basicAuthCredentialsManager
-        default:
-            return nil
         }
     }
 
@@ -1260,24 +1258,5 @@ extension EnvironmentValues {
 extension View {
     func appEnvironment(_ environment: AppEnvironment) -> some View {
         self.environment(\.appEnvironment, environment)
-    }
-}
-
-// MARK: - Video Queue Context Environment
-
-private struct VideoQueueContextKey: EnvironmentKey {
-    static let defaultValue: VideoQueueContext? = nil
-}
-
-extension EnvironmentValues {
-    var videoQueueContext: VideoQueueContext? {
-        get { self[VideoQueueContextKey.self] }
-        set { self[VideoQueueContextKey.self] = newValue }
-    }
-}
-
-extension View {
-    func videoQueueContext(_ context: VideoQueueContext?) -> some View {
-        self.environment(\.videoQueueContext, context)
     }
 }

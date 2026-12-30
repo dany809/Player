@@ -84,6 +84,15 @@ final class PlayerLookStore {
         choose(all[index % all.count], forward: forward)
     }
 
+    /// Moves the artwork a little, to show that it can be swiped.
+    func nudge() async {
+        guard isSideways == nil else { return }
+        withAnimation(.easeInOut(duration: 0.32)) { pull = -34 }
+        try? await Task.sleep(for: .milliseconds(360))
+        guard isSideways == nil else { return }
+        withAnimation(.spring(response: 0.45, dampingFraction: 0.55)) { pull = 0 }
+    }
+
     func choose(_ next: PlayerLook, forward: Bool = true) {
         isForward = forward
         UISelectionFeedbackGenerator().selectionChanged()
@@ -170,7 +179,13 @@ struct PlayerArtworkStage: View {
             .frame(width: geometry.size.width, height: geometry.size.height)
         }
         .accessibilityHidden(true)
-        .overlay(alignment: .bottom) { PlayerLookDots().padding(.bottom, 5) }
+        .overlay(alignment: .bottom) {
+            VStack(spacing: 10) {
+                PlayerLooksTip()
+                PlayerLookDots()
+            }
+            .padding(.bottom, 5)
+        }
     }
 
     /// Where the loading mark goes in each look, as a share of the square.

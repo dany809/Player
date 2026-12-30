@@ -31,6 +31,8 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         AppEnvironment.shared.dataManager.openStore(trigger: "didFinishLaunching")
         AppEnvironment.shared.settingsManager.startWithAudioOnce()
         AppEnvironment.shared.settingsManager.forgetHiddenChoicesOnce()
+        AppEnvironment.shared.startPlayLog()
+        PlayerWidgetUpdater.shared.start(AppEnvironment.shared)
         if storeTask != .invalid { application.endBackgroundTask(storeTask) }
         storeTask = .invalid
         return true

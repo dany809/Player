@@ -8,52 +8,47 @@
 
 import SwiftUI
 
-struct PlayerSearchResults<Songs: View>: View {
+struct PlayerSearchResults: View {
     let model: SearchViewModel
-    let query: String
-    let coverSide: CGFloat
-    /// The list or grid of songs, as the view options have it.
-    @ViewBuilder let songs: () -> Songs
+    let asCovers: Bool
 
     var body: some View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .playerPinned { PlayerSearchTabs(selected: model.musicKind) { model.show($0) } }
+            .playerPinned { PlayerSearchTabs(selected: model.kind) { model.show($0) } }
     }
 
     @ViewBuilder
     private var content: some View {
         if model.hasResults {
-            ScrollView { results.padding(.bottom, 24) }
-                .scrollDismissesKeyboard(.immediately)
-                .accessibilityIdentifier("search.results")
-                .id(model.musicKind)
+            ScrollView {
+                VStack(spacing: 0) {
+                    results
+                    if model.isLoadingMore { ProgressView().frame(maxWidth: .infinity).padding() }
+                }
+                .padding(.bottom, 24)
+            }
+            .scrollDismissesKeyboard(.immediately)
+            .accessibilityIdentifier("search.results")
+            .id(model.kind)
         } else if model.isSearching {
-            PlayerSearchLoading(query: query, kind: model.musicKind, coverSide: coverSide)
-        } else if let error = model.errorMessage {
-            ContentUnavailableView {
-                Label("Couldn't search", icon: "exclamationmark.triangle")
-            } description: {
-                Text(error)
-            } actions: {
-                Button(String(localized: "common.retry")) { Task { await model.search(query: query) } }
-                    .buttonStyle(PlayerPillStyle(isCompact: true))
-            }
+            PlayerSearchLoading(query: model.query, kind: model.kind)
+        } else if let problem = model.problem {
+            PlayerPageProblem(title: "Couldn't search", text: problem) { model.tryAgain() }
         } else {
-            ContentUnavailableView {
-                Label(String(localized: "search.noResults.title"), icon: "magnifyingglass")
-            } description: {
-                Text(String(localized: "search.noResults.description"))
-            }
+            ContentUnavailableView(
+                String(localized: "search.noResults.title"), icon: "magnifyingglass",
+                description: Text(String(localized: "search.noResults.description"))
+            )
             .accessibilityIdentifier("search.noResults")
         }
     }
 
     @ViewBuilder
     private var results: some View {
-        switch model.musicKind {
+        switch model.kind {
         case .songs, .videos:
-            if model.musicKind == .songs, let artist = model.topArtist {
+            if model.kind == .songs, let artist = model.topArtist {
                 NavigationLink(value: NavigationDestination.artist(artist)) { PlayerArtistCard(artist: artist) }
                     .buttonStyle(PlayerPressStyle(scale: 0.98))
                     .padding(.horizontal, PlayerLayout.margin)
@@ -61,32 +56,33 @@ struct PlayerSearchResults<Songs: View>: View {
                     .padding(.bottom, 8)
                     .transition(.opacity.combined(with: .move(edge: .top)))
             }
-            songs()
+            PlayerSongRows(
+                songs: model.songs, label: String(localized: "queue.source.search \(model.query)"),
+                source: .search(query: model.query, continuation: nil), asCovers: asCovers, reachesEnd: loadMore
+            )
         case .artists:
             LazyVStack(spacing: 0) {
                 ForEach(model.artists, id: \.id) { artist in
                     NavigationLink(value: NavigationDestination.artist(artist)) { PlayerArtistRow(artist: artist) }
                         .buttonStyle(PlayerPressStyle(scale: 0.98))
-                        .onAppear { if artist.id == model.artists.last?.id { Task { await model.loadMore() } } }
+                        .onAppear { if artist.id == model.artists.last?.id { loadMore() } }
                 }
             }
             .padding(.horizontal, PlayerLayout.margin)
-            if model.isLoadingMore { waiting }
         case .albums:
             LazyVGrid(columns: PlayerAlbumTile.columns, spacing: 22) {
                 ForEach(model.albums, id: \.id) { album in
                     NavigationLink(value: NavigationDestination.album(album)) { PlayerAlbumTile(album: album) }
                         .buttonStyle(PlayerPressStyle(scale: 0.97))
-                        .onAppear { if album.id == model.albums.last?.id { Task { await model.loadMore() } } }
+                        .onAppear { if album.id == model.albums.last?.id { loadMore() } }
                 }
             }
             .padding(.horizontal, PlayerLayout.margin)
             .padding(.top, 6)
-            if model.isLoadingMore { waiting }
         }
     }
 
-    private var waiting: some View { ProgressView().frame(maxWidth: .infinity).padding() }
+    private func loadMore() { Task { await model.loadMore() } }
 }
 
 // MARK: - Tabs

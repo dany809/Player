@@ -21,7 +21,7 @@ struct LogViewerView: View {
             // Log list
             logList
         }
-        .opaqueSettingsFormBackground()
+        .playerFormPage()
         .navigationTitle(String(localized: "settings.advanced.logs.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -78,6 +78,7 @@ struct LogViewerView: View {
                         .foregroundStyle(.secondary)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Clear the search")
             }
         }
         .padding(10)

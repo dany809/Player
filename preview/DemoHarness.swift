@@ -7,6 +7,7 @@
 //
 
 import SwiftUI
+import WidgetKit
 
 @MainActor
 enum DemoHarness {
@@ -104,6 +105,7 @@ enum DemoHarness {
                 round += 1
                 try? await Task.sleep(for: .milliseconds(25))
                 guard round % 4 == 0 else { continue }
+                let shelf = await PlayerWidgetPlace.read()
                 let info: [String: Any] = [
                     "playback": "\(state.playbackState)", "time": state.currentTime, "title": state.currentVideo?.title ?? "",
                     "stream": state.currentStream.map { $0.isAudioOnly ? "audio" : "video" } ?? "none",
@@ -115,6 +117,8 @@ enum DemoHarness {
                     "lookups": lookups, "expanded": env.navigationCoordinator.isPlayerExpanded,
                     "ready": isReady, "heardAfter": heardAfter, "inFront": UIApplication.shared.applicationState == .active,
                     "libraryProblem": env.dataManager.storeProblem != nil,
+                    "favorites": env.dataManager.bookmarksCount(), "playlists": env.dataManager.playlists().count,
+                    "widgets": shelf.map { [$0.song?.title ?? "", "\($0.isPlaying)", "\($0.recent.count)"] } ?? [],
                     "setAside": (try? FileManager.default.contentsOfDirectory(atPath: LibraryStore.asideFolder.path).count) ?? 0
                 ]
                 if let data = try? JSONSerialization.data(withJSONObject: info) {
@@ -234,8 +238,31 @@ enum DemoHarness {
         }
     }
 
+    /// Three months of music, so that there is something to make mixes and a recap from.
+    private static func listen() {
+        var dice = PlayerDailyRandom(day: Date(timeIntervalSince1970: 1_800_000_000))
+        let now = Date(), log = PlayerPlayLog.shared
+        var plays: [PlayerPlay] = []
+        for day in stride(from: 88, through: 0, by: -1) {
+            for turn in 0..<Int.random(in: 2...7, using: &dice) {
+                // Some songs are played far more than others, and some only at first
+                let index = day > 45 ? [2, 6, 9, 12, 13, 4][Int.random(in: 0..<6, using: &dice)] : [0, 0, 0, 1, 1, 10, 7, 11, 0, 14, 1, 3][Int.random(in: 0..<12, using: &dice)]
+                let date = now.addingTimeInterval(-Double(day) * 86400 - Double(turn) * 1500)
+                plays.append(PlayerPlay(video(index), date: date, heard: songs[index].length * Double.random(in: 0.6...1, using: &dice)))
+            }
+        }
+        log.replace(with: plays.sorted { $0.date < $1.date })
+    }
+
     /// Runs before the library is opened.
     static func beforeLibrary() {
+        guard !screen.isEmpty else { return }
+        // The hints for new listeners only show where a test asks for them
+        let known = ProcessInfo.processInfo.environment["PLAYER_TIPS"] == "yes" ? [] : PlayerTip.allCases.map(\.rawValue)
+        UserDefaults.standard.set(known, forKey: PlayerTips.key)
+        for key in ["songs.asCovers", "favorites.order"] { UserDefaults.standard.removeObject(forKey: key) }
+        // A phone that knows no backup
+        if screen == "backup-empty" { _ = KeychainCredentialStore(service: "com.player.backup").delete(key: "code") }
         guard ProcessInfo.processInfo.environment["PLAYER_BROKEN"] == "yes" else { return }
         let home = LibraryStore.home
         try? FileManager.default.createDirectory(at: home.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -245,7 +272,6 @@ enum DemoHarness {
 
     static func run(_ env: AppEnvironment, showLyrics: Binding<Bool>) async {
         guard !screen.isEmpty else { return }
-        env.settingsManager.onboardingCompleted = true
         LoggingService.shared.isEnabled = true
         // Every run starts as the app comes, whatever the last one left.
         env.settingsManager.audioOnlyModeEnabled = ProcessInfo.processInfo.environment["PLAYER_MODE"] != "video"
@@ -256,7 +282,13 @@ enum DemoHarness {
         let nav = env.navigationCoordinator
         UserDefaults.standard.removeObject(forKey: PlayerLyricStyle.key)
         PlayerLookStore.shared.choose(.cover)
-        if screen != "empty" { seed(env) }
+        PlayerSound.shared.choices = PlayerSoundChoices()
+        if ProcessInfo.processInfo.environment["PLAYER_SOUND"] == "crossfade" { PlayerSound.shared.choices.crossfade = 3 }
+        if screen == "backup-empty" {
+            for bookmark in env.dataManager.bookmarks(limit: 1000) { env.dataManager.removeBookmark(for: bookmark.videoID) }
+            for playlist in env.dataManager.playlists() { env.dataManager.deletePlaylist(playlist) }
+        } else if screen != "empty" { seed(env) }
+        if screen == "home-listener" || screen == "recap" || screen == "mix" { listen() }
         await PlayerAmbience.shared.follow(env.dataManager.watchHistory(limit: 1).first?.toVideo())
         try? await Task.sleep(for: .milliseconds(600))
         if holds { play(env, 2, audio: true) }
@@ -277,10 +309,10 @@ enum DemoHarness {
         case "search-slow": nav.navigate(to: .search("slow song"))
         case "search-nothing": nav.navigate(to: .search("nothing"))
         case "search-refused": nav.navigate(to: .search("refused"))
-        case "artist": nav.navigate(to: .artist(PlayerMusicArtist(id: "UClanterns", name: "The Lanterns")))
-        case "artist-named": nav.navigate(to: .artist(PlayerMusicArtist(id: "", name: "Juno Park")))
-        case "album": nav.navigate(to: .album(PlayerMusicAlbum(id: "MPREbharbour", title: "Harbour Lights", artist: "The Lanterns")))
-        case "album-film": nav.navigate(to: .album(PlayerMusicAlbum(id: "MPREbhome", title: "Rooms by the Sea", artist: "Marlowe")))
+        case "artist": nav.navigate(to: .music(.artist(PlayerMusicArtist(id: "UClanterns", name: "The Lanterns"))))
+        case "artist-named": nav.navigate(to: .music(.artist(PlayerMusicArtist(id: "", name: "Juno Park"))))
+        case "album": nav.navigate(to: .music(.album(PlayerMusicAlbum(id: "MPREbharbour", title: "Harbour Lights", artist: "The Lanterns"))))
+        case "album-film": nav.navigate(to: .music(.album(PlayerMusicAlbum(id: "MPREbhome", title: "Rooms by the Sea", artist: "Marlowe"))))
         case "favorites": nav.navigate(to: .bookmarks)
         case "playlists": nav.navigate(to: .playlists)
         case "playlist":
@@ -288,7 +320,12 @@ enum DemoHarness {
                 nav.navigate(to: .playlist(.local(playlist.id, title: playlist.title)))
             }
         case "history": nav.navigate(to: .history)
-        case "settings": nav.navigate(to: .settings)
+        case "widgets": play(env, 0, audio: true)
+        case "recap": nav.navigate(to: .recap(PlayerRecap.months(in: PlayerPlayLog.shared.plays).first ?? Date()))
+        case "mix":
+            await PlayerMixes.shared.refresh(env)
+            if let mix = PlayerMixes.shared.mixes.first { nav.navigate(to: .mix(mix)) }
+        case "settings", "backup-empty": nav.navigate(to: .settings)
         case "player": play(env, 0, audio: true); nav.expandPlayer(animated: false)
         case "player-vinyl", "player-orbit", "player-poster", "player-tape":
             let look = PlayerLook(rawValue: String(screen.dropFirst(7))) ?? .cover
@@ -346,6 +383,58 @@ enum DemoHarness {
     }
 }
 
+// MARK: - Widgets
+
+extension EnvironmentValues { @Entry var demoWidgetFamily = WidgetFamily.systemSmall }
+
+extension View {
+    func demoWidgetBackground(@ViewBuilder _ content: () -> some View) -> some View {
+        frame(maxWidth: .infinity, maxHeight: .infinity).background { content() }
+    }
+}
+
+/// Every widget in its size, with what the app has put out for them.
+struct DemoWidgetGallery: View {
+    @State private var shelf = PlayerWidgetShelf()
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                HStack(spacing: 24) {
+                    place(170, 170, .systemSmall) { NowPlayingView(shelf: shelf) }
+                    place(170, 170, .systemSmall) { NowPlayingView(shelf: PlayerWidgetShelf()) }
+                }
+                place(364, 170, .systemMedium) { NowPlayingView(shelf: shelf) }
+                place(364, 170, .systemMedium, margin: 16) { RecentlyPlayedView(shelf: shelf) }
+                place(364, 382, .systemLarge, margin: 16) { RecentlyPlayedView(shelf: shelf) }
+                HStack(spacing: 24) {
+                    place(172, 76, .accessoryRectangular, radius: 0) { LockScreenView(shelf: shelf) }
+                    place(76, 76, .accessoryCircular, radius: 38) { LockScreenView(shelf: shelf) }
+                }
+                .foregroundStyle(.white)
+            }
+            .padding(33)
+        }
+        .background(LinearGradient(colors: [.teal, .indigo], startPoint: .top, endPoint: .bottom).ignoresSafeArea())
+        .task {
+            for _ in 0..<40 {
+                if let read = await PlayerWidgetPlace.read() { shelf = read }
+                try? await Task.sleep(for: .milliseconds(500))
+            }
+        }
+    }
+
+    private func place(
+        _ width: CGFloat, _ height: CGFloat, _ family: WidgetFamily, margin: CGFloat = 0, radius: CGFloat = 26, @ViewBuilder _ content: () -> some View
+    ) -> some View {
+        content()
+            .padding(margin)
+            .environment(\.demoWidgetFamily, family)
+            .frame(width: width, height: height)
+            .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+    }
+}
+
 struct DemoHarnessModifier: ViewModifier {
     let environment: AppEnvironment
     @State private var showLyrics = false
@@ -353,6 +442,7 @@ struct DemoHarnessModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .task { await DemoHarness.run(environment, showLyrics: $showLyrics) }
+            .fullScreenCover(isPresented: .constant(DemoHarness.screen == "widgets")) { DemoWidgetGallery() }
             .fullScreenCover(isPresented: $showLyrics) {
                 PlayerLyricsView(player: environment.playerService)
                     .appEnvironment(environment)

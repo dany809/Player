@@ -95,13 +95,6 @@ final class PlayerService {
         embeddedSubtitleTracks.first(where: \.isSelected)?.trackID
     }
 
-    /// The video track mpv currently plays. Used to label local-file streams,
-    /// whose Stream carries no resolution/codec/fps metadata before demux.
-    var primaryEmbeddedVideoTrack: MPVTrack? {
-        let videoTracks = embeddedTracks.filter { $0.type == .video && !$0.isExternal && !$0.isAlbumArt }
-        return videoTracks.first(where: \.isSelected) ?? videoTracks.first
-    }
-
     /// Embedded-track picks that should survive same-video reloads
     /// (quality switch, audio-mode toggle, buffer-stall retry).
     private var desiredEmbeddedAudioTrackID: Int?
@@ -164,6 +157,7 @@ final class PlayerService {
     @ObservationIgnored private var cameFromQueue = false
     /// Songs in a row that could not be played.
     @ObservationIgnored private var failedInARow = 0
+    @ObservationIgnored private var failedOffline = false
     private var currentPlayTask: Task<Void, Never>?
 
     /// Video ID that we're currently loading - used to ignore stale time updates from previous video.
@@ -210,6 +204,14 @@ final class PlayerService {
         }
 
         followSoundChoices()
+
+        // A song that failed without a connection starts once there is one again.
+        NotificationCenter.default.addObserver(forName: .connectivityDidReturn, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self, self.failedOffline, case .failed = self.state.playbackState, let song = self.state.currentVideo else { return }
+                await self.play(video: song, startTime: self.state.currentTime)
+            }
+        }
 
         // Listen for memory warnings to drain backend pool
         NotificationCenter.default.addObserver(
@@ -442,29 +444,14 @@ final class PlayerService {
             let seekTime: TimeInterval
             // Use state.duration as fallback for quality switching when video.duration might be 0
             let effectiveDuration = video.duration > 0 ? video.duration : state.duration
-            let completionThreshold = effectiveDuration * 0.9
-            let savedProgress = dataManager.watchProgress(for: video.id.videoID)
-            LoggingService.shared.logPlayer("Replay check: savedProgress=\(savedProgress ?? -1), startTime=\(startTime ?? -1), duration=\(video.duration), threshold=\(completionThreshold)")
-
             if video.isLive || selectedStream.isLive {
                 // Live playback positions are relative to the live edge, so a stored
                 // or passed position means nothing - always start at the live edge.
                 seekTime = 0
             } else if let startTime {
-                // Explicit startTime provided - use it (0 means play from beginning, >0 means resume)
-                // For quality switching with startTime > 0, honor the time unless video was completed
                 // Songs start at 0, and only go on from another place when they were
                 // there already: a change to video, or a new try. Near the end too.
-                let keepsPlace = true
-                if keepsPlace {
-                    // User-requested timestamp (timed link, chapter tap) - always honor it,
-                    // clamped so an out-of-range value can't seek past the end.
-                    seekTime = effectiveDuration > 0 ? min(startTime, max(0, effectiveDuration - 1)) : startTime
-                } else if startTime > 0 && completionThreshold > 0 && startTime >= completionThreshold {
-                    seekTime = 0  // Video was completed, start over
-                } else {
-                    seekTime = startTime
-                }
+                seekTime = effectiveDuration > 0 ? min(startTime, max(0, effectiveDuration - 1)) : startTime
             } else {
                 // A song starts at its beginning
                 seekTime = 0
@@ -552,20 +539,6 @@ final class PlayerService {
             LoggingService.shared.logPlayer("Calling backend.play(), playbackState: \(state.playbackState)")
             loadingVideoID = nil  // Clear loading flag - time updates are now valid
             updateSleepPrevention()
-
-            // For MPV backend, wait for sufficient buffer before starting playback
-            // This prevents the brief pause/stutter that occurs when MPV starts playing
-            // before enough content is buffered
-            // Skip buffer wait for local files - they don't need network buffering
-            let isLocalFile = selectedStream.url.isFileURL
-            if !isLocalFile, let mpvBackend = backend as? MPVBackend {
-                let bufferTime = settingsManager?.mpvBufferSeconds ?? SettingsManager.defaultMpvBufferSeconds
-                // Honor a user's explicit larger buffer setting. Fast default caps
-                // the extra startup wait; MPV still buffers during playback.
-                // Playback can start as soon as the backend is ready.
-                // MPV continues its own cache handling while playing.
-                _ = bufferTime
-            }
 
             try Task.checkCancellation()
             guard startupGeneration == playbackGeneration else { return }
@@ -656,10 +629,6 @@ final class PlayerService {
     /// Reconciles sleep prevention with what is actually on screen: display sleep
     /// is only prevented when a video track is rendered. Audio-only playback
     /// lets the screen sleep normally.
-    ///
-    /// tvOS is the exception: idle there means screensaver and then device sleep,
-    /// which suspends the app, stops playback, and powers the TV off over CEC.
-    /// Audio-only playback must keep the idle timer disabled as well.
     private func updateSleepPrevention() {
         if state.currentStream?.isAudioOnly == true {
             sleepPreventionService.allowSleep()
@@ -756,6 +725,7 @@ final class PlayerService {
         streamRefreshAttempts = 0
 
         saveProgressAndSync()
+        PlayerPlayLog.shared.finish()
         watchHistorySyncService?.endSession()
         cleanup()
 
@@ -1492,68 +1462,7 @@ final class PlayerService {
         }
     }
 
-    /// Loads a user-picked external subtitle file (iOS document picker / macOS open panel).
-    /// Copies the file into the per-video temp subtitle directory (so mpv can read it
-    /// after the picker's security scope expires), registers it as a selectable
-    /// Caption for the current video, and activates it.
-    /// - Parameter pickedURL: The URL returned by the file picker.
-    func loadExternalSubtitleFile(from pickedURL: URL) {
-        guard let video = state.currentVideo, video.isFromMediaSource else { return }
-
-        let fileName = pickedURL.lastPathComponent
-        let didStartAccessing = pickedURL.startAccessingSecurityScopedResource()
-        defer {
-            if didStartAccessing {
-                pickedURL.stopAccessingSecurityScopedResource()
-            }
-        }
-
-        // Same hash-based directory scheme as SMBClient's subtitle pre-download:
-        // media-source video IDs contain slashes, so they can't be path components.
-        let tempDir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("yattee-subtitles", isDirectory: true)
-            .appendingPathComponent(String(video.id.id.hashValue), isDirectory: true)
-        let destinationURL = tempDir.appendingPathComponent("picked-\(fileName)")
-
-        do {
-            try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
-            if FileManager.default.fileExists(atPath: destinationURL.path) {
-                try FileManager.default.removeItem(at: destinationURL)
-            }
-            try FileManager.default.copyItem(at: pickedURL, to: destinationURL)
-        } catch {
-            LoggingService.shared.error(
-                "Failed to copy picked subtitle file \(fileName): \(error.localizedDescription)",
-                category: .player
-            )
-            return
-        }
-
-        // Detect language from a filename suffix like "Movie.en.srt" or "Movie_en.srt"
-        let baseName = pickedURL.deletingPathExtension().lastPathComponent
-        var languageCode = "und"
-        if let suffix = baseName.components(separatedBy: CharacterSet(charactersIn: "._")).last,
-           (2...3).contains(suffix.count),
-           Locale.current.localizedString(forLanguageCode: suffix) != nil {
-            languageCode = suffix.lowercased()
-        }
-
-        let caption = Caption(
-            label: baseName,
-            languageCode: languageCode,
-            url: destinationURL,
-            pickedFileName: fileName
-        )
-
-        // Re-picking the same file replaces its row instead of duplicating it
-        availableCaptions.removeAll { $0.id == caption.id }
-        availableCaptions.append(caption)
-
-        loadCaption(caption)
-        LoggingService.shared.logPlayer("Loaded external subtitle file: \(fileName)")
-    }
-
-    /// Loads every stream of the current video, for QualitySelectorView. A queue
+    /// Loads every stream of the current video, to choose from. A queue
     /// item carries only the one it plays from. Local files are kept.
     func loadOnlineStreams() async {
         guard let video = state.currentVideo else { return }
@@ -2689,45 +2598,14 @@ final class PlayerService {
     func setSettingsManager(_ manager: SettingsManager) {
         self.settingsManager = manager
         self.backendSwitcher.settingsManager = manager
-        // Reconfigure remote commands now that we have settings
-        nowPlayingService.configureRemoteCommands()
-        // Note: preferredBackendType is now computed directly from settingsManager
-    }
-
-    /// Reconfigures system control buttons (Control Center, Lock Screen) based on current settings.
-    /// Call this when system controls settings change.
-    func reconfigureSystemControls(
-        mode: SystemControlsMode? = nil,
-        duration: SystemControlsSeekDuration? = nil
-    ) {
-        nowPlayingService.configureRemoteCommands(mode: mode, duration: duration)
     }
 
     /// Observer for instance setting changes to re-apply proxy to cached streams.
     private var instanceChangeObserver: NSObjectProtocol?
 
-    /// Observer for preset changes to reconfigure system controls.
-    private var presetChangeObserver: NSObjectProtocol?
-
     /// Sets the player controls layout service for reading preset-specific settings.
     func setPlayerControlsLayoutService(_ service: PlayerControlsLayoutService) {
-        self.playerControlsLayoutService = service
-        nowPlayingService.playerControlsLayoutService = service
-
-        // Reconfigure with the actual saved settings now that layout service is available
-        nowPlayingService.configureRemoteCommands()
-
-        // Observe preset changes to reconfigure system controls
-        presetChangeObserver = NotificationCenter.default.addObserver(
-            forName: .playerControlsActivePresetDidChange,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            guard let self else { return }
-            Task { @MainActor [weak self] in
-                self?.reconfigureSystemControls()
-            }
-        }
+        playerControlsLayoutService = service
     }
 
     /// Sets the DeArrow branding provider for enhanced titles.
@@ -2891,6 +2769,7 @@ final class PlayerService {
     /// Saves progress as 100% completed when video finishes naturally.
     /// This ensures the watch history shows full completion instead of ~99%.
     private func saveProgressAsCompleted() {
+        PlayerPlayLog.shared.finish()
         guard settingsManager?.incognitoModeEnabled != true,
               settingsManager?.saveWatchHistory != false,
               let video = state.currentVideo else { return }
@@ -3048,6 +2927,7 @@ extension PlayerService: PlayerBackendDelegate {
 
         state.currentTime = time
         delegate?.playerService(self, didUpdateTime: time)
+        if state.playbackState == .playing, let song = state.currentVideo { PlayerPlayLog.shared.hears(song, at: time) }
         crossIfDue(at: time)
 
         // Update Now Playing time once per 5-second bucket. Time updates arrive
@@ -3261,6 +3141,7 @@ extension PlayerService: PlayerBackendDelegate {
     /// Handles playback errors by auto-skipping to next video if available and player is not visible.
     /// When player is visible, user can manually tap "Play Next" button on the error overlay.
     private func handlePlaybackErrorAutoSkip() async {
+        failedOffline = connectivityMonitor?.isOnline == false
         let autoPlayEnabled = settingsManager?.queueAutoPlayNext ?? true
         let hasNextInQueue = !state.queue.isEmpty
 

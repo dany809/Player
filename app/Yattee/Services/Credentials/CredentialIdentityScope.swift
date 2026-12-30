@@ -100,6 +100,7 @@ final class CredentialIdentityScope {
     /// operation captures this and refuses to apply its result if it moved.
     private var identityGeneration = 0
     private static let maxResolutionAttempts = 4
+    private let usesCloud: Bool
 
     /// The resolved scope, or `nil` while unresolved.
     var current: String? {
@@ -126,6 +127,7 @@ final class CredentialIdentityScope {
     var isResolved: Bool { current != nil }
 
     init(
+        usesCloud: Bool = CloudKitAvailability.isAvailable,
         defaults: UserDefaults = .standard,
         fingerprintProvider: @escaping @Sendable () -> String? = { CloudKitIdentity.ubiquityFingerprint },
         resolveUserRecordID: @escaping @Sendable () async -> String? = { await CloudKitIdentity.userRecordID() },
@@ -136,6 +138,7 @@ final class CredentialIdentityScope {
             try? await Task.sleep(for: .seconds(pow(2.0, Double(attempt))))
         }
     ) {
+        self.usesCloud = usesCloud
         self.defaults = defaults
         self.fingerprintProvider = fingerprintProvider
         self.resolveUserRecordID = resolveUserRecordID
@@ -215,6 +218,7 @@ final class CredentialIdentityScope {
     /// Test seam: a scope pinned up front, never consulting CloudKit.
     /// `nil` pins the unresolved state.
     init(fixedScope: String?, defaults: UserDefaults = .standard) {
+        usesCloud = true
         self.defaults = defaults
         fingerprintProvider = { nil }
         resolveUserRecordID = { nil }
@@ -256,7 +260,7 @@ final class CredentialIdentityScope {
         }
         fingerprint = current
 
-        guard CloudKitAvailability.isAvailable else {
+        guard usesCloud else {
             // No iCloud entitlement: nothing can sync, and there is no ambient
             // identity for a retained credential to leak to.
             resolvedWithoutToken = false

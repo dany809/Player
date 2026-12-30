@@ -11,7 +11,6 @@ import SwiftUI
 struct PlayerSearchLoading: View {
     let query: String
     var kind = PlayerMusic.Kind.songs
-    var coverSide: CGFloat = 54
 
     var body: some View {
         ScrollView {
@@ -29,7 +28,7 @@ struct PlayerSearchLoading: View {
                     }
                 } else {
                     ForEach(0..<10, id: \.self) { index in
-                        PlayerWaitingRow(index: index, side: kind == .artists ? 60 : coverSide, isRound: kind == .artists)
+                        PlayerWaitingRow(index: index, side: kind == .artists ? 60 : 54, isRound: kind == .artists)
                     }
                 }
             }

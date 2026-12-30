@@ -288,12 +288,6 @@ struct GlobalLayoutSettings: Codable, Hashable, Sendable {
     /// Opacity of the controls background fade (0-1).
     var controlsFadeOpacity: Double
 
-    /// Mode for system control buttons (Control Center, Lock Screen).
-    var systemControlsMode: SystemControlsMode
-
-    /// Duration for seek operations when systemControlsMode is .seek.
-    var systemControlsSeekDuration: SystemControlsSeekDuration
-
     /// How volume is controlled during playback.
     var volumeMode: VolumeMode
 
@@ -324,8 +318,6 @@ struct GlobalLayoutSettings: Codable, Hashable, Sendable {
         case theme // Legacy, not used for encoding
         case fontStyle
         case controlsFadeOpacity
-        case systemControlsMode
-        case systemControlsSeekDuration
         case volumeMode
         case controlBarTheme
     }
@@ -337,8 +329,6 @@ struct GlobalLayoutSettings: Codable, Hashable, Sendable {
         buttonSize = try container.decodeIfPresent(ButtonSize.self, forKey: .buttonSize) ?? .medium
         fontStyle = try container.decodeIfPresent(ControlsFontStyle.self, forKey: .fontStyle) ?? .system
         controlsFadeOpacity = try container.decodeIfPresent(Double.self, forKey: .controlsFadeOpacity) ?? 0.5
-        systemControlsMode = try container.decodeIfPresent(SystemControlsMode.self, forKey: .systemControlsMode) ?? .skipTrack
-        systemControlsSeekDuration = try container.decodeIfPresent(SystemControlsSeekDuration.self, forKey: .systemControlsSeekDuration) ?? .tenSeconds
         volumeMode = try container.decodeIfPresent(VolumeMode.self, forKey: .volumeMode) ?? .mpv
         controlBarTheme = try container.decodeIfPresent(ControlsTheme.self, forKey: .controlBarTheme) ?? .system
     }
@@ -350,8 +340,6 @@ struct GlobalLayoutSettings: Codable, Hashable, Sendable {
         try container.encode(buttonSize, forKey: .buttonSize)
         try container.encode(fontStyle, forKey: .fontStyle)
         try container.encode(controlsFadeOpacity, forKey: .controlsFadeOpacity)
-        try container.encode(systemControlsMode, forKey: .systemControlsMode)
-        try container.encode(systemControlsSeekDuration, forKey: .systemControlsSeekDuration)
         try container.encode(volumeMode, forKey: .volumeMode)
         try container.encode(controlBarTheme, forKey: .controlBarTheme)
     }
@@ -364,8 +352,6 @@ struct GlobalLayoutSettings: Codable, Hashable, Sendable {
         buttonSize: ButtonSize = .medium,
         fontStyle: ControlsFontStyle = .system,
         controlsFadeOpacity: Double = 0.5,
-        systemControlsMode: SystemControlsMode = .skipTrack,
-        systemControlsSeekDuration: SystemControlsSeekDuration = .tenSeconds,
         volumeMode: VolumeMode = .mpv,
         controlBarTheme: ControlsTheme = .system
     ) {
@@ -373,8 +359,6 @@ struct GlobalLayoutSettings: Codable, Hashable, Sendable {
         self.buttonSize = buttonSize
         self.fontStyle = fontStyle
         self.controlsFadeOpacity = controlsFadeOpacity
-        self.systemControlsMode = systemControlsMode
-        self.systemControlsSeekDuration = systemControlsSeekDuration
         self.volumeMode = volumeMode
         self.controlBarTheme = controlBarTheme
     }

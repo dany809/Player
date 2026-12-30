@@ -91,9 +91,6 @@ final class SettingsManager {
     // Search history
     var _searchHistoryLimit: Int?
 
-    // Home settings
-    var _homeSectionItemsLimit: Int?
-
     // Custom MPV options (local-only)
     var _customMPVOptions: [String: String]?
 
@@ -103,9 +100,6 @@ final class SettingsManager {
     var isInitialSyncPending = false
 
     // Advanced settings
-    var _showAdvancedStreamDetails: Bool?
-    var _showPlayerAreaDebug: Bool?
-    var _verboseMPVLogging: Bool?
     var _mpvBufferSeconds: Double?
     var _mpvUseEDLStreams: Bool?
     var _zoomTransitionsEnabled: Bool?
@@ -137,7 +131,6 @@ final class SettingsManager {
     var _linkActionsRunWithoutConfirmation: Bool?
 
     // Appearance settings
-    var _listStyle: VideoListStyle?
     var _appIcon: AppIcon?
 
 
@@ -367,10 +360,6 @@ final class SettingsManager {
         _searchHistoryLimit = nil
         // miniPlayerShowVideo and miniPlayerVideoTapAction moved to preset
         _miniPlayerMinimizeBehavior = nil
-        _homeSectionItemsLimit = nil
-        _showAdvancedStreamDetails = nil
-        _showPlayerAreaDebug = nil
-        _verboseMPVLogging = nil
         _mpvBufferSeconds = nil
         _mpvUseEDLStreams = nil
         _zoomTransitionsEnabled = nil
@@ -390,7 +379,6 @@ final class SettingsManager {
         _queueAutoPlayCountdown = nil
         _privacyFrontendSharingEnabled = nil
         _linkActionsRunWithoutConfirmation = nil
-        _listStyle = nil
         _appIcon = nil
     }
 }

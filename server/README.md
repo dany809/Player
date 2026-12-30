@@ -2,7 +2,7 @@
 
 The small server behind "Backup with a code". It runs on Cloudflare's free plan.
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/dany809/Player/tree/player-5.1/server)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/dany809/Player/tree/main/server)
 
 **What it can see:** a locked file, when it was saved and how big it is. The app turns the code into a
 place, a key and a write token (PBKDF2, 200,000 rounds), locks the backup with AES-GCM on the phone, and never

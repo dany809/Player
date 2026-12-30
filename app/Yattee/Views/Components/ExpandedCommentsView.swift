@@ -181,6 +181,7 @@ struct ExpandedCommentsView: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel("Back to the top")
         .glassBackground(.regular, in: .circle, fallback: .thinMaterial)
         .contentShape(Circle())
         .padding(.trailing, 16)
@@ -210,6 +211,7 @@ struct ExpandedCommentsView: View {
             fallback: isDismissThresholdReached ? .ultraThinMaterial : .thinMaterial
         )
         .contentShape(Circle())
+        .accessibilityLabel("Close")
         .animation(.easeInOut(duration: 0.15), value: isDismissThresholdReached)
     }
 }

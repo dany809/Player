@@ -198,6 +198,7 @@ struct PlayerFavoriteButton: View {
 /// Ways into search, as solid color tiles.
 struct PlayerDiscoveryChips: View {
     let onSearch: (String) -> Void
+    @ScaledMetric(relativeTo: .subheadline) private var height: CGFloat = 92
     private struct Genre: Identifiable {
         let id: String
         let icon: String
@@ -245,7 +246,7 @@ struct PlayerDiscoveryChips: View {
                     .minimumScaleFactor(0.5)
                     .padding(14)
             }
-            .frame(height: 92)
+            .frame(height: height)
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }

@@ -39,7 +39,7 @@ struct AdvancedSettingsView: View {
                 } header: {
                     Text("Storage")
                 } footer: {
-                    Text("Covers load again when they are needed. Favorites, playlists and history stay.")
+                    Text("Covers and lyrics load again when they are needed. Favorites, playlists and history stay.")
                 }
                 Section {
                     NavigationLink { ProblemReportView() } label: { Label("Report a problem", image: "icon.problem") }

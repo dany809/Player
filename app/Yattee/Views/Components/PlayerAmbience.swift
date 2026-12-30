@@ -373,8 +373,9 @@ struct PlayerArtwork: View {
 
 // MARK: - Mark
 
-/// The Player mark: three bars falling into the amber dot. Marks the song
-/// that is playing, and moves while it plays.
+/// The Player mark, as on the app's icon: four bars of a sound wave, and the amber
+/// dot that jumps on one of them. Marks the song that is playing, and moves
+/// while it plays.
 struct PlayerMark: View {
     var isPlaying: Bool
     var height: CGFloat = 18
@@ -382,19 +383,33 @@ struct PlayerMark: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var lifted = false
 
+    /// Where each bar starts and ends, and how much of it is left when it dips.
+    private static let bars: [(top: CGFloat, length: CGFloat, dip: CGFloat)] = [
+        (0.23, 0.50, 1.55), (0.38, 0.62, 0.62), (0, 0.96, 0.48), (0.26, 0.44, 1.7)
+    ]
+
     var body: some View {
-        HStack(spacing: height * 0.16) {
-            ForEach(0..<3, id: \.self) { index in
-                let full = [1.0, 0.7, 0.42][index]
-                Capsule().fill(tint)
-                    .frame(width: height * 0.19, height: height * full)
-                    .scaleEffect(y: lifted ? [0.5, 1.15, 1.6][index] : 1)
-                    .animation(
-                        lifted ? .easeInOut(duration: 0.42 + Double(index) * 0.09).repeatForever(autoreverses: true) : .easeOut(duration: 0.2),
-                        value: lifted
-                    )
+        HStack(alignment: .top, spacing: height * 0.105) {
+            ForEach(0..<4, id: \.self) { index in
+                let bar = Self.bars[index]
+                ZStack(alignment: .top) {
+                    Capsule().fill(tint)
+                        .frame(width: height * 0.2, height: height * bar.length)
+                        // The one under the dot stands on the ground, the others swing around their middle.
+                        .scaleEffect(y: lifted ? bar.dip : 1, anchor: index == 1 ? .bottom : .center)
+                        .offset(y: height * bar.top)
+                    if index == 1 {
+                        Circle().fill(Color.playerAmber)
+                            .frame(width: height * 0.22, height: height * 0.22)
+                            .offset(y: height * (lifted ? 0.32 : 0.04))
+                    }
+                }
+                .frame(width: height * 0.2, height: height, alignment: .top)
+                .animation(
+                    lifted ? .easeInOut(duration: [0.44, 0.36, 0.5, 0.58][index]).repeatForever(autoreverses: true) : .easeOut(duration: 0.2),
+                    value: lifted
+                )
             }
-            Circle().fill(Color.playerAmber).frame(width: height * 0.22, height: height * 0.22)
         }
         .frame(height: height)
         .onAppear { lifted = isPlaying && !reduceMotion }

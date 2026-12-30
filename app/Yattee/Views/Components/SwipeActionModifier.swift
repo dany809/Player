@@ -59,63 +59,28 @@ struct SwipeActionModifier: ViewModifier {
     private var sharedState: SwipeActionSharedState { SwipeActionSharedState.shared }
     @State private var currentID = UUID().uuidString
 
-    // iOS 17 fallback gesture state
-    @GestureState private var isActive = false
-
     func body(content: Content) -> some View {
-        Group {
-            if #available(iOS 18, *) {
-                swipeableContent(content)
-                    .gesture(
-                        SwipeGesture(
-                            onBegan: { gestureDidBegan() },
-                            onChange: { value in gestureDidChange(translation: value.translation) },
-                            onEnded: { value in gestureDidEnded(translation: value.translation, velocity: value.velocity) }
-                        )
-                    )
-            } else {
-                fallbackSwipeableContent(content)
-            }
-        }
-        .onChange(of: resetPositionTrigger) { _, _ in
-            reset()
-        }
-        .onGeometryChange(for: CGFloat.self) {
-            $0.frame(in: .scrollView).minY
-        } action: { newValue in
-            if let storedScrollOffset, storedScrollOffset != newValue {
-                reset()
-            }
-        }
-        .onChange(of: sharedState.activeSwipeAction) { _, newValue in
-            if newValue != currentID && offsetX != 0 {
-                reset()
-            }
-        }
-    }
-
-    /// Fallback using DragGesture for iOS 17 and macOS.
-    @ViewBuilder
-    private func fallbackSwipeableContent(_ content: Content) -> some View {
         swipeableContent(content)
             .gesture(
-                DragGesture()
-                    .updating($isActive) { _, out, _ in
-                        out = true
-                    }
-                    .onChanged { value in
-                        gestureDidChange(translation: value.translation)
-                    }
-                    .onEnded { value in
-                        gestureDidEnded(
-                            translation: value.translation,
-                            velocity: CGSize(width: value.velocity.width, height: value.velocity.height)
-                        )
-                    }
+                SwipeGesture(
+                    onBegan: { gestureDidBegan() },
+                    onChange: { value in gestureDidChange(translation: value.translation) },
+                    onEnded: { value in gestureDidEnded(translation: value.translation, velocity: value.velocity) }
+                )
             )
-            .onChange(of: isActive) { oldValue, newValue in
-                if newValue {
-                    gestureDidBegan()
+            .onChange(of: resetPositionTrigger) { _, _ in
+                reset()
+            }
+            .onGeometryChange(for: CGFloat.self) {
+                $0.frame(in: .scrollView).minY
+            } action: { newValue in
+                if let storedScrollOffset, storedScrollOffset != newValue {
+                    reset()
+                }
+            }
+            .onChange(of: sharedState.activeSwipeAction) { _, newValue in
+                if newValue != currentID && offsetX != 0 {
+                    reset()
                 }
             }
     }

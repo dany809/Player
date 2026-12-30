@@ -22,10 +22,19 @@ final class TapTests: PlayerTestCase {
     }
 
     func testRow1Lyrics() { check("Lyrics", opens: app.buttons["Close lyrics"].exists) }
-    func testRow2Queue() { check("Queue", opens: app.navigationBars["Queue"].exists) }
+    func testRow2Queue() { check("Queue", opens: app.buttons["Shuffle and repeat"].exists) }
     func testRow3SleepTimer() { check("Sleep timer", opens: app.buttons["15 minutes"].exists) }
     func testRow4Share() {
         check("Share", opens: app.otherElements["ActivityListView"].exists || app.cells["Copy"].exists || app.buttons["Copy"].exists)
+        // What is shared has a name, and not only an address
+        start("player")
+        tap("Share")
+        let named = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Paper Moon – Nova Lane")).firstMatch
+        let shows = named.waitForExistence(timeout: 12)
+        rest(3)
+        picture("share-sheet")
+        writeTree("share")
+        XCTAssertTrue(shows, "the share sheet names the song and the artist")
     }
 
     func testRow5AirPlay() {
@@ -46,6 +55,26 @@ final class TapTests: PlayerTestCase {
         XCTAssertTrue(app.buttons["Turn off the timer"].waitForExistence(timeout: 6), "the timer runs")
         rest(1)
         picture("sleep-timer-set")
+        app.buttons["Stop after this song"].tap()
+        rest(1.5)
+        tap("Sleep timer")
+        rest(1)
+        picture("sleep-timer-song")
+        XCTAssertFalse(app.buttons["Stop after this song"].exists, "it is set for the end of the song")
+    }
+
+    /// The music stops at the end of the song, and not in the middle of the next one.
+    func testStopsAfterThisSong() {
+        start("local-short")
+        XCTAssertTrue(wait(30) { isPlaying && time > 0.5 }, "it plays")
+        tap("Sleep timer")
+        XCTAssertTrue(app.buttons["Stop after this song"].waitForExistence(timeout: 6))
+        app.buttons["Stop after this song"].tap()
+        let first = title
+        rest(16)
+        note("after the end of the song: \(summary)")
+        XCTAssertTrue(!isPlaying, "it is quiet")
+        XCTAssertTrue(title == first || time < 1, "and the next song has not begun")
     }
 
     func testLyricsCardAndStyles() {
@@ -107,9 +136,9 @@ final class TapTests: PlayerTestCase {
     func testMenuInQueue() {
         start("player")
         tap("Queue")
-        XCTAssertTrue(app.navigationBars["Queue"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.buttons["Shuffle and repeat"].waitForExistence(timeout: 6))
         rest(1)
-        app.navigationBars["Queue"].buttons.element(boundBy: 0).tap()
+        app.buttons["Shuffle and repeat"].firstMatch.tap()
         let opens = app.buttons["Shuffle"].waitForExistence(timeout: 10)
         note("menu in the queue: \(opens ? "opens" : "DOES NOT OPEN")")
         picture("menu-queue")

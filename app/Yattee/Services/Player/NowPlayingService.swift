@@ -34,7 +34,6 @@ final class NowPlayingService {
 
     weak var playerService: PlayerService?
     weak var deArrowBrandingProvider: DeArrowBrandingProvider?
-    weak var playerControlsLayoutService: PlayerControlsLayoutService?
 
     // MARK: - Initialization
 
@@ -376,50 +375,10 @@ final class NowPlayingService {
         }
     }
 
-    /// Configures remote commands based on current settings.
-    /// Call this method when settings change to reconfigure the commands.
-    func configureRemoteCommands(
-        mode: SystemControlsMode? = nil,
-        duration: SystemControlsSeekDuration? = nil
-    ) {
-
+    /// Sets up the buttons on the Lock Screen, in Control Center and on headphones.
+    /// They skip songs, as the buttons in the app do.
+    func configureRemoteCommands() {
         // Remove existing targets to prevent duplicate handlers
-        disableAllRemoteCommands()
-
-        // If explicit values provided, use them directly (bypasses debounce)
-        if let mode, let duration {
-            configureRemoteCommandsWithSettings(mode: mode, duration: duration)
-            return
-        }
-
-        // Read settings from active preset's cached global settings
-        if let layoutService = playerControlsLayoutService {
-            Task {
-                let layout = await layoutService.activeLayout()
-                await MainActor.run {
-                    self.configureRemoteCommandsWithSettings(
-                        mode: layout.globalSettings.systemControlsMode,
-                        duration: layout.globalSettings.systemControlsSeekDuration
-                    )
-                }
-            }
-            // Return early - async task will call configureRemoteCommandsWithSettings
-            return
-        }
-        // Fallback to cached defaults if no layout service
-        let mode = GlobalLayoutSettings.cached.systemControlsMode
-        let duration = GlobalLayoutSettings.cached.systemControlsSeekDuration
-
-        configureRemoteCommandsWithSettings(mode: mode, duration: duration)
-    }
-
-    /// Configures remote commands with the specified settings.
-    /// - Parameters:
-    ///   - mode: The system controls mode (seek or skip track).
-    ///   - duration: The seek duration when mode is .seek.
-    private func configureRemoteCommandsWithSettings(mode: SystemControlsMode, duration: SystemControlsSeekDuration) {
-
-        // Remove existing targets (in case called from async path)
         disableAllRemoteCommands()
 
         // Play
@@ -458,50 +417,8 @@ final class NowPlayingService {
             return .success
         }
 
-        // Configure skip commands based on mode
-        let seekEnabled = false
-        commandCenter.skipForwardCommand.isEnabled = seekEnabled
-        commandCenter.skipBackwardCommand.isEnabled = seekEnabled
-
-        if seekEnabled {
-            commandCenter.skipForwardCommand.preferredIntervals = [NSNumber(value: duration.timeInterval)]
-            commandCenter.skipBackwardCommand.preferredIntervals = [NSNumber(value: duration.timeInterval)]
-
-            // Skip forward
-            commandCenter.skipForwardCommand.addTarget { [weak self] event in
-                guard let self,
-                      let skipEvent = event as? MPSkipIntervalCommandEvent else {
-                    return .commandFailed
-                }
-                // Immediately update Now Playing time to prevent UI jumping
-                if let currentTime = self.infoCenter.nowPlayingInfo?[MPNowPlayingInfoPropertyElapsedPlaybackTime] as? TimeInterval,
-                   let videoDuration = self.infoCenter.nowPlayingInfo?[MPMediaItemPropertyPlaybackDuration] as? TimeInterval {
-                    let newTime = min(currentTime + skipEvent.interval, videoDuration)
-                    self.updatePlaybackTimeImmediate(newTime)
-                }
-                Task {
-                    self.playerService?.seekForward(by: skipEvent.interval)
-                }
-                return .success
-            }
-
-            // Skip backward
-            commandCenter.skipBackwardCommand.addTarget { [weak self] event in
-                guard let self,
-                      let skipEvent = event as? MPSkipIntervalCommandEvent else {
-                    return .commandFailed
-                }
-                // Immediately update Now Playing time to prevent UI jumping
-                if let currentTime = self.infoCenter.nowPlayingInfo?[MPNowPlayingInfoPropertyElapsedPlaybackTime] as? TimeInterval {
-                    let newTime = max(currentTime - skipEvent.interval, 0)
-                    self.updatePlaybackTimeImmediate(newTime)
-                }
-                Task {
-                    self.playerService?.seekBackward(by: skipEvent.interval)
-                }
-                return .success
-            }
-        }
+        commandCenter.skipForwardCommand.isEnabled = false
+        commandCenter.skipBackwardCommand.isEnabled = false
 
         // Seek (scrubbing) - always enabled
         commandCenter.changePlaybackPositionCommand.isEnabled = true
@@ -532,10 +449,5 @@ final class NowPlayingService {
             Task { @MainActor in self.startRemoteSkip(forward: false) }
             return .success
         }
-
-        LoggingService.shared.debug(
-            "Remote commands configured: mode=\(mode), seekDuration=\(duration.rawValue)s",
-            category: .player
-        )
     }
 }

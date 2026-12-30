@@ -15,7 +15,6 @@ struct SwipeGestureValue {
 
 /// Custom pan gesture recognizer that only begins when horizontal velocity exceeds vertical.
 /// This prevents conflicts with ScrollView vertical scrolling.
-@available(iOS 18, *)
 struct SwipeGesture: UIGestureRecognizerRepresentable {
     var onBegan: () -> Void
     var onChange: (SwipeGestureValue) -> Void

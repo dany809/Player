@@ -843,6 +843,7 @@ struct CredentialIdentityScopeTests {
         harness.failuresRemaining = 2
 
         let scope = CredentialIdentityScope(
+            usesCloud: true,
             defaults: makeDefaults(),
             fingerprintProvider: { harness.fingerprint },
             resolveUserRecordID: { await harness.resolve() },
@@ -862,6 +863,7 @@ struct CredentialIdentityScopeTests {
         harness.failuresRemaining = 99 // every attempt fails
 
         let scope = CredentialIdentityScope(
+            usesCloud: true,
             defaults: makeDefaults(),
             fingerprintProvider: { harness.fingerprint },
             resolveUserRecordID: { await harness.resolve() },
@@ -884,6 +886,7 @@ struct CredentialIdentityScopeTests {
         harness.resultsByFingerprint = ["identity-A": "_recordA", "identity-B": "_recordB"]
 
         let scope = CredentialIdentityScope(
+            usesCloud: true,
             defaults: makeDefaults(),
             fingerprintProvider: { harness.fingerprint },
             resolveUserRecordID: { await harness.resolve() },
@@ -921,6 +924,7 @@ struct CredentialIdentityScopeTests {
         harness.resultsByFingerprint = [:]
 
         let scope = CredentialIdentityScope(
+            usesCloud: true,
             defaults: makeDefaults(),
             fingerprintProvider: { harness.fingerprint },
             resolveUserRecordID: { "_recordA" },
@@ -941,6 +945,7 @@ struct CredentialIdentityScopeTests {
         harness.availability = .noAccount
 
         let scope = CredentialIdentityScope(
+            usesCloud: true,
             defaults: makeDefaults(),
             fingerprintProvider: { harness.fingerprint },
             resolveUserRecordID: { await harness.resolve() },
@@ -965,6 +970,7 @@ struct CredentialIdentityScopeTests {
 
         harness.tokenlessRecord = "_recordA"
         let scope = CredentialIdentityScope(
+            usesCloud: true,
             defaults: makeDefaults(),
             fingerprintProvider: { harness.fingerprint },
             resolveUserRecordID: { harness.tokenlessRecord },
@@ -988,6 +994,7 @@ struct CredentialIdentityScopeTests {
         harness.availability = .available
 
         let scope = CredentialIdentityScope(
+            usesCloud: true,
             defaults: makeDefaults(),
             fingerprintProvider: { harness.fingerprint },
             resolveUserRecordID: { "_recordA" },
@@ -1009,6 +1016,7 @@ struct CredentialIdentityScopeTests {
         harness.resultsByFingerprint = ["identity-A": "_recordA"]
 
         let scope = CredentialIdentityScope(
+            usesCloud: true,
             defaults: makeDefaults(),
             fingerprintProvider: { harness.fingerprint },
             resolveUserRecordID: { await harness.resolve() },
@@ -1034,6 +1042,7 @@ struct CredentialIdentityScopeTests {
         harness.tokenlessRecord = "_recordA"
 
         let scope = CredentialIdentityScope(
+            usesCloud: true,
             defaults: makeDefaults(),
             fingerprintProvider: { harness.fingerprint },
             resolveUserRecordID: { harness.tokenlessRecord },
@@ -1061,6 +1070,7 @@ struct CredentialIdentityScopeTests {
         harness.tokenlessRecord = "_recordA"
 
         let scope = CredentialIdentityScope(
+            usesCloud: true,
             defaults: makeDefaults(),
             fingerprintProvider: { harness.fingerprint },
             resolveUserRecordID: { await harness.resolve() },
@@ -1098,6 +1108,7 @@ struct CredentialIdentityScopeTests {
         harness.failuresRemaining = 99 // exhaust every attempt for this identity
 
         let scope = CredentialIdentityScope(
+            usesCloud: true,
             defaults: makeDefaults(),
             fingerprintProvider: { harness.fingerprint },
             resolveUserRecordID: { await harness.resolve() },
@@ -1125,6 +1136,7 @@ struct CredentialIdentityScopeTests {
         harness.availability = .indeterminate
 
         let scope = CredentialIdentityScope(
+            usesCloud: true,
             defaults: makeDefaults(),
             fingerprintProvider: { harness.fingerprint },
             resolveUserRecordID: { "_shouldNotBeUsed" },
@@ -1143,6 +1155,7 @@ struct CredentialIdentityScopeTests {
         harness.resultsByFingerprint = ["identity-A": "_recordA"]
 
         let first = CredentialIdentityScope(
+            usesCloud: true,
             defaults: defaults,
             fingerprintProvider: { harness.fingerprint },
             resolveUserRecordID: { await harness.resolve() },
@@ -1154,6 +1167,7 @@ struct CredentialIdentityScopeTests {
 
         // Relaunch: no network involved this time.
         let second = CredentialIdentityScope(
+            usesCloud: true,
             defaults: defaults,
             fingerprintProvider: { harness.fingerprint },
             resolveUserRecordID: { nil },

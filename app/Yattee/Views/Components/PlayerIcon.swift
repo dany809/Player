@@ -20,7 +20,7 @@ enum PlayerIcon {
         "magnifyingglass": "search", "xmark": "close", "plus": "plus", "ellipsis": "more", "pencil": "edit",
         "trash": "trash", "trash.fill": "trash", "checkmark": "check", "checkmark.circle": "checkmark.circle",
         "checkmark.circle.fill": "checkmark.circle", "line.3.horizontal": "handle", "arrow.up.arrow.down": "order",
-        "slider.horizontal.3": "sound", "gear": "settings", "gearshape": "settings", "info.circle": "info",
+        "slider.horizontal.3": "sound", "square.grid.2x2": "grid", "gear": "settings", "gearshape": "settings", "info.circle": "info",
         "clock": "clock", "clock.arrow.circlepath": "history", "calendar": "calendar", "arrow.clockwise": "retry",
         "wifi.slash": "offline", "wifi.exclamationmark": "offline", "exclamationmark.triangle": "warning",
         "exclamationmark.triangle.fill": "warning", "doc.on.doc": "copy", "link": "link", "bolt.slash": "problem"

@@ -207,6 +207,7 @@ extension DataManager {
 
     /// Clears all watch history.
     func clearWatchHistory() {
+        PlayerPlayLog.shared.forget()
         let descriptor = FetchDescriptor<WatchEntry>()
 
         do {
@@ -241,6 +242,7 @@ extension DataManager {
     /// Clears watch history entries updated after a given date.
     /// Used for time-based clearing (e.g., "clear last hour").
     func clearWatchHistory(since date: Date) {
+        PlayerPlayLog.shared.forget { $0.date >= date }
         let descriptor = FetchDescriptor<WatchEntry>(
             predicate: #Predicate { $0.updatedAt >= date }
         )
@@ -277,6 +279,7 @@ extension DataManager {
     /// Clears watch history entries older than a given date.
     /// Used for auto-cleanup of old history.
     func clearWatchHistory(olderThan date: Date) {
+        PlayerPlayLog.shared.forget { $0.date < date }
         let descriptor = FetchDescriptor<WatchEntry>(
             predicate: #Predicate { $0.updatedAt < date }
         )
@@ -312,6 +315,7 @@ extension DataManager {
 
     /// Removes a specific watch entry.
     func removeFromHistory(videoID: String) {
+        PlayerPlayLog.shared.forget { $0.id == videoID }
         let descriptor = FetchDescriptor<WatchEntry>(
             predicate: #Predicate { $0.videoID == videoID }
         )

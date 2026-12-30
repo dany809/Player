@@ -14,7 +14,7 @@ struct ExpandedPlayerSheet: View {
 
     // MARK: - Sheet State
 
-    @State var showingQualitySheet = false
+    @State var showsVideoSettings = false
     @State var isCommentsExpanded: Bool = false
     @State var commentsDismissOffset: CGFloat = 0
     /// Direct scroll position control - use scrollTo(y:) to scroll to top
@@ -59,8 +59,6 @@ struct ExpandedPlayerSheet: View {
     @State var isPanelExpanded: Bool = false
     /// Current drag offset when expanding panel (negative = dragging up)
     @State var panelExpandOffset: CGFloat = 0
-    /// Whether to use compact panel (no description) - animated state
-    @State var useCompactPanel: Bool = false
     /// Track if we're in widescreen layout for status bar hiding
     @State private var isInWideScreenLayout = false
     /// Active player controls layout from preset (loaded once, updated on notification)
@@ -102,11 +100,6 @@ struct ExpandedPlayerSheet: View {
     /// Seeded from the last hinge report so a re-presented player starts in
     /// the right layout instead of animating into it.
     @State var isTabletopHinge = HingeLayoutObserver.lastKnownTabletop
-
-    /// Debug stats for overlay
-    @State var debugStats: MPVDebugStats = MPVDebugStats()
-    /// Timer for updating debug stats
-    @State var debugUpdateTimer: Timer?
 
     // MARK: - Computed Properties
 
@@ -179,12 +172,9 @@ struct ExpandedPlayerSheet: View {
     var body: some View {
         let _ = PerfCounter.body("ExpandedPlayerSheet")
         playerContentWithOverlays
-            .applyPlayerSheets(
-                showingQualitySheet: $showingQualitySheet,
-                onStreamSelected: { stream, audioStream in
-                    switchToStream(stream, audioStream: audioStream)
-                }
-            )
+            .sheet(isPresented: $showsVideoSettings) {
+                if let playerService { PlayerVideoSettings(player: playerService) }
+            }
     }
 
     // MARK: - Player Content with Overlays
@@ -218,8 +208,6 @@ struct ExpandedPlayerSheet: View {
             .modifier(PlayerIOSEventHandlersModifier(
                 inAppOrientationLock: inAppOrientationLock,
                 toggleFullscreen: toggleFullscreen,
-                startDebugUpdates: startDebugUpdates,
-                stopDebugUpdates: stopDebugUpdates,
                 setupRotationMonitoring: setupRotationMonitoring,
                 setupOrientationLockCallback: setupOrientationLockCallback
             ))
@@ -459,94 +447,6 @@ struct ExpandedPlayerSheet: View {
     }
 }
 
-// MARK: - Player Sheet Modifiers
-
-/// View extension for applying player sheets - extracted to help compiler type-checking
-private extension View {
-    @ViewBuilder
-    func applyPlayerSheets(
-        showingQualitySheet: Binding<Bool>,
-        onStreamSelected: @escaping (Stream, Stream?) -> Void
-    ) -> some View {
-        modifier(PlayerSheetsModifier(
-            showingQualitySheet: showingQualitySheet,
-            onStreamSelected: onStreamSelected
-        ))
-    }
-}
-
-/// ViewModifier for player sheets - extracted to help compiler type-checking
-private struct PlayerSheetsModifier: ViewModifier {
-    @Environment(\.appEnvironment) var appEnvironment
-    @Binding var showingQualitySheet: Bool
-    let onStreamSelected: (Stream, Stream?) -> Void
-
-    var playerService: PlayerService? { appEnvironment?.playerService }
-    var playerState: PlayerState? { playerService?.state }
-
-    func body(content: Content) -> some View {
-        content
-            .sheet(isPresented: $showingQualitySheet) {
-                qualitySelectorSheet
-            }
-    }
-
-    @ViewBuilder
-    private var qualitySelectorSheet: some View {
-        if let playerService {
-            let supportedFormats = playerService.currentBackendType.supportedFormats
-            QualitySelectorView(
-                streams: playerService.availableStreams.filter { stream in
-                    let format = StreamFormat.detect(from: stream)
-                    // DASH is never offered for manual selection
-                    if format == .dash {
-                        return false
-                    }
-                    return supportedFormats.contains(format)
-                },
-                captions: playerService.availableCaptions,
-                currentStream: playerState?.currentStream,
-                currentAudioStream: playerState?.currentAudioStream,
-                currentCaption: playerService.currentCaption,
-                isLoading: playerService.availableStreams.isEmpty && playerState?.playbackState == .loading,
-                currentRate: playerState?.rate ?? .x1,
-                isControlsLocked: playerState?.isControlsLocked ?? false,
-                isAudioMode: appEnvironment?.settingsManager.audioOnlyModeEnabled ?? false,
-                embeddedAudioTracks: playerService.embeddedAudioTracks,
-                embeddedSubtitleTracks: playerService.embeddedSubtitleTracks,
-                currentEmbeddedAudioTrackID: playerService.selectedEmbeddedAudioTrackID,
-                currentEmbeddedSubtitleTrackID: playerService.selectedEmbeddedSubtitleTrackID,
-                embeddedVideoTrack: playerService.primaryEmbeddedVideoTrack,
-                onStreamSelected: { stream, audioStream in
-                    onStreamSelected(stream, audioStream)
-                },
-                onCaptionSelected: { caption in
-                    playerService.loadCaption(caption)
-                },
-                onEmbeddedAudioTrackSelected: { trackID in
-                    playerService.selectEmbeddedAudioTrack(trackID)
-                },
-                onEmbeddedSubtitleTrackSelected: { trackID in
-                    playerService.selectEmbeddedSubtitleTrack(trackID)
-                },
-                onRateChanged: { rate in
-                    playerState?.rate = rate
-                    playerService.currentBackend?.rate = Float(rate.rawValue)
-                },
-                onLockToggled: { locked in
-                    playerState?.isControlsLocked = locked
-                },
-                onAudioModeToggled: { enabled in
-                    Task {
-                        await playerService.setAudioMode(enabled)
-                    }
-                }
-            )
-        }
-    }
-
-}
-
 // MARK: - Player Event Handlers Modifier
 
 /// ViewModifier for common player event handlers - extracted to help compiler type-checking
@@ -735,8 +635,6 @@ private struct PlayerIOSEventHandlersModifier: ViewModifier {
 
     let inAppOrientationLock: Bool
     let toggleFullscreen: () -> Void
-    let startDebugUpdates: () -> Void
-    let stopDebugUpdates: () -> Void
     let setupRotationMonitoring: () -> Void
     let setupOrientationLockCallback: () -> Void
 
@@ -756,7 +654,6 @@ private struct PlayerIOSEventHandlersModifier: ViewModifier {
                 DeviceRotationManager.shared.stopMonitoring()
                 DeviceRotationManager.shared.isOrientationLocked = nil
                 OrientationManager.shared.unlock()
-                stopDebugUpdates()
             }
             .onChange(of: inAppOrientationLock) { _, isLocked in
                 if isLocked {
@@ -768,17 +665,8 @@ private struct PlayerIOSEventHandlersModifier: ViewModifier {
             .onChange(of: navigationCoordinator?.pendingFullscreenToggle) { _, _ in
                 toggleFullscreen()
             }
-            .onChange(of: playerState?.showDebugOverlay) { _, isVisible in
-                if isVisible == true {
-                    startDebugUpdates()
-                } else {
-                    stopDebugUpdates()
-                }
-            }
     }
 }
-
-// MARK: - macOS Event Handlers Modifier
 
 // MARK: - Preview
 

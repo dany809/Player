@@ -467,9 +467,6 @@ final class PlayerState {
     /// Whether the video is being closed (used to hide UI before dismissal).
     var isClosingVideo: Bool = false
 
-    /// Whether the MPV debug overlay is visible.
-    var showDebugOverlay: Bool = false
-
     /// Whether player controls are locked (buttons/gestures disabled except settings and dismiss).
     var isControlsLocked: Bool = false
 

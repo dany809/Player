@@ -111,20 +111,31 @@ extension ExpandedPlayerSheet {
     var loadFailedOverlay: some View {
         Color.black.opacity(0.4)
         VStack(spacing: 16) {
-            // Error details button
-            Button {
-                presentSheet(.errorDetails(playerState?.errorMessage ?? "Unknown error"))
-            } label: {
-                Label(String(localized: "player.error.button"), icon: "info.circle")
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.white.opacity(0.8))
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
-                    .glassBackground(.regular, in: .capsule, fallback: .ultraThinMaterial)
+            if appEnvironment?.connectivityMonitor.isOnline == false {
+                VStack(spacing: 6) {
+                    Image(icon: "wifi.slash").font(.title2).accessibilityHidden(true)
+                    Text("You're offline").font(.headline)
+                    Text("The song starts when the connection is back.").font(.footnote).multilineTextAlignment(.center).opacity(0.8)
+                }
+                .foregroundStyle(.white)
+                .padding(.horizontal, 20)
+                .accessibilityElement(children: .combine)
+            } else {
+                // Error details button
+                Button {
+                    presentSheet(.errorDetails(playerState?.errorMessage ?? "Unknown error"))
+                } label: {
+                    Label(String(localized: "player.error.button"), icon: "info.circle")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(.white.opacity(0.8))
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 8)
+                        .glassBackground(.regular, in: .capsule, fallback: .ultraThinMaterial)
+                }
+                .buttonStyle(.plain)
+                .environment(\.colorScheme, .dark)
+                .accessibilityLabel(String(localized: "player.error.showDetails.accessibilityLabel"))
             }
-            .buttonStyle(.plain)
-            .environment(\.colorScheme, .dark)
-            .accessibilityLabel(String(localized: "player.error.showDetails.accessibilityLabel"))
 
             // Retry and Close buttons side by side
             HStack(spacing: 12) {

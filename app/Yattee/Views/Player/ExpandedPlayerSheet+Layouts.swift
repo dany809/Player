@@ -115,30 +115,8 @@ extension ExpandedPlayerSheet {
         let screenWidth = isPortraitPanelVisible ? contentWidth : fullScreenWidth
         let fullscreenPlayerXOffset: CGFloat = isPortraitPanelVisible ? 0 : -safeAreaInsets.leading
 
-        // Reserve minimum space for panel when pinned
-        // Dynamic height based on description content
-        // Only use compact panel when we've confirmed video has no description
-        // (detailsState == .loaded and hasDescription == false)
-        // During idle/loading states, use larger panel to prevent jump when description loads
-        let hasDescription = !(playerState?.currentVideo?.description ?? "").isEmpty
-        let videoDetailsState = playerState?.videoDetailsState ?? .idle
-        let shouldUseCompactPanel = videoDetailsState == .loaded && !hasDescription
-
-        // Check if expanded comments pill will be visible (needs extra panel height)
-        let pillSettings = playerControlsLayout.effectivePlayerPillSettings
-        let commentsPillMode = playerControlsLayout.effectivePanelSettings.commentsPillMode
-        let hasCommentsPill = playerState?.commentsState == .loaded &&
-            !(playerState?.comments.isEmpty ?? true) &&
-            commentsPillMode != .disabled
-        let hasExpandedCommentsPill = hasCommentsPill &&
-            pillSettings.visibility.isVisible(isWideLayout: false) &&
-            !pillSettings.buttons.isEmpty &&
-            !commentsPillMode.alwaysCollapsed
-
         // A square cover may use the full width, so it lines up with the title.
         let minPanelHeight: CGFloat = showsSleeve ? min(300, max(180, screenHeight * 0.5)) : min(355, max(180, screenHeight * 0.55))
-        // When compact panel but expanded comments pill visible, need taller panel (~250pt)
-        let maxPanelHeight: CGFloat = .infinity
 
         let maxVideoHeight = max(1, screenHeight - minPanelHeight)
 
@@ -188,12 +166,12 @@ extension ExpandedPlayerSheet {
         // Use full screen height when panel is hidden for immersive controls
         let playerHeight = !isPortraitPanelVisible ? layoutHeight : fitHeight
 
-        // Panel height when pinned (capped by maxPanelHeight for widescreen videos without description)
+        // Panel height when pinned
         let naturalPanelHeight = screenHeight - fitHeight
         // Hinge partially open: the panel takes the whole lower half, its top
         // edge on the hinge, so the video keeps the upper half either way.
         let hingeY = fullScreenHeight / 2 - safeAreaInsets.top
-        let pinnedPanelHeight = isHingeSplit ? max(1, screenHeight - hingeY) : min(naturalPanelHeight, maxPanelHeight)
+        let pinnedPanelHeight = isHingeSplit ? max(1, screenHeight - hingeY) : naturalPanelHeight
         let pillsOverlayOpacity: CGFloat = {
             guard isPanelDragging, panelDragOffset > 0 else { return 1 }
             let fadeDistance: CGFloat = 48
@@ -636,19 +614,10 @@ extension ExpandedPlayerSheet {
         // Only animate when aspect ratio changes, not when geometry changes during sheet presentation
         .animation(.easeInOut(duration: 0.3), value: aspectRatio)
         .animation(.easeInOut(duration: 0.3), value: isPortraitPanelVisible)
-        .animation(.easeInOut(duration: 0.3), value: useCompactPanel)
-        // Animate panel height change when comments load (expanded comments pill becomes visible)
-        .animation(.easeInOut(duration: 0.3), value: playerState?.commentsState)
         .onAppear {
             currentPlayerHeight = fitHeight
             // Sync panel visibility with NavigationCoordinator (preserve existing state)
             navigationCoordinator?.isPortraitPanelVisible = isPortraitPanelVisible
-            // Initialize compact panel state without animation (prevent animation on sheet re-expand)
-            var transaction = Transaction()
-            transaction.disablesAnimations = true
-            withTransaction(transaction) {
-                useCompactPanel = shouldUseCompactPanel
-            }
         }
         .onChange(of: fitHeight) { _, newHeight in
             currentPlayerHeight = newHeight
@@ -664,26 +633,6 @@ extension ExpandedPlayerSheet {
                 // Reset panel expansion state
                 isPanelExpanded = false
                 panelExpandOffset = 0
-            }
-        }
-        .onChange(of: playerState?.videoDetailsState) { _, newState in
-            // Update compact panel state with animation when video details finish loading
-            // When state goes to .idle (video changing), this resets to non-compact
-            // When state goes to .loaded with no description, this enables compact
-            let hasDescription = !(playerState?.currentVideo?.description ?? "").isEmpty
-            let shouldUseCompact = newState == .loaded && !hasDescription
-            if shouldUseCompact != useCompactPanel {
-                useCompactPanel = shouldUseCompact
-            }
-        }
-        .onChange(of: playerState?.currentVideo?.description) { _, newDesc in
-            // Description may load after videoDetailsState changes to .loaded
-            // Update compact panel state when description changes
-            let videoDetailsState = playerState?.videoDetailsState ?? .idle
-            let hasDescription = !(newDesc ?? "").isEmpty
-            let shouldUseCompact = videoDetailsState == .loaded && !hasDescription
-            if shouldUseCompact != useCompactPanel {
-                useCompactPanel = shouldUseCompact
             }
         }
     }
@@ -766,9 +715,6 @@ extension ExpandedPlayerSheet {
                 // Thumbnail layer - fades in on appear, fades out when player is ready and buffer is loaded
                 // During transition, use frozen URL to prevent old thumbnail flash
                 if let video = playerState?.currentVideo {
-                    let isFirstFrameReady = playerState?.isFirstFrameReady ?? false
-                    let isBufferReady = playerState?.isBufferReady ?? false
-                    let isAudioOnly = playerState?.currentStream?.isAudioOnly == true
                     let showThumbnail = !info.hasBackend || !(playerState?.showsPicture ?? false)
                     // Use frozen URL during transition, otherwise current video's thumbnail chain
                     let thumbnailURLs = isThumbnailFrozen ? [displayedThumbnailURL].compactMap { $0 } : video.thumbnailURLsByQuality
@@ -818,22 +764,14 @@ extension ExpandedPlayerSheet {
                 // Video player layer - fades in when ready
                 if let backend = playerService?.currentBackend as? MPVBackend,
                    let playerState,
-                   let playerService,
                    info.hasBackend {
-                    let isAudioOnlyStream = playerState.currentStream?.isAudioOnly == true
-                    MPVVideoView(
-                        backend: backend,
-                        playerState: playerState,
-                        playerService: playerService,
-                        showsControls: false, // Controls rendered separately
-                        showsDebugOverlay: false // Debug overlay rendered at sheet level
-                    )
-                    .frame(width: safeVideoWidth, height: safeVideoHeight)
-                    // Only show video when both first frame is ready AND buffer is ready
-                    // This prevents showing a frozen frame before playback can start smoothly
-                    // Hide for audio-only streams - show thumbnail instead
-                    .opacity(info.hasBackend && playerState.showsPicture ? 1 : 0)
-                    .animation(.easeInOut(duration: 0.2), value: info.hasBackend && playerState.showsPicture)
+                    MPVVideoView(backend: backend, playerState: playerState)
+                        .frame(width: safeVideoWidth, height: safeVideoHeight)
+                        // Only show video when both first frame is ready AND buffer is ready
+                        // This prevents showing a frozen frame before playback can start smoothly
+                        // Hide for audio-only streams - show thumbnail instead
+                        .opacity(info.hasBackend && playerState.showsPicture ? 1 : 0)
+                        .animation(.easeInOut(duration: 0.2), value: info.hasBackend && playerState.showsPicture)
                 }
 
                 // Fallback when no video is set
@@ -869,7 +807,7 @@ extension ExpandedPlayerSheet {
                backend.backendType == .mpv,
                let playerState,
                let playerService,
-               playerState.pipState != .active && !playerState.showDebugOverlay {
+               playerState.pipState != .active {
                 PlayerControlsView(
                     playerState: playerState,
                     onPlayPause: {
@@ -897,11 +835,6 @@ extension ExpandedPlayerSheet {
                             mpvBackend.togglePiP()
                         }
                     },
-                    onToggleDebug: {
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            playerState.showDebugOverlay.toggle()
-                        }
-                    },
                     isWideScreenLayout: isFullscreen, // In fullscreen, use widescreen-style safe area handling
                     onTogglePanel: nil,
                     isPanelVisible: true,
@@ -922,7 +855,7 @@ extension ExpandedPlayerSheet {
                         appEnvironment?.settingsManager.portraitDetailsPanelLastVisible = isPortraitPanelVisible
                     },
                     onShowSettings: { [self] in
-                        showingQualitySheet = true
+                        showsVideoSettings = true
                     },
                     onPlayNext: {
                         await playerService.playNext()
@@ -945,30 +878,12 @@ extension ExpandedPlayerSheet {
                     currentVideo: playerState.currentVideo,
                     availableCaptions: playerService.availableCaptions,
                     currentCaption: playerService.currentCaption,
-                    availableStreams: playerService.availableStreams,
-                    currentStream: playerState.currentStream,
-                    currentAudioStream: playerState.currentAudioStream,
                     onRateChanged: { rate in
                         playerState.rate = rate
                         playerService.currentBackend?.rate = Float(rate.rawValue)
                     },
-                    onCaptionSelected: { caption in
-                        playerService.loadCaption(caption)
-                    },
-                    onStreamSelected: { [self] stream, audioStream in
-                        switchToStream(stream, audioStream: audioStream)
-                    },
-                    embeddedAudioTracks: playerService.embeddedAudioTracks,
                     embeddedSubtitleTracks: playerService.embeddedSubtitleTracks,
-                    currentEmbeddedAudioTrackID: playerService.selectedEmbeddedAudioTrackID,
                     currentEmbeddedSubtitleTrackID: playerService.selectedEmbeddedSubtitleTrackID,
-                    embeddedVideoTrack: playerService.primaryEmbeddedVideoTrack,
-                    onEmbeddedAudioTrackSelected: { trackID in
-                        playerService.selectEmbeddedAudioTrack(trackID)
-                    },
-                    onEmbeddedSubtitleTrackSelected: { trackID in
-                        playerService.selectEmbeddedSubtitleTrack(trackID)
-                    },
                     panscanValue: navigationCoordinator?.pinchPanscan ?? 0.0,
                     isPanscanAllowed: !isPortraitPanelVisible,
                     onTogglePanscan: { [weak navigationCoordinator] in
@@ -979,38 +894,6 @@ extension ExpandedPlayerSheet {
                 .frame(width: controlsWidth, height: controlsHeight)
                 .offset(y: controlsVerticalOffset)
             }
-
-            // Debug overlay
-            if let playerState {
-                Color.clear
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        playerState.showDebugOverlay = false
-                    }
-                    .opacity(playerState.showDebugOverlay ? 1 : 0)
-                    .allowsHitTesting(playerState.showDebugOverlay)
-
-                VStack {
-                    HStack {
-                        MPVDebugOverlay(
-                            stats: debugStats,
-                            isVisible: Binding(
-                                get: { playerState.showDebugOverlay },
-                                set: { playerState.showDebugOverlay = $0 }
-                            ),
-                            isLandscape: false
-                        )
-                        Spacer()
-                    }
-                    Spacer()
-                }
-                .padding(12)
-                .allowsHitTesting(false)
-                .opacity(playerState.showDebugOverlay ? 1 : 0)
-                .animation(.easeInOut(duration: 0.2), value: playerState.showDebugOverlay)
-            }
-
-            // Debug overlay (macOS)
         }
     }
 
@@ -1046,7 +929,7 @@ extension ExpandedPlayerSheet {
            backend.backendType == .mpv,
            let playerState,
            let playerService,
-           playerState.pipState != .active && !playerState.showDebugOverlay {
+           playerState.pipState != .active {
             PlayerControlsView(
                 playerState: playerState,
                 onPlayPause: {
@@ -1072,11 +955,6 @@ extension ExpandedPlayerSheet {
                 onTogglePiP: {
                     if let mpvBackend = backend as? MPVBackend {
                         mpvBackend.togglePiP()
-                    }
-                },
-                onToggleDebug: {
-                    withAnimation(.easeInOut(duration: 0.2)) {
-                        playerState.showDebugOverlay.toggle()
                     }
                 },
                 isWideScreenLayout: !isPortraitPanelVisible,
@@ -1106,7 +984,7 @@ extension ExpandedPlayerSheet {
                     }
                 },
                 onShowSettings: { [self] in
-                    showingQualitySheet = true
+                    showsVideoSettings = true
                 },
                 onPlayNext: {
                     await playerService.playNext()
@@ -1136,30 +1014,12 @@ extension ExpandedPlayerSheet {
                 currentVideo: playerState.currentVideo,
                 availableCaptions: playerService.availableCaptions,
                 currentCaption: playerService.currentCaption,
-                availableStreams: playerService.availableStreams,
-                currentStream: playerState.currentStream,
-                currentAudioStream: playerState.currentAudioStream,
                 onRateChanged: { rate in
                     playerState.rate = rate
                     playerService.currentBackend?.rate = Float(rate.rawValue)
                 },
-                onCaptionSelected: { caption in
-                    playerService.loadCaption(caption)
-                },
-                onStreamSelected: { [self] stream, audioStream in
-                    switchToStream(stream, audioStream: audioStream)
-                },
-                embeddedAudioTracks: playerService.embeddedAudioTracks,
                 embeddedSubtitleTracks: playerService.embeddedSubtitleTracks,
-                currentEmbeddedAudioTrackID: playerService.selectedEmbeddedAudioTrackID,
                 currentEmbeddedSubtitleTrackID: playerService.selectedEmbeddedSubtitleTrackID,
-                embeddedVideoTrack: playerService.primaryEmbeddedVideoTrack,
-                onEmbeddedAudioTrackSelected: { trackID in
-                    playerService.selectEmbeddedAudioTrack(trackID)
-                },
-                onEmbeddedSubtitleTrackSelected: { trackID in
-                    playerService.selectEmbeddedSubtitleTrack(trackID)
-                },
                 panscanValue: navigationCoordinator?.pinchPanscan ?? 0.0,
                 isPanscanAllowed: !isPortraitPanelVisible && !isTabletop,
                 onTogglePanscan: { [weak navigationCoordinator] in
@@ -1357,9 +1217,6 @@ extension ExpandedPlayerSheet {
                     // Thumbnail layer - fades in on appear, fades out when player is ready and buffer is loaded
                     // During transition, use frozen URL to prevent old thumbnail flash
                     if let video = playerState?.currentVideo {
-                        let isFirstFrameReady = playerState?.isFirstFrameReady ?? false
-                        let isBufferReady = playerState?.isBufferReady ?? false
-                        let isAudioOnly = playerState?.currentStream?.isAudioOnly == true
                         let showThumbnail = !info.hasBackend || !(playerState?.showsPicture ?? false)
                         // Use frozen URL during transition, otherwise current video's thumbnail chain
                         let thumbnailURLs = isThumbnailFrozen ? [displayedThumbnailURL].compactMap { $0 } : video.thumbnailURLsByQuality
@@ -1408,25 +1265,14 @@ extension ExpandedPlayerSheet {
                     // Video player layer - fades in when ready
                     if let backend = playerService?.currentBackend as? MPVBackend,
                        let playerState,
-                       let playerService,
                        info.hasBackend {
-                        let isAudioOnlyStream = playerState.currentStream?.isAudioOnly == true
-                        MPVVideoView(
-                            backend: backend,
-                            playerState: playerState,
-                            playerService: playerService,
-                            showsControls: false, // Controls rendered separately at full size
-                            isWideScreenLayout: true,
-                            onTogglePanel: onTogglePanel,
-                            isPanelVisible: isPanelVisible,
-                            panelSide: panelSide
-                        )
-                        .frame(width: videoWidth, height: videoHeight)
-                        // Only show video when both first frame is ready AND buffer is ready
-                        // This prevents showing a frozen frame before playback can start smoothly
-                        // Hide for audio-only streams - show thumbnail instead
-                        .opacity(info.hasBackend && playerState.showsPicture ? 1 : 0)
-                        .animation(.easeInOut(duration: 0.2), value: info.hasBackend && playerState.showsPicture)
+                        MPVVideoView(backend: backend, playerState: playerState)
+                            .frame(width: videoWidth, height: videoHeight)
+                            // Only show video when both first frame is ready AND buffer is ready
+                            // This prevents showing a frozen frame before playback can start smoothly
+                            // Hide for audio-only streams - show thumbnail instead
+                            .opacity(info.hasBackend && playerState.showsPicture ? 1 : 0)
+                            .animation(.easeInOut(duration: 0.2), value: info.hasBackend && playerState.showsPicture)
                     }
 
                     // Fallback when no video is set
@@ -1463,7 +1309,7 @@ extension ExpandedPlayerSheet {
                let playerState,
                let playerService,
                shouldShowControls,
-               playerState.pipState != .active && !playerState.showDebugOverlay {
+               playerState.pipState != .active {
                 // Controls using offset for smooth animation when panel side changes
                 PlayerControlsView(
                     playerState: playerState,
@@ -1492,11 +1338,6 @@ extension ExpandedPlayerSheet {
                             mpvBackend.togglePiP()
                         }
                     },
-                    onToggleDebug: {
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            playerState.showDebugOverlay.toggle()
-                        }
-                    },
                     isWideScreenLayout: !(isPanelPinned && isPanelVisible),
                     onTogglePanel: onTogglePanel,
                     isPanelVisible: isPanelVisible,
@@ -1508,7 +1349,7 @@ extension ExpandedPlayerSheet {
                     },
                     isOrientationLocked: inAppOrientationLock,
                     onShowSettings: { [self] in
-                        showingQualitySheet = true
+                        showsVideoSettings = true
                     },
                     onPlayNext: {
                         await playerService.playNext()
@@ -1534,30 +1375,12 @@ extension ExpandedPlayerSheet {
                     currentVideo: playerState.currentVideo,
                     availableCaptions: playerService.availableCaptions,
                     currentCaption: playerService.currentCaption,
-                    availableStreams: playerService.availableStreams,
-                    currentStream: playerState.currentStream,
-                    currentAudioStream: playerState.currentAudioStream,
                     onRateChanged: { rate in
                         playerState.rate = rate
                         playerService.currentBackend?.rate = Float(rate.rawValue)
                     },
-                    onCaptionSelected: { caption in
-                        playerService.loadCaption(caption)
-                    },
-                    onStreamSelected: { [self] stream, audioStream in
-                        switchToStream(stream, audioStream: audioStream)
-                    },
-                    embeddedAudioTracks: playerService.embeddedAudioTracks,
                     embeddedSubtitleTracks: playerService.embeddedSubtitleTracks,
-                    currentEmbeddedAudioTrackID: playerService.selectedEmbeddedAudioTrackID,
                     currentEmbeddedSubtitleTrackID: playerService.selectedEmbeddedSubtitleTrackID,
-                    embeddedVideoTrack: playerService.primaryEmbeddedVideoTrack,
-                    onEmbeddedAudioTrackSelected: { trackID in
-                        playerService.selectEmbeddedAudioTrack(trackID)
-                    },
-                    onEmbeddedSubtitleTrackSelected: { trackID in
-                        playerService.selectEmbeddedSubtitleTrack(trackID)
-                    },
                     panscanValue: navigationCoordinator?.pinchPanscan ?? 0.0,
                     // Corner layout: the video owns its own region, so it can
                     // fill it even with the panels showing
@@ -1571,66 +1394,6 @@ extension ExpandedPlayerSheet {
                 )
                 .frame(width: availableWidth, height: availableHeight)
                 .offset(x: controlsOffset)
-                // DEBUG: Show layout values when setting enabled
-                .overlay(alignment: panelSide == .right ? .topLeading : .topTrailing) {
-                    if appEnvironment?.settingsManager.showPlayerAreaDebug == true {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: "Layout (yellow):")
-                                .fontWeight(.bold)
-                            Text(verbatim: "leadSA: \(Int(leadingSafeArea)) trailSA: \(Int(trailingSafeArea))")
-                            Text(verbatim: "availW: \(Int(availableWidth)) fullW: \(Int(fullWidth))")
-                            Text(verbatim: "fullH: \(Int(fullHeight)) offset: \(Int(controlsOffset))")
-                            Text(verbatim: "pinned: \(isPanelPinned ? "Y" : "N") vis: \(isPanelVisible ? "Y" : "N") side: \(panelSide == .left ? "L" : "R")")
-                            let orientation = UIApplication.shared.foregroundWindowScene?.interfaceOrientation
-                            Text(verbatim: "orient: \(orientation == .landscapeLeft ? "LL" : orientation == .landscapeRight ? "LR" : "P")")
-                        }
-                        .font(.system(size: 9, weight: .medium, design: .monospaced))
-                        .foregroundStyle(.yellow)
-                        .padding(4)
-                        .background(.black.opacity(0.8))
-                        .padding(panelSide == .right ? .leading : .trailing, 8)
-                        .padding(.top, 50)
-                    }
-                }
-                .overlay {
-                    if appEnvironment?.settingsManager.showPlayerAreaDebug == true {
-                        Rectangle()
-                            .stroke(Color.red, lineWidth: 2)
-                    }
-                }
-            }
-
-            // Debug overlay - tap to dismiss layer (widescreen)
-            if let playerState, playerState.showDebugOverlay {
-                Color.clear
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        playerState.showDebugOverlay = false
-                    }
-            }
-
-            // Debug overlay content (widescreen)
-            if let playerState, playerState.showDebugOverlay {
-                VStack {
-                    HStack {
-                        MPVDebugOverlay(
-                            stats: debugStats,
-                            isVisible: Binding(
-                                get: { playerState.showDebugOverlay },
-                                set: { playerState.showDebugOverlay = $0 }
-                            ),
-                            isLandscape: true
-                        )
-                        Spacer()
-                    }
-                    Spacer()
-                }
-                .padding(.leading, windowSafeAreaInsets.left + 16)
-                .padding(.top, windowSafeAreaInsets.top + 16)
-                .padding(.trailing, 16)
-                .padding(.bottom, 16)
-                .allowsHitTesting(false)
-                .transition(.opacity)
             }
 
             // Tap to hide panel overlay - only active when panel visible and not pinned

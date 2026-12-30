@@ -41,8 +41,7 @@ struct RelatedPanelPage: View {
                                 queueSource: .manual,
                                 sourceLabel: String(localized: "videoInfo.section.relatedVideos"),
                                 videoList: relatedVideos,
-                                videoIndex: index,
-                                loadMoreVideos: nil
+                                videoIndex: index
                             )
 
                         if index < relatedVideos.count - 1 {

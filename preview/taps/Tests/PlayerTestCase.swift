@@ -30,17 +30,19 @@ class PlayerTestCase: XCTestCase {
     ///   - video: Video mode is on from the start.
     ///   - holds: A song is in the mini player from the start.
     ///   - broken: The library is damaged and can't be opened.
+    ///   - sound: "crossfade" lets songs overlap.
+    ///   - tips: The hints for new listeners show.
     ///   - slow: How many times slower everything moves, to see what happens on the way.
     func start(
         _ screen: String, opensPlayer: Bool = true, plays: Bool = false, lookup: Double = 0, video: Bool = false, titles: String = "",
-        holds: Bool = false, slow: Double = 1, broken: Bool = false
+        holds: Bool = false, slow: Double = 1, broken: Bool = false, sound: String = "", tips: Bool = false
     ) {
         app = XCUIApplication(bundleIdentifier: "stream.yattee.app")
         app.launchEnvironment = [
             "PLAYER_DEMO": screen, "PLAYER_THEME": "dark", "PLAYER_REPORT": folder.appendingPathComponent("state.json").path,
             "PLAYER_PLAYS": plays ? "yes" : "", "PLAYER_LOOKUP": "\(lookup)", "PLAYER_TITLES": titles,
             "PLAYER_MODE": video ? "video" : "audio", "PLAYER_HOLDS": holds ? "yes" : "",
-            "PLAYER_BROKEN": broken ? "yes" : ""
+            "PLAYER_BROKEN": broken ? "yes" : "", "PLAYER_SOUND": sound, "PLAYER_TIPS": tips ? "yes" : ""
         ]
         app.launchArguments = Self.language.isEmpty ? [] : ["-AppleLanguages", "(\(Self.language))", "-AppleLocale", "\(Self.language)_IL"]
         if slow != 1 { app.launchArguments += ["-UIAnimationDragCoefficient", "\(slow)"] }

@@ -33,7 +33,7 @@ phone() {
         || grep -oE 'iPhone ([12][0-9]e|Air|[12][0-9]) \(' <<< "$names" | sed 's/ ($//' | sort -V | head -1;;
     max) grep -oE 'iPhone [12][0-9] Pro Max \(' <<< "$names" | sed 's/ ($//' | sort -V | tail -1;;
     *)
-      one_of "iPhone 16 Plus" "iPhone 15 Pro Max" "iPhone 15 Plus" "iPhone 14 Pro Max" | grep . \
+      one_of "iPhone 15 Pro Max" "iPhone 16 Plus" "iPhone 15 Plus" "iPhone 14 Pro Max" | grep . \
         || grep -oE 'iPhone [12][0-9] Pro \(' <<< "$names" | sed 's/ ($//' | sort -V | tail -1;;
   esac
 }

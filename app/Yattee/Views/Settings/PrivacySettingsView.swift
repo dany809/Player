@@ -22,7 +22,7 @@ struct PrivacySettingsView: View {
                     } footer: {
                         Text("While this is on, songs and searches aren't remembered.")
                     }
-                    Section("What Player remembers") {
+                    Section {
                         Toggle("Songs you play", isOn: $settings.saveWatchHistory)
                         Picker("Keep them for", selection: $settings.historyRetentionDays) {
                             ForEach([30, 90, 180, 365], id: \.self) { days in
@@ -31,6 +31,10 @@ struct PrivacySettingsView: View {
                             Text("Forever").tag(0)
                         }
                         Toggle("Searches", isOn: $settings.saveRecentSearches)
+                    } header: {
+                        Text("What Player remembers")
+                    } footer: {
+                        Text("Your mixes and the monthly recap are made from the songs you play, on this iPhone.")
                     }
                 }
                 Section {

@@ -19,7 +19,6 @@ struct PlayerHomeHero: View {
     let sourceLabel: String
     /// The list that Play continues with when the song is not loaded yet.
     var videos: [Video] = []
-    var loadMoreVideos: LoadMoreVideosCallback? = nil
     @Environment(\.appEnvironment) private var appEnvironment
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -113,7 +112,7 @@ struct PlayerHomeHero: View {
             PlayerHeroPill(title: "Play", icon: "play.fill")
                 .tappableVideo(
                     video, includeContextMenu: false, queueSource: queueSource, sourceLabel: sourceLabel,
-                    videoList: videos.isEmpty ? nil : videos, videoIndex: videos.firstIndex { $0.id == video.id }, loadMoreVideos: loadMoreVideos
+                    videoList: videos.isEmpty ? nil : videos, videoIndex: videos.firstIndex { $0.id == video.id }
                 )
         }
     }
@@ -129,7 +128,7 @@ struct PlayerHomeHero: View {
             light
                 .tappableVideo(
                     video, queueSource: queueSource, sourceLabel: sourceLabel,
-                    videoList: videos.isEmpty ? nil : videos, videoIndex: videos.firstIndex { $0.id == video.id }, loadMoreVideos: loadMoreVideos
+                    videoList: videos.isEmpty ? nil : videos, videoIndex: videos.firstIndex { $0.id == video.id }
                 )
                 .accessibilityHidden(true)
         }
@@ -177,7 +176,7 @@ private struct PlayerHeroPill: View {
         .foregroundStyle(accent.ink)
         .padding(.leading, 16)
         .padding(.trailing, 20)
-        .frame(height: 44)
+        .frame(minHeight: 44)
         .background(accent.fill, in: Capsule())
         .playerEdge(Capsule(), strength: 1.5)
         .contentShape(Capsule())
@@ -250,7 +249,6 @@ struct PlayerCoverShelf: View {
     let videos: [Video]
     let queueSource: QueueSource
     let sourceLabel: String
-    var loadMoreVideos: LoadMoreVideosCallback? = nil
     var context: VideoContextMenuContext = .default
     var actions: PlayerShelfActions = { _ in [] }
     @Environment(\.appEnvironment) private var appEnvironment
@@ -260,10 +258,11 @@ struct PlayerCoverShelf: View {
         ScrollView(.horizontal) {
             LazyHStack(alignment: .top, spacing: 14) {
                 ForEach(Array(videos.enumerated()), id: \.element.id) { index, video in
-                    cover(video)
+                    PlayerSongCover(song: video)
+                        .frame(width: side)
                         .tappableVideo(
                             video, customActions: actions(video), context: context, queueSource: queueSource,
-                            sourceLabel: sourceLabel, videoList: videos, videoIndex: index, loadMoreVideos: loadMoreVideos
+                            sourceLabel: sourceLabel, videoList: videos, videoIndex: index
                         )
                 }
             }
@@ -274,28 +273,6 @@ struct PlayerCoverShelf: View {
         .scrollIndicators(.hidden)
         .scrollClipDisabled()
     }
-
-    private func cover(_ video: Video) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            PlayerSongLight(video: video) { palette in
-                PlayerSongArt(video: video, cornerRadius: 14)
-                    .frame(width: side, height: side)
-                    .shadow(color: palette.main.color(luminance: 0.17 * palette.depth).opacity(0.75), radius: 13, y: 9)
-            }
-            .zoomTransitionSource(id: video.id)
-            PlayerName(video.songTitle(using: appEnvironment?.deArrowBrandingProvider))
-                .font(.subheadline.weight(.semibold))
-                .lineLimit(1)
-                .padding(.top, 10)
-            PlayerName(video.songArtist)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .padding(.top, 2)
-        }
-        .frame(width: side, alignment: .leading)
-        .accessibilityElement(children: .combine)
-    }
 }
 
 /// Songs as tiles, two across and three down, each in the color of its cover.
@@ -303,7 +280,6 @@ struct PlayerSongTiles: View {
     let videos: [Video]
     let queueSource: QueueSource
     let sourceLabel: String
-    var loadMoreVideos: LoadMoreVideosCallback? = nil
     var context: VideoContextMenuContext = .default
     var actions: PlayerShelfActions = { _ in [] }
     @Environment(\.appEnvironment) private var appEnvironment
@@ -320,7 +296,7 @@ struct PlayerSongTiles: View {
                     tile(video)
                         .tappableVideo(
                             video, customActions: actions(video), context: context, queueSource: queueSource,
-                            sourceLabel: sourceLabel, videoList: videos, videoIndex: index, loadMoreVideos: loadMoreVideos
+                            sourceLabel: sourceLabel, videoList: videos, videoIndex: index
                         )
                         .containerRelativeFrame(.horizontal) { width, _ in
                             // The edge of a third column shows that there is more.

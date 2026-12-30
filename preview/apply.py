@@ -3,7 +3,7 @@
 Adds the demo harness, points lyrics at the local stand-in, and removes the few
 calls that need the iOS 27 SDK, so that the build also runs on Xcode 26.
 """
-import pathlib, runpy, shutil
+import pathlib, plistlib, runpy, shutil
 
 root = pathlib.Path("app/Yattee")
 
@@ -50,6 +50,19 @@ text = catalog.read_text()
 assert text.count('"https://www.googleapis.com/youtube/v3/') == 1 and 'credentials.value(forKey: "api-key")' in text
 catalog.write_text(text.replace('"https://www.googleapis.com/youtube/v3/', '"http://127.0.0.1:8123/youtube/v3/')
                    .replace('credentials.value(forKey: "api-key")', "DemoHarness.searchKey"))
+
+# The widgets, on a page of the app, so that they can be photographed
+widgets = pathlib.Path("app/PlayerWidgets/PlayerWidgets.swift").read_text()
+for old, new, count in (("@main\n", "", 1), (".containerBackground(for: .widget) {", ".demoWidgetBackground {", 3), ("@Environment(\\.widgetFamily)", "@Environment(\\.demoWidgetFamily)", 3)):
+    assert widgets.count(old) == count, (old, widgets.count(old))
+    widgets = widgets.replace(old, new)
+(root / "Views/DemoWidgets.swift").write_text(widgets)
+
+# This Mac answers without a certificate, which the real app never accepts
+info = root / "Info.plist"
+plist = plistlib.loads(info.read_bytes())
+plist["NSAppTransportSecurity"] = {"NSAllowsArbitraryLoads": True}
+info.write_bytes(plistlib.dumps(plist))
 
 runpy.run_path("ipa/xcode26.py")
 print("Preview build prepared.")

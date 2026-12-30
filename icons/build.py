@@ -42,29 +42,31 @@ def outlines(svg):
 
 
 def symbol(paths):
-    """A symbol sheet with one weight. Others are not needed: the app sets one."""
-    scale = SIDE / 256
-    # Centered on the middle of a capital letter, like Apple's symbols.
-    top = -CAP / 2 - SIDE / 2
-    xs = np.concatenate([p[:, 0] for p in paths]) * scale
-    left, right = xs.min(), xs.max()
-    margin = 9.0
-    d = ""
-    for points in paths:
-        placed = points * scale + np.array([margin - left, top])
-        d += "M" + "L".join(f"{x:.2f} {y:.2f}" for x, y in placed) + "Z"
-    width = right - left + 2 * margin
-    x0 = 1400.0
+    """A symbol sheet with one weight, since the app sets one, in the three sizes.
+    Without the large one, bars and lists of iOS leave the picture out."""
     guide = 'style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;"'
-    lines = "".join(
-        f'<line id="Baseline-{s}" {guide} x1="263" x2="3036" y1="{y}" y2="{y}"/><line id="Capline-{s}" {guide} x1="263" x2="3036" y1="{y - CAP:.3f}" y2="{y - CAP:.3f}"/>'
-        for s, y in (("S", 696), ("M", 1126), ("L", 1556))
-    )
+    lines = shapes = ""
+    x0 = 1400.0
+    for name, base, size in (("S", 696, 0.783), ("M", 1126, 1.0), ("L", 1556, 1.29)):
+        scale = SIDE * size / 256
+        # Centered on the middle of a capital letter, like Apple's symbols.
+        top = -CAP / 2 - SIDE * size / 2
+        xs = np.concatenate([p[:, 0] for p in paths]) * scale
+        left, right, margin = xs.min(), xs.max(), 9.0 * size
+        d = ""
+        for points in paths:
+            placed = points * scale + np.array([margin - left, top])
+            d += "M" + "L".join(f"{x:.2f} {y:.2f}" for x, y in placed) + "Z"
+        lines += f'<line id="Baseline-{name}" {guide} x1="263" x2="3036" y1="{base}" y2="{base}"/>'
+        lines += f'<line id="Capline-{name}" {guide} x1="263" x2="3036" y1="{base - CAP:.3f}" y2="{base - CAP:.3f}"/>'
+        for side, x in (("left", x0), ("right", x0 + right - left + 2 * margin)):
+            lines += f'<line id="{side}-margin-Regular-{name}" {guide} x1="{x:.2f}" x2="{x:.2f}" y1="{base - 95.215:.3f}" y2="{base + 24.121:.3f}"/>'
+        shapes += f'<g id="Regular-{name}" transform="matrix(1 0 0 1 {x0:.2f} {base})"><path d="{d}"/></g>'
     return f'''<?xml version="1.0" encoding="UTF-8"?>
 <svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="3300" height="2200">
 <g id="Notes"><rect height="2200" id="artboard" style="fill:white;opacity:1" width="3300" x="0" y="0"/><text id="template-version" style="stroke:none;fill:black;font-family:sans-serif;font-size:13;text-anchor:end;" transform="matrix(1 0 0 1 3036 1933)">Template v.3.0</text></g>
-<g id="Guides">{lines}<line id="left-margin-Regular-M" {guide} x1="{x0:.2f}" x2="{x0:.2f}" y1="1030.785" y2="1150.121"/><line id="right-margin-Regular-M" {guide} x1="{x0 + width:.2f}" x2="{x0 + width:.2f}" y1="1030.785" y2="1150.121"/></g>
-<g id="Symbols"><g id="Regular-M" transform="matrix(1 0 0 1 {x0:.2f} 1126)"><path d="{d}"/></g></g>
+<g id="Guides">{lines}</g>
+<g id="Symbols">{shapes}</g>
 </svg>
 '''
 

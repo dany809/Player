@@ -51,7 +51,11 @@ struct ControlsSectionRenderer: View {
         let _ = PerfCounter.body("ControlsSectionRenderer")
         HStack {
             ForEach(section.visibleButtons(isWideLayout: actions.isWideScreenLayout)) { config in
-                renderButton(config)
+                if let name = spokenName(config.buttonType) {
+                    renderButton(config).accessibilityLabel(name)
+                } else {
+                    renderButton(config)
+                }
             }
         }
         .animation(.easeInOut(duration: 0.2), value: isVolumeExpanded)
@@ -61,6 +65,14 @@ struct ControlsSectionRenderer: View {
                 isVolumeExpanded = false
                 isBrightnessExpanded = false
             }
+        }
+    }
+
+    /// What VoiceOver says for a button that is only a picture.
+    private func spokenName(_ button: ControlButtonType) -> String? {
+        switch button {
+        case .spacer, .timeDisplay, .titleAuthor, .volume, .brightness, .airplay, .seek: nil
+        default: button.displayName
         }
     }
 
@@ -93,14 +105,9 @@ struct ControlsSectionRenderer: View {
                 .disabled(isLocked)
                 .opacity(isLocked ? 0.5 : 1.0)
 
+        // Gone, but layouts that were saved before may still name it
         case .mpvDebug:
-            if actions.showDebugButton, actions.onToggleDebug != nil {
-                controlButton(systemImage: "info.circle") {
-                    actions.onToggleDebug?()
-                }
-                .disabled(isLocked)
-                .opacity(isLocked ? 0.5 : 1.0)
-            }
+            EmptyView()
 
         case .brightness:
             brightnessControls(config: config)
@@ -888,9 +895,9 @@ struct ControlsSectionRenderer: View {
 
     @ViewBuilder
     private var videoTrackButton: some View {
-        if actions.onShowVideoTrackSelector != nil {
+        if actions.onShowSettings != nil {
             controlButton(systemImage: "film") {
-                actions.onShowVideoTrackSelector?()
+                actions.onShowSettings?()
             }
         }
     }
@@ -899,9 +906,9 @@ struct ControlsSectionRenderer: View {
 
     @ViewBuilder
     private var audioTrackButton: some View {
-        if actions.onShowAudioTrackSelector != nil {
+        if actions.onShowSettings != nil {
             controlButton(systemImage: "waveform") {
-                actions.onShowAudioTrackSelector?()
+                actions.onShowSettings?()
             }
         }
     }
@@ -910,10 +917,10 @@ struct ControlsSectionRenderer: View {
 
     @ViewBuilder
     private var captionsButton: some View {
-        if actions.hasCaptions || actions.canLoadExternalSubtitles, actions.onCaptionSelected != nil {
+        if actions.hasCaptions, actions.onShowSettings != nil {
             let subtitlesActive = actions.currentCaption != nil || actions.currentEmbeddedSubtitleTrackID != nil
             controlButton(systemImage: subtitlesActive ? "captions.bubble.fill" : "captions.bubble") {
-                actions.onShowCaptionsSelector?()
+                actions.onShowSettings?()
             }
         }
     }
@@ -1001,6 +1008,7 @@ struct ControlsSectionRenderer: View {
                 .contentShape(buttonBackground.glassStyle != nil ? AnyShape(Circle()) : AnyShape(Rectangle()))
                 .symbolEffect(.rotate.byLayer, options: .speed(2).nonRepeating, value: seekTapCount)
         }
+        .accessibilityLabel(settings.direction == .forward ? "Forward \(settings.seconds) seconds" : "Back \(settings.seconds) seconds")
     }
 
     // MARK: - Auto-Play Next Button

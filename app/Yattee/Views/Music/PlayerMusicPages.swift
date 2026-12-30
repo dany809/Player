@@ -159,17 +159,23 @@ struct PlayerListedSong: View {
 
 /// Says why a page stays empty, with a way to try again.
 struct PlayerPageProblem: View {
+    var title: LocalizedStringKey = "Couldn't load"
     let text: String
     let retry: () -> Void
+    @Environment(\.appEnvironment) private var appEnvironment
+
+    private var isOffline: Bool { appEnvironment?.connectivityMonitor.isOnline == false }
 
     var body: some View {
         ContentUnavailableView {
-            Label("Couldn't load", icon: "wifi.exclamationmark")
+            Label(isOffline ? "You're offline" : title, icon: isOffline ? "wifi.slash" : "exclamationmark.triangle")
         } description: {
-            Text(text)
+            Text(isOffline ? String(localized: "This page loads as soon as there is a connection.") : text)
         } actions: {
             Button(String(localized: "common.retry"), action: retry).buttonStyle(PlayerPillStyle(isCompact: true))
         }
+        // By itself, once the connection is back.
+        .onChange(of: isOffline) { _, offline in if !offline { retry() } }
     }
 }
 

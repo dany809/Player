@@ -26,7 +26,7 @@ struct PlayerBackupCode: Equatable, Sendable {
 
     /// One that somebody typed or pasted, with or without the lines in between.
     init?(_ text: String) {
-        let signs = text.uppercased().replacing("0", with: "O").replacing("1", with: "I").filter { $0.isLetter || $0.isNumber }
+        let signs = text.uppercased().filter { $0.isLetter || $0.isNumber }
         guard signs.count == Self.length, signs.allSatisfy({ Self.alphabet.contains($0) }) else { return nil }
         self.signs = signs
     }

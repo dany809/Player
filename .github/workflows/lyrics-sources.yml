@@ -3,7 +3,7 @@ name: Lyrics sources check
 # Asks the lyrics databases for real songs, to see how many each one has.
 on:
   push:
-    branches: [redesign-5.0, player-5.1]
+    branches: [main, player-5.1]
     paths: ["validation/LyricsSources.swift", "validation/LyricsTests.swift"]
   workflow_dispatch:
 

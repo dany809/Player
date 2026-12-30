@@ -72,11 +72,4 @@ extension ExpandedPlayerSheet {
 
         appEnvironment?.closePlayer()
     }
-
-    /// Switches to a different stream.
-    func switchToStream(_ stream: Stream, audioStream: Stream? = nil) {
-        Task {
-            await playerService?.selectStreamManually(stream, audioStream: audioStream)
-        }
-    }
 }

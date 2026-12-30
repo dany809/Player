@@ -110,6 +110,7 @@ struct YatteeApp: App {
             task = .invalid
         }
         appEnvironment.dataManager.save()
+        PlayerPlayLog.shared.keepOpen()
         if task != .invalid { UIApplication.shared.endBackgroundTask(task) }
         task = .invalid
     }
