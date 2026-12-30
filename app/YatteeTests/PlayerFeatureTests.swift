@@ -5,6 +5,7 @@
 //  Backup, sound, the play log with its recap and mixes, and the widgets.
 //
 
+import AVFoundation
 import Foundation
 import Testing
 @testable import Yattee
@@ -306,6 +307,117 @@ struct WidgetTests {
             next = await PlayerWidgetCounter.ask()
         }
         #expect(next == Data([1, 2, 3]))
+    }
+}
+
+// MARK: - The engine
+
+/// Plays tones through the real engine into a file, and measures what came out.
+@Suite("Sound engine", .serialized, .timeLimit(.minutes(3)))
+struct SoundEngineTests {
+    private static let pitches = [64.0, 1000, 8000]
+
+    @Test("The song comes out as it is")
+    func plain() async throws {
+        let levels = try await Self.levels { _ in }
+        #expect(levels.allSatisfy { abs($0) < 0.5 }, "\(levels)")
+    }
+
+    @Test("The equalizer raises and lowers what it says")
+    func equalizer() async throws {
+        var choices = PlayerSoundChoices()
+        choices.equalizer = true
+        choices.bands[1] = 6
+        choices.bands[8] = -6
+        let filter = PlayerSound.filter(choices)
+        let levels = try await Self.levels { $0.setProperty("af", filter) }
+        // All of it 6 dB down, so that the raised bass has room
+        #expect(abs(levels[0]) < 1 && abs(levels[1] + 6) < 1 && abs(levels[2] + 12) < 1.5, "\(levels)")
+    }
+
+    @Test("Every preset is one that the engine takes", arguments: PlayerSound.presets.dropFirst().map(\.id))
+    func presets(_ id: String) async throws {
+        var choices = PlayerSoundChoices()
+        choices.equalizer = true
+        choices.bands = try #require(PlayerSound.presets.first { $0.id == id }).bands
+        let filter = PlayerSound.filter(choices), loudest = choices.bands.max() ?? 0
+        let levels = try await Self.levels { $0.setProperty("af", filter) }
+        let expected = [1, 5, 8].map { choices.bands[$0] - max(0, loudest) }
+        // Neighbors add a little to each other
+        #expect(zip(levels, expected).allSatisfy { abs($0 - $1) < 3.5 }, "\(levels) for \(expected)")
+    }
+
+    @Test("Loudness turns the whole song up or down")
+    func loudness() async throws {
+        let levels = try await Self.levels { $0.setProperty("volume-gain", PlayerSound.gain(forLoudness: 6)) }
+        #expect(levels.allSatisfy { abs($0 + 6) < 0.5 }, "\(levels)")
+    }
+
+    @Test("A fade at a quarter sounds like a quarter")
+    func fade() async throws {
+        let levels = try await Self.levels { $0.setVolume(100, fade: 0.25, muted: false) }
+        #expect(levels.allSatisfy { abs($0 + 12) < 0.7 }, "\(levels)")
+    }
+
+    /// In decibels, how much louder each pitch comes out than it went in.
+    private static func levels(_ prepare: (MPVClient) -> Void) async throws -> [Double] {
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let source = folder.appending(path: "in.wav"), result = folder.appending(path: "out.wav")
+        try write(to: source)
+        let engine = MPVClient()
+        try engine.initialize()
+        engine.setProperty("ao-pcm-file", result.path)
+        engine.setProperty("ao", "pcm")
+        prepare(engine)
+        try engine.loadFile(source)
+        engine.play()
+        var isOver = false
+        let latest = Date().addingTimeInterval(20)
+        while !isOver, Date() < latest {
+            try await Task.sleep(for: .milliseconds(100))
+            isOver = await engine.getFlagAsync("eof-reached") == true
+        }
+        #expect(isOver, "The engine didn't get to the end")
+        // Closes the file
+        engine.destroy()
+        try await Task.sleep(for: .milliseconds(300))
+        let before = try measure(source), after = try measure(result)
+        return zip(after, before).map { 20 * log10($0 / $1) }
+    }
+
+    private static func write(to url: URL) throws {
+        let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 2)!
+        let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 44_100 * 4)!
+        buffer.frameLength = buffer.frameCapacity
+        for index in 0..<Int(buffer.frameLength) {
+            let time = Double(index) / 44_100
+            let sample = pitches.reduce(0) { $0 + 0.08 * sin(2 * .pi * $1 * time) }
+            for channel in 0..<2 { buffer.floatChannelData![channel][index] = Float(sample) }
+        }
+        try AVAudioFile(forWriting: url, settings: [
+            AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: 44_100, AVNumberOfChannelsKey: 2, AVLinearPCMBitDepthKey: 16
+        ]).write(from: buffer)
+    }
+
+    /// How loud each pitch is in the two seconds in the middle.
+    private static func measure(_ url: URL) throws -> [Double] {
+        let file = try AVAudioFile(forReading: url)
+        let rate = file.processingFormat.sampleRate
+        let buffer = try #require(AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length)))
+        try file.read(into: buffer)
+        let samples = try #require(buffer.floatChannelData)[0], first = Int(rate), count = Int(rate) * 2
+        try #require(Int(buffer.frameLength) > first + count)
+        return pitches.map { pitch in
+            var (real, imaginary) = (0.0, 0.0)
+            for index in 0..<count {
+                let angle = 2 * .pi * pitch * Double(index) / rate, sample = Double(samples[first + index])
+                real += sample * cos(angle)
+                imaginary += sample * sin(angle)
+            }
+            return 2 * (real * real + imaginary * imaginary).squareRoot() / Double(count)
+        }
     }
 }
 

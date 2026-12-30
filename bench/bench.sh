@@ -22,20 +22,42 @@ done
 [ -n "$role" ] || { echo "Two Macs are at it."; exit 0; }
 export role; echo "This is Mac $role."
 
-last=none; quiet=$(date +%s); born=$quiet
-cd "$top"
+# Brings what there is so far.
+bring() {
+  for try in 1 2 3 4 5 6; do
+    ( cd "$base/results" && git fetch -q --depth 1 origin previews && git reset -q --hard FETCH_HEAD \
+      && rm -rf "bench/$role" && mkdir -p "bench/$role" && cp -R "$base/out/." "bench/$role/" && git add -A \
+      && git commit -qm "Mac $role, order $id" --allow-empty && git push -q origin HEAD:previews ) && return 0
+    sleep $try
+  done
+}
+
+last=none; quiet=$(date +%s); born=$quiet; worker=""; brought=0; seen=""
 while :; do
   now=$(date +%s)
   [ $((now - quiet)) -lt 4200 ] && [ $((now - born)) -lt 19500 ] || { echo "No more orders."; break; }
-  git fetch -q --depth 1 origin probe 2>/dev/null || { sleep 4; continue; }
-  id=$(git show "FETCH_HEAD:bench/$role.id" 2>/dev/null || echo none)
-  if [ "$id" = none ] || [ "$id" = "$last" ]; then sleep 4; continue; fi
-  [ "$id" = stop ] && { echo "Told to stop."; break; }
-  last="$id"; sha=$(git rev-parse FETCH_HEAD)
+  # How far it is
+  if [ -n "$worker" ]; then
+    if kill -0 "$worker" 2>/dev/null; then
+      size=$(wc -c < "$base/out/log.txt" 2>/dev/null); quiet=$now
+      if [ $((now - brought)) -ge 20 ] && { [ "$size" != "$seen" ] || [ -e "$base/bring" ]; }; then rm -f "$base/bring"; bring; brought=$(date +%s); seen=$size; fi
+    else
+      wait "$worker"; echo "$(date -u +%H:%M:%S) over: $?"; worker=""; echo "$id" > "$base/out/done.txt"; bring; quiet=$(date +%s)
+    fi
+  fi
+  cd "$top"
+  git fetch -q --depth 1 origin probe || { sleep 4; continue; }
+  new=$(git show "FETCH_HEAD:bench/$role.id" 2>/dev/null || echo none)
+  if [ "$new" = none ] || [ "$new" = "$last" ]; then sleep 4; continue; fi
+  if [ "$new" = stop ]; then echo "Told to stop."; [ -z "$worker" ] || kill -TERM -- "-$worker"; break; fi
+  # A new order waits for the last one, unless it says that it doesn't
+  if [ -n "$worker" ]; then
+    case "$new" in *now) echo "The last order is given up."; kill -TERM -- "-$worker"; sleep 2; kill -KILL -- "-$worker" 2>/dev/null; wait "$worker" 2>/dev/null; worker="";; *) sleep 4; continue;; esac
+  fi
+  last="$new"; id="$new"; sha=$(git rev-parse FETCH_HEAD); export id sha
   rm -rf "$base/fresh" "$base/out"; mkdir -p "$base/fresh" "$base/out"
   git archive "$sha" | tar x -C "$base/fresh"
   echo "$(date -u +%H:%M:%S) order $id of $sha"
-  ( export id sha; cd "$base"; . "$base/fresh/bench/tools.sh"; . "$base/fresh/bench/$role.sh" ) > "$base/out/log.txt" 2>&1
-  ( export id sha; cd "$base"; . "$base/fresh/bench/tools.sh"; echo "$id" > "$base/out/done.txt"; bring )
-  quiet=$(date +%s); cd "$top"
+  perl -e 'setpgrp(0, 0); exec @ARGV' bash -c 'cd "$base"; . "$base/fresh/bench/tools.sh"; . "$base/fresh/bench/$role.sh"' > "$base/out/log.txt" 2>&1 &
+  worker=$!; brought=$now; seen=""
 done

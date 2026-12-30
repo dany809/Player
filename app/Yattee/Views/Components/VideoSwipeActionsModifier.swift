@@ -19,7 +19,7 @@ private struct VideoSwipeActionsModifier: ViewModifier {
 
     private var playNext: SwipeAction {
         SwipeAction(
-            symbolImage: "text.line.first.and.arrowtriangle.forward", tint: .white, background: .blue,
+            symbolImage: "text.line.first.and.arrowtriangle.forward", tint: Color(uiColor: .systemBackground), background: .primary,
             name: String(localized: "swipeAction.playNext")
         ) { reset in
             PlayerTips.shared.learn(.swipe)
@@ -30,7 +30,7 @@ private struct VideoSwipeActionsModifier: ViewModifier {
 
     private var share: SwipeAction {
         SwipeAction(
-            symbolImage: "square.and.arrow.up", tint: .white, background: .orange, name: String(localized: "swipeAction.share")
+            symbolImage: "square.and.arrow.up", tint: .primary, background: .primary.opacity(0.16), name: String(localized: "swipeAction.share")
         ) { reset in
             PlayerTips.shared.learn(.swipe)
             openShareSheet()

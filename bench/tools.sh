@@ -4,22 +4,14 @@ xc=$(xcodebuild -version | head -1 | grep -oE '[0-9]+' | head -1)
 . "$fresh/preview/phones.sh"
 say() { echo "$(date -u +%H:%M:%S) $*"; }
 
-# Brings what there is so far.
-bring() {
-  for try in 1 2 3 4 5 6; do
-    ( cd "$base/results" && git fetch -q --depth 1 origin previews && git reset -q --hard FETCH_HEAD \
-      && rm -rf "bench/$role" && mkdir -p "bench/$role" && cp -R "$out/." "bench/$role/" && git add -A \
-      && git commit -qm "Mac $role, order $id" --allow-empty && git push -q origin HEAD:previews ) 2>/dev/null && return 0
-    sleep $try
-  done
-}
+# Asks for what there is so far to be brought.
+bring() { touch "$base/bring"; }
 
 # Puts the newest source in place. Files that didn't change keep their time, so only the rest is compiled again.
 source_of() { # plain|demo
   rm -rf "$base/new"; cp -Rc "$fresh" "$base/new"
   ( cd "$base/new" && if [ "$1" = demo ]; then python3 preview/apply.py; elif [ "$xc" -lt 27 ]; then python3 ipa/xcode26.py; fi ) || return 1
-  mkdir -p "$base/$1"
-  rsync -rlc --delete --exclude /app/build --exclude '*.log' "$base/new/" "$base/$1/"
+  python3 "$fresh/bench/sync.py" "$base/new" "$base/$1" app/build
   rm -rf "$base/new"
 }
 
