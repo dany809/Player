@@ -1,3 +1,4 @@
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:822: error: -[TapTests.ScreenTests testAccessibility] : failed - everything on search has a name
 
         home-listener: 28 remarks
             clipped: Text clipped – 48 'Cassette Summer'  59x33 at 287,552
@@ -29,3 +30,13 @@
             fixed size: Dynamic Type font sizes are unsupported – 48 'Back Again'  131x23 at 215,823
             fixed size: Dynamic Type font sizes are unsupported – 48 'On Repeat'  123x23 at 33,823
 ok      everything on home-listener has a name
+        search: 6 remarks
+            clipped: Text clipped – 45 'Songs and artists'  358x48 at 8,531
+            clipped: Text clipped – 48 'Throwbacks'  189x92 at 20,379
+            name: Element has no description – 1 ''  143x44 at 0,587
+            name: Element has no description – 1 ''  143x44 at 143,587
+            name: Element has no description – 1 ''  143x44 at 286,587
+            small: Hit area is too small – 9 'Clear'  37x17 at 373,496
+FAILED  everything on search has a name
+        search-results: 0 remarks
+ok      everything on search-results has a name
