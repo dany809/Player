@@ -5,6 +5,8 @@ set -u
 export top="$GITHUB_WORKSPACE" base="$RUNNER_TEMP/bench"; mkdir -p "$base"
 git config --global user.name "github-actions[bot]"
 git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+# git would put the token into the keychain, and then xcodebuild waits for somebody to allow it to look there
+git config --global credential.helper ""
 url="https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git"
 git clone -q --depth 1 --branch previews "$url" "$base/results"
 

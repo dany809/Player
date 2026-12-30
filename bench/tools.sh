@@ -2,6 +2,8 @@
 fresh="$base/fresh"; out="$base/out"; phonelog="$base/phone"
 xc=$(xcodebuild -version 2>/dev/null); xc=$(grep -oE 'Xcode [0-9]+' <<< "$xc" | grep -oE '[0-9]+')
 . "$fresh/preview/phones.sh"
+git config --global credential.helper ""
+while security delete-internet-password -s github.com >/dev/null 2>&1; do :; done
 say() { echo "$(date -u +%H:%M:%S) $*"; }
 
 # Asks for what there is so far to be brought.
