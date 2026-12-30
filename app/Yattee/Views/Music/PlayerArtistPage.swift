@@ -7,6 +7,7 @@
 //
 
 #if os(iOS)
+import NukeUI
 import SwiftUI
 
 struct PlayerArtistPage: View {
@@ -20,7 +21,7 @@ struct PlayerArtistPage: View {
     @State private var allSongs: [Video] = []
     @State private var isFetching = false
 
-    private static let height: CGFloat = 400
+    private nonisolated static let height: CGFloat = 400
 
     private var shown: PlayerMusicArtist { loaded?.page.artist ?? artist }
     private var label: String { "Top songs · " + shown.name }
