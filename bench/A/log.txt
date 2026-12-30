@@ -1,38 +1,4 @@
-16:26:45 compile demo
+16:33:43 compile demo
 Ready for Xcode 26.
 Preview build prepared.
-11 files changed
-16:27:53 COMPILES demo
-WARN 2026-12-30 16:27:07.642 appintentsmetadataprocessor[5269:743455] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
-** BUILD SUCCEEDED **
-
-16:27:53 compile plain
-Ready for Xcode 26.
-11 files changed
-16:29:08 COMPILES plain
-WARN 2026-12-30 16:28:12.218 appintentsmetadataprocessor[8972:751943] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
-** BUILD SUCCEEDED **
-
-16:29:10 phone iPhone 15 Pro Max F7CBFCAD-40D5-4D13-B383-824CCD553853
-16:29:21 taps on        1 tests
-16:32:19 xcodebuild test: 65
-/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 81: 13238 Terminated: 15          ( while sleep 20; do
-    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
-done )
-/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:1067: error: -[TapTests.ScreenTests testLandscape] : failed - the video has settings
-Test Case '-[TapTests.ScreenTests testLandscape]' failed (106.423 seconds).
-** TEST FAILED **
-ok      the video plays: playing video 1280x720 at 5 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-ok      a video turns with the phone
-ok      and back
-ok      a tap shows the video's buttons
-FAILED  the video has settings
-ok      they close
-ok      the button fills the screen with the video
-ok      and it stays, although the phone is upright
-ok      turning the phone brings it back
-ok      a song stays upright
-ok      Home stays upright
-Ready for Xcode 26.
-2 files changed
-16:32:31 unit tests
+10 files changed
