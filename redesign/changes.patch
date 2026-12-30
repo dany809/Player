@@ -1246,7 +1246,7 @@ index 2d1c835..595ba59 100644
              }
              return saved
 diff --git a/Yattee/Core/Settings/SettingsTypes.swift b/Yattee/Core/Settings/SettingsTypes.swift
-index 2905136..420e51e 100644
+index 2905136..253446e 100644
 --- a/Yattee/Core/Settings/SettingsTypes.swift
 +++ b/Yattee/Core/Settings/SettingsTypes.swift
 @@ -272,7 +272,7 @@ enum HapticFeedbackIntensity: String, CaseIterable, Codable {
@@ -1331,6 +1331,26 @@ index 2905136..420e51e 100644
          case .addToPlaylist: return "text.badge.plus"
          case .markWatched: return "eye"
          }
+@@ -641,11 +584,17 @@ enum VideoSwipeAction: String, CaseIterable, Codable, Identifiable {
+         }
+     }
+ 
+-    /// Default visibility: only download and share are enabled by default.
++    /// Default visibility: two actions. On iPhone the first one is Play Next,
++    /// which is what a list of songs is swiped for.
+     static var defaultVisibility: [VideoSwipeAction: Bool] {
++        #if os(iOS)
++        let shown: Set<VideoSwipeAction> = [.playNext, .share]
++        #else
++        let shown: Set<VideoSwipeAction> = [.download, .share]
++        #endif
+         var visibility = [VideoSwipeAction: Bool]()
+         for action in allCases {
+-            visibility[action] = (action == .download || action == .share)
++            visibility[action] = shown.contains(action)
+         }
+         return visibility
+     }
 diff --git a/Yattee/Core/Settings/TopShelfSection.swift b/Yattee/Core/Settings/TopShelfSection.swift
 index b4ed8ec..a89167c 100644
 --- a/Yattee/Core/Settings/TopShelfSection.swift
@@ -32297,6 +32317,60 @@ index f1c01aa..c09be1b 100644
              // Thumbnail
              LazyImage(url: playlist.thumbnailURL) { state in
                  if let image = state.image {
+diff --git a/Yattee/Views/Components/SwipeAction.swift b/Yattee/Views/Components/SwipeAction.swift
+index 34b40c1..ee5d970 100644
+--- a/Yattee/Views/Components/SwipeAction.swift
++++ b/Yattee/Views/Components/SwipeAction.swift
+@@ -15,7 +15,18 @@ struct SwipeAction: Identifiable {
+     var background: Color
+     var font: Font = .title3
+     var size: CGSize = CGSize(width: 45, height: 45)
++    var name: String?
+     var action: (_ reset: @escaping () -> Void) -> Void
++
++    /// What VoiceOver says for the symbol.
++    var spokenName: String {
++        if let name { return name }
++        switch symbolImage {
++        case "pencil": return String(localized: "common.edit")
++        case "trash", "trash.fill", "xmark.circle.fill": return String(localized: "common.delete")
++        default: return ""
++        }
++    }
+ }
+ 
+ /// Result builder for declarative swipe action definitions.
+diff --git a/Yattee/Views/Components/SwipeActionModifier.swift b/Yattee/Views/Components/SwipeActionModifier.swift
+index ceba497..ae53d9b 100644
+--- a/Yattee/Views/Components/SwipeActionModifier.swift
++++ b/Yattee/Views/Components/SwipeActionModifier.swift
+@@ -156,7 +156,9 @@ struct SwipeActionModifier: ViewModifier {
+                     .foregroundStyle(.clear)
+                     .containerRelativeFrame(config.occupiesFullWidth ? .horizontal : .init())
+                     .overlay(alignment: .trailing) {
+-                        actionsView
++                        // Only once the row is swiped: a long list is lighter
++                        // without them, and VoiceOver doesn't find them early.
++                        if progress != 0 { actionsView }
+                     }
+             }
+             .compositingGroup()
+@@ -191,6 +193,7 @@ struct SwipeActionModifier: ViewModifier {
+                             .frame(width: size.width, height: size.height)
+                             .background(action.background, in: Circle())
+                     }
++                    .accessibilityLabel(Text(verbatim: action.spokenName))
+                     .offset(x: offset * progress)
+                 }
+                 .frame(width: action.size.width, height: action.size.height)
+@@ -200,7 +203,6 @@ struct SwipeActionModifier: ViewModifier {
+             content.offset(x: proxy.size.width)
+         }
+         .offset(x: config.leadingPadding)
+-        .opacity(progress == 0 ? 0 : 1)
+     }
+ 
+     // MARK: - Gesture Handlers
 diff --git a/Yattee/Views/Components/TappableVideoModifier.swift b/Yattee/Views/Components/TappableVideoModifier.swift
 index f7fc1a4..3e13065 100644
 --- a/Yattee/Views/Components/TappableVideoModifier.swift
@@ -32403,7 +32477,7 @@ index b359a1e..58784b1 100644
              if let custom = customMetadata {
                  Text(custom)
 diff --git a/Yattee/Views/Components/VideoContextMenu.swift b/Yattee/Views/Components/VideoContextMenu.swift
-index 7fe49fc..35b6b13 100644
+index 7fe49fc..dff5ba7 100644
 --- a/Yattee/Views/Components/VideoContextMenu.swift
 +++ b/Yattee/Views/Components/VideoContextMenu.swift
 @@ -223,11 +223,15 @@ struct VideoContextMenuContent: View {
@@ -32438,7 +32512,26 @@ index 7fe49fc..35b6b13 100644
  
          // Mark as Watched / Unwatched
          if !video.isFromLocalFolder {
-@@ -388,11 +394,11 @@ struct VideoContextMenuContent: View {
+@@ -334,12 +340,18 @@ struct VideoContextMenuContent: View {
+         if showQueueActions {
+             Button {
+                 appEnvironment?.queueManager.playNext(video)
++                appEnvironment?.toastManager.showSuccess(
++                    String(localized: "linkAction.done.playNext", defaultValue: "Playing next"), subtitle: video.title
++                )
+             } label: {
+                 Label(String(localized: "video.context.playNext"), systemImage: "text.line.first.and.arrowtriangle.forward")
+             }
+ 
+             Button {
+                 appEnvironment?.queueManager.addToQueue(video)
++                appEnvironment?.toastManager.showSuccess(
++                    String(localized: "linkAction.done.queue", defaultValue: "Added to queue"), subtitle: video.title
++                )
+             } label: {
+                 Label(String(localized: "video.context.addToQueue"), systemImage: "text.append")
+             }
+@@ -388,11 +400,11 @@ struct VideoContextMenuContent: View {
              Label(String(localized: "video.context.info"), systemImage: "info.circle")
          }
  
@@ -32453,7 +32546,7 @@ index 7fe49fc..35b6b13 100644
                      collapsePlayer: appEnvironment?.navigationCoordinator.isPlayerExpanded == true
                  )
              } label: {
-@@ -410,9 +416,9 @@ struct VideoContextMenuContent: View {
+@@ -410,9 +422,9 @@ struct VideoContextMenuContent: View {
                  }
              } label: {
                  if isBookmarked {
@@ -32791,27 +32884,160 @@ index 5630c54..4d22328 100644
      .padding()
  }
 diff --git a/Yattee/Views/Components/VideoSwipeActionsModifier.swift b/Yattee/Views/Components/VideoSwipeActionsModifier.swift
-index 7e6f412..8076bec 100644
+index 7e6f412..bec8c24 100644
 --- a/Yattee/Views/Components/VideoSwipeActionsModifier.swift
 +++ b/Yattee/Views/Components/VideoSwipeActionsModifier.swift
-@@ -82,7 +82,7 @@ struct VideoSwipeActionsModifier: ViewModifier {
+@@ -22,7 +22,35 @@ struct VideoSwipeActionsModifier: ViewModifier {
+     }
+ 
+     private var visibleActions: [VideoSwipeAction] {
+-        appEnvironment?.settingsManager.visibleVideoSwipeActions() ?? []
++        guard let appEnvironment else { return [] }
++        let actions = appEnvironment.settingsManager.visibleVideoSwipeActions()
++        #if os(iOS)
++        // Without a server there is nothing to download a song from.
++        let canDownload = video.isFromMediaSource || appEnvironment.instancesManager.hasYouTubeInstances
++        let hasQueue = appEnvironment.queueManager.isQueueEnabled
++        return actions.filter { action in
++            switch action {
++            case .download: canDownload
++            case .playNext, .addToQueue: hasQueue
++            default: true
++            }
++        }
++        #else
++        return actions
++        #endif
++    }
++
++    /// Next is now when nothing plays yet.
++    private func playNext() {
++        guard let appEnvironment else { return }
++        guard appEnvironment.playerService.state.currentVideo != nil else {
++            appEnvironment.playerService.openVideo(video)
++            return
++        }
++        appEnvironment.queueManager.playNext(video)
++        appEnvironment.toastManager.showSuccess(
++            String(localized: "linkAction.done.playNext", defaultValue: "Playing next"), subtitle: video.title
++        )
+     }
+ 
+     private func allActions() -> [SwipeAction] {
+@@ -37,9 +65,10 @@ struct VideoSwipeActionsModifier: ViewModifier {
+             return SwipeAction(
+                 symbolImage: action.symbolImage,
                  tint: action.tint,
-                 background: action.backgroundColor
+-                background: action.backgroundColor
++                background: action.backgroundColor,
++                name: action.displayName
+             ) { reset in
+-                appEnvironment?.queueManager.playNext(video)
++                playNext()
+                 reset()
+             }
+ 
+@@ -47,9 +76,13 @@ struct VideoSwipeActionsModifier: ViewModifier {
+             return SwipeAction(
+                 symbolImage: action.symbolImage,
+                 tint: action.tint,
+-                background: action.backgroundColor
++                background: action.backgroundColor,
++                name: action.displayName
+             ) { reset in
+                 appEnvironment?.queueManager.addToQueue(video)
++                appEnvironment?.toastManager.showSuccess(
++                    String(localized: "linkAction.done.queue", defaultValue: "Added to queue"), subtitle: video.title
++                )
+                 reset()
+             }
+ 
+@@ -60,7 +93,8 @@ struct VideoSwipeActionsModifier: ViewModifier {
+             return SwipeAction(
+                 symbolImage: action.symbolImage,
+                 tint: action.tint,
+-                background: action.backgroundColor
++                background: action.backgroundColor,
++                name: action.displayName
+             ) { reset in
+                 shareVideo()
+                 reset()
+@@ -70,7 +104,8 @@ struct VideoSwipeActionsModifier: ViewModifier {
+             return SwipeAction(
+                 symbolImage: action.symbolImage,
+                 tint: action.tint,
+-                background: action.backgroundColor
++                background: action.backgroundColor,
++                name: action.displayName
+             ) { reset in
+                 appEnvironment?.navigationCoordinator.navigate(to: .video(.loaded(video)))
+                 reset()
+@@ -80,9 +115,10 @@ struct VideoSwipeActionsModifier: ViewModifier {
+             return SwipeAction(
+                 symbolImage: action.symbolImage,
+                 tint: action.tint,
+-                background: action.backgroundColor
++                background: action.backgroundColor,
++                name: action.displayName
              ) { reset in
 -                appEnvironment?.navigationCoordinator.navigateToChannel(for: video)
 +                appEnvironment?.navigationCoordinator.navigateToArtist(of: video)
                  reset()
              }
  
-@@ -149,7 +149,7 @@ struct VideoSwipeActionsModifier: ViewModifier {
+@@ -93,7 +129,8 @@ struct VideoSwipeActionsModifier: ViewModifier {
+             return SwipeAction(
+                 symbolImage: action.symbolImage,
+                 tint: action.tint,
+-                background: action.backgroundColor
++                background: action.backgroundColor,
++                name: action.displayName
+             ) { reset in
+                 presentAppSheet(.addToPlaylist(video))
+                 reset()
+@@ -127,7 +164,8 @@ struct VideoSwipeActionsModifier: ViewModifier {
+             return SwipeAction(
+                 symbolImage: "checkmark.circle.fill",
+                 tint: action.tint,
+-                background: action.backgroundColor
++                background: action.backgroundColor,
++                name: action.displayName
+             ) { reset in
+                 // No action - already downloaded
+                 reset()
+@@ -137,7 +175,8 @@ struct VideoSwipeActionsModifier: ViewModifier {
+             return SwipeAction(
+                 symbolImage: action.symbolImage,
+                 tint: action.tint,
+-                background: action.backgroundColor
++                background: action.backgroundColor,
++                name: action.displayName
+             ) { reset in
+                 startDownload()
+                 reset()
+@@ -149,9 +188,10 @@ struct VideoSwipeActionsModifier: ViewModifier {
          let isBookmarked = appEnvironment?.dataManager.isBookmarked(videoID: video.id.videoID) ?? false
  
          return SwipeAction(
 -            symbolImage: isBookmarked ? "bookmark.slash" : action.symbolImage,
 +            symbolImage: isBookmarked ? "heart.slash" : action.symbolImage,
              tint: action.tint,
-             background: action.backgroundColor
+-            background: action.backgroundColor
++            background: action.backgroundColor,
++            name: isBookmarked ? String(localized: "video.context.removeFromBookmarks") : action.displayName
          ) { reset in
+             if isBookmarked {
+                 appEnvironment?.dataManager.removeBookmark(for: video.id.videoID)
+@@ -168,7 +208,8 @@ struct VideoSwipeActionsModifier: ViewModifier {
+         return SwipeAction(
+             symbolImage: isWatched ? "eye.slash" : action.symbolImage,
+             tint: action.tint,
+-            background: action.backgroundColor
++            background: action.backgroundColor,
++            name: action.displayName
+         ) { reset in
+             if isWatched {
+                 appEnvironment?.dataManager.markAsUnwatched(videoID: video.id.videoID)
 diff --git a/Yattee/Views/Components/VideoThumbnailView.swift b/Yattee/Views/Components/VideoThumbnailView.swift
 index 0f15614..1bdbaa7 100644
 --- a/Yattee/Views/Components/VideoThumbnailView.swift
@@ -39486,6 +39712,28 @@ index 58e08ff..072f685 100644
      private var playlistsSection: some View {
          Section {
              // Show in Sidebar toggle (first)
+diff --git a/Yattee/Views/Settings/SwipeActionsSettingsView.swift b/Yattee/Views/Settings/SwipeActionsSettingsView.swift
+index 824f41e..9c95270 100644
+--- a/Yattee/Views/Settings/SwipeActionsSettingsView.swift
++++ b/Yattee/Views/Settings/SwipeActionsSettingsView.swift
+@@ -66,12 +66,16 @@ struct SwipeActionsSettingsView: View {
+     private func loadSettings() {
+         guard let settings = appEnvironment?.settingsManager else { return }
+         actionOrder = settings.videoSwipeActionOrder
++        #if os(iOS)
++        // Without a server there is nothing to download a song from.
++        if appEnvironment?.instancesManager.hasYouTubeInstances != true { actionOrder.removeAll { $0 == .download } }
++        #endif
+         actionVisibility = settings.videoSwipeActionVisibility
+     }
+ 
+     private func saveSettings() {
+         guard let settings = appEnvironment?.settingsManager else { return }
+-        settings.videoSwipeActionOrder = actionOrder
++        settings.videoSwipeActionOrder = actionOrder + settings.videoSwipeActionOrder.filter { !actionOrder.contains($0) }
+         settings.videoSwipeActionVisibility = actionVisibility
+     }
+ }
 diff --git a/Yattee/Views/Settings/YouTubeEnhancementsSettingsView.swift b/Yattee/Views/Settings/YouTubeEnhancementsSettingsView.swift
 index c91716c..3ba77ae 100644
 --- a/Yattee/Views/Settings/YouTubeEnhancementsSettingsView.swift
