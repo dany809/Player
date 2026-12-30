@@ -4,3 +4,13 @@ Ready for Xcode 26.
 17:25:21 release: 0
 ** BUILD SUCCEEDED **
 
+Bundle: stream.yattee.app version: 5.1
+IPA integrity OK; executable, URL registration, and background audio present.
+Bundle contains 120 entries
+Device architectures: arm64
+Inside: PlayerWidgets.appex stream.yattee.app.Widgets com.apple.widgetkit-extension
+Inside: YatteeShareExtension.appex stream.yattee.app.ShareExtension com.apple.share-services
+Background modes: ['audio'] needs iOS 18.0 build 510
+Static package audit passed. Physical-device playback is not covered by this check.
+-rw-r--r--  1 runner  staff  44642942 Dec 30 17:25 Player.ipa
+6dc9098d9d6a2a7158062a8bf657992f042b12a083c5cc0901fcbc87690215e9  Player.ipa
