@@ -15,6 +15,7 @@ Test Case '-[TapTests.ScreenTests testNewPlaylist]' passed (18.880 seconds).
 Test Case '-[TapTests.ScreenTests testOffline]' failed (43.559 seconds).
 Test Case '-[TapTests.ScreenTests testSongsStartFast]' passed (38.628 seconds).
 Test Case '-[TapTests.ScreenTests testSoundSettings]' passed (54.510 seconds).
+Test Case '-[TapTests.ScreenTests testWidgetOnTheHomeScreen]' passed (74.843 seconds).
 
         home-listener: 28 remarks
             clipped: Text clipped – 48 'Cassette Summer'  59x33 at 287,552
@@ -172,3 +173,6 @@ ok      it can be added
 ok      the widget shows Paper Moon
 ok      with a pause button
 ok      which pauses: paused
+ok      and becomes play
+ok      next plays the next song: Slow Harbour
+ok      and the widget shows it
