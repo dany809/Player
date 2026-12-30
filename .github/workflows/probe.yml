@@ -7,7 +7,7 @@ permissions:
 jobs:
   ask:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v7
-      - run: python3 -I probe.py
+      - run: bash -euo pipefail probe.sh 2>&1
