@@ -33,6 +33,8 @@ Test Case '-[TapTests.TapTests testRow5AirPlay]' passed (21.762 seconds).
 Test Case '-[TapTests.TapTests testSleepTimerIsSet]' passed (33.167 seconds).
 Test Case '-[TapTests.TapTests testSongsFollowEachOther]' passed (25.155 seconds).
 Test Case '-[TapTests.TapTests testStopsAfterThisSong]' passed (38.883 seconds).
+Test Case '-[TapTests.TapTests testVideoComesWhenAskedFor]' passed (29.428 seconds).
+Test Case '-[TapTests.TapTests testVideoModeFromTheStart]' passed (23.516 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -262,3 +264,6 @@ from 7.5 s into a 9 s song to the next one playing: 0.3 s
 after the end of the song: ended audio  at 7 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
 audio mode: playing audio  at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 after a tap on Video: playing video 1280x720 at 9 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+after a tap on Audio: playing audio  at 14 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+video mode, start: playing audio  at 2 s, waits for picture: 1, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+video mode, later: playing video 1280x720 at 9 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
