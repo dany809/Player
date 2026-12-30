@@ -24,6 +24,10 @@ final class AppEnvironment {
     let navigationCoordinator: NavigationCoordinator
     let playerService: PlayerService
     let queueManager: QueueManager
+    #if os(iOS)
+    /// The last session, so that closing the player doesn't lose its queue.
+    let sessions = PlayerSessionKeeper()
+    #endif
     let cloudKitSync: CloudKitSyncEngine
     let deArrowBrandingProvider: DeArrowBrandingProvider
     let mediaSourcesManager: MediaSourcesManager
@@ -492,6 +496,13 @@ final class AppEnvironment {
         backfillCredentialFlags()
 
         dataContextValidator.setAppEnvironment(self)
+
+        #if os(iOS)
+        queue.onSongStarted = { [weak self] in
+            guard let self else { return }
+            self.sessions.keep(self)
+        }
+        #endif
 
         // The context can now change without anyone touching this device — a
         // choice made on another one, or an account deleted there.

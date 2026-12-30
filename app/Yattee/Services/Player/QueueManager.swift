@@ -324,6 +324,9 @@ final class QueueManager {
     }
 
     #if os(iOS)
+    /// Called when a song starts, also while the app is in the background.
+    @ObservationIgnored var onSongStarted: (() -> Void)?
+
     // MARK: - Shuffle
 
     /// Upcoming songs that came with a list or from Shuffle. Songs that were
@@ -433,6 +436,28 @@ final class QueueManager {
         }
     }
 
+    /// Where the songs of the queue came from, to keep with a session.
+    var shelf: PlayerSession.Shelf {
+        PlayerSession.Shelf(
+            source: currentQueueSource, label: currentQueueSourceLabel, fillers: fillers, order: listOrder,
+            isOwnList: isOwnList, hasMatchingSongs: hasMatchingSongs
+        )
+    }
+
+    /// Puts a queue back the way it was.
+    func bringBack(_ session: PlayerSession) {
+        clearQueue()
+        playerState?.clearHistory()
+        session.history.forEach { playerState?.pushToHistory($0) }
+        playerState?.setQueue(session.queue)
+        currentQueueSource = session.shelf.source
+        currentQueueSourceLabel = session.shelf.label
+        fillers = session.shelf.fillers
+        listOrder = session.shelf.order
+        isOwnList = session.shelf.isOwnList
+        hasMatchingSongs = session.shelf.hasMatchingSongs
+    }
+
     /// Gives songs that go with the current one a moment to arrive, before a
     /// song from the list they are about to replace is played instead.
     func shuffleArrives() async {
@@ -461,6 +486,7 @@ final class QueueManager {
     func onVideoStarted() {
         guard isQueueEnabled else { return }
         #if os(iOS)
+        onSongStarted?()
         rememberHeard()
         continueShuffle()
         #endif

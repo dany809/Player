@@ -106,6 +106,10 @@ struct PlayerHomeHero: View {
             .buttonStyle(PlayerPressStyle(scale: 0.95))
             .disabled(!isReady)
             .opacity(isReady ? 1 : 0.55)
+        } else if let session = appEnvironment?.session(with: video) {
+            // With the queue it had, instead of a new one.
+            Button { appEnvironment?.bringBack(session) } label: { PlayerHeroPill(title: "Play", icon: "play.fill") }
+                .buttonStyle(PlayerPressStyle(scale: 0.95))
         } else {
             PlayerHeroPill(title: "Play", icon: "play.fill")
                 .tappableVideo(

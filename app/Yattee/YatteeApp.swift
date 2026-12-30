@@ -119,6 +119,7 @@ struct YatteeApp: App {
                 #if os(iOS)
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
                     restoreNowPlayingOnForeground = true
+                    appEnvironment.sessions.keep(appEnvironment)
                     LoggingService.shared.logPlayer("Media activation: application entered background")
                 }
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in

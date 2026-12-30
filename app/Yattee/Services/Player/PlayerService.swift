@@ -1109,7 +1109,8 @@ final class PlayerService {
     ///   - startTime: Optional start time in seconds (used for continue watching)
     ///   - forceStartTime: When true, startTime is an explicit user request (timed link,
     ///     chapter tap) and is honored even past the completion threshold
-    func openVideo(_ video: Video, startTime: TimeInterval? = nil, forceStartTime: Bool = false) {
+    ///   - expands: Whether the player opens, or stays in its small bar.
+    func openVideo(_ video: Video, startTime: TimeInterval? = nil, forceStartTime: Bool = false, expands: Bool = true) {
         // Live streams have no meaningful resume position - drop any passed one
         // so callers with a stale watch entry cannot seek into the live window.
         let startTime = video.isLive ? nil : startTime
@@ -1128,7 +1129,7 @@ final class PlayerService {
         // If this video is already loaded, optionally seek/resume instead of reloading.
         if isCurrentlyPlaying(video: video) {
             LoggingService.shared.logPlayer("Video already loaded, applying seek/resume instead of reload (startTime=\(startTime ?? -1), state=\(state.playbackState))")
-            if !mpvPiPActive {
+            if !mpvPiPActive, expands {
                 navigationCoordinator?.expandPlayer()
             }
             let wasPaused = state.playbackState == .paused
@@ -1168,7 +1169,7 @@ final class PlayerService {
         #endif
 
         // Expand player immediately so it opens while loading (unless PiP is active)
-        if !mpvPiPActive {
+        if !mpvPiPActive, expands {
             navigationCoordinator?.expandPlayer()
         }
 

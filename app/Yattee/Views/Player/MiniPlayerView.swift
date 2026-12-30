@@ -126,11 +126,15 @@ struct MiniPlayerView: View {
     /// Closes the current video: stops playback, clears the queue, and dismisses
     /// the expanded player (so the separate macOS player window is hidden too).
     private func closeVideo() {
+        #if os(iOS)
+        appEnvironment?.closePlayer()
+        #else
         playerState?.isClosingVideo = true
         queueManager?.clearQueue()
         // Stop the player before dismissing the window so the backend is torn down first.
         playerService?.stop()
         navigationCoordinator?.isPlayerExpanded = false
+        #endif
     }
 
     /// Expand player, restoring from PiP first if needed
@@ -584,6 +588,7 @@ struct MiniPlayerView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel("Close")
     }
 
     private var favoriteButton: some View {
@@ -631,7 +636,7 @@ struct MiniPlayerView: View {
     @ViewBuilder
     private func shareButton(config: ControlButtonConfiguration) -> some View {
         if let video = currentVideo {
-            ShareLink(item: appEnvironment?.shareURL(for: video) ?? video.shareURL) {
+            PlayerShareLink(PlayerShared(video, in: appEnvironment)) {
                 Image(systemName: "square.and.arrow.up")
                     .font(isTabAccessory ? .title3 : .title2)
                     .frame(width: 32, height: 32)

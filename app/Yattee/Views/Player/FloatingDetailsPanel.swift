@@ -381,9 +381,13 @@ struct FloatingDetailsPanel: View {
                     }
                 },
                 onClose: {
+                    #if os(iOS)
+                    appEnvironment?.closePlayer()
+                    #else
                     appEnvironment?.queueManager.clearQueue()
                     playerService?.stop()
                     appEnvironment?.navigationCoordinator.isPlayerExpanded = false
+                    #endif
                 },
                 onAirPlay: { /* AirPlay - handled by system */ },
                 onPiP: {

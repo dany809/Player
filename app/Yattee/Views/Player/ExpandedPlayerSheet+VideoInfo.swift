@@ -69,14 +69,17 @@ extension ExpandedPlayerSheet {
 
     /// Closes the current video and dismisses the player.
     func closeVideo() {
+        // Reset panel visibility when closing player
+        appEnvironment?.settingsManager.landscapeDetailsPanelVisible = false
+
+        #if os(iOS)
+        appEnvironment?.closePlayer()
+        #else
         // Mark as closing to hide tab accessory before dismissal
         playerState?.isClosingVideo = true
 
         // Clear the queue when closing video
         appEnvironment?.queueManager.clearQueue()
-
-        // Reset panel visibility when closing player
-        appEnvironment?.settingsManager.landscapeDetailsPanelVisible = false
 
         // Stop player FIRST before dismissing window
         // This ensures MPVRenderView and backend are properly cleaned up
@@ -85,6 +88,7 @@ extension ExpandedPlayerSheet {
 
         // Then dismiss player window (after backend is stopped)
         navigationCoordinator?.isPlayerExpanded = false
+        #endif
     }
 
     /// Switches to a different stream.
