@@ -1,1 +1,1 @@
-compile demo; bring; taps 'ScreenTests/testBackupWithACode ScreenTests/testPlayerGoesOn ScreenTests/testWidgetOnTheHomeScreen ScreenTests/testNewPlaylist'; bring
+compile demo; bring; taps 'ScreenTests/testClosingKeepsTheQueue ScreenTests/testBackupWithACode ScreenTests/testPlayerGoesOn ScreenTests/testWidgetOnTheHomeScreen ScreenTests/testNewPlaylist'; bring
