@@ -2,3 +2,20 @@
 Ready for Xcode 26.
 Preview build prepared.
 5 files changed
+14:40:21 COMPILES demo
+WARN 2026-12-30 14:38:08.302 appintentsmetadataprocessor[26392:68938] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+WARN Yattee/Core/AppEnvironment.swift:1170:9: warning: default will never be executed
+WARN Yattee/Views/Components/PlayerVisualStyle.swift:864:14: warning: 'showsRouteButton' was deprecated in iOS 13.0: Use AVRoutePickerView instead.
+WARN Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift:1276:29: warning: initialization of immutable value 'isFirstFrameReady' was never used; consider replacing with assignment to '_' or removing it
+WARN Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift:1277:29: warning: initialization of immutable value 'isBufferReady' was never used; consider replacing with assignment to '_' or removing it
+WARN Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift:1278:29: warning: initialization of immutable value 'isAudioOnly' was never used; consider replacing with assignment to '_' or removing it
+WARN Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift:1327:28: warning: immutable value 'playerService' was never used; consider replacing with '_' or removing it
+WARN Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift:1329:29: warning: initialization of immutable value 'isAudioOnlyStream' was never used; consider replacing with assignment to '_' or removing it
+WARN Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift:133:13: warning: initialization of immutable value 'hasExpandedCommentsPill' was never used; consider replacing with assignment to '_' or removing it
+WARN Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift:769:25: warning: initialization of immutable value 'isFirstFrameReady' was never used; consider replacing with assignment to '_' or removing it
+WARN Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift:770:25: warning: initialization of immutable value 'isBufferReady' was never used; consider replacing with assignment to '_' or removing it
+WARN Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift:771:25: warning: initialization of immutable value 'isAudioOnly' was never used; consider replacing with assignment to '_' or removing it
+WARN Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift:821:24: warning: immutable value 'playerService' was never used; consider replacing with '_' or removing it
+WARN Yattee/Views/Player/ExpandedPlayerSheet+Layouts.swift:823:25: warning: initialization of immutable value 'isAudioOnlyStream' was never used; consider replacing with assignment to '_' or removing it
+** BUILD SUCCEEDED **
+
