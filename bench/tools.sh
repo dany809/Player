@@ -1,6 +1,6 @@
 # What a Mac of the bench can do. For sourcing.
 fresh="$base/fresh"; out="$base/out"; phonelog="$base/phone"
-xc=$(xcodebuild -version | head -1 | grep -oE '[0-9]+' | head -1)
+xc=$(xcodebuild -version 2>/dev/null); xc=$(grep -oE 'Xcode [0-9]+' <<< "$xc" | grep -oE '[0-9]+')
 . "$fresh/preview/phones.sh"
 say() { echo "$(date -u +%H:%M:%S) $*"; }
 
@@ -126,4 +126,19 @@ unit() {
   say "$(grep -acE "^Test case '.*' passed|^✔ Test " "$base/unit.log") passed, $(grep -acE "^Test case '.*' failed|^✘ Test " "$base/unit.log") failed"
   grep -aE "^Test case '.*' failed|^✘|Expectation failed|recorded an issue" "$base/unit.log" | cut -c1-500 | sort -u | head -150
   tail -c 30000 "$base/unit.log" > "$out/unit-end.txt"
+}
+
+# What the app says when it falls over
+crashes() { python3 "$fresh/bench/crash.py" "${1:-1}"; }
+
+# tryout "home player" : starts the app on these screens, and says whether it stays on
+tryout() {
+  put_on
+  for screen in $1; do
+    SIMCTL_CHILD_PLAYER_DEMO="$screen" limit 90 xcrun simctl launch --terminate-running-process "$udid" stream.yattee.app >/dev/null || say "launch failed: $screen"
+    sleep "${PAUSE:-12}"
+    if limit 60 xcrun simctl spawn "$udid" launchctl list | grep -q 'UIKitApplication:stream.yattee.app'; then say "stays on: $screen"; else say "FALLS OVER: $screen"; crashes; fi
+    limit 60 xcrun simctl io "$udid" screenshot "$base/shot.png" >/dev/null 2>&1; sips --resampleWidth 560 -s format jpeg -s formatOptions 78 "$base/shot.png" --out "$out/try-$screen.jpg" >/dev/null
+  done
+  bring
 }

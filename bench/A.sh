@@ -1,1 +1,1 @@
-compile demo; bring; compile plain
+say look; ls -la $base; date; tail -5 $base/packages.log | cut -c1-300; ls -la $base/demo/app/build $base/demo/app/build/SourcePackages 2>&1 | head -30; tail -c 3000 $base/demo.log; ps aux | sort -rk3 | head -12 | cut -c1-200; sysctl -n hw.ncpu hw.memsize; uptime; bring; sleep 2; compile demo; bring; tryout "home player"; compile plain
