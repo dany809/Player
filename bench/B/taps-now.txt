@@ -3,6 +3,8 @@ Test Case '-[TapTests.ScreenTests testArtistFromThePlayer]' passed (24.573 secon
 Test Case '-[TapTests.ScreenTests testBackupWithACode]' failed (94.780 seconds).
 Test Case '-[TapTests.ScreenTests testComingBackToAVideo]' passed (55.881 seconds).
 Test Case '-[TapTests.ScreenTests testCrossfade]' passed (34.095 seconds).
+Test Case '-[TapTests.ScreenTests testFavorites]' passed (38.965 seconds).
+Test Case '-[TapTests.ScreenTests testHistory]' passed (19.040 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -45,3 +47,14 @@ ok      Violet Hour from Favorites plays
         heard 2.33 s after the tap
 ok      the other favorites follow: 6
 ok      a pull closes the player
+ok      a long press opens a song's menu
+ok      the menu speaks of songs []
+ok      Go to Artist opens their page
+ok      with songs
+ok      History opens
+ok      with the last song
+ok      a finished song doesn't say 0:00 remaining
+ok      History has clean texts []
+ok      History shows Cassette Summer
+ok      Cassette Summer from History plays
+        heard 1.49 s after the tap
