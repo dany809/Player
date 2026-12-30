@@ -214,7 +214,7 @@ enum PlayerDirectCatalog {
         guard !seed.songArtist.isEmpty, let found = try? await PlayerMusic.search(seed.songArtist, .songs).songs else {
             return Array(unique(local).prefix(12))
         }
-        return Array(unique(found + local).filter { $0.id != seed.id }.prefix(12))
+        return Array(unique(found + local).filter { $0.id != seed.id && !$0.isLongMix }.prefix(12))
     }
 
     static func withRelated(_ video: Video, _ related: [Video]) -> Video {
