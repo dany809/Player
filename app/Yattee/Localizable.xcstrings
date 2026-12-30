@@ -220,56 +220,6 @@
     "Back By" : {
 
     },
-    "bookmark.tags.add" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add"
-          }
-        }
-      }
-    },
-    "bookmark.tags.maxReached %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maximum %lld tags reached"
-          }
-        }
-      }
-    },
-    "bookmark.tags.placeholder" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add #tag"
-          }
-        }
-      }
-    },
-    "bookmark.tags.remaining %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld tags remaining"
-          }
-        }
-      }
-    },
-    "bookmark.tags.tooLong %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tag too long (max %lld characters)"
-          }
-        }
-      }
-    },
     "bookmarks.search.placeholder" : {
       "localizations" : {
         "en" : {
@@ -384,42 +334,12 @@
         }
       }
     },
-    "common.any" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Any"
-          }
-        }
-      }
-    },
-    "common.apply" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apply"
-          }
-        }
-      }
-    },
     "common.cancel" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel"
-          }
-        }
-      }
-    },
-    "common.channel" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Artist"
           }
         }
       }
@@ -499,27 +419,6 @@
         }
       }
     },
-    "common.loadingStopped" : {
-      "comment" : "Shown in place of content after the user cancels a slow load on tvOS",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Loading was stopped."
-          }
-        }
-      }
-    },
-    "common.loadMore" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Load More"
-          }
-        }
-      }
-    },
     "common.more" : {
       "comment" : "More indicator for truncated text",
       "localizations" : {
@@ -527,16 +426,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "more"
-          }
-        }
-      }
-    },
-    "common.reset" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reset"
           }
         }
       }
@@ -570,16 +459,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Share"
-          }
-        }
-      }
-    },
-    "common.videoTitle" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Song Title"
           }
         }
       }
@@ -1232,42 +1111,6 @@
         }
       }
     },
-    "discovery.shareType.smb" : {
-      "comment" : "SMB share type name",
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SMB"
-          }
-        }
-      }
-    },
-    "discovery.shareType.webdav" : {
-      "comment" : "WebDAV share type name",
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WebDAV"
-          }
-        }
-      }
-    },
-    "discovery.shareType.webdavs" : {
-      "comment" : "WebDAV (SSL) share type name",
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WebDAV (SSL)"
-          }
-        }
-      }
-    },
     "End of Queue" : {
 
     },
@@ -1285,50 +1128,6 @@
         }
       }
     },
-    "gestures.action.fullscreen.short" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Fullscreen"
-          }
-        }
-      }
-    },
-    "gestures.action.mute.short" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Mute"
-          }
-        }
-      }
-    },
-    "gestures.action.next.short" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Next"
-          }
-        }
-      }
-    },
-    "gestures.action.pip.short" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "PiP"
-          }
-        }
-      }
-    },
     "gestures.action.playNext" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -1340,17 +1139,6 @@
         }
       }
     },
-    "gestures.action.playPause.short" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Play/Pause"
-          }
-        }
-      }
-    },
     "gestures.action.playPrevious" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -1358,17 +1146,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Play Previous"
-          }
-        }
-      }
-    },
-    "gestures.action.previous.short" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Previous"
           }
         }
       }
@@ -1391,17 +1168,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Seek Forward"
-          }
-        }
-      }
-    },
-    "gestures.action.speed.short" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Speed"
           }
         }
       }
@@ -1604,138 +1370,6 @@
         }
       }
     },
-    "gestures.panscan.enable" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Enable Panscan Gesture"
-          }
-        }
-      }
-    },
-    "gestures.panscan.enableFooter" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Pinch to zoom between fit and fill modes while in fullscreen."
-          }
-        }
-      }
-    },
-    "gestures.panscan.freeZoom" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Free Zoom"
-          }
-        }
-      }
-    },
-    "gestures.panscan.snap" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Snap"
-          }
-        }
-      }
-    },
-    "gestures.panscan.snapToEnds" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Snap to Fit/Fill"
-          }
-        }
-      }
-    },
-    "gestures.panscan.snapToEnds.off.footer" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "The zoom level stays exactly where you release, allowing any value between fit and fill."
-          }
-        }
-      }
-    },
-    "gestures.panscan.snapToEnds.on.footer" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "When released, the zoom will snap to either fit (show full video) or fill (fill the screen)."
-          }
-        }
-      }
-    },
-    "gestures.panscan.title" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Panscan Gesture"
-          }
-        }
-      }
-    },
-    "gestures.section.footer" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Control playback with gestures when player controls are hidden."
-          }
-        }
-      }
-    },
-    "gestures.section.title" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Gestures"
-          }
-        }
-      }
-    },
-    "gestures.seek.enable" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Enable Seek Gesture"
-          }
-        }
-      }
-    },
-    "gestures.seek.enableFooter" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Drag left or right to seek backward or forward when controls are hidden."
-          }
-        }
-      }
-    },
     "gestures.seek.sensitivity" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -1769,17 +1403,6 @@
         }
       }
     },
-    "gestures.seek.sensitivity.high.footer" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Fast navigation for long videos or podcasts."
-          }
-        }
-      }
-    },
     "gestures.seek.sensitivity.low" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -1802,17 +1425,6 @@
         }
       }
     },
-    "gestures.seek.sensitivity.low.footer" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Precise control for short videos or fine-tuning."
-          }
-        }
-      }
-    },
     "gestures.seek.sensitivity.medium" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -1831,182 +1443,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Balanced"
-          }
-        }
-      }
-    },
-    "gestures.seek.sensitivity.medium.footer" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Balanced for most video lengths."
-          }
-        }
-      }
-    },
-    "gestures.seek.title" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Seek Gesture"
-          }
-        }
-      }
-    },
-    "gestures.tap.doubleTapWindow" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Double-Tap Window"
-          }
-        }
-      }
-    },
-    "gestures.tap.enable" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Enable Tap Gestures"
-          }
-        }
-      }
-    },
-    "gestures.tap.enableFooter" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Double-tap zones on the player to trigger actions when controls are hidden."
-          }
-        }
-      }
-    },
-    "gestures.tap.layout" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Zone Layout"
-          }
-        }
-      }
-    },
-    "gestures.tap.layoutFooter" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Choose how the screen is divided into tap zones."
-          }
-        }
-      }
-    },
-    "gestures.tap.preview" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Preview"
-          }
-        }
-      }
-    },
-    "gestures.tap.previewFooter" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Tap a zone to configure its action."
-          }
-        }
-      }
-    },
-    "gestures.tap.seconds" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Seconds"
-          }
-        }
-      }
-    },
-    "gestures.tap.seekDuration" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Seek Duration"
-          }
-        }
-      }
-    },
-    "gestures.tap.selectAction" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Select Action"
-          }
-        }
-      }
-    },
-    "gestures.tap.timing" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Timing"
-          }
-        }
-      }
-    },
-    "gestures.tap.timingFooter" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Time window to detect a double-tap. Lower values are faster but may conflict with single-tap."
-          }
-        }
-      }
-    },
-    "gestures.tap.title" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Tap Gestures"
-          }
-        }
-      }
-    },
-    "gestures.tap.zones" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Zone Actions"
           }
         }
       }
@@ -2361,28 +1797,6 @@
         }
       }
     },
-    "home.recentBookmarks.title" : {
-      "comment" : "Recent bookmarks section title in library",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recently Favorited"
-          }
-        }
-      }
-    },
-    "home.recentHistory.title" : {
-      "comment" : "Recent history section title in library",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recent History"
-          }
-        }
-      }
-    },
     "Initializing player..." : {
 
     },
@@ -2638,36 +2052,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Loading playlist…"
-          }
-        }
-      }
-    },
-    "mediaBrowser.sort.dateCreated" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Date Created"
-          }
-        }
-      }
-    },
-    "mediaBrowser.sort.dateModified" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Date Modified"
-          }
-        }
-      }
-    },
-    "mediaBrowser.sort.name" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Name"
           }
         }
       }
@@ -3110,82 +2494,12 @@
     "Pause" : {
 
     },
-    "pill.addButton.header" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add Button"
-          }
-        }
-      }
-    },
-    "pill.buttons.empty" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No buttons configured"
-          }
-        }
-      }
-    },
-    "pill.buttons.footer" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drag to reorder buttons."
-          }
-        }
-      }
-    },
-    "pill.buttons.header" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buttons"
-          }
-        }
-      }
-    },
     "pill.visibility.both" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Both"
-          }
-        }
-      }
-    },
-    "pill.visibility.footer" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose when the player pill is visible."
-          }
-        }
-      }
-    },
-    "pill.visibility.footer.toggle" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show the player pill in the details panel."
-          }
-        }
-      }
-    },
-    "pill.visibility.header" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Visibility"
           }
         }
       }
@@ -3216,16 +2530,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Portrait only"
-          }
-        }
-      }
-    },
-    "pill.visibility.title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show pill"
           }
         }
       }
@@ -3908,17 +3212,6 @@
         }
       }
     },
-    "playlist.notFound.openPlaylists" : {
-      "comment" : "tvOS button on the playlist-not-found screen that opens the Playlists list",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Playlists"
-          }
-        }
-      }
-    },
     "playlist.play" : {
       "comment" : "Play button in playlist toolbar menu",
       "localizations" : {
@@ -3926,39 +3219,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Play"
-          }
-        }
-      }
-    },
-    "playlist.remote.entryMismatch.message" : {
-      "comment" : "Body of the toast shown when a playlist row moved before it could be removed",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The list was refreshed — try removing the song again."
-          }
-        }
-      }
-    },
-    "playlist.remote.entryMismatch.title" : {
-      "comment" : "Title of the toast shown when a playlist row moved before it could be removed",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Playlist changed on the server"
-          }
-        }
-      }
-    },
-    "playlist.remote.remove.error" : {
-      "comment" : "Removing a video from a server-side playlist failed",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Could not remove the song"
           }
         }
       }
@@ -3981,17 +3241,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save to Library"
-          }
-        }
-      }
-    },
-    "playlist.savingToLibrary %lld %lld" : {
-      "comment" : "Saving playlist progress (current/total)",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saving %lld/%lld…"
           }
         }
       }
@@ -4216,17 +3465,6 @@
         }
       }
     },
-    "queue.sheet.loadMore" : {
-      "comment" : "Load more button in queue sheet",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Load More"
-          }
-        }
-      }
-    },
     "queue.sheet.title" : {
       "comment" : "Queue sheet title",
       "localizations" : {
@@ -4419,80 +3657,6 @@
         }
       }
     },
-    "search.empty" : {
-
-    },
-    "search.empty.description" : {
-      "comment" : "Search tab placeholder description",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Search for songs, artists, and playlists."
-          }
-        }
-      }
-    },
-    "search.filter.all" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All"
-          }
-        }
-      }
-    },
-    "search.filter.channels" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Artists"
-          }
-        }
-      }
-    },
-    "search.filter.playlists" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Playlists"
-          }
-        }
-      }
-    },
-    "search.filter.videos" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Songs"
-          }
-        }
-      }
-    },
-    "search.filters" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Filters"
-          }
-        }
-      }
-    },
-    "search.filters.reset" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reset Filters"
-          }
-        }
-      }
-    },
     "search.noResults.description" : {
       "comment" : "No search results description",
       "localizations" : {
@@ -4522,17 +3686,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Songs and artists"
-          }
-        }
-      }
-    },
-    "search.recentPlaylists.title" : {
-      "comment" : "Title for recent playlists section",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recent Playlists"
           }
         }
       }
@@ -4604,17 +3757,6 @@
         }
       }
     },
-    "search.source.title" : {
-      "comment" : "Title for search source/instance picker",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Source"
-          }
-        }
-      }
-    },
     "search.type.all" : {
       "localizations" : {
         "en" : {
@@ -4651,16 +3793,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Songs"
-          }
-        }
-      }
-    },
-    "search.uploadDate" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Upload Date"
           }
         }
       }
@@ -4818,17 +3950,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Export Logs"
-          }
-        }
-      }
-    },
-    "settings.advanced.logs.export.copy" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copy to Clipboard"
           }
         }
       }
@@ -5019,42 +4140,12 @@
         }
       }
     },
-    "settings.appearance.appIcon.classic" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yattee Classic"
-          }
-        }
-      }
-    },
-    "settings.appearance.appIcon.default" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yattee"
-          }
-        }
-      }
-    },
     "settings.appearance.appIcon.header" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "App Icon"
-          }
-        }
-      }
-    },
-    "settings.appearance.appIcon.mascot" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yattee Mascot"
           }
         }
       }
@@ -5119,32 +4210,12 @@
         }
       }
     },
-    "settings.behavior.miniPlayer.header" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mini Player"
-          }
-        }
-      }
-    },
     "settings.behavior.miniPlayer.minimizeBehavior" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minimize Behavior"
-          }
-        }
-      }
-    },
-    "settings.behavior.miniPlayer.minimizeBehavior.footer" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Controls when the mini player bar minimizes in the tab bar."
           }
         }
       }
@@ -5295,66 +4366,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "System"
-          }
-        }
-      }
-    },
-    "settings.playerControls.import.error.emptyFile" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The file is empty."
-          }
-        }
-      }
-    },
-    "settings.playerControls.import.error.invalidData" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The file contains invalid data."
-          }
-        }
-      }
-    },
-    "settings.playerControls.import.error.parsingFailed %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Failed to parse file: %@"
-          }
-        }
-      }
-    },
-    "settings.playerControls.import.error.wrongDeviceClass %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This preset was created for %@ and cannot be imported on this device."
-          }
-        }
-      }
-    },
-    "settings.playerControls.playerPill" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Player Pill"
-          }
-        }
-      }
-    },
-    "settings.playerControls.style" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Style"
           }
         }
       }
@@ -5581,18 +4592,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Type"
-          }
-        }
-      }
-    },
-    "sources.status.authFailed" : {
-      "comment" : "Status when authentication was rejected",
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auth Failed"
           }
         }
       }
@@ -6001,41 +5000,6 @@
         }
       }
     },
-    "video.navigation.next" : {
-      "comment" : "Accessibility label for next video button",
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Next Song"
-          }
-        }
-      }
-    },
-    "video.navigation.previous" : {
-      "comment" : "Accessibility label for previous video button",
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Previous Song"
-          }
-        }
-      }
-    },
-    "video.removeBookmark" : {
-      "comment" : "Remove bookmark button label",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove from Favorites"
-          }
-        }
-      }
-    },
     "video.row.%@" : {
 
     },
@@ -6059,137 +5023,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Related Songs"
-          }
-        }
-      }
-    },
-    "viewOptions.columns %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld columns"
-          }
-        }
-      }
-    },
-    "viewOptions.hideShorts" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hide Shorts"
-          }
-        }
-      }
-    },
-    "viewOptions.hideWatched" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hide Played"
-          }
-        }
-      }
-    },
-    "viewOptions.layout" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Layout"
-          }
-        }
-      }
-    },
-    "viewOptions.layout.grid" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Grid"
-          }
-        }
-      }
-    },
-    "viewOptions.layout.list" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "List"
-          }
-        }
-      }
-    },
-    "viewOptions.listStyle.inset" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inset"
-          }
-        }
-      }
-    },
-    "viewOptions.listStyle.plain" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plain"
-          }
-        }
-      }
-    },
-    "viewOptions.rowSize" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Row Size"
-          }
-        }
-      }
-    },
-    "viewOptions.rowSize.compact" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compact"
-          }
-        }
-      }
-    },
-    "viewOptions.rowSize.large" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Large"
-          }
-        }
-      }
-    },
-    "viewOptions.rowSize.regular" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Regular"
-          }
-        }
-      }
-    },
-    "viewOptions.title" : {
-      "comment" : "View Options sheet title",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "View Options"
           }
         }
       }

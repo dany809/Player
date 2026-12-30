@@ -843,6 +843,7 @@ final class MPVClient: @unchecked Sendable {
 
     /// Desired volume (0–100) and mute state; only touched on mpvQueue.
     private var desiredVolume: Double = 100
+    private var desiredFade: Double = 1
     private var desiredMute = false
 
     /// Set the playback volume (0–100) and mute state.
@@ -853,10 +854,12 @@ final class MPVClient: @unchecked Sendable {
     /// avfoundation is active, drive the renderer via `ao-volume`/`ao-mute`
     /// instead (instant) and keep software volume neutral. Other AOs
     /// (audiounit/coreaudio) keep using software volume.
-    func setVolume(_ volume: Double, muted: Bool) {
+    /// - Parameter fade: How much of that is heard while a song swells or fades, from 0 to 1.
+    func setVolume(_ volume: Double, fade: Double = 1, muted: Bool) {
         mpvQueue.async { [weak self] in
             guard let self else { return }
             self.desiredVolume = volume
+            self.desiredFade = fade
             self.desiredMute = muted
             self.applyVolumeUnsafe()
         }
@@ -873,10 +876,12 @@ final class MPVClient: @unchecked Sendable {
             mpv_free(cString)
         }
 
-        var softVolume = desiredVolume
+        // mpv raises its own volume to the third power, and Apple's renderer
+        // takes it as it is. A fade has to sound the same in both.
+        var softVolume = desiredVolume * cbrt(desiredFade)
         var softMute: Int32 = desiredMute ? 1 : 0
         if currentAo == "avfoundation" {
-            var aoVolume = desiredVolume
+            var aoVolume = desiredVolume * desiredFade
             var aoMute: Int32 = desiredMute ? 1 : 0
             let volumeResult = mpv_set_property(mpv, "ao-volume", MPV_FORMAT_DOUBLE, &aoVolume)
             let muteResult = mpv_set_property(mpv, "ao-mute", MPV_FORMAT_FLAG, &aoMute)

@@ -176,7 +176,7 @@ private struct PlayerHeroPill: View {
         .foregroundStyle(accent.ink)
         .padding(.leading, 16)
         .padding(.trailing, 20)
-        .frame(height: 44)
+        .frame(minHeight: 44)
         .background(accent.fill, in: Capsule())
         .playerEdge(Capsule(), strength: 1.5)
         .contentShape(Capsule())

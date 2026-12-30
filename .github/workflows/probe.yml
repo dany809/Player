@@ -1,43 +1,25 @@
-name: Probe
+name: Bench
 on:
   push:
     branches: [probe]
+    paths: ['bench/START']
 permissions:
-  contents: read
+  contents: write
   actions: read
 jobs:
-  compile:
+  bench:
     strategy:
       fail-fast: false
       matrix:
-        label: [macos-26, macos-latest, macos-15, xcode-27, macos-26-intel]
+        label: [macos-26, macos-latest, macos-15, xcode-27]
     runs-on: ${{ matrix.label }}
-    timeout-minutes: 40
+    timeout-minutes: 345
     steps:
-      - name: Take the job unless another Mac has it
-        id: claim
+      - uses: actions/checkout@v7
+      - name: Work
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          first=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" \
-            --jq '[.jobs[]|select(.name|startswith("compile ("))|select(.status=="in_progress" or .conclusion=="success" or .conclusion=="failure")]|sort_by(.started_at,.name)|.[0].name')
-          case "$first" in "compile (${{ matrix.label }})"|""|null) mine=yes;; *) mine=no;; esac
-          echo "mine=$mine" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v7
-        if: steps.claim.outputs.mine == 'yes'
-      - name: Compile
-        if: steps.claim.outputs.mine == 'yes'
-        run: |
           newest=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)
-          if [ "${{ matrix.label }}" != xcode-27 ]; then sudo xcode-select -s "$newest"; python3 ipa/xcode26.py >/dev/null; fi
-          xcodebuild -version; cd app
-          for try in 1 2 3 4; do
-            xcodebuild -resolvePackageDependencies -project Yattee.xcodeproj -scheme Yattee -derivedDataPath build > packages.log 2>&1 && break
-            tail -3 packages.log; sleep $((try * 15))
-          done
-          xcodebuild -project Yattee.xcodeproj -scheme Yattee -configuration Debug -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES COMPILER_INDEX_STORE_ENABLE=NO DEBUG_INFORMATION_FORMAT=dwarf \
-            CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO build > build.log 2>&1 && echo "PROBE compiles" || echo "PROBE does not compile"
-          grep -E 'error:|fatal' build.log | sed "s#$PWD/##" | sort -u | head -60 | sed 's/^/PROBE /' || true
-          grep -E 'warning:' build.log | sed "s#$PWD/##" | grep -v "SourcePackages\|Vendor" | sort -u | head -60 | sed 's/^/WARN /' || true
-          tail -3 build.log
+          [ "${{ matrix.label }}" = xcode-27 ] || sudo xcode-select -s "$newest"
+          bash bench/bench.sh "${{ matrix.label }}"

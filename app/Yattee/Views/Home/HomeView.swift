@@ -303,6 +303,7 @@ struct HomeView: View {
     private func loadHistory() {
         playedSongs = (dataManager?.watchHistory(limit: 50) ?? []).map { $0.toVideo() }.filter { !$0.isLongMix }
         Task {
+            await PlayerPlayLog.shared.load()
             let found = await PlayerRecap.read(PlayerPlayLog.shared.plays).recap
             // At the start of a month the last one is still worth a look.
             recap = found.flatMap { $0.isOver && Date().timeIntervalSince($0.month) > 45 * 86400 ? nil : $0 }

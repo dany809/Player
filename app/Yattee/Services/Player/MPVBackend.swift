@@ -64,7 +64,7 @@ final class MPVBackend: PlayerBackend {
     private var swell = 0.0
 
     private func applyVolume() {
-        mpvClient?.setVolume(Double(_volume * fadeLevel * 100), muted: _isMuted || trackTransitionMuted)
+        mpvClient?.setVolume(Double(_volume * 100), fade: Double(fadeLevel), muted: _isMuted || trackTransitionMuted)
     }
 
     /// Moves the loudness evenly for the ear. The last call wins, and what an

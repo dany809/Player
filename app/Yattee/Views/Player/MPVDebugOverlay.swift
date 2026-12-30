@@ -110,6 +110,7 @@ struct MPVDebugOverlay: View {
                         .foregroundStyle(secondaryTextColor)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Close")
             }
             .padding(.bottom, isLandscape ? 6 : 4)
 

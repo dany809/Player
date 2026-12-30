@@ -99,6 +99,7 @@ struct PlayerRecapView: View {
             }
         }
         .task(id: chosen ?? month) {
+            await PlayerPlayLog.shared.load()
             let found = await PlayerRecap.read(PlayerPlayLog.shared.plays, month: chosen ?? month)
             guard !Task.isCancelled else { return }
             withAnimation(.easeOut(duration: 0.25)) { (recap, months, isRead, poster) = (found.recap, found.months, true, nil) }

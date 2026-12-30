@@ -925,6 +925,7 @@ struct PlayerControlsView: View {
                     )
                 }
                 .symbolEffect(.rotate.byLayer, options: .speed(2).nonRepeating, value: seekBackwardTrigger)
+                .accessibilityLabel("Back \(settings.seekBackwardSeconds) seconds")
                 .disabled(isTransportDisabled || playerState.isControlsLocked)
                 .opacity(playerState.isControlsLocked ? 0.5 : 1.0)
             }
@@ -985,6 +986,7 @@ struct PlayerControlsView: View {
                     )
                 }
                 .symbolEffect(.rotate.byLayer, options: .speed(2).nonRepeating, value: seekForwardTrigger)
+                .accessibilityLabel("Forward \(settings.seekForwardSeconds) seconds")
                 .disabled(isTransportDisabled || playerState.isControlsLocked)
                 .opacity(playerState.isControlsLocked ? 0.5 : 1.0)
             }

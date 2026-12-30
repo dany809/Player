@@ -51,7 +51,11 @@ struct ControlsSectionRenderer: View {
         let _ = PerfCounter.body("ControlsSectionRenderer")
         HStack {
             ForEach(section.visibleButtons(isWideLayout: actions.isWideScreenLayout)) { config in
-                renderButton(config)
+                if let name = spokenName(config.buttonType) {
+                    renderButton(config).accessibilityLabel(name)
+                } else {
+                    renderButton(config)
+                }
             }
         }
         .animation(.easeInOut(duration: 0.2), value: isVolumeExpanded)
@@ -61,6 +65,14 @@ struct ControlsSectionRenderer: View {
                 isVolumeExpanded = false
                 isBrightnessExpanded = false
             }
+        }
+    }
+
+    /// What VoiceOver says for a button that is only a picture.
+    private func spokenName(_ button: ControlButtonType) -> String? {
+        switch button {
+        case .spacer, .timeDisplay, .titleAuthor, .volume, .brightness, .airplay, .seek: nil
+        default: button.displayName
         }
     }
 
@@ -1001,6 +1013,7 @@ struct ControlsSectionRenderer: View {
                 .contentShape(buttonBackground.glassStyle != nil ? AnyShape(Circle()) : AnyShape(Rectangle()))
                 .symbolEffect(.rotate.byLayer, options: .speed(2).nonRepeating, value: seekTapCount)
         }
+        .accessibilityLabel(settings.direction == .forward ? "Forward \(settings.seconds) seconds" : "Back \(settings.seconds) seconds")
     }
 
     // MARK: - Auto-Play Next Button

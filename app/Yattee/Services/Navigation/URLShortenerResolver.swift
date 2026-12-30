@@ -78,7 +78,7 @@ enum URLShortenerResolver {
         request.httpMethod = method
         // A plain browser-ish UA avoids bot-blocking on a couple of services.
         request.setValue(
-            "Mozilla/5.0 (compatible; Yattee URL resolver)",
+            "Mozilla/5.0 (compatible; Player)",
             forHTTPHeaderField: "User-Agent"
         )
 

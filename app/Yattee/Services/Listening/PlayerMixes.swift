@@ -94,6 +94,7 @@ final class PlayerMixes {
         if let made, Calendar.current.isDateInToday(made), !mixes.isEmpty { return }
         isMaking = true
         defer { isMaking = false }
+        await PlayerPlayLog.shared.load()
         let plays = PlayerPlayLog.shared.plays
         let favorites = environment.dataManager.bookmarks(limit: 2000).map { PlayerPlay($0.toVideo(), date: $0.createdAt) }
         var new: [PlayerMix] = []

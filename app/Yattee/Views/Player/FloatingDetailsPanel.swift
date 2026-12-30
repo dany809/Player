@@ -417,6 +417,7 @@ struct FloatingDetailsPanel: View {
                 .glassBackground(.regular, in: .circle, fallback: .thinMaterial)
                 .shadow(color: .black.opacity(0.1), radius: 8, y: 2)
                 .contentShape(Circle())
+                .accessibilityLabel("Back to the top")
                 .transition(.scale.combined(with: .opacity))
             }
         }

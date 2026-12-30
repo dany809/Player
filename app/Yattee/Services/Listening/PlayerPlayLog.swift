@@ -30,8 +30,8 @@ final class PlayerPlayLog {
     static let shared = PlayerPlayLog()
     /// Shorter than this wasn't listening.
     private static let least = 30.0
-    /// About two years of a lot of music.
-    private static let most = 30_000
+    /// More than a year of a lot of music.
+    private static let most = 20_000
 
     private var file: URL { .applicationSupportDirectory.appending(path: "Player/plays.json") }
     private var loaded: [PlayerPlay]?
@@ -46,17 +46,34 @@ final class PlayerPlayLog {
 
     /// Every play, the oldest first.
     var plays: [PlayerPlay] {
-        if let loaded { return loaded }
+        if loaded == nil { take(Self.read(file)) }
+        return loaded ?? []
+    }
+
+    /// Reads the file off the main thread. A long log would hold up the start.
+    func load() async {
+        guard loaded == nil else { return }
+        let file = file
+        let read = await Task.detached(priority: .userInitiated) { Self.read(file) }.value
+        if loaded == nil { take(read) }
+    }
+
+    private nonisolated static func read(_ file: URL) -> [PlayerPlay] {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .secondsSince1970
-        var plays = (try? Data(contentsOf: file)).flatMap { try? decoder.decode([PlayerPlay].self, from: $0) } ?? []
-        // What was playing when the app was closed
-        if let data = UserDefaults.standard.data(forKey: Key.open) {
-            UserDefaults.standard.removeObject(forKey: Key.open)
-            if let open = try? decoder.decode(PlayerPlay.self, from: data) { plays.append(open) }
-        }
-        loaded = plays
-        return plays
+        return (try? Data(contentsOf: file)).flatMap { try? decoder.decode([PlayerPlay].self, from: $0) } ?? []
+    }
+
+    /// What was playing when the app was closed is the last one.
+    private func take(_ read: [PlayerPlay]) {
+        loaded = read
+        guard let data = UserDefaults.standard.data(forKey: Key.open) else { return }
+        UserDefaults.standard.removeObject(forKey: Key.open)
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .secondsSince1970
+        guard let open = try? decoder.decode(PlayerPlay.self, from: data) else { return }
+        loaded?.append(open)
+        save()
     }
 
     /// Before this, plays are only known from the history: the last one of each song.
@@ -127,20 +144,24 @@ final class PlayerPlayLog {
     /// Forgets what the history forgets.
     func forget(where isGone: (PlayerPlay) -> Bool = { _ in true }) {
         let left = plays.filter { !isGone($0) }
-        if let listened, isGone(listened) { now = nil }
+        if let listened, isGone(listened) {
+            now = nil
+            UserDefaults.standard.removeObject(forKey: Key.open)
+        }
         guard left.count != plays.count else { return }
         loaded = left
         save()
         PlayerMixes.shared.forget()
     }
 
+    /// In order, and off the main thread.
     private func save() {
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .secondsSince1970
-        guard let loaded, let data = try? encoder.encode(loaded) else { return }
+        guard let loaded else { return }
         let file = file
-        // In order, and off the main thread
         Self.writing.async {
+            let encoder = JSONEncoder()
+            encoder.dateEncodingStrategy = .secondsSince1970
+            guard let data = try? encoder.encode(loaded) else { return }
             try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             try? data.write(to: file, options: .atomic)
         }
