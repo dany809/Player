@@ -6,6 +6,8 @@
 Test Case '-[TapTests.ScreenTests testAccessibility]' failed (313.204 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:995: error: -[TapTests.ScreenTests testLandscape] : failed - a video turns with the phone
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:1020: error: -[TapTests.ScreenTests testLandscape] : failed - the video has settings
+Test Case '-[TapTests.ScreenTests testLandscape]' failed (112.005 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:695: error: -[TapTests.ScreenTests testMixesAndRecap] : failed - one is New for You
 
         home-listener: 28 remarks
             clipped: Text clipped – 48 'Cassette Summer'  59x33 at 287,552
@@ -109,3 +111,17 @@ ok      the video plays: playing video 1280x720 at 3 s, waits for picture: 0, ע
 FAILED  a video turns with the phone
 ok      and back
 FAILED  the video has settings
+ok      a song stays upright
+ok      Home opens
+ok      Home has mixes
+ok      one is On Repeat
+FAILED  one is New for You
+ok      one is Back Again
+ok      Home with mixes has clean texts []
+ok      a mix opens
+ok      with the song that is played most
+ok      a song from a mix plays
+        heard 1.58 s after the tap
+ok      the others follow: 6
+ok      a pull closes the player
+ok      a mix can be kept
