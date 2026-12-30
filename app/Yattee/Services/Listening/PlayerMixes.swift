@@ -51,7 +51,8 @@ enum PlayerMixMaker {
 
     private static func top(_ plays: [PlayerPlay]) -> [(play: PlayerPlay, count: Int)] {
         Dictionary(grouping: plays, by: \.id).values.map { (play: $0[$0.count - 1], count: $0.count) }
-            .sorted { ($0.count, $0.play.date) > ($1.count, $1.play.date) }
+            // Always in one order, also when two were played as often and at once
+            .sorted { ($0.count, $0.play.date, $0.play.id) > ($1.count, $1.play.date, $1.play.id) }
     }
 }
 
