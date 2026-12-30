@@ -651,6 +651,8 @@ final class ScreenTests: PlayerTestCase {
     /// and deletes the backup again.
     func testBackupWithACode() {
         start("settings", opensPlayer: false)
+        // Other tests may have made playlists
+        let favorites = state["favorites"] as? Int ?? 0, playlists = state["playlists"] as? Int ?? 0
         guard expect(button("Backup").waitForExistence(timeout: 20), "Settings have Backup") else { return }
         button("Backup").tap()
         let make = app.buttons["backup.make"]
@@ -683,7 +685,10 @@ final class ScreenTests: PlayerTestCase {
         rest(0.5)
         picture("backup-found")
         app.alerts.buttons["Put it back"].tap()
-        expect(wait(12) { state["favorites"] as? Int == 8 && state["playlists"] as? Int == 3 }, "8 favorites and 3 playlists are back: \(state["favorites"] ?? "") \(state["playlists"] ?? "")")
+        expect(
+            favorites >= 8 && playlists >= 3 && wait(12) { state["favorites"] as? Int == favorites && state["playlists"] as? Int == playlists },
+            "\(favorites) favorites and \(playlists) playlists are back: \(state["favorites"] ?? "") \(state["playlists"] ?? "")"
+        )
         rest(1)
         picture("backup-back")
         let erase = button("Delete it from the server")
