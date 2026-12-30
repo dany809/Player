@@ -1,6 +1,7 @@
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:822: error: -[TapTests.ScreenTests testAccessibility] : failed - everything on search has a name
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:822: error: -[TapTests.ScreenTests testAccessibility] : failed - everything on recap has a name
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:822: error: -[TapTests.ScreenTests testAccessibility] : failed - everything on mix has a name
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:822: error: -[TapTests.ScreenTests testAccessibility] : failed - everything on artist has a name
 
         home-listener: 28 remarks
             clipped: Text clipped – 48 'Cassette Summer'  59x33 at 287,552
@@ -85,3 +86,8 @@ FAILED  everything on mix has a name
             fixed size: Dynamic Type font sizes are partially unsupported – 48 'Harbour Lights'  138x17 at 145,72
             fixed size: Dynamic Type font sizes are partially unsupported – 48 'Rope and Tackle'  121x19 at 54,678
 ok      everything on album has a name
+        artist: 3 remarks
+            fixed size: Dynamic Type font sizes are partially unsupported – 48 'The Lanterns'  122x17 at 153,72
+            fixed size: Dynamic Type font sizes are unsupported – 48 'The Lanterns'  333x50 at 20,315
+            name: Element has no description – 43 ''  960x400 at -265,0
+FAILED  everything on artist has a name
