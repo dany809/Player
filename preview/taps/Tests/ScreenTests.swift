@@ -709,6 +709,67 @@ final class ScreenTests: PlayerTestCase {
         picture("widgets-end")
     }
 
+    /// The real widget, put on the Home Screen like a person does it.
+    func testWidgetOnTheHomeScreen() {
+        start("player", plays: true)
+        XCTAssertTrue(wait(30) { isPlaying && time > 1 }, "it plays: \(summary)")
+        let song = title
+        rest(3)
+        XCUIDevice.shared.press(.home)
+        rest(2)
+        let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)).press(forDuration: 2.2)
+        rest(1.5)
+        let edit = home.buttons["Edit"].firstMatch
+        if edit.waitForExistence(timeout: 6) { edit.tap(); rest(1) }
+        let add = home.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'add widget'")).firstMatch
+        guard expect(add.waitForExistence(timeout: 6), "the Home Screen offers widgets") else { return keepHome(home, "widget-no-menu") }
+        add.tap()
+        let field = home.searchFields.firstMatch
+        guard expect(field.waitForExistence(timeout: 12), "the widgets open") else { return keepHome(home, "widget-no-list") }
+        field.tap()
+        field.typeText("Player")
+        rest(2.5)
+        let found = home.cells.matching(NSPredicate(format: "label BEGINSWITH[c] 'Player'")).firstMatch
+        let named = home.staticTexts["Player"].firstMatch
+        guard expect(found.waitForExistence(timeout: 8) || named.exists, "Player has widgets") else { return keepHome(home, "widget-not-found") }
+        (found.exists ? found : named).tap()
+        rest(3.5)
+        keepHome(home, "widget-gallery-small")
+        // The next one is the medium size
+        home.swipeLeft()
+        rest(2)
+        keepHome(home, "widget-gallery-medium")
+        let put = home.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'add widget'")).allElementsBoundByIndex.last { $0.isHittable }
+        guard expect(put != nil, "it can be added") else { return keepHome(home, "widget-no-button") }
+        put?.tap()
+        rest(3)
+        let done = home.buttons["Done"].firstMatch
+        if done.waitForExistence(timeout: 5) { done.tap() } else { XCUIDevice.shared.press(.home) }
+        rest(4)
+        keepHome(home, "widget-home")
+        expect(home.staticTexts[song].firstMatch.exists, "the widget shows \(song)")
+
+        // Its buttons work the app from here
+        let pause = home.buttons["Pause"].firstMatch
+        guard expect(pause.waitForExistence(timeout: 5), "with a pause button") else { return }
+        pause.tap()
+        expect(wait(8) { !isPlaying }, "which pauses: \(state["playback"] ?? "")")
+        expect(home.buttons["Play"].firstMatch.waitForExistence(timeout: 8), "and becomes play")
+        rest(1)
+        keepHome(home, "widget-paused")
+        home.buttons["Next"].firstMatch.tap()
+        expect(wait(12) { isPlaying && title != song }, "next plays the next song: \(title)")
+        expect(home.staticTexts[title].firstMatch.waitForExistence(timeout: 10), "and the widget shows it")
+        rest(1)
+        keepHome(home, "widget-next")
+    }
+
+    private func keepHome(_ home: XCUIApplication, _ name: String) {
+        picture(name)
+        try? home.debugDescription.write(to: folder.appendingPathComponent("tree-\(name).txt"), atomically: true, encoding: .utf8)
+    }
+
     /// Hints for new listeners: they show once, and go when one has tried it.
     func testTips() {
         start("favorites", opensPlayer: false, tips: true)
