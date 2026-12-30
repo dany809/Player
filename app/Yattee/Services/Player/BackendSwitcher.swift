@@ -50,10 +50,8 @@ final class BackendFactory {
             // Start warming a replacement in background. On iPhone it is only for
             // a song after the player was closed, and must not slow this one down.
             Task {
-                #if os(iOS)
                 try? await Task.sleep(for: .seconds(8))
                 guard backendPool[type] == nil else { return }
-                #endif
                 await prewarmBackend(type: type)
             }
             
@@ -92,11 +90,9 @@ final class BackendFactory {
         if let mpvBackend = backend as? MPVBackend {
             await MainActor.run {
                 mpvBackend.beginSetup()
-                #if os(iOS)
                 // A song that is tapped right after a launch takes this one while
                 // it is still being set up, instead of starting over with another.
                 if backendPool[type] == nil { backendPool[type] = backend }
-                #endif
             }
             // Wait for setup to complete
             do {
@@ -110,17 +106,6 @@ final class BackendFactory {
         let duration = Date().timeIntervalSince(startTime)
         LoggingService.shared.debug("BackendFactory: \(type.displayName) pre-warmed in \(String(format: "%.3f", duration))s", category: .mpv)
         
-        #if !os(iOS)
-        // Add to pool (only if slot is empty - don't accumulate)
-        await MainActor.run {
-            if backendPool[type] == nil {
-                backendPool[type] = backend
-                LoggingService.shared.debug("BackendFactory: \(type.displayName) added to pool", category: .mpv)
-            } else {
-                LoggingService.shared.debug("BackendFactory: \(type.displayName) pool already full, discarding", category: .mpv)
-            }
-        }
-        #endif
     }
     
     /// Pre-warm all available backends in parallel.

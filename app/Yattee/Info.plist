@@ -4,14 +4,6 @@
 <dict>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
-	<key>SUFeedURL</key>
-	<string>https://dl.yattee.stream/appcast.xml</string>
-	<key>SUPublicEDKey</key>
-	<string>BLtSfi3Epsl97XpMy734PhlbscxWwWpi6moT/S++A+4=</string>
-	<key>SUEnableAutomaticChecks</key>
-	<true/>
-	<key>SUEnableInstallerLauncherService</key>
-	<true/>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -21,155 +13,14 @@
 			<string>stream.yattee.app</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
+				<string>player-music</string>
 				<string>yattee</string>
 			</array>
 		</dict>
 	</array>
-	<!-- Sites have to use https. Only servers of one's own may use http: those in
-	     the home network, and those entered by their number, which can't have a
-	     certificate. From iOS 17 on, numbers need a rule here. -->
-	<key>NSAppTransportSecurity</key>
-	<dict>
-		<key>NSAllowsLocalNetworking</key>
-		<true/>
-		<key>NSExceptionDomains</key>
-		<dict>
-			<key>localhost</key>
-			<dict>
-				<key>NSExceptionAllowsInsecureHTTPLoads</key>
-				<true/>
-			</dict>
-			<key>0.0.0.0/1</key>
-			<dict>
-				<key>NSExceptionAllowsInsecureHTTPLoads</key>
-				<true/>
-			</dict>
-			<key>128.0.0.0/1</key>
-			<dict>
-				<key>NSExceptionAllowsInsecureHTTPLoads</key>
-				<true/>
-			</dict>
-			<key>::/1</key>
-			<dict>
-				<key>NSExceptionAllowsInsecureHTTPLoads</key>
-				<true/>
-			</dict>
-			<key>8000::/1</key>
-			<dict>
-				<key>NSExceptionAllowsInsecureHTTPLoads</key>
-				<true/>
-			</dict>
-		</dict>
-	</dict>
-	<key>NSBonjourServices</key>
-	<array>
-		<string>_yattee._tcp</string>
-		<string>_webdav._tcp</string>
-		<string>_webdavs._tcp</string>
-		<string>_smb._tcp</string>
-	</array>
-	<key>NSUserActivityTypes</key>
-	<array>
-		<string>stream.yattee.app.activity</string>
-	</array>
-	<key>YatteeCloudKitEnvironment</key>
-	<string>$(CLOUDKIT_ENV)</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>
-		<string>remote-notification</string>
 	</array>
-	<key>CFBundleIcons</key>
-	<dict>
-		<key>CFBundleAlternateIcons</key>
-		<dict>
-			<key>YatteeClassic</key>
-			<dict>
-				<key>CFBundleIconFiles</key>
-				<array>
-					<string>YatteeClassic60</string>
-				</array>
-			</dict>
-			<key>YatteeMascot</key>
-			<dict>
-				<key>CFBundleIconFiles</key>
-				<array>
-					<string>YatteeMascot60</string>
-				</array>
-			</dict>
-			<key>YatteeNightwave</key>
-			<dict>
-				<key>CFBundleIconFiles</key>
-				<array>
-					<string>YatteeNightwave60</string>
-				</array>
-			</dict>
-			<key>YatteeSunset</key>
-			<dict>
-				<key>CFBundleIconFiles</key>
-				<array>
-					<string>YatteeSunset60</string>
-				</array>
-			</dict>
-			<key>PlayerOriginal</key>
-			<dict>
-				<key>CFBundleIconFiles</key>
-				<array>
-					<string>PlayerOriginal60</string>
-				</array>
-			</dict>
-		</dict>
-	</dict>
-	<key>CFBundleIcons~ipad</key>
-	<dict>
-		<key>CFBundleAlternateIcons</key>
-		<dict>
-			<key>YatteeClassic</key>
-			<dict>
-				<key>CFBundleIconFiles</key>
-				<array>
-					<string>YatteeClassic60</string>
-					<string>YatteeClassic76</string>
-					<string>YatteeClassic83.5</string>
-				</array>
-			</dict>
-			<key>YatteeMascot</key>
-			<dict>
-				<key>CFBundleIconFiles</key>
-				<array>
-					<string>YatteeMascot60</string>
-					<string>YatteeMascot76</string>
-					<string>YatteeMascot83.5</string>
-				</array>
-			</dict>
-			<key>YatteeNightwave</key>
-			<dict>
-				<key>CFBundleIconFiles</key>
-				<array>
-					<string>YatteeNightwave60</string>
-					<string>YatteeNightwave76</string>
-					<string>YatteeNightwave83.5</string>
-				</array>
-			</dict>
-			<key>YatteeSunset</key>
-			<dict>
-				<key>CFBundleIconFiles</key>
-				<array>
-					<string>YatteeSunset60</string>
-					<string>YatteeSunset76</string>
-					<string>YatteeSunset83.5</string>
-				</array>
-			</dict>
-			<key>PlayerOriginal</key>
-			<dict>
-				<key>CFBundleIconFiles</key>
-				<array>
-					<string>PlayerOriginal60</string>
-					<string>PlayerOriginal76</string>
-					<string>PlayerOriginal83.5</string>
-				</array>
-			</dict>
-		</dict>
-	</dict>
 </dict>
 </plist>

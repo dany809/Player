@@ -46,17 +46,11 @@ struct CommentView: View {
 
                     // Comment content — render with clickable URLs and timestamps
                     Text(DescriptionText.attributed(comment.content, linkColor: accentColor))
-                        #if os(macOS)
-                        .font(.body)
-                        #else
                         .font(.subheadline)
-                        #endif
                         .foregroundStyle(.primary)
                         .fixedSize(horizontal: false, vertical: true)
-                        #if !os(tvOS)
                         .textSelection(.enabled)
                         .handleTimestampLinks(using: appEnvironment?.playerService)
-                        #endif
 
                     // Metadata row
                     metadataRow
@@ -97,22 +91,18 @@ struct CommentView: View {
     private var authorInfo: some View {
         HStack(spacing: 4) {
             Text(comment.author.name)
-                #if os(macOS)
-                .font(.subheadline)
-                #else
                 .font(.caption)
-                #endif
                 .fontWeight(.semibold)
                 .foregroundStyle(comment.isCreatorComment ? accentColor : .primary)
 
             if comment.isCreatorComment {
-                Image(systemName: "checkmark.seal.fill")
+                Image(icon: "checkmark.seal.fill")
                     .font(.caption2)
                     .foregroundStyle(accentColor)
             }
 
             if comment.isPinned {
-                Image(systemName: "pin.fill")
+                Image(icon: "pin.fill")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -125,36 +115,24 @@ struct CommentView: View {
             // Published time
             if let publishedText = comment.formattedPublishedDate {
                 Text(publishedText)
-                    #if os(macOS)
-                    .font(.subheadline)
-                    #else
                     .font(.caption)
-                    #endif
                     .foregroundStyle(.secondary)
             }
 
             // Like count
             if let likeCount = comment.formattedLikeCount {
                 HStack(spacing: 2) {
-                    Image(systemName: "hand.thumbsup")
-                        #if os(macOS)
-                        .font(.caption)
-                        #else
+                    Image(icon: "hand.thumbsup")
                         .font(.caption2)
-                        #endif
                     Text(likeCount)
-                        #if os(macOS)
-                        .font(.subheadline)
-                        #else
                         .font(.caption)
-                        #endif
                 }
                 .foregroundStyle(.secondary)
             }
 
             // Creator heart
             if comment.hasCreatorHeart {
-                Image(systemName: "heart.fill")
+                Image(icon: "heart.fill")
                     .font(.caption2)
                     .foregroundStyle(.red)
             }
@@ -193,20 +171,14 @@ struct CommentView: View {
                 }
             } label: {
                 HStack(spacing: 4) {
-                    Image(systemName: "chevron.down")
+                    Image(icon: "chevron.down")
                         .font(.caption2)
                         .rotationEffect(.degrees(showReplies ? -180 : 0))
                     Text(String(localized: "comments.showReplies \(comment.replyCount)"))
-                        #if os(macOS)
-                        .font(.subheadline)
-                        #else
                         .font(.caption)
-                        #endif
                         .fontWeight(.medium)
                 }
-                #if !os(tvOS)
                 .foregroundStyle(accentColor)
-                #endif
             }
             .buttonStyle(.plain)
             .padding(.leading, contentIndent)
@@ -239,15 +211,9 @@ struct CommentView: View {
                             Task { await loadReplies() }
                         } label: {
                             Text(String(localized: "comments.loadMoreReplies"))
-                                #if os(macOS)
-                                .font(.subheadline)
-                                #else
                                 .font(.caption)
-                                #endif
                                 .fontWeight(.medium)
-                                #if !os(tvOS)
                                 .foregroundStyle(accentColor)
-                                #endif
                         }
                         .buttonStyle(.plain)
                         .padding(.leading, repliesIndent)

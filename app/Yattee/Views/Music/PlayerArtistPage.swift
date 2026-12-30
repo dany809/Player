@@ -6,7 +6,6 @@
 //  videos and who else to listen to.
 //
 
-#if os(iOS)
 import NukeUI
 import SwiftUI
 
@@ -58,7 +57,7 @@ struct PlayerArtistPage: View {
             ToolbarItem(placement: .primaryAction) {
                 if shown.id.hasPrefix("UC"), let link = URL(string: "https://music.youtube.com/channel/" + shown.id) {
                     PlayerShareLink(PlayerShared(link: link, name: shown.name, pictures: PlayerMusicPicture.covers(shown.pictures).map(\.url))) {
-                        Label("Share", systemImage: "square.and.arrow.up")
+                        Label("Share", icon: "square.and.arrow.up")
                     }
                     .tint(.primary)
                 }
@@ -82,7 +81,7 @@ struct PlayerArtistPage: View {
                         if let image = state.image {
                             image.resizable().scaledToFill().transition(.opacity)
                         } else if loaded != nil, !state.isLoading {
-                            Image(systemName: "person.fill").font(.system(size: 90)).foregroundStyle(.quaternary)
+                            Image(icon: "person.fill").font(.system(size: 90)).foregroundStyle(.quaternary)
                         }
                     }
                     .animation(.easeOut(duration: 0.35), value: state.image != nil)
@@ -239,7 +238,7 @@ struct PlayerVideoTile: View {
             VideoThumbnailView(url: video.thumbnailURLsByQuality.first, fallbackURLs: Array(video.thumbnailURLsByQuality.dropFirst()), cornerRadius: 12)
                 .frame(width: 244, height: 137)
                 .overlay {
-                    Image(systemName: "play.fill")
+                    Image(icon: "play.fill")
                         .font(.system(size: 15, weight: .bold))
                         .foregroundStyle(.white)
                         .frame(width: 40, height: 40)
@@ -255,4 +254,3 @@ struct PlayerVideoTile: View {
         .accessibilityIdentifier("artist.video")
     }
 }
-#endif

@@ -35,17 +35,29 @@ extension DataManager {
         return "\(baseTitle) (\(counter))"
     }
 
-    /// Saves a remote playlist's videos as a new local playlist.
+    /// Saves songs as a new playlist, all at once.
     @discardableResult
-    func importPlaylist(_ playlist: Playlist) -> LocalPlaylist {
-        let localPlaylist = createPlaylist(
-            title: uniquePlaylistTitle(playlist.title),
-            description: playlist.description
-        )
-        for video in playlist.videos {
-            addToPlaylist(video, playlist: localPlaylist)
-        }
-        return localPlaylist
+    func savePlaylist(named title: String, about: String? = nil, songs: [Video]) -> LocalPlaylist {
+        let playlist = LocalPlaylist(title: uniquePlaylistTitle(title), description: about)
+        modelContext.insert(playlist)
+        var known = Set<String>()
+        for song in songs where known.insert(song.id.videoID).inserted { playlist.addVideo(song) }
+        save()
+        cloudKitSync?.queuePlaylistSave(playlist)
+        NotificationCenter.default.post(name: .playlistsDidChange, object: nil)
+        return playlist
+    }
+
+    /// Puts a song at another place of its playlist.
+    func moveInPlaylist(_ playlist: LocalPlaylist, from: Int, to: Int) {
+        var items = playlist.sortedItems
+        guard items.indices.contains(from), items.indices.contains(to), from != to else { return }
+        items.insert(items.remove(at: from), at: to)
+        for (place, item) in items.enumerated() where item.sortOrder != place { item.sortOrder = place }
+        playlist.updatedAt = Date()
+        save()
+        cloudKitSync?.queuePlaylistSave(playlist)
+        NotificationCenter.default.post(name: .playlistsDidChange, object: nil)
     }
 
     /// Updates a playlist's title and description.

@@ -66,16 +66,6 @@ struct MPVDebugOverlay: View {
     @Environment(\.colorScheme) private var colorScheme
 
     // Font sizes - platform-specific (tvOS needs larger sizes for TV viewing distance)
-    #if os(tvOS)
-    private var headerSize: CGFloat { 32 }
-    private var sectionSize: CGFloat { 26 }
-    private var rowSize: CGFloat { 24 }
-    private var columnSpacing: CGFloat { 40 }
-    private var columnMinWidth: CGFloat { 280 }
-    private var maxOverlayWidth: CGFloat { 1450 }  // Extra width for Frame Sync column
-    private var padding: CGFloat { 32 }
-    private var cornerRadius: CGFloat { 20 }
-    #else
     private var headerSize: CGFloat { isLandscape ? 12 : 10 }
     private var sectionSize: CGFloat { isLandscape ? 10 : 9 }
     private var rowSize: CGFloat { isLandscape ? 11 : 9 }
@@ -85,7 +75,6 @@ struct MPVDebugOverlay: View {
     private var maxOverlayWidth: CGFloat { isLandscape ? 580 : 280 }
     private var padding: CGFloat { isLandscape ? 12 : 8 }
     private var cornerRadius: CGFloat { isLandscape ? 12 : 10 }
-    #endif
 
     // Colors - adapt to light/dark mode
     private var primaryTextColor: Color {
@@ -105,11 +94,6 @@ struct MPVDebugOverlay: View {
         VStack(alignment: .leading, spacing: 0) {
             // Header with close button (non-tvOS only - tvOS has button at bottom)
             HStack(spacing: 4) {
-                #if os(tvOS)
-                Text(String(localized: "player.debug.stats"))
-                    .font(.system(size: headerSize, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(primaryTextColor)
-                #else
                 Text(String(localized: isLandscape ? "player.debug.title" : "player.debug.titleShort"))
                     .font(.system(size: headerSize, weight: .semibold, design: .monospaced))
                     .foregroundStyle(primaryTextColor)
@@ -121,25 +105,20 @@ struct MPVDebugOverlay: View {
                         isVisible = false
                     }
                 } label: {
-                    Image(systemName: "xmark.circle.fill")
+                    Image(icon: "xmark.circle.fill")
                         .font(.system(size: closeButtonSize))
                         .foregroundStyle(secondaryTextColor)
                 }
                 .buttonStyle(.plain)
-                #endif
             }
             .padding(.bottom, isLandscape ? 6 : 4)
 
             // Stats content - always landscape layout on tvOS
-            #if os(tvOS)
-            landscapeLayout
-            #else
             if isLandscape {
                 landscapeLayout
             } else {
                 portraitLayout
             }
-            #endif
         }
         .padding(padding)
         .glassBackground(.regular, in: .rect(cornerRadius: cornerRadius))
@@ -190,12 +169,6 @@ struct MPVDebugOverlay: View {
             .frame(minWidth: columnMinWidth)
 
             // Column 4: Video Sync (tvOS frame timing diagnostics)
-            #if os(tvOS)
-            VStack(alignment: .leading, spacing: 2) {
-                videoSyncSection
-            }
-            .frame(minWidth: columnMinWidth)
-            #endif
         }
     }
 
@@ -347,99 +320,6 @@ struct MPVDebugOverlay: View {
     }
 
     // MARK: - Video Sync Section (tvOS)
-
-    #if os(tvOS)
-    @ViewBuilder
-    private var videoSyncSection: some View {
-        sectionHeader("Frame Sync")
-
-        // Video sync mode
-        if let videoSync = stats.videoSync {
-            stackedRow("Sync Mode", videoSync)
-        }
-
-        // Frame drop mode
-        if let framedrop = stats.framedrop, !framedrop.isEmpty, framedrop != "no" {
-            statRow("Framedrop", framedrop, valueColor: .green)
-        }
-
-        // Display FPS (what MPV thinks the display is)
-        if let displayFps = stats.displayFps {
-            statRow("Display FPS", String(format: "%.2f", displayFps))
-        }
-
-        // Display Link target FPS
-        if let linkFps = stats.displayLinkFps {
-            statRow("Link Target", String(format: "%.1f", linkFps))
-        }
-
-        // Speed corrections (show how much MPV is adjusting to match display)
-        if let videoCorr = stats.videoSpeedCorrection, abs(videoCorr - 1.0) > 0.0001 {
-            let percent = (videoCorr - 1.0) * 100
-            let color: Color = abs(percent) > 1 ? .orange : .green
-            statRow("Video Speed", String(format: "%+.3f%%", percent), valueColor: color)
-        }
-
-        if let audioCorr = stats.audioSpeedCorrection, abs(audioCorr - 1.0) > 0.0001 {
-            let percent = (audioCorr - 1.0) * 100
-            let color: Color = abs(percent) > 1 ? .orange : .green
-            statRow("Audio Speed", String(format: "%+.3f%%", percent), valueColor: color)
-        }
-
-        // Vsync jitter (timing consistency)
-        if let jitter = stats.vsyncJitter {
-            let jitterMs = jitter * 1000
-            let color: Color = jitterMs > 2 ? .orange : .green
-            statRow("Vsync Jitter", String(format: "%.2f ms", jitterMs), valueColor: color)
-        }
-
-        // Display vs container fps mismatch — non-zero means tvOS display-mode
-        // matching never engaged for this content, which is the most common
-        // cause of "MPV says synced but it looks off" on tvOS.
-        if let displayFps = stats.displayFps, let containerFps = stats.containerFps,
-           displayFps > 0, containerFps > 0 {
-            let diff = displayFps - containerFps
-            let color: Color = abs(diff) > 0.5 ? .orange : .green
-            statRow("Disp−Cont", String(format: "%+.2f", diff), valueColor: color)
-        }
-
-        // Estimated output fps (what MPV is actually producing post-VO)
-        if let vfFps = stats.estimatedVfFps {
-            statRow("Est VF FPS", String(format: "%.2f", vfFps))
-        }
-
-        // Decoder-level drops (vs the VO-level drops shown in the Playback section)
-        if let decoderDrops = stats.decoderFrameDropCount, decoderDrops > 0 {
-            statRow("Dec Drops", "\(decoderDrops)", valueColor: .orange)
-        }
-
-        // Applied audio-delay (sanity check the setting is reaching MPV)
-        if let delay = stats.audioDelay {
-            let delayMs = delay * 1000
-            let color: Color = abs(delayMs) > 0.5 ? .orange : .green
-            statRow("Aud Delay", String(format: "%+.0f ms", delayMs), valueColor: color)
-        }
-
-        // Active VO / AO drivers (confirm libmpv + audiounit at runtime)
-        if let vo = stats.currentVo {
-            stackedRow("Current VO", vo)
-        }
-        if let ao = stats.currentAo {
-            stackedRow("Current AO", ao)
-        }
-        if let device = stats.audioDevice, !device.isEmpty {
-            stackedRow("Audio Dev", device)
-        }
-
-        // Panel info — catches surprising HDMI capability reports
-        if let w = stats.displayWidth, let h = stats.displayHeight, w > 0, h > 0 {
-            statRow("Panel", "\(w)×\(h)")
-        }
-        if let names = stats.displayNames, !names.isEmpty {
-            stackedRow("Display", names)
-        }
-    }
-    #endif
 
     // MARK: - Common Components
 

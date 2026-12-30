@@ -1,420 +1,101 @@
 //
 //  AdvancedSettingsView.swift
-//  Yattee
-//
-//  Advanced settings including debugging and logging options.
+//  Player
 //
 
 import SwiftUI
-import Nuke
 
 struct AdvancedSettingsView: View {
     @Environment(\.appEnvironment) private var appEnvironment
-    @State private var showingClearDataConfirmation = false
-    @State private var userAgentText: String = ""
-
-    // Storage diagnostics state
-    @State private var storageDiagnostics: StorageDiagnostics?
-    @State private var isScanningStorage = false
+    @State private var showsSearchKey = false
+    @State private var hasSearchKey = PlayerDirectCatalog.hasKey
+    @State private var saved: Int64?
+    @State private var asksToClear = false
 
     var body: some View {
         SettingsFormContainer {
-            #if SPARKLE && os(macOS)
-            updatesSection
-            #endif
-            streamDetailsSection
-            mpvSection
-            #if os(tvOS)
-            avSyncSection
-            #endif
-            settingsSection
-            #if !os(tvOS)
-            storageSection
-            #endif
-            developerSection
-        }
-        #if !os(tvOS)
-        .navigationTitle(String(localized: "settings.advanced.title"))
-        #endif
-        #if os(iOS)
-        .navigationBarTitleDisplayMode(.inline)
-        #endif
-        .confirmationDialog(
-            String(localized: "settings.advanced.data.clearCache.confirmation"),
-            isPresented: $showingClearDataConfirmation,
-            titleVisibility: .visible
-        ) {
-            Button(String(localized: "settings.advanced.data.clearCache"), role: .destructive) {
-                clearCache()
-            }
-            Button(String(localized: "common.cancel"), role: .cancel) {}
-        }
-        .presentationCompactAdaptation(.sheet)
-        .onAppear {
-            userAgentText = settingsManager.customUserAgent
-        }
-    }
-
-    // MARK: - Sections
-
-    @ViewBuilder
-    private var settingsSection: some View {
-        if let settingsManager = appEnvironment?.settingsManager {
-            userAgentSection(settingsManager: settingsManager)
-            deviceNameSection
-        }
-    }
-
-    @ViewBuilder
-    private func userAgentSection(settingsManager: SettingsManager) -> some View {
-        SettingsFormSection("settings.advanced.userAgent.sectionTitle", footer: "settings.advanced.userAgent.footer") {
-            Toggle(isOn: Binding(
-                get: { settingsManager.randomizeUserAgentPerRequest },
-                set: {
-                    settingsManager.randomizeUserAgentPerRequest = $0
-                    appEnvironment?.updateUserAgent()
-                }
-            )) {
-                Label(String(localized: "settings.advanced.userAgent.randomizePerRequest"), systemImage: "shuffle")
-            }
-
-            if !settingsManager.randomizeUserAgentPerRequest {
-                TextField(
-                    String(localized: "settings.advanced.userAgent.placeholder"),
-                    text: $userAgentText,
-                    axis: .vertical
-                )
-                #if os(iOS)
-                .textInputAutocapitalization(.never)
-                #endif
-                .autocorrectionDisabled()
-                .lineLimit(3...6)
-                .onChange(of: userAgentText) { _, newValue in
-                    let trimmed = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
-                    if !trimmed.isEmpty {
-                        settingsManager.customUserAgent = trimmed
-                        appEnvironment?.updateUserAgent()
-                    }
-                }
-
-                Button {
-                    settingsManager.randomizeUserAgent()
-                    userAgentText = settingsManager.customUserAgent
-                    appEnvironment?.updateUserAgent()
-                } label: {
-                    Label(String(localized: "settings.advanced.userAgent.randomize"), systemImage: "arrow.trianglehead.2.clockwise")
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var streamDetailsSection: some View {
-        if let settingsManager = appEnvironment?.settingsManager {
-            SettingsFormSection(footer: "settings.advanced.stream.showDetails.footer") {
-                Toggle(isOn: Binding(
-                    get: { settingsManager.showAdvancedStreamDetails },
-                    set: { settingsManager.showAdvancedStreamDetails = $0 }
-                )) {
-                    Label(String(localized: "settings.advanced.stream.showDetails"), systemImage: "list.bullet.rectangle")
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var mpvSection: some View {
-        if let settingsManager = appEnvironment?.settingsManager {
-            SettingsFormSection("settings.advanced.mpv.title") {
-                PlatformMenuPicker(selection: Binding(
-                    get: { settingsManager.mpvBufferSeconds },
-                    set: { settingsManager.mpvBufferSeconds = $0 }
-                )) {
-                    ForEach(Self.mpvBufferOptions, id: \.self) { seconds in
-                        Text(formatBufferOption(seconds)).tag(seconds)
-                    }
-                } label: {
-                    Label(String(localized: "settings.advanced.mpv.buffer"), systemImage: "hourglass")
-                }
-
-                Toggle(isOn: Binding(
-                    get: { settingsManager.mpvUseEDLStreams },
-                    set: { settingsManager.mpvUseEDLStreams = $0 }
-                )) {
-                    Label(String(localized: "settings.advanced.mpv.edl"), systemImage: "arrow.trianglehead.merge")
-                }
-
-                #if os(tvOS)
-                NavigationLink {
-                    TVSidebarDetailContainer(
-                        systemImage: "slider.horizontal.3",
-                        title: String(localized: "settings.advanced.mpv.options")
-                    ) {
-                        MPVOptionsSettingsView()
-                    }
-                } label: {
-                    Label(String(localized: "settings.advanced.mpv.options"), systemImage: "slider.horizontal.3")
-                }
-                #else
-                SettingsNavigationRow("settings.advanced.mpv.options", systemImage: "slider.horizontal.3") {
-                    MPVOptionsSettingsView()
-                }
-                #endif
-            }
-        }
-    }
-
-    #if os(tvOS)
-    @ViewBuilder
-    private var avSyncSection: some View {
-        if let settings = appEnvironment?.settingsManager {
-            SettingsFormSection {
-                NavigationLink {
-                    TVSidebarDetailContainer(
-                        systemImage: "wave.3.right",
-                        title: String(localized: "settings.playback.tvSyncDiagnostics.header")
-                    ) {
-                        AVSyncDiagnosticsView(settings: settings)
-                    }
-                } label: {
-                    Label(String(localized: "settings.playback.tvSyncDiagnostics.row"), systemImage: "wave.3.right")
-                }
-            }
-        }
-    }
-    #endif
-
-    private static let mpvBufferOptions: [Double] = [1.0, 2.0, 3.0, 4.0, 5.0]
-
-    private func formatBufferOption(_ seconds: Double) -> String {
-        if seconds == 1.0 {
-            return String(localized: "settings.advanced.mpv.bufferSecond")
-        } else {
-            return String(localized: "settings.advanced.mpv.bufferSeconds \(Int(seconds))")
-        }
-    }
-
-    #if !os(tvOS)
-    @ViewBuilder
-    private var storageSection: some View {
-        SettingsFormSection("settings.advanced.storage.title") {
-            // Storage diagnostic button
-            HStack {
-                Button {
-                    runStorageDiagnostics()
-                } label: {
-                    Label(String(localized: "settings.advanced.storage.scan"), systemImage: "internaldrive")
-                }
-                .disabled(isScanningStorage)
-
-                if isScanningStorage {
-                    ProgressView()
-                        .controlSize(.small)
-                } else if let diagnostics = storageDiagnostics {
-                    Text(diagnostics.formattedTotal)
-                        .foregroundStyle(.secondary)
-                }
-
-                Spacer()
-            }
-
-            // Show storage breakdown if scanned
-            if let diagnostics = storageDiagnostics {
-                ForEach(diagnostics.items.sorted(by: { $0.size > $1.size }).prefix(10)) { item in
-                    HStack {
-                        Text(item.name)
-                            .font(.subheadline)
-                        Spacer()
-                        Text(formatBytes(item.size))
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-
-            // Clear cache button
-            HStack {
-                Button(role: .destructive) {
-                    showingClearDataConfirmation = true
-                } label: {
-                    Label(String(localized: "settings.advanced.data.clearCache"), systemImage: "trash")
-                }
-                Spacer()
-            }
-        } footer: {
-            if storageDiagnostics == nil {
-                Text(String(localized: "settings.advanced.storage.tapToScan"))
-            }
-        }
-    }
-    #endif
-
-    @ViewBuilder
-    private var deviceNameSection: some View {
-        if let settingsManager = appEnvironment?.settingsManager {
-            SettingsFormSection("settings.advanced.remoteControl.sectionTitle") {
-                TextField(
-                    LocalNetworkService.systemDeviceName,
-                    text: Binding(
-                        get: { settingsManager.remoteControlCustomDeviceName },
-                        set: { newValue in
-                            settingsManager.remoteControlCustomDeviceName = newValue
-                            appEnvironment?.localNetworkService.updateDeviceName()
+            Group {
+                Section {
+                    Button { showsSearchKey = true } label: {
+                        LabeledContent {
+                            Text(hasSearchKey ? "Added" : "Not set")
+                        } label: {
+                            Label("Backup search key", image: "icon.key").foregroundStyle(.primary)
                         }
-                    )
-                )
-                #if os(iOS)
-                .textInputAutocapitalization(.words)
-                #endif
-                .autocorrectionDisabled()
-
-                #if os(iOS) || os(tvOS)
-                Toggle(isOn: Binding(
-                    get: { settingsManager.remoteControlHideWhenBackgrounded },
-                    set: { settingsManager.remoteControlHideWhenBackgrounded = $0 }
-                )) {
-                    Label(String(localized: "remoteControl.hideWhenBackgrounded"), systemImage: "moon.fill")
-                }
-                #endif
-            } footer: {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(String(localized: "settings.advanced.remoteControl.footer"))
-                    #if os(iOS) || os(tvOS)
-                    Text(String(localized: "settings.advanced.remoteControl.hideWhenBackgrounded.footer"))
-                    #endif
-                }
-            }
-        }
-    }
-
-
-
-    #if SPARKLE && os(macOS)
-    @ViewBuilder
-    private var updatesSection: some View {
-        SettingsFormSection("settings.updates.title", footer: "settings.updates.footer") {
-            Toggle(isOn: Binding(
-                get: { AppUpdater.shared.wantsBetaChannel },
-                set: { AppUpdater.shared.wantsBetaChannel = $0 }
-            )) {
-                Label(String(localized: "settings.updates.receiveBeta"), systemImage: "testtube.2")
-            }
-            Button {
-                AppUpdater.shared.checkForUpdates()
-            } label: {
-                Label(String(localized: "menu.app.checkForUpdates"), systemImage: "arrow.triangle.2.circlepath")
-            }
-            .disabled(!AppUpdater.shared.canCheckForUpdates)
-        }
-    }
-    #endif
-
-    @ViewBuilder
-    private var developerSection: some View {
-        SettingsFormSection(footer: "settings.developer.footer") {
-            #if os(tvOS)
-            NavigationLink {
-                DeveloperSettingsView()
-            } label: {
-                Label(String(localized: "settings.developer.title"), systemImage: "hammer")
-            }
-            #else
-            SettingsNavigationRow("settings.developer.title", systemImage: "hammer") {
-                DeveloperSettingsView()
-            }
-            #endif
-
-            if appEnvironment?.legacyMigrationService.hasLegacyDataToImport() == true {
-                #if os(tvOS)
-                NavigationLink {
-                    TVSidebarDetailContainer(
-                        systemImage: "person.badge.key",
-                        title: String(localized: "migration.accounts.title")
-                    ) {
-                        LegacyDataImportView()
+                        .contentShape(Rectangle())
                     }
-                } label: {
-                    Label(String(localized: "migration.accounts.title"), systemImage: "person.badge.key")
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("settings.row.searchKey")
+                } footer: {
+                    Text("Search works without one. If YouTube Music ever stops answering, a free key from Google lets the search go on.")
                 }
-                #else
-                SettingsNavigationRow("migration.accounts.title", systemImage: "person.badge.key") {
-                    LegacyDataImportView()
-                }
-                #endif
-            }
-        }
-    }
-
-    // MARK: - Computed Properties
-
-    private var settingsManager: SettingsManager {
-        appEnvironment?.settingsManager ?? SettingsManager()
-    }
-
-    // MARK: - Actions
-
-    private func clearCache() {
-        Task {
-            // Clear Nuke image cache
-            ImageLoadingService.shared.clearCache()
-
-            // Clear DeArrow cache
-            await appEnvironment?.deArrowBrandingProvider.clearCache()
-
-            // Clear URL cache
-            URLCache.shared.removeAllCachedResponses()
-
-            // Clear temp directory (can contain large leftover files from playback)
-            let tempURL = FileManager.default.temporaryDirectory
-            if let contents = try? FileManager.default.contentsOfDirectory(at: tempURL, includingPropertiesForKeys: nil, options: []) {
-                for item in contents {
-                    try? FileManager.default.removeItem(at: item)
-                }
-                LoggingService.shared.info("Cleared \(contents.count) temp files", category: .general)
-            }
-
-            // Clear system cache directories
-            if let cachesURL = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first {
-                let systemCacheDirs = [
-                    "com.apple.nsurlsessiond",
-                    "com.apple.nsurlcache",
-                    "fsCachedData"
-                ]
-                for dirName in systemCacheDirs {
-                    let dirURL = cachesURL.appendingPathComponent(dirName)
-                    if FileManager.default.fileExists(atPath: dirURL.path) {
-                        try? FileManager.default.removeItem(at: dirURL)
+                Section {
+                    LabeledContent {
+                        if let saved { Text(saved, format: .byteCount(style: .file)) } else { ProgressView().controlSize(.small) }
+                    } label: {
+                        Label("Saved pictures and files", image: "icon.storage")
                     }
+                    Button("Clear them", role: .destructive) { asksToClear = true }.disabled(saved == nil)
+                } header: {
+                    Text("Storage")
+                } footer: {
+                    Text("Covers load again when they are needed. Favorites, playlists and history stay.")
+                }
+                Section {
+                    NavigationLink { ProblemReportView() } label: { Label("Report a problem", image: "icon.problem") }
+                } header: {
+                    Text("When something goes wrong")
+                } footer: {
+                    Text("Shows if the app crashed, and lets you share what happened.")
                 }
             }
-
-            // Log the action
-            LoggingService.shared.info("All caches and temp files cleared by user", category: .general)
+            .listRowBackground(Color.playerCard)
         }
+        .navigationTitle(String(localized: "settings.advanced.title"))
+        .navigationBarTitleDisplayMode(.inline)
+        .modifier(PlayerSearchKeyPrompt(isPresented: $showsSearchKey) { hasSearchKey = PlayerDirectCatalog.hasKey })
+        .confirmationDialog("Clear saved pictures and files?", isPresented: $asksToClear, titleVisibility: .visible) {
+            Button("Clear", role: .destructive) { Task { await clear() } }
+        }
+        .task { saved = await PlayerStorage.size() }
     }
 
-    #if !os(tvOS)
-
-    private func runStorageDiagnostics() {
-        isScanningStorage = true
-        let diagnostics = scanAppStorage()
-        diagnostics.logDiagnostics()
-        storageDiagnostics = diagnostics
-        isScanningStorage = false
+    private func clear() async {
+        ImageLoadingService.shared.clearCache()
+        URLCache.shared.removeAllCachedResponses()
+        await PlayerStorage.clear()
+        withAnimation { saved = nil }
+        saved = await PlayerStorage.size()
+        appEnvironment?.toastManager.showSuccess(String(localized: "Cleared"))
     }
-
-    private func formatBytes(_ bytes: Int64) -> String {
-        let formatter = ByteCountFormatter()
-        formatter.countStyle = .file
-        return formatter.string(fromByteCount: bytes)
-    }
-    #endif
 }
 
-// MARK: - Preview
+/// What the app keeps for speed only.
+enum PlayerStorage {
+    private nonisolated static var folders: [URL] {
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask) + [FileManager.default.temporaryDirectory]
+    }
+
+    @concurrent static func size() async -> Int64 {
+        var total: Int64 = 0
+        for folder in folders {
+            guard let files = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: [.totalFileAllocatedSizeKey]) else { continue }
+            while let file = files.nextObject() as? URL {
+                total += Int64((try? file.resourceValues(forKeys: [.totalFileAllocatedSizeKey]).totalFileAllocatedSize) ?? 0)
+            }
+        }
+        return total
+    }
+
+    @concurrent static func clear() async {
+        for folder in folders {
+            for item in (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+            // The log of what went wrong is not for speed.
+            where item.lastPathComponent != "Logs" { try? FileManager.default.removeItem(at: item) }
+        }
+    }
+}
 
 #Preview {
-    NavigationStack {
-        AdvancedSettingsView()
-    }
+    NavigationStack { AdvancedSettingsView() }.appEnvironment(.preview)
 }

@@ -6,9 +6,7 @@
 //
 
 import SwiftUI
-#if os(iOS)
 import Nuke
-#endif
 import NukeUI
 
 /// A `LazyImage` that steps through candidate URLs, advancing to the next
@@ -62,15 +60,10 @@ struct FallbackLazyImage<Content: View>: View {
 
     /// Whether the connection was the problem, and not the picture.
     private static func mayWorkLater(_ error: any Error) -> Bool {
-        #if os(iOS)
         (error as? ImagePipeline.Error)?.dataLoadingError is URLError
-        #else
-        false
-        #endif
     }
 }
 
-#if os(iOS)
 /// Small covers load small pictures. The full-size still of a video takes 16
 /// times the memory of one that fits a row, and pushes the others out of the cache.
 enum PlayerCoverURLs {
@@ -141,7 +134,6 @@ enum PlayerCoverURLs {
         return nil
     }
 }
-#endif
 
 /// A reusable video thumbnail view with 16:9 aspect ratio.
 ///
@@ -197,7 +189,6 @@ struct VideoThumbnailView: View {
     /// laid out first, so a wide picture cannot stretch a square cover.
     @ViewBuilder
     private var framedImage: some View {
-        #if os(iOS)
         Color.clear
             .aspectRatio(artworkAspectRatio, contentMode: .fit)
             .overlay {
@@ -206,9 +197,6 @@ struct VideoThumbnailView: View {
                         .frame(width: geometry.size.width, height: geometry.size.height)
                 }
             }
-        #else
-        picture(candidates).aspectRatio(artworkAspectRatio, contentMode: .fit)
-        #endif
     }
 
     private func picture(_ urls: [URL]) -> some View {
@@ -217,23 +205,15 @@ struct VideoThumbnailView: View {
                 image
                     .resizable()
                     .aspectRatio(contentMode: .fill)
-                    #if os(iOS)
                     // Crop the black bars built into 4:3 stills.
                     .scaleEffect(artworkAspectRatio < 1.3 && state.isLetterboxed ? 4 / 3 : 1)
-                    #endif
             } else {
                 Rectangle()
-                    #if os(iOS)
                     .fill(Color.primary.opacity(0.07))
-                    #else
-                    .fill(.quaternary)
-                    #endif
                     .overlay {
-                        #if os(iOS)
                         if artworkAspectRatio < 1.3 {
-                            Image(systemName: "music.note").font(.title3).foregroundStyle(.tertiary)
+                            Image(icon: "music.note").font(.title3).foregroundStyle(.tertiary)
                         }
-                        #endif
                         if let title = placeholderTitle, artworkAspectRatio > 1.3 {
                             Text(title)
                                 .font(.caption)
@@ -252,17 +232,6 @@ struct VideoThumbnailView: View {
 
     @ViewBuilder
     private var watchProgressBar: some View {
-        #if !os(iOS)
-        // Live streams have no fixed timeline, so a progress bar is meaningless
-        if !isLive, let progress = watchProgress, progress > 0 && progress < 1 {
-            GeometryReader { geo in
-                Rectangle()
-                    .fill(.red)
-                    .frame(width: geo.size.width * progress, height: 3)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-            }
-        }
-        #endif
     }
 
     @ViewBuilder
@@ -291,20 +260,11 @@ struct VideoThumbnailView: View {
     @ViewBuilder
     private var watchedCheckmark: some View {
         if isWatched && !isLive {
-            #if os(tvOS)
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: cornerRadius > 6 ? 32 : 22, weight: .bold))
-                .symbolRenderingMode(.palette)
-                .foregroundStyle(Color.white, Color.black)
-                .shadow(color: .black.opacity(0.5), radius: 4, x: 0, y: 2)
-                .padding(cornerRadius > 6 ? 4 : 2)
-            #else
-            Image(systemName: "checkmark.circle.fill")
+            Image(icon: "checkmark.circle.fill")
                 .font(.system(size: cornerRadius > 6 && artworkAspectRatio > 1.3 ? 20 : 13))
                 .symbolRenderingMode(.palette)
                 .foregroundStyle(.background, .tint)
                 .padding(cornerRadius > 6 ? 3 : 2)
-            #endif
         }
     }
 }

@@ -258,7 +258,7 @@ final class LoggingService: Sendable {
     /// Includes the previous app session read back from disk, so logs survive
     /// the app being killed (e.g. swiped away while the phone was hot).
     func exportLogs() -> String {
-        let header = "Yattee Logs - Exported \(Date().formatted())\n"
+        let header = "Player \(PlayerVersion.number) (\(PlayerVersion.build)) log, \(Date().formatted())\n"
         let separator = String(repeating: "=", count: 60) + "\n"
 
         let logLines = entries.reversed().map { entry in

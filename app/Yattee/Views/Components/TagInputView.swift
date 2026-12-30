@@ -46,9 +46,7 @@ struct TagInputView: View {
             HStack {
                 TextField(String(localized: "bookmark.tags.placeholder"), text: $inputText)
                     .focused($textFieldFocused)
-                    #if !os(tvOS)
                     .textFieldStyle(.roundedBorder)
-                    #endif
                     .onSubmit {
                         addTag()
                     }
@@ -151,7 +149,7 @@ struct TagChip: View {
             Button {
                 onRemove()
             } label: {
-                Image(systemName: "xmark.circle.fill")
+                Image(icon: "xmark.circle.fill")
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.8))
             }

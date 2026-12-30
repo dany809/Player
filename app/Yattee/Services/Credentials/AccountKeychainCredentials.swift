@@ -125,7 +125,6 @@ final class AccountKeychainCredentials {
 
     func deleteCredential(for account: Account) {
         deleteCredential(forAccountID: account.id)
-        HomeInstanceCache.shared.clear(instanceID: account.instanceID, contentType: .feed)
     }
 
     /// Rewrites the stored credentials so they carry the current sync setting.

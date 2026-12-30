@@ -12,16 +12,11 @@ struct URLRouter: Sendable {
 
     // MARK: - Main Routing
 
-    /// Route a URL only if we are *confident* the app can handle it natively —
-    /// YouTube video/playlist, direct media (mp4/m3u8/etc),
-    /// or the custom `yattee://` scheme. Unlike `route(_:)` this deliberately
-    /// skips the `.externalVideo` yt-dlp fallback, which matches almost any
-    /// http/https URL and is therefore unsafe to trigger blindly after
-    /// resolving a URL shortener.
-    func routeConfidently(_ url: URL) -> NavigationDestination? {
-        guard let destination = route(url) else { return nil }
-        if case .externalVideo = destination { return nil }
-        return destination
+    /// Links to the app say `player-music://` now, and said `yattee://` before.
+    static func ownScheme(_ url: URL) -> URL {
+        guard url.scheme?.lowercased() == "player-music", var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return url }
+        parts.scheme = "yattee"
+        return parts.url ?? url
     }
 
     /// Route a URL to a navigation destination.
@@ -37,7 +32,7 @@ struct URLRouter: Sendable {
 
         // Try YouTube playlist URLs first (before video URLs since playlist pages can have v= param)
         if let playlistID = parseYouTubePlaylistURL(url) {
-            return .playlist(.remote(PlaylistID(source: .global(provider: ContentSource.youtubeProvider), playlistID: playlistID), instance: nil))
+            return .playlist(.shared(playlistID))
         }
 
         // An artist's page on YouTube: look the artist up here
@@ -47,7 +42,7 @@ struct URLRouter: Sendable {
 
         // Try YouTube video URLs
         if let videoID = parseYouTubeURL(url) {
-            return .video(.id(.global(videoID)))
+            return .video(.global(videoID))
         }
 
         // youtube.com/results?search_query=…
@@ -55,61 +50,18 @@ struct URLRouter: Sendable {
             return .search(query)
         }
 
-        // YouTube pages that hold no video (home, feeds, hashtags, Music
-        // browse pages) go nowhere rather than to a yt-dlp extraction that
-        // can only fail
-        if isYouTubeNonVideoPage(url) {
-            return nil
-        }
-
-        // Try direct media URLs (mp4, m3u8, etc.) - no extraction needed.
+        // A file that plays as it is (mp3, mp4, m3u8 …).
         // Remote only: a link from another app must never open a local file.
         if isHTTPURL(url), DirectMediaHelper.isDirectMediaURL(url) {
             return .directMedia(url)
         }
 
-        // Fallback: Try external URL extraction for any http/https URL
-        // This will be handled by Yattee Server using yt-dlp
-        if isExternalVideoURL(url) {
-            return .externalVideo(url)
-        }
-
         return nil
     }
 
-    // MARK: - External URL Detection
-
-    /// Check if URL might be an external video that yt-dlp can handle.
     private func isHTTPURL(_ url: URL) -> Bool {
         let scheme = url.scheme?.lowercased()
         return scheme == "http" || scheme == "https"
-    }
-
-    private func isExternalVideoURL(_ url: URL) -> Bool {
-        // Must be http or https
-        guard isHTTPURL(url) else {
-            return false
-        }
-
-        // Must have a host
-        guard let host = url.host?.lowercased(), !host.isEmpty else {
-            return false
-        }
-
-        // Skip known non-video sites
-        let excludedHosts = [
-            "google.com", "www.google.com",
-            "bing.com", "www.bing.com",
-            "duckduckgo.com", "www.duckduckgo.com",
-            "apple.com", "www.apple.com",
-            "github.com", "www.github.com"
-        ]
-
-        if excludedHosts.contains(host) {
-            return false
-        }
-
-        return true
     }
 
     // MARK: - Wrapper Unwrapping
@@ -216,7 +168,7 @@ struct URLRouter: Sendable {
             let videoID = url.lastPathComponent
             guard !videoID.isEmpty else { return nil }
 
-            return .video(.id(.global(videoID)))
+            return .video(.global(videoID))
 
         case "playlist":
             // yattee://playlist/{playlistId}
@@ -224,7 +176,7 @@ struct URLRouter: Sendable {
             // yattee://playlist?list=… is the 1.x form
             guard !playlistID.isEmpty, playlistID != "/" else { return parseLegacyScheme(url) }
 
-            return .playlist(.remote(PlaylistID(source: .global(provider: ContentSource.youtubeProvider), playlistID: playlistID), instance: nil))
+            return .playlist(.shared(playlistID))
 
         case "search":
             // yattee://search?q={query}
@@ -247,8 +199,8 @@ struct URLRouter: Sendable {
             return .history
 
         case "continue-watching":
-            // yattee://continue-watching
-            return .continueWatching
+            // Now a part of the history
+            return .history
 
         case "settings":
             // yattee://settings
@@ -293,11 +245,9 @@ struct URLRouter: Sendable {
         return routeLegacyWebURL("https://\(remainder)")
     }
 
-    /// Only accept rewritten legacy links that resolve to something Yattee handles
-    /// natively — never the yt-dlp catch-all, so `yattee://anything` stays a no-op.
     private func routeLegacyWebURL(_ string: String) -> NavigationDestination? {
         guard let webURL = URL(string: string), isHTTPURL(webURL) else { return nil }
-        return routeConfidently(webURL)
+        return route(webURL)
     }
 
     // MARK: - YouTube URL Parsing
@@ -340,15 +290,6 @@ struct URLRouter: Sendable {
             .trimmingCharacters(in: .whitespacesAndNewlines)
         guard let query, !query.isEmpty else { return nil }
         return query
-    }
-
-    /// YouTube pages that are not a video, playlist, channel or search.
-    private func isYouTubeNonVideoPage(_ url: URL) -> Bool {
-        guard isYouTubeHost(url.host), url.host?.lowercased() != "youtu.be" else { return false }
-        let path = url.pathComponents.dropFirst()
-        guard let first = path.first?.lowercased() else { return true } // home page
-        return ["feed", "hashtag", "results", "search", "browse", "account", "premium", "explore", "gaming", "watch"]
-            .contains(first)
     }
 
     /// Parse YouTube URLs and extract video ID.

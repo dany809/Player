@@ -6,7 +6,6 @@
 //  the button layouts of a video player, which Now Playing doesn't use.
 //
 
-#if os(iOS)
 import SwiftUI
 
 struct PlayerControlsSettingsView: View {
@@ -113,4 +112,3 @@ struct PlayerControlsSettingsView: View {
     NavigationStack { PlayerControlsSettingsView() }
         .appEnvironment(.preview)
 }
-#endif

@@ -6,9 +6,6 @@
 //
 
 import SwiftUI
-#if os(macOS)
-import AppKit
-#endif
 
 struct AppearanceSettingsView: View {
     @Environment(\.appEnvironment) private var appEnvironment
@@ -16,36 +13,42 @@ struct AppearanceSettingsView: View {
     var body: some View {
         SettingsFormContainer {
             if let settings = appEnvironment?.settingsManager {
-                // Theme section
-                #if !os(tvOS)
                 ThemeSection(settings: settings)
-                #endif
-
-                // App icon section
-                #if !os(tvOS)
                 AppIconSection(settings: settings)
-                #endif
-
-                // Accent color section
-                #if !os(tvOS)
                 AccentColorSection(settings: settings)
-                #endif
-
-                // List style section
-                #if !os(tvOS)
-                ListStyleSection(settings: settings)
-                #endif
-
-                // Thumbnail section
-                ThumbnailSection(settings: settings)
+                HomeSection(settings: settings)
+                if SettingsManager.deviceSupportsHaptics { HapticsSection(settings: settings) }
             }
         }
-        #if !os(tvOS)
-        .navigationTitle(String(localized: "settings.appearance.title"))
-        #endif
-        #if os(iOS)
+        .navigationTitle("Colors and app icon")
         .navigationBarTitleDisplayMode(.inline)
-        #endif
+    }
+}
+
+private struct HomeSection: View {
+    @Bindable var settings: SettingsManager
+
+    var body: some View {
+        SettingsFormSection("Home") {
+            Stepper(value: $settings.homeSectionItemsLimit, in: 3...20) {
+                LabeledContent("Songs in each row", value: "\(settings.homeSectionItemsLimit)")
+            }
+        }
+    }
+}
+
+private struct HapticsSection: View {
+    @Bindable var settings: SettingsManager
+
+    var body: some View {
+        SettingsFormSection("settings.haptics.title") {
+            Toggle("Feel the buttons", isOn: $settings.hapticFeedbackEnabled)
+            if settings.hapticFeedbackEnabled {
+                Picker(String(localized: "settings.haptics.intensity"), selection: $settings.hapticFeedbackIntensity) {
+                    ForEach(HapticFeedbackIntensity.allCases.filter { $0 != .off }, id: \.self) { Text($0.displayName).tag($0) }
+                }
+            }
+        }
     }
 }
 
@@ -71,7 +74,6 @@ private struct ThemeSection: View {
 
 // MARK: - App Icon Section
 
-#if !os(tvOS)
 private struct AppIconSection: View {
     @Bindable var settings: SettingsManager
 
@@ -114,11 +116,8 @@ private struct AppIconPickerView: View {
                                     .clipShape(RoundedRectangle(cornerRadius: 18))
                                     .shadow(color: .black.opacity(0.13), radius: 7, y: 4)
                                 Text(appIcon.displayName).font(.subheadline.weight(.semibold))
-                                Image(systemName: settings.appIcon == appIcon ? "checkmark.circle.fill" : "circle")
+                                Image(icon: settings.appIcon == appIcon ? "checkmark.circle.fill" : "circle")
                                     .foregroundStyle(settings.appIcon == appIcon ? Color.accentColor : Color.secondary)
-                                if let author = appIcon.author {
-                                    Text(author).font(.caption2).foregroundStyle(.secondary)
-                                }
                             }
                             .foregroundStyle(.primary)
                             .frame(maxWidth: .infinity, minHeight: 158)
@@ -134,106 +133,24 @@ private struct AppIconPickerView: View {
             .padding(20)
         }
         .navigationTitle(String(localized: "settings.appearance.appIcon.header"))
-        #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
-        #endif
     }
 }
-#endif
 
 // MARK: - Accent Color Section
-
-private enum AccentColorTarget {
-    case light, dark
-}
 
 private struct AccentColorSection: View {
     @Bindable var settings: SettingsManager
 
     var body: some View {
-        SettingsFormSection("settings.appearance.accentColor.header") {
-            #if !os(tvOS)
-            Toggle(isOn: $settings.useSeparateDarkAccentColor) {
-                Text(String(localized: "settings.appearance.accentColor.separateColors"))
-            }
-            #endif
-
-            if settings.useSeparateDarkAccentColor {
-                Text(String(localized: "settings.appearance.accentColor.light"))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                AccentColorGrid(settings: settings, target: .light)
-
-                Text(String(localized: "settings.appearance.accentColor.dark"))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                AccentColorGrid(settings: settings, target: .dark)
-            } else {
-                AccentColorGrid(settings: settings, target: .light)
-            }
-        }
-    }
-}
-
-private struct AccentColorGrid: View {
-    @Bindable var settings: SettingsManager
-    let target: AccentColorTarget
-
-    private var selection: Binding<AccentColor> {
-        target == .light ? $settings.accentColor : $settings.accentColorDark
-    }
-
-    private var customColor: Binding<Color> {
-        target == .light ? $settings.customAccentColor : $settings.customAccentColorDark
-    }
-
-    var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 50))], spacing: 16) {
-            ForEach(AccentColor.presets, id: \.self) { accentColor in
-                AccentColorButton(
-                    accentColor: accentColor,
-                    isSelected: selection.wrappedValue == accentColor,
-                    onSelect: { selection.wrappedValue = accentColor }
-                )
-            }
-
-            #if !os(tvOS)
-            CustomAccentColorButton(selection: selection, customColor: customColor)
-            #endif
-        }
-        .padding(.vertical, 8)
-    }
-}
-
-// MARK: - List Style Section
-
-private struct ListStyleSection: View {
-    @Bindable var settings: SettingsManager
-
-    var body: some View {
-        SettingsFormSection("settings.appearance.listStyle.header") {
-            Picker(selection: $settings.listStyle) {
-                ForEach(VideoListStyle.allCases, id: \.self) { style in
-                    Text(style.displayName).tag(style)
+        SettingsFormSection("settings.appearance.accentColor.header", footer: "The first one takes its color from the song.") {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 50))], spacing: 16) {
+                ForEach(AccentColor.presets, id: \.self) { color in
+                    AccentColorButton(accentColor: color, isSelected: settings.accentColor == color) { settings.accentColor = color }
                 }
-            } label: {
-                Label(String(localized: "settings.appearance.listStyle"), systemImage: "list.bullet")
+                CustomAccentColorButton(selection: $settings.accentColor, customColor: $settings.customAccentColor)
             }
-        }
-    }
-}
-
-// MARK: - Thumbnail Section
-
-private struct ThumbnailSection: View {
-    @Bindable var settings: SettingsManager
-
-    var body: some View {
-        SettingsFormSection("settings.appearance.thumbnails.header") {
-            Toggle(isOn: $settings.showWatchedCheckmark) {
-                Label(String(localized: "settings.appearance.showWatchedCheckmark"),
-                      systemImage: "checkmark.circle.fill")
-            }
+            .padding(.vertical, 8)
         }
     }
 }
@@ -249,12 +166,8 @@ private struct AccentColorButton: View {
         Button(action: onSelect) {
             ZStack {
                 Circle()
-                    #if os(iOS)
                     // The default follows the song.
                     .fill(accentColor == .default ? PlayerAmbience.shared.tint : accentColor.color)
-                    #else
-                    .fill(accentColor.color)
-                    #endif
                     .frame(width: 40, height: 40)
 
                 if isSelected {
@@ -262,7 +175,7 @@ private struct AccentColorButton: View {
                         .strokeBorder(.white, lineWidth: 3)
                         .frame(width: 40, height: 40)
 
-                    Image(systemName: "checkmark")
+                    Image(icon: "checkmark")
                         .font(.caption.bold())
                         .foregroundStyle(.white)
                 }
@@ -275,48 +188,12 @@ private struct AccentColorButton: View {
 
 // MARK: - Custom Accent Color Button
 
-#if !os(tvOS)
 private struct CustomAccentColorButton: View {
     @Binding var selection: AccentColor
     @Binding var customColor: Color
 
     private var isSelected: Bool { selection == .custom }
 
-    #if os(macOS)
-    var body: some View {
-        Button {
-            selection = .custom
-            ColorPanelBridge.shared.open(with: NSColor(customColor)) { nsColor in
-                customColor = Color(nsColor: nsColor)
-                selection = .custom
-            }
-        } label: {
-            ZStack {
-                Circle()
-                    .strokeBorder(
-                        AngularGradient(
-                            colors: [.red, .yellow, .green, .cyan, .blue, .purple, .red],
-                            center: .center
-                        ),
-                        lineWidth: 4
-                    )
-                    .frame(width: 40, height: 40)
-
-                Circle()
-                    .fill(customColor)
-                    .frame(width: 28, height: 28)
-
-                if isSelected {
-                    Image(systemName: "checkmark")
-                        .font(.caption.bold())
-                        .foregroundStyle(.white)
-                }
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(String(localized: "settings.appearance.accentColor.custom"))
-    }
-    #else
     private var pickedColor: Binding<Color> {
         Binding(
             get: { customColor },
@@ -342,7 +219,7 @@ private struct CustomAccentColorButton: View {
             .labelsHidden()
 
             if isSelected {
-                Image(systemName: "checkmark")
+                Image(icon: "checkmark")
                     .font(.caption.bold())
                     .foregroundStyle(.white)
                     .allowsHitTesting(false)
@@ -350,33 +227,7 @@ private struct CustomAccentColorButton: View {
         }
         .accessibilityLabel(String(localized: "settings.appearance.accentColor.custom"))
     }
-    #endif
 }
-
-#if os(macOS)
-/// Routes NSColorPanel target/action callbacks to the settings binding.
-/// NSColorPanel keeps only a weak target, so this must outlive the view.
-@MainActor
-private final class ColorPanelBridge: NSObject {
-    static let shared = ColorPanelBridge()
-    private var onChange: ((NSColor) -> Void)?
-
-    func open(with color: NSColor, onChange: @escaping (NSColor) -> Void) {
-        self.onChange = onChange
-        let panel = NSColorPanel.shared
-        panel.showsAlpha = false
-        panel.color = color
-        panel.setTarget(self)
-        panel.setAction(#selector(colorChanged(_:)))
-        panel.makeKeyAndOrderFront(nil)
-    }
-
-    @objc private func colorChanged(_ sender: NSColorPanel) {
-        onChange?(sender.color)
-    }
-}
-#endif
-#endif
 
 // MARK: - Theme Display Names
 
@@ -389,8 +240,6 @@ extension AppTheme {
         }
     }
 }
-
-// MARK: - Ambient Glow Section
 
 // MARK: - Accent Color Display Names
 

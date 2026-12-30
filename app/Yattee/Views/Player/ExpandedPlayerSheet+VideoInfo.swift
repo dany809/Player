@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-#if os(iOS) || os(macOS) || os(tvOS)
-
 extension ExpandedPlayerSheet {
     // MARK: - Scroll & Comments
 
@@ -72,23 +70,7 @@ extension ExpandedPlayerSheet {
         // Reset panel visibility when closing player
         appEnvironment?.settingsManager.landscapeDetailsPanelVisible = false
 
-        #if os(iOS)
         appEnvironment?.closePlayer()
-        #else
-        // Mark as closing to hide tab accessory before dismissal
-        playerState?.isClosingVideo = true
-
-        // Clear the queue when closing video
-        appEnvironment?.queueManager.clearQueue()
-
-        // Stop player FIRST before dismissing window
-        // This ensures MPVRenderView and backend are properly cleaned up
-        // before the window's content view hierarchy is destroyed
-        playerService?.stop()
-
-        // Then dismiss player window (after backend is stopped)
-        navigationCoordinator?.isPlayerExpanded = false
-        #endif
     }
 
     /// Switches to a different stream.
@@ -98,5 +80,3 @@ extension ExpandedPlayerSheet {
         }
     }
 }
-
-#endif

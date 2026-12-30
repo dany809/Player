@@ -21,21 +21,10 @@ struct SettingsFormContainer<Content: View>: View {
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        #if os(macOS)
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0) {
-                content()
-            }
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .opaqueWindowBackground()
-        #else
         Form {
             content()
         }
         .playerFormPage()
-        #endif
     }
 }
 
@@ -47,11 +36,7 @@ extension View {
     /// has to be hidden before the opaque window background can show through.
     /// On iOS the page takes the light of the song. No-op on tvOS.
     func opaqueSettingsFormBackground() -> some View {
-        #if os(macOS)
-        return scrollContentBackground(.hidden).opaqueWindowBackground()
-        #else
         return playerFormPage()
-        #endif
     }
 }
 
@@ -67,55 +52,12 @@ struct SettingsFormSection<Content: View, Footer: View>: View {
     @ViewBuilder let footer: () -> Footer
 
     var body: some View {
-        #if os(macOS)
-        macOSSection
-        #else
         platformSection
-        #endif
     }
 
-    #if os(macOS)
-    private var macOSSection: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if let header {
-                Text(header)
-                    .font(.subheadline)
-                    .textCase(.uppercase)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .padding(.top, 12)
-                    .padding(.bottom, 4)
-
-                Divider()
-            }
-
-            VStack(alignment: .leading, spacing: 10) {
-                content()
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
-
-            Divider()
-
-            footer()
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 16)
-                .padding(.top, 6)
-        }
-        .padding(.bottom, 12)
-    }
-    #else
     @ViewBuilder
     private var platformSection: some View {
-        #if os(iOS)
         section.listRowBackground(Color.playerCard)
-        #else
-        section
-        #endif
     }
 
     @ViewBuilder
@@ -136,7 +78,6 @@ struct SettingsFormSection<Content: View, Footer: View>: View {
             }
         }
     }
-    #endif
 }
 
 extension SettingsFormSection where Footer == EmptyView {
@@ -227,29 +168,12 @@ struct SettingsNavigationRow<Destination: View, Trailing: View>: View {
         NavigationLink {
             destination()
         } label: {
-            #if os(macOS)
-            HStack(spacing: 8) {
-                Label(titleKey, systemImage: systemImage)
-                Spacer()
-                trailing()
-                    .foregroundStyle(.secondary)
-                Image(systemName: "chevron.right")
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-            #else
             HStack {
-                Label(titleKey, systemImage: systemImage)
+                Label(titleKey, icon: systemImage)
                 Spacer()
                 trailing()
                     .foregroundStyle(.secondary)
             }
-            #endif
         }
-        #if os(macOS)
-        .buttonStyle(.plain)
-        #endif
     }
 }

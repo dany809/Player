@@ -164,9 +164,6 @@ final class InvidiousCredentialsManager: InstanceCredentialsManager {
 
         // Update tracked set for reactive UI
         loggedInInstanceIDs.remove(instance.id)
-
-        // Clear Feed cache (but keep Feed items in Home settings - toggle will be disabled)
-        HomeInstanceCache.shared.clear(instanceID: instance.id, contentType: .feed)
     }
 
     /// Checks if an instance has a stored session.

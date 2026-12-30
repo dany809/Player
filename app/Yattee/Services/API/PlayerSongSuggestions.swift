@@ -5,7 +5,6 @@
 //  Songs that go with a song, for Shuffle, Related Songs and You May Like.
 //
 
-#if os(iOS)
 import Foundation
 
 /// A song with what tells it from others.
@@ -78,4 +77,3 @@ extension Video {
         return isLive || isUpcoming || PlayerSongFilter.isMix(title: title, duration: duration)
     }
 }
-#endif

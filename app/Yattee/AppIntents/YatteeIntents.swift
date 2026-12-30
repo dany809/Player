@@ -280,7 +280,6 @@ enum YatteeSection: String, AppEnum {
     case bookmarks
     case history
     case playlists
-    case continueWatching
     case settings
 
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Section"
@@ -289,7 +288,6 @@ enum YatteeSection: String, AppEnum {
         .bookmarks: DisplayRepresentation(title: "Favorites", synonyms: ["Saved Songs", "Bookmarks"]),
         .history: DisplayRepresentation(title: "History", synonyms: ["Listening History"]),
         .playlists: "Playlists",
-        .continueWatching: "Continue Listening",
         .settings: "Settings",
     ]
 
@@ -299,7 +297,6 @@ enum YatteeSection: String, AppEnum {
         case .bookmarks: .bookmarks
         case .history: .history
         case .playlists: .playlists
-        case .continueWatching: .continueWatching
         case .settings: .settings
         }
     }

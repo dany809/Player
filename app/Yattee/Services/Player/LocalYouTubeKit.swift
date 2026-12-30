@@ -1,4 +1,3 @@
-#if os(iOS)
 import Foundation
 @preconcurrency import YouTubeKit
 
@@ -279,4 +278,3 @@ enum LocalYouTubeKit {
         return false
     }
 }
-#endif

@@ -1,4 +1,3 @@
-#if os(iOS)
 import Foundation
 import Security
 
@@ -226,4 +225,3 @@ enum PlayerDirectCatalog {
               relatedVideos: related, isShort: video.isShort)
     }
 }
-#endif

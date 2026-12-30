@@ -9,13 +9,8 @@ import Foundation
 import Libmpv
 import CoreMedia
 
-#if canImport(UIKit)
 import UIKit
 import OpenGLES
-#elseif canImport(AppKit)
-import AppKit
-import OpenGL
-#endif
 
 // MARK: - Render Error
 
@@ -57,8 +52,6 @@ private func getProcAddress(_ ctx: UnsafeMutableRawPointer?, _ name: UnsafePoint
 }
 
 // MARK: - MPV Render View
-
-#if os(iOS) || os(tvOS)
 
 /// OpenGL ES view for MPV rendering on iOS/tvOS.
 final class MPVRenderView: UIView {
@@ -340,11 +333,7 @@ final class MPVRenderView: UIView {
         // Note: retainedBacking=true is required for glReadPixels to work (PiP frame capture).
         // PiP exists only on iOS; on tvOS retained backing just forces the compositor to
         // preserve the drawable's IOSurface every frame, adding GPU fence pressure (issue #949).
-        #if os(iOS)
         let retainedBacking = true
-        #else
-        let retainedBacking = false
-        #endif
         eaglLayer?.isOpaque = true
         eaglLayer?.drawableProperties = [
             kEAGLDrawablePropertyRetainedBacking: retainedBacking,
@@ -1606,5 +1595,3 @@ final class MPVRenderView: UIView {
     }
 
 }
-
-#endif

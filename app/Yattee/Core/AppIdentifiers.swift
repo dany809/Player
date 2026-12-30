@@ -23,11 +23,6 @@ enum AppIdentifiers {
         iCloudEnvironment == "Development"
     }
 
-    // MARK: - User Activities (Handoff)
-
-    static var handoffActivityType: String {
-        "\(bundleIdentifier).activity"
-    }
 
     // MARK: - Logging
 

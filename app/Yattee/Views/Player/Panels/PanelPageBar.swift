@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-#if os(iOS) || os(macOS)
-
 /// Pin control shown at the leading edge of the page bar.
 struct PanelPageBarPinAction {
     let isPinned: Bool
@@ -66,12 +64,10 @@ struct PanelPageBar: View {
     @ViewBuilder
     private func pinButton(_ pin: PanelPageBarPinAction) -> some View {
         Button {
-            #if os(iOS)
             appEnvironment?.settingsManager.triggerHapticFeedback(for: .pinButton)
-            #endif
             pin.toggle()
         } label: {
-            Image(systemName: pin.isPinned ? "pin.fill" : "pin")
+            Image(icon: pin.isPinned ? "pin.fill" : "pin")
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(pin.isPinned ? Color.white : Color.primary)
                 .padding(.horizontal, 12)
@@ -98,7 +94,7 @@ struct PanelPageBar: View {
             }
         } label: {
             HStack(spacing: 5) {
-                Image(systemName: pageType.systemImage)
+                Image(icon: pageType.systemImage)
                     .font(.system(size: 13, weight: .medium))
 
                 if showLabels || isSelected {
@@ -121,5 +117,3 @@ struct PanelPageBar: View {
         .buttonStyle(.plain)
     }
 }
-
-#endif

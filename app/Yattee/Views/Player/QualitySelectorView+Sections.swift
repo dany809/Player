@@ -28,7 +28,7 @@ extension QualitySelectorView {
     var emptyContent: some View {
         ContentUnavailableView(
             String(localized: "player.quality.unavailable"),
-            systemImage: "film.stack",
+            icon: "film.stack",
             description: Text(String(localized: "player.quality.unavailable.description"))
         )
     }
@@ -47,16 +47,7 @@ extension QualitySelectorView {
                     generalSectionContent
                 }
             }
-            #if os(tvOS)
-            // Explicit symmetric padding so rows are evenly inset from the
-            // half-screen panel's edges; matches the queue panel's 80pt
-            // breathing room so the focus halo around row buttons doesn't
-            // crowd the panel boundaries.
-            .padding(.horizontal, 80)
-            .padding(.vertical, 24)
-            #else
             .padding()
-            #endif
         }
         .onAppear {
             // Fall back to the first visible tab when the requested one is
@@ -71,37 +62,6 @@ extension QualitySelectorView {
 
     @ViewBuilder
     private var mediaSelectionRows: some View {
-        #if os(tvOS)
-        // tvOS: each row is its own rounded card with vertical spacing so the
-        // system focus hover effect has clean bounds (no clipped dividers).
-        VStack(spacing: 8) {
-            if availableTabs.contains(.video) {
-                mediaSelectionRow(
-                    destination: .video,
-                    label: String(localized: "player.quality.video"),
-                    systemImage: "film",
-                    value: currentVideoDisplayValue
-                )
-                .focused($inlinePanelInitialFocus)
-            }
-            if availableTabs.contains(.audio) {
-                mediaSelectionRow(
-                    destination: .audio,
-                    label: String(localized: "stream.audio"),
-                    systemImage: "speaker.wave.2",
-                    value: currentAudioDisplayValue
-                )
-            }
-            if availableTabs.contains(.subtitles) {
-                mediaSelectionRow(
-                    destination: .subtitles,
-                    label: String(localized: "stream.subtitles"),
-                    systemImage: "captions.bubble",
-                    value: currentSubtitlesDisplayValue
-                )
-            }
-        }
-        #else
         VStack(spacing: 0) {
             if availableTabs.contains(.video) {
                 mediaSelectionRow(
@@ -135,7 +95,6 @@ extension QualitySelectorView {
             }
         }
         .cardBackground()
-        #endif
     }
 
     @ViewBuilder
@@ -147,12 +106,12 @@ extension QualitySelectorView {
     ) -> some View {
         NavigationLink(value: destination) {
             HStack {
-                Label(label, systemImage: systemImage)
+                Label(label, icon: systemImage)
                     .font(.headline)
                 Spacer()
                 Text(value)
                     .foregroundStyle(.secondary)
-                Image(systemName: "chevron.right")
+                Image(icon: "chevron.right")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.tertiary)
             }
@@ -160,11 +119,7 @@ extension QualitySelectorView {
             .padding(.horizontal, 20)
             .contentShape(Rectangle())
         }
-        #if os(tvOS)
-        .buttonStyle(TVSettingsRowButtonStyle())
-        #else
         .buttonStyle(.plain)
-        #endif
     }
 
     // MARK: - Display Value Computed Properties
@@ -239,33 +194,6 @@ extension QualitySelectorView {
         title: String,
         @ViewBuilder content: () -> Content
     ) -> some View {
-        #if os(tvOS)
-        VStack(alignment: .leading, spacing: 0) {
-            ZStack {
-                Text(title)
-                    .font(.system(size: 32, weight: .semibold))
-                    .foregroundStyle(.primary)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.horizontal, 80)
-            .padding(.top, 32)
-            .padding(.bottom, 16)
-
-            ScrollView {
-                VStack(spacing: 16) {
-                    content()
-                }
-                .padding(.horizontal, 80)
-                .padding(.vertical, 24)
-            }
-        }
-        .background(
-            Rectangle()
-                .fill(.ultraThinMaterial)
-                .ignoresSafeArea()
-        )
-        .ignoresSafeArea(.container, edges: .horizontal)
-        #else
         ScrollView {
             VStack(spacing: 16) {
                 content()
@@ -274,10 +202,7 @@ extension QualitySelectorView {
         }
         .background(ListBackgroundStyle.grouped.color)
         .navigationTitle(title)
-        #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
-        #endif
-        #endif
     }
 
     @ViewBuilder
@@ -302,14 +227,6 @@ extension QualitySelectorView {
 
     @ViewBuilder
     var generalSectionContent: some View {
-        #if os(tvOS)
-        // tvOS rows are styled individually to match the Settings rows.
-        VStack(spacing: 8) {
-            playbackSpeedRow
-
-            audioModeRow
-        }
-        #else
         VStack(spacing: 0) {
             playbackSpeedRow
 
@@ -322,13 +239,12 @@ extension QualitySelectorView {
             lockControlsRow
         }
         .cardBackground()
-        #endif
     }
 
     @ViewBuilder
     private var playbackSpeedRow: some View {
         HStack {
-            Label(String(localized: "player.quality.playbackSpeed"), systemImage: "gauge.with.needle")
+            Label(String(localized: "player.quality.playbackSpeed"), icon: "gauge.with.needle")
                 .font(.headline)
 
             Spacer()
@@ -339,7 +255,7 @@ extension QualitySelectorView {
                         onRateChanged?(newRate)
                     }
                 } label: {
-                    Image(systemName: "minus")
+                    Image(icon: "minus")
                         .font(.body.weight(.medium))
                         .frame(minWidth: 18, minHeight: 18)
                         .contentShape(Rectangle())
@@ -354,7 +270,7 @@ extension QualitySelectorView {
                             onRateChanged?(rate)
                         } label: {
                             if currentRate == rate {
-                                Label(rate.displayText, systemImage: "checkmark")
+                                Label(rate.displayText, icon: "checkmark")
                             } else {
                                 Text(rate.displayText)
                             }
@@ -374,7 +290,7 @@ extension QualitySelectorView {
                         onRateChanged?(newRate)
                     }
                 } label: {
-                    Image(systemName: "plus")
+                    Image(icon: "plus")
                         .font(.body.weight(.medium))
                         .frame(minWidth: 18, minHeight: 18)
                         .contentShape(Rectangle())
@@ -384,44 +300,14 @@ extension QualitySelectorView {
                 .accessibilityLabel("Faster")
             }
         }
-        #if os(tvOS)
-        .padding(.vertical, 14)
-        .padding(.horizontal, 20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color.white.opacity(0.08))
-        )
-        #else
         .padding(.vertical, 12)
         .padding(.horizontal, 12)
-        #endif
     }
 
     @ViewBuilder
     private var audioModeRow: some View {
-        #if os(tvOS)
-        Button {
-            onAudioModeToggled?(!isAudioMode)
-        } label: {
-            HStack {
-                Label(String(localized: "player.quality.audioMode"), systemImage: "music.note")
-                    .font(.headline)
-
-                Spacer()
-
-                Text(isAudioMode ? String(localized: "common.on") : String(localized: "common.off"))
-                    .foregroundStyle(.secondary)
-            }
-            .padding(.vertical, 14)
-            .padding(.horizontal, 20)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(TVSettingsRowButtonStyle())
-        #else
         HStack {
-            Label(String(localized: "player.quality.audioMode"), systemImage: "music.note")
+            Label(String(localized: "player.quality.audioMode"), icon: "music.note")
                 .font(.headline)
 
             Spacer()
@@ -434,14 +320,12 @@ extension QualitySelectorView {
         }
         .padding(.vertical, 12)
         .padding(.horizontal, 12)
-        #endif
     }
 
-    #if !os(tvOS)
     @ViewBuilder
     private var lockControlsRow: some View {
         HStack {
-            Label(String(localized: "player.quality.lockControls"), systemImage: "lock")
+            Label(String(localized: "player.quality.lockControls"), icon: "lock")
                 .font(.headline)
 
             Spacer()
@@ -455,30 +339,16 @@ extension QualitySelectorView {
         .padding(.vertical, 12)
         .padding(.horizontal, 12)
     }
-    #endif
 
     // MARK: - Adaptive Section
 
     @ViewBuilder
     var adaptiveSectionContent: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label(String(localized: "stream.adaptive"), systemImage: "antenna.radiowaves.left.and.right")
+            Label(String(localized: "stream.adaptive"), icon: "antenna.radiowaves.left.and.right")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
 
-            #if os(tvOS)
-            VStack(spacing: 8) {
-                ForEach(adaptiveStreams, id: \.url) { stream in
-                    AdaptiveStreamRowView(
-                        stream: stream,
-                        isSelected: stream.url == currentStream?.url,
-                        onTap: {
-                            handleAdaptiveStreamTap(stream)
-                        }
-                    )
-                }
-            }
-            #else
             VStack(spacing: 0) {
                 ForEach(Array(adaptiveStreams.enumerated()), id: \.element.url) { index, stream in
                     if index > 0 {
@@ -496,7 +366,6 @@ extension QualitySelectorView {
                 }
             }
             .cardBackground()
-            #endif
         }
     }
 
@@ -513,17 +382,10 @@ extension QualitySelectorView {
             // Recommended section
             if !recommendedVideoStreams.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
-                    Label(String(localized: "player.quality.recommended"), systemImage: "bolt.fill")
+                    Label(String(localized: "player.quality.recommended"), icon: "bolt.fill")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.secondary)
 
-                    #if os(tvOS)
-                    VStack(spacing: 8) {
-                        ForEach(recommendedVideoStreams, id: \.url) { stream in
-                            videoStreamRow(stream)
-                        }
-                    }
-                    #else
                     VStack(spacing: 0) {
                         ForEach(Array(recommendedVideoStreams.enumerated()), id: \.element.url) { index, stream in
                             if index > 0 {
@@ -535,24 +397,16 @@ extension QualitySelectorView {
                         }
                     }
                     .cardBackground()
-                    #endif
                 }
             }
 
             // Other section (software decode)
             if showAdvancedStreamDetails && !otherVideoStreams.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
-                    Label(String(localized: "player.quality.other"), systemImage: "cpu")
+                    Label(String(localized: "player.quality.other"), icon: "cpu")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.secondary)
 
-                    #if os(tvOS)
-                    VStack(spacing: 8) {
-                        ForEach(otherVideoStreams, id: \.url) { stream in
-                            videoStreamRow(stream)
-                        }
-                    }
-                    #else
                     VStack(spacing: 0) {
                         ForEach(Array(otherVideoStreams.enumerated()), id: \.element.url) { index, stream in
                             if index > 0 {
@@ -564,7 +418,6 @@ extension QualitySelectorView {
                         }
                     }
                     .cardBackground()
-                    #endif
                 }
             }
         }
@@ -646,7 +499,7 @@ extension QualitySelectorView {
         } else if isCurrentStreamMuxed {
             VStack(spacing: 0) {
                 HStack {
-                    Image(systemName: "info.circle")
+                    Image(icon: "info.circle")
                         .foregroundStyle(.secondary)
                     Text(String(localized: "player.quality.audioFromVideo"))
                         .font(.subheadline)
@@ -658,13 +511,6 @@ extension QualitySelectorView {
             }
             .cardBackground()
         } else {
-            #if os(tvOS)
-            VStack(spacing: 8) {
-                ForEach(audioStreams, id: \.url) { stream in
-                    audioStreamRow(stream)
-                }
-            }
-            #else
             VStack(spacing: 0) {
                 ForEach(Array(audioStreams.enumerated()), id: \.element.url) { index, stream in
                     if index > 0 {
@@ -676,20 +522,12 @@ extension QualitySelectorView {
                 }
             }
             .cardBackground()
-            #endif
         }
     }
 
     /// Embedded (in-container) audio tracks, switched live via mpv `aid`.
     @ViewBuilder
     private var embeddedAudioTracksContent: some View {
-        #if os(tvOS)
-        VStack(spacing: 8) {
-            ForEach(embeddedAudioTracks) { track in
-                embeddedAudioTrackRow(track)
-            }
-        }
-        #else
         VStack(spacing: 0) {
             ForEach(Array(embeddedAudioTracks.enumerated()), id: \.element.id) { index, track in
                 if index > 0 {
@@ -701,7 +539,6 @@ extension QualitySelectorView {
             }
         }
         .cardBackground()
-        #endif
     }
 
     @ViewBuilder
@@ -752,33 +589,6 @@ extension QualitySelectorView {
 
     @ViewBuilder
     var subtitlesSectionContent: some View {
-        #if os(tvOS)
-        VStack(spacing: 8) {
-            CaptionRowView(
-                caption: nil,
-                isSelected: currentCaption == nil && currentEmbeddedSubtitleTrackID == nil,
-                isPreferred: false,
-                onTap: {
-                    handleCaptionTap(nil)
-                }
-            )
-
-            ForEach(embeddedSubtitleTracks) { track in
-                embeddedSubtitleTrackRow(track)
-            }
-
-            ForEach(sortedCaptions) { caption in
-                CaptionRowView(
-                    caption: caption,
-                    isSelected: caption.id == currentCaption?.id,
-                    isPreferred: isCaptionPreferred(caption),
-                    onTap: {
-                        handleCaptionTap(caption)
-                    }
-                )
-            }
-        }
-        #else
         VStack(spacing: 0) {
             CaptionRowView(
                 caption: nil,
@@ -823,24 +633,16 @@ extension QualitySelectorView {
             }
         }
         .cardBackground()
-        #endif
     }
 
-    #if !os(tvOS)
     /// Row that opens a file picker to load an external subtitle file into
     /// the current media-source playback.
     private var loadSubtitleFileRow: some View {
         Button {
-            #if os(iOS)
             showingSubtitleFilePicker = true
-            #elseif os(macOS)
-            SubtitleFilePanel.present { url in
-                handlePickedSubtitleFile(url)
-            }
-            #endif
         } label: {
             HStack(spacing: 8) {
-                Image(systemName: "folder.badge.plus")
+                Image(icon: "folder.badge.plus")
                     .foregroundStyle(.secondary)
                 Text("stream.subtitles.loadFromFile")
                     .font(.headline)
@@ -856,7 +658,6 @@ extension QualitySelectorView {
         appEnvironment?.playerService.loadExternalSubtitleFile(from: url)
         performDismiss()
     }
-    #endif
 
     @ViewBuilder
     private func embeddedSubtitleTrackRow(_ track: MPVTrack) -> some View {
@@ -895,40 +696,12 @@ extension QualitySelectorView {
     }
 }
 
-#if os(tvOS)
-/// Row button style for Settings-style navigation/selection rows on tvOS.
-/// Avoids the default focus lift/scale so rows stay aligned; focus state is
-/// communicated via a background tint and a thin stroke.
-struct TVSettingsRowButtonStyle: ButtonStyle {
-    @Environment(\.isFocused) private var isFocused
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .foregroundStyle(.white)
-            .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(isFocused ? Color.white.opacity(0.22) : Color.white.opacity(0.08))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(isFocused ? Color.white.opacity(0.4) : .clear, lineWidth: 2)
-            )
-            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .animation(.easeInOut(duration: 0.15), value: isFocused)
-    }
-}
-#endif
-
 private extension View {
     @ViewBuilder
     func playbackSpeedMenuStyle() -> some View {
-        #if os(tvOS)
-        self
-        #else
         // On macOS Sequoia the borderlessButton menu stretches to fill the
         // available width unless it is pinned to its intrinsic size.
         self.menuStyle(.borderlessButton)
             .fixedSize()
-        #endif
     }
 }

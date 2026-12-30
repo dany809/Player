@@ -6,7 +6,6 @@
 //  answers for a while.
 //
 
-#if os(iOS)
 import Foundation
 
 enum PlayerMusicError: LocalizedError {
@@ -225,6 +224,32 @@ enum PlayerMusic {
         }
     }
 
+    /// A playlist that somebody shared, with all of its songs.
+    struct Playlist: Sendable {
+        var title: String
+        var covers: [URL]
+        var songs: [Video]
+    }
+
+    static func playlist(_ id: String) async throws -> Playlist {
+        try await answer("playlist|" + id) {
+            let first = try await ask(PlayerMusicCatalog.page(PlayerMusicLink(id: "VL" + id))) { data in
+                PlayerMusicCatalog.playlist(in: data).map { page in
+                    (Playlist(title: page.title, covers: PlayerMusicPicture.covers(page.pictures).map(\.url), songs: page.songs.items.map(\.video)), page.songs.more)
+                }
+            }
+            var (list, more) = first
+            // Up to about 1,000 songs
+            for _ in 0..<10 {
+                guard let next = more, let part = try? await songs(PlayerMusicLink(id: id), after: next), !part.songs.isEmpty else { break }
+                list.songs += part.songs
+                more = part.more
+            }
+            guard !list.songs.isEmpty else { throw PlayerMusicError.noAnswer }
+            return list
+        }
+    }
+
     static func albums(_ link: PlayerMusicLink) async throws -> [PlayerMusicAlbum] {
         try await answer("albums|\(link.id)|\(link.params ?? "")") {
             try await ask(PlayerMusicCatalog.page(link)) { data in
@@ -262,6 +287,10 @@ enum PlayerMusic {
     }
 
     // MARK: - Songs
+
+    static func loudness(of id: String) async -> Double? {
+        try? await ask(PlayerMusicAnswer.loudness(of: id)) { PlayerMusicAnswer.loudness(in: $0) }
+    }
 
     /// What is known about these songs, by ID. For any number of them.
     static func details(of ids: [String]) async -> [String: PlayerMusicSong] {
@@ -309,4 +338,3 @@ enum PlayerMusic {
         return video?.id
     }
 }
-#endif

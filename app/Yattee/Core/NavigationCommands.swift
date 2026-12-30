@@ -1,106 +1,25 @@
 //
 //  NavigationCommands.swift
-//  Yattee
+//  Player
 //
-//  Menu bar commands for tab navigation.
+//  Moves between the tabs with a keyboard.
 //
 
 import SwiftUI
 
-#if !os(tvOS)
-/// Navigation-related menu bar commands.
-/// Works on both macOS and iPadOS 26+.
 struct NavigationCommands: Commands {
     let appEnvironment: AppEnvironment
 
-    private var navigationCoordinator: NavigationCoordinator {
-        appEnvironment.navigationCoordinator
-    }
-
-    private var settingsManager: SettingsManager {
-        appEnvironment.settingsManager
-    }
-
-    private var visibleItems: [SidebarMainItem] {
-        settingsManager.visibleSidebarMainItems()
-    }
+    private var router: NavigationRouter { appEnvironment.navigationCoordinator.router }
 
     var body: some Commands {
         CommandMenu(String(localized: "menu.navigation")) {
-            // Home is always visible (required)
-            homeButton
+            Button(String(localized: "menu.navigation.home")) { router.select(.home) }.keyboardShortcut("1")
+            Button(AppTab.bookmarks.title) { router.select(.bookmarks) }.keyboardShortcut("2")
+            Button(AppTab.playlists.title) { router.select(.playlists) }.keyboardShortcut("3")
+            Button(String(localized: "menu.navigation.search")) { router.select(.search) }.keyboardShortcut("f")
             Divider()
-            if visibleItems.contains(.bookmarks) {
-                bookmarksButton
-            }
-            if visibleItems.contains(.history) {
-                historyButton
-            }
-            Divider()
-            if visibleItems.contains(.sources) {
-                sourcesButton
-            }
-            Divider()
-            // Search is always visible (required)
-            searchButton
-            if visibleItems.contains(.settings) {
-                settingsButton
-            }
+            Button(String(localized: "menu.navigation.settings")) { router.openSettings() }.keyboardShortcut(",")
         }
-    }
-
-    private var homeButton: some View {
-        Button {
-            navigationCoordinator.router.select(.home)
-        } label: {
-            Text(String(localized: "menu.navigation.home"))
-        }
-        .keyboardShortcut("1", modifiers: [.command])
-    }
-
-    private var searchButton: some View {
-        Button {
-            navigationCoordinator.router.select(.search)
-        } label: {
-            Text(String(localized: "menu.navigation.search"))
-        }
-        .keyboardShortcut("f", modifiers: [.command])
-    }
-
-    private var bookmarksButton: some View {
-        Button {
-            navigationCoordinator.router.select(.bookmarks)
-        } label: {
-            Text(String(localized: "menu.navigation.bookmarks"))
-        }
-        .keyboardShortcut("3", modifiers: [.command])
-    }
-
-    private var historyButton: some View {
-        Button {
-            navigationCoordinator.router.select(.history)
-        } label: {
-            Text(String(localized: "menu.navigation.history"))
-        }
-        .keyboardShortcut("4", modifiers: [.command])
-    }
-
-    private var sourcesButton: some View {
-        Button {
-            navigationCoordinator.router.select(.sources)
-        } label: {
-            Text(String(localized: "menu.navigation.sources"))
-        }
-        .keyboardShortcut("7", modifiers: [.command])
-    }
-
-    private var settingsButton: some View {
-        Button {
-            navigationCoordinator.router.select(.settings)
-        } label: {
-            Text(String(localized: "menu.navigation.settings"))
-        }
-        .keyboardShortcut("9", modifiers: [.command])
     }
 }
-#endif

@@ -6,7 +6,6 @@
 //  over them.
 //
 
-#if os(iOS)
 import SwiftUI
 
 /// The shape of a row whose song is on its way.
@@ -58,4 +57,3 @@ private struct PlayerWaitingLight: ViewModifier {
             }
     }
 }
-#endif

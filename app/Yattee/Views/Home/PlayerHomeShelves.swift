@@ -8,7 +8,6 @@
 //
 
 import SwiftUI
-#if os(iOS)
 
 /// What a song's menu adds in the section it is shown in.
 typealias PlayerShelfActions = (Video) -> [VideoContextAction]
@@ -172,7 +171,7 @@ private struct PlayerHeroPill: View {
     var body: some View {
         let accent = PlayerAccent(PlayerAmbience.shared.palette, .dark)
         HStack(spacing: 8) {
-            Image(systemName: icon).font(.system(size: 15, weight: .bold)).contentTransition(.symbolEffect(.replace))
+            Image(icon: icon).font(.system(size: 15, weight: .bold)).contentTransition(.symbolEffect(.replace))
             Text(title).font(.callout.weight(.bold))
         }
         .foregroundStyle(accent.ink)
@@ -457,7 +456,7 @@ struct PlayerHomeWelcome: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8)
             Button(action: search) {
-                Label("Find a song", systemImage: "magnifyingglass")
+                Label("Find a song", icon: "magnifyingglass")
             }
             .buttonStyle(PlayerPillStyle(isProminent: true))
             .padding(.top, 28)
@@ -468,4 +467,3 @@ struct PlayerHomeWelcome: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
-#endif

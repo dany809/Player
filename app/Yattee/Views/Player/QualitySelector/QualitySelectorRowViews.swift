@@ -7,13 +7,6 @@
 
 import SwiftUI
 
-#if os(tvOS)
-/// Padding used inside selection row buttons so the tvOS focus background
-/// fills the whole row.
-private let tvRowVerticalPadding: CGFloat = 14
-private let tvRowHorizontalPadding: CGFloat = 20
-#endif
-
 // MARK: - Adaptive Stream Row
 
 /// Row view for HLS/DASH adaptive streams.
@@ -64,22 +57,13 @@ struct AdaptiveStreamRowView: View {
                 Spacer()
 
                 if isSelected {
-                    Image(systemName: "checkmark")
+                    Image(icon: "checkmark")
                         .foregroundStyle(.tint)
                 }
             }
-            #if os(tvOS)
-            .padding(.vertical, tvRowVerticalPadding)
-            .padding(.horizontal, tvRowHorizontalPadding)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            #endif
             .contentShape(Rectangle())
         }
-        #if os(tvOS)
-        .buttonStyle(TVSettingsRowButtonStyle())
-        #else
         .buttonStyle(.plain)
-        #endif
     }
 }
 
@@ -107,30 +91,21 @@ struct VideoStreamRowView: View {
                 Spacer()
 
                 if isSelected {
-                    Image(systemName: "checkmark")
+                    Image(icon: "checkmark")
                         .foregroundStyle(.tint)
                 }
             }
             .frame(minHeight: showAdvancedDetails ? nil : 36)
-            #if os(tvOS)
-            .padding(.vertical, tvRowVerticalPadding)
-            .padding(.horizontal, tvRowHorizontalPadding)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            #endif
             .contentShape(Rectangle())
         }
-        #if os(tvOS)
-        .buttonStyle(TVSettingsRowButtonStyle())
-        #else
         .buttonStyle(.plain)
-        #endif
     }
 
     @ViewBuilder
     private var titleRow: some View {
         HStack(spacing: 6) {
             if isPreferredQuality {
-                Image(systemName: "star.fill")
+                Image(icon: "star.fill")
                     .font(.caption2)
                     .foregroundStyle(.orange)
             }
@@ -139,7 +114,7 @@ struct VideoStreamRowView: View {
                 .font(.headline)
 
             if !stream.isMuxed && requiresSoftwareDecode {
-                Image(systemName: "exclamationmark.triangle.fill")
+                Image(icon: "exclamationmark.triangle.fill")
                     .font(.caption2)
                     .foregroundStyle(.yellow)
                     .help(String(localized: "player.quality.softwareDecode.warning"))
@@ -179,7 +154,7 @@ struct VideoStreamRowView: View {
         if stream.isMuxed || !details.isEmpty {
             HStack(spacing: 4) {
                 if stream.isMuxed {
-                    Image(systemName: "speaker.wave.2.fill")
+                    Image(icon: "speaker.wave.2.fill")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -266,30 +241,21 @@ struct AudioStreamRowView: View {
                 Spacer()
 
                 if isSelected {
-                    Image(systemName: "checkmark")
+                    Image(icon: "checkmark")
                         .foregroundStyle(.tint)
                 }
             }
             .frame(minHeight: showAdvancedDetails ? nil : 36)
-            #if os(tvOS)
-            .padding(.vertical, tvRowVerticalPadding)
-            .padding(.horizontal, tvRowHorizontalPadding)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            #endif
             .contentShape(Rectangle())
         }
-        #if os(tvOS)
-        .buttonStyle(TVSettingsRowButtonStyle())
-        #else
         .buttonStyle(.plain)
-        #endif
     }
 
     @ViewBuilder
     private var titleRow: some View {
         HStack(spacing: 6) {
             if isPreferred {
-                Image(systemName: "star.fill")
+                Image(icon: "star.fill")
                     .font(.caption2)
                     .foregroundStyle(.orange)
             }
@@ -365,30 +331,21 @@ struct CaptionRowView: View {
                 Spacer()
 
                 if isSelected {
-                    Image(systemName: "checkmark")
+                    Image(icon: "checkmark")
                         .foregroundStyle(.tint)
                 }
             }
             .frame(minHeight: 36)
-            #if os(tvOS)
-            .padding(.vertical, tvRowVerticalPadding)
-            .padding(.horizontal, tvRowHorizontalPadding)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            #endif
             .contentShape(Rectangle())
         }
-        #if os(tvOS)
-        .buttonStyle(TVSettingsRowButtonStyle())
-        #else
         .buttonStyle(.plain)
-        #endif
     }
 
     @ViewBuilder
     private var titleRow: some View {
         HStack(spacing: 6) {
             if isPreferred {
-                Image(systemName: "star.fill")
+                Image(icon: "star.fill")
                     .font(.caption2)
                     .foregroundStyle(.orange)
             }
@@ -434,30 +391,21 @@ struct EmbeddedTrackRowView: View {
                 Spacer()
 
                 if isSelected {
-                    Image(systemName: "checkmark")
+                    Image(icon: "checkmark")
                         .foregroundStyle(.tint)
                 }
             }
             .frame(minHeight: showAdvancedDetails ? nil : 36)
-            #if os(tvOS)
-            .padding(.vertical, tvRowVerticalPadding)
-            .padding(.horizontal, tvRowHorizontalPadding)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            #endif
             .contentShape(Rectangle())
         }
-        #if os(tvOS)
-        .buttonStyle(TVSettingsRowButtonStyle())
-        #else
         .buttonStyle(.plain)
-        #endif
     }
 
     @ViewBuilder
     private var titleRow: some View {
         HStack(spacing: 6) {
             if isPreferred {
-                Image(systemName: "star.fill")
+                Image(icon: "star.fill")
                     .font(.caption2)
                     .foregroundStyle(.orange)
             }

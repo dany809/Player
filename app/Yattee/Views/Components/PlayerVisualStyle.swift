@@ -10,7 +10,6 @@
 //     "you are here": on the scrubber, in the lyrics, and on the playing song.
 //
 import SwiftUI
-#if os(iOS)
 import MediaPlayer
 import UIKit
 
@@ -181,7 +180,7 @@ struct PlayerFavoriteButton: View {
             else { data.addBookmark(for: video) }
             UISelectionFeedbackGenerator().selectionChanged()
         } label: {
-            Image(systemName: saved ? "heart.fill" : "heart")
+            Image(icon: saved ? "heart.fill" : "heart")
                 .font(.system(size: compact ? 16 : 21, weight: .medium))
                 .foregroundStyle(saved ? AnyShapeStyle(Color.pink) : AnyShapeStyle(.secondary))
                 .contentTransition(.symbolEffect(.replace))
@@ -231,7 +230,7 @@ struct PlayerDiscoveryChips: View {
     private func tile(_ genre: Genre) -> some View {
         Color(red: Double((genre.color >> 16) & 0xFF) / 255, green: Double((genre.color >> 8) & 0xFF) / 255, blue: Double(genre.color & 0xFF) / 255)
             .overlay(alignment: .bottomTrailing) {
-                Image(systemName: genre.icon)
+                Image(icon: genre.icon)
                     .font(.system(size: 62, weight: .bold))
                     .foregroundStyle(.white.opacity(0.22))
                     .rotationEffect(.degrees(-14))
@@ -257,7 +256,11 @@ struct PlayerDiscoveryChips: View {
 final class PlayerSleepTimer {
     static let shared = PlayerSleepTimer()
     private(set) var deadline: Date?
+    /// The music stops when the song that is on is over.
+    private(set) var stopsAfterSong = false
     private var task: Task<Void, Never>?
+
+    var isOn: Bool { deadline != nil || stopsAfterSong }
 
     func start(minutes: Int, player: PlayerService) {
         cancel()
@@ -266,16 +269,28 @@ final class PlayerSleepTimer {
             do { try await Task.sleep(for: .seconds(minutes * 60)) }
             catch { return }
             guard !Task.isCancelled else { return }
-            if player?.state.currentVideo != nil { player?.pause() }
+            if player?.state.currentVideo != nil { player?.fadeAway() }
             self?.deadline = nil
             self?.task = nil
         }
+    }
+
+    func stopAfterSong() {
+        cancel()
+        stopsAfterSong = true
+    }
+
+    /// Asked when a song is over. Only counts once.
+    func takeStopAfterSong() -> Bool {
+        defer { stopsAfterSong = false }
+        return stopsAfterSong
     }
 
     func cancel() {
         task?.cancel()
         task = nil
         deadline = nil
+        stopsAfterSong = false
     }
 }
 
@@ -418,7 +433,7 @@ struct PlayerTransport: View {
                     if isBusy {
                         ProgressView().tint(accent.ink)
                     } else {
-                        Image(systemName: isPlaying ? "pause.fill" : "play.fill")
+                        Image(icon: isPlaying ? "pause.fill" : "play.fill")
                             .font(.system(size: 30, weight: .bold))
                             .foregroundStyle(accent.ink)
                             .contentTransition(.symbolEffect(.replace))
@@ -461,7 +476,7 @@ struct PlayerTransport: View {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
             action()
         } label: {
-            Image(systemName: icon).font(.system(size: 27, weight: .semibold))
+            Image(icon: icon).font(.system(size: 27, weight: .semibold))
                 .frame(width: 56, height: 56)
                 .contentShape(Rectangle())
         }
@@ -476,7 +491,7 @@ struct PlayerTransport: View {
             action()
             UISelectionFeedbackGenerator().selectionChanged()
         } label: {
-            Image(systemName: icon).font(.system(size: 17, weight: .semibold))
+            Image(icon: icon).font(.system(size: 17, weight: .semibold))
                 .frame(width: 40, height: 40)
                 .foregroundStyle(isOn ? AnyShapeStyle(accent.ink) : AnyShapeStyle(.secondary))
                 .background(isOn ? AnyShapeStyle(accent.fill) : AnyShapeStyle(.clear), in: Circle())
@@ -537,7 +552,7 @@ struct PlayerPinnedControls: View {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
             action()
         } label: {
-            Image(systemName: icon).font(.system(size: size, weight: .semibold))
+            Image(icon: icon).font(.system(size: size, weight: .semibold))
                 .contentTransition(.symbolEffect(.replace))
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
@@ -560,6 +575,7 @@ struct PlayerMusicDeck: View {
     @State private var changingMode = false
     @State private var showsLyrics = false
     @State private var showsTimer = false
+    @Environment(\.dynamicTypeSize) private var typeSize
     private var state: PlayerState { player.state }
     private var isBusy: Bool { state.playbackState == .loading || state.playbackState == .buffering }
     private var currentVideo: Video? { state.currentVideo }
@@ -574,9 +590,9 @@ struct PlayerMusicDeck: View {
                 .padding(.top, 8)
                 .padding(.horizontal, -8)
             HStack(spacing: 10) {
-                Image(systemName: "speaker.fill").font(.caption2)
+                Image(icon: "speaker.fill").font(.caption2)
                 PlayerMusicVolume().frame(height: 30)
-                Image(systemName: "speaker.wave.3.fill").font(.caption2)
+                Image(icon: "speaker.wave.3.fill").font(.caption2)
             }
             .foregroundStyle(.secondary)
             .padding(.top, 10)
@@ -658,25 +674,25 @@ struct PlayerMusicDeck: View {
             .padding(.trailing, 2)
             // Measured first, so it shows its name wherever that fits.
             .layoutPriority(1)
-            AirPlayButton(tintColor: .label)
-                .frame(width: Self.toolWidth, height: 44)
-                .frame(maxWidth: .infinity)
+            // The system's button does the work, under an icon that fits the others.
+            AirPlayButton(tintColor: .clear)
+                .frame(minWidth: Self.toolWidth, maxWidth: .infinity)
+                .frame(height: toolHeight)
+                .overlay { face("AirPlay", Image("icon.airplay")).allowsHitTesting(false) }
                 .accessibilityLabel("AirPlay")
             if let currentVideo, !currentVideo.isFromLocalFolder {
-                tool("Lyrics", icon: "quote.bubble", width: nil) { showsLyrics = true }
+                tool("Lyrics", name: "Lyrics", icon: "quote.bubble", width: nil) { showsLyrics = true }
             }
-            tool("Queue", icon: "list.bullet", width: nil) {
+            tool("Queue", name: "Queue", icon: "list.bullet", width: nil) {
                 appEnvironment?.navigationCoordinator.presenter.present(.queue(halfHeight: true))
             }
             // A sheet, because a system menu froze the app when it opened from here.
-            tool("Sleep timer", icon: timer.deadline == nil ? "moon" : "moon.fill", width: nil) { showsTimer = true }
+            tool("Sleep timer", name: "Timer", icon: timer.isOn ? "moon.fill" : "moon", width: nil) { showsTimer = true }
             if let currentVideo {
                 PlayerShareLink(PlayerShared(currentVideo, in: appEnvironment)) {
-                    Image(systemName: "square.and.arrow.up")
-                        .font(.system(size: 19, weight: .medium))
-                        .foregroundStyle(.primary)
+                    face("Share", Image(icon: "square.and.arrow.up"))
                         .frame(minWidth: Self.toolWidth, maxWidth: .infinity)
-                        .frame(height: 44)
+                        .frame(height: toolHeight)
                         .contentShape(Rectangle())
                 }
                 .accessibilityLabel("Share")
@@ -688,15 +704,29 @@ struct PlayerMusicDeck: View {
         .glassBackground(.regular, in: .capsule, fallback: .ultraThinMaterial)
     }
 
+    /// The names are left out where letters are so large that they wouldn't fit.
+    private var showsNames: Bool { typeSize <= .xxLarge }
+    private var toolHeight: CGFloat { showsNames ? 50 : 44 }
+
+    private func face(_ name: String?, _ icon: Image) -> some View {
+        VStack(spacing: 2) {
+            icon.font(.system(size: 19, weight: .medium))
+                .contentTransition(.symbolEffect(.replace))
+                .frame(height: 26)
+            if showsNames, let name {
+                Text(name).font(.system(size: 10, weight: .semibold)).lineLimit(1).fixedSize().opacity(0.8)
+            }
+        }
+        .foregroundStyle(Color.primary)
+    }
+
     /// Without a width it takes taps in all of its share of the row, so that a
     /// finger that is a little off still gets the button it meant.
-    private func tool(_ title: String, icon: String, width: CGFloat? = 44, action: @escaping () -> Void) -> some View {
+    private func tool(_ title: String, name: String? = nil, icon: String, width: CGFloat? = 44, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: icon).font(.system(size: 19, weight: .medium))
-                .contentTransition(.symbolEffect(.replace))
+            face(name, Image(icon: icon))
                 .frame(minWidth: width ?? Self.toolWidth, maxWidth: width ?? .infinity)
-                .frame(height: 44)
-                .foregroundStyle(Color.primary)
+                .frame(height: name == nil ? 44 : toolHeight)
                 .contentShape(Rectangle())
         }
         .buttonStyle(PlayerPressStyle(scale: 0.88))
@@ -718,6 +748,8 @@ private struct PlayerSleepTimerSheet: View {
                     Group {
                         if let deadline = timer.deadline {
                             Text("The music stops at \(deadline.formatted(date: .omitted, time: .shortened)).")
+                        } else if timer.stopsAfterSong {
+                            Text("The music stops after this song.")
                         } else {
                             Text("The music stops after the time you pick.")
                         }
@@ -745,7 +777,15 @@ private struct PlayerSleepTimerSheet: View {
                         .accessibilityLabel("\(minutes) minutes")
                     }
                 }
-                if timer.deadline != nil {
+                if !timer.stopsAfterSong {
+                    Button {
+                        UISelectionFeedbackGenerator().selectionChanged()
+                        timer.stopAfterSong()
+                        dismiss()
+                    } label: { Label("Stop after this song", icon: "music.note") }
+                    .buttonStyle(PlayerPillStyle())
+                }
+                if timer.isOn {
                     Button("Turn off the timer") {
                         timer.cancel()
                         dismiss()
@@ -758,7 +798,7 @@ private struct PlayerSleepTimerSheet: View {
             .padding(.bottom, 16)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .presentationDetents([.height(timer.deadline == nil ? 270 : 340), .large])
+        .presentationDetents([.height(timer.isOn && !timer.stopsAfterSong ? 400 : 335), .large])
         .presentationDragIndicator(.visible)
         .presentationBackground { PlayerNowPlayingBackdrop().overlay(Color.black.opacity(0.3)) }
         .environment(\.colorScheme, .dark)
@@ -799,7 +839,7 @@ private struct PlayerModeSwitch: View {
 
     private func side(_ name: LocalizedStringKey, icon: String, isOn: Bool, showsName: Bool, accent: PlayerAccent) -> some View {
         HStack(spacing: 5) {
-            Image(systemName: icon).font(.system(size: 14, weight: .semibold))
+            Image(icon: icon).font(.system(size: 14, weight: .semibold))
                 .opacity(isOn && isWaiting ? 0 : 1)
                 .overlay { if isOn, isWaiting { ProgressView().controlSize(.mini).tint(accent.ink) } }
             if isOn, showsName {
@@ -832,5 +872,3 @@ private struct PlayerMusicVolume: UIViewRepresentable {
     }
     func updateUIView(_ uiView: MPVolumeView, context: Context) {}
 }
-
-#endif

@@ -64,12 +64,12 @@ struct BookmarkCardView: View {
             // Compact mode: show only icons
             HStack(spacing: 4) {
                 if hasTags {
-                    Image(systemName: "tag.fill")
+                    Image(icon: "tag.fill")
                         .font(.caption2)
                         .foregroundStyle(accentColor)
                 }
                 if hasNote {
-                    Image(systemName: "text.page")
+                    Image(icon: "text.page")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }

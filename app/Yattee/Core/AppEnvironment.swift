@@ -24,10 +24,8 @@ final class AppEnvironment {
     let navigationCoordinator: NavigationCoordinator
     let playerService: PlayerService
     let queueManager: QueueManager
-    #if os(iOS)
     /// The last session, so that closing the player doesn't lose its queue.
     let sessions = PlayerSessionKeeper()
-    #endif
     let cloudKitSync: CloudKitSyncEngine
     let deArrowBrandingProvider: DeArrowBrandingProvider
     let mediaSourcesManager: MediaSourcesManager
@@ -36,13 +34,9 @@ final class AppEnvironment {
     let smbClient: SMBClient
     let localFileClient: LocalFileClient
     let httpClientFactory: HTTPClientFactory
-    let localNetworkService: LocalNetworkService
-    let remoteControlCoordinator: RemoteControlCoordinator
-    let networkShareDiscoveryService: NetworkShareDiscoveryService
     let connectivityMonitor: ConnectivityMonitor
     let httpClient: HTTPClient
     let toastManager: ToastManager
-    let handoffManager: HandoffManager
     let invidiousCredentialsManager: InvidiousCredentialsManager
     let pipedCredentialsManager: PipedCredentialsManager
     let basicAuthCredentialsManager: BasicAuthCredentialsManager
@@ -53,7 +47,6 @@ final class AppEnvironment {
     let accountSyncCoordinator: AccountSyncCoordinator
     /// Hands accounts added while signed out to whichever identity signs in.
     let localNamespaceImporter: LocalNamespaceImporter
-    let homeInstanceCache: HomeInstanceCache
     let invidiousAPI: InvidiousAPI
     let credentialProbeService: CredentialProbeService
     let accountService: AccountService
@@ -61,7 +54,6 @@ final class AppEnvironment {
     let dataContextValidator: DataContextValidator
     let watchHistorySync: WatchHistorySyncService
     let playerControlsLayoutService: PlayerControlsLayoutService
-    let legacyMigrationService: LegacyDataMigrationService
     let sourcesSettings: SourcesSettings
 
     /// Center-section settings of the active player controls preset, cached for
@@ -378,10 +370,6 @@ final class AppEnvironment {
         
         // Wire up media services to player
         player.setMediaSourcesManager(mediaSources)
-        self.navigationCoordinator.setMediaSourcesManager(mediaSources)
-        #if os(macOS)
-        self.navigationCoordinator.setSettingsManager(settings)
-        #endif
         player.setSMBClient(self.smbClient)
         player.setWebDAVClient(self.webDAVClient)
         player.setLocalFileClient(self.localFileClient)
@@ -395,22 +383,6 @@ final class AppEnvironment {
             }
         }
 
-        // Initialize Remote Control components
-        let networkService = LocalNetworkService()
-        self.localNetworkService = networkService
-        self.networkShareDiscoveryService = NetworkShareDiscoveryService()
-        let remoteControl = RemoteControlCoordinator(networkService: networkService)
-        remoteControl.setPlayerService(player)
-        remoteControl.setContentService(contentSvc)
-        remoteControl.setInstancesManager(instances)
-        remoteControl.setNavigationCoordinator(self.navigationCoordinator)
-        remoteControl.setMediaSourcesManager(mediaSources)
-        remoteControl.setSettingsManager(settings)
-        self.remoteControlCoordinator = remoteControl
-
-        // Restore remote control enabled state (after all services are set up)
-        remoteControl.restoreEnabledState()
-
         // Initialize Connectivity Monitor for network-aware quality selection
         let connectivity = ConnectivityMonitor()
         self.connectivityMonitor = connectivity
@@ -420,19 +392,7 @@ final class AppEnvironment {
         let toast = ToastManager()
         self.toastManager = toast
         toast.setNavigationCoordinator(self.navigationCoordinator)
-        remoteControl.setToastManager(toast)
         player.setToastManager(toast)
-
-        // Initialize Handoff Manager
-        let handoff = HandoffManager()
-        handoff.setPlayerState(player.state)
-        handoff.setSettingsManager(settings)
-        self.handoffManager = handoff
-        self.navigationCoordinator.setHandoffManager(handoff)
-        player.setHandoffManager(handoff)
-
-        // Initialize Home Instance Cache
-        self.homeInstanceCache = .shared
 
         // Validates the account-based data context. Corrections are restricted
         // to deletions: a selection that merely cannot be verified yet is kept
@@ -456,16 +416,6 @@ final class AppEnvironment {
         // Initialize Player Controls Layout Service
         let layoutService = PlayerControlsLayoutService()
         self.playerControlsLayoutService = layoutService
-
-        // Initialize Legacy Migration Service
-        self.legacyMigrationService = LegacyDataMigrationService(
-            instancesManager: instances,
-            basicAuthCredentialsManager: basicAuthCreds,
-            invidiousCredentialsManager: invidiousCreds,
-            pipedCredentialsManager: pipedCreds,
-            invidiousAPI: invidiousAPI,
-            pipedAPI: pipedAPI
-        )
 
         // Initialize Sources Settings
         self.sourcesSettings = SourcesSettings()
@@ -497,12 +447,10 @@ final class AppEnvironment {
 
         dataContextValidator.setAppEnvironment(self)
 
-        #if os(iOS)
         queue.onSongStarted = { [weak self] in
             guard let self else { return }
             self.sessions.keep(self)
         }
-        #endif
 
         // The context can now change without anyone touching this device — a
         // choice made on another one, or an account deleted there.
@@ -799,7 +747,6 @@ final class AppEnvironment {
     /// Drops everything cached under an account's previous credential.
     private func invalidateCaches(for account: Account) {
         discardAccountData(for: account.id)
-        HomeInstanceCache.shared.clear(instanceID: account.instanceID, contentType: .feed)
 
         // Reached by both ways a credential is replaced — the user signing in
         // again here, and a replacement arriving over iCloud Keychain that the
@@ -831,7 +778,6 @@ final class AppEnvironment {
     /// A server's own feed is keyed by instance alone, and would otherwise keep
     /// serving one login's private videos to another.
     private func clearAccountScopedCaches() {
-        HomeInstanceCache.shared.clearAllFeeds()
         // Keyed by account, so nothing here is shared between two logins — but
         // an Apple account switch replaces the whole account list, and results
         // still in flight for the previous one have to be disowned.

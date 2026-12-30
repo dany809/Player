@@ -108,9 +108,6 @@ final class MediaSourcesManager {
         // Clean up associated data (history, bookmarks, playlist items)
         dataManager?.removeAllDataForMediaSource(sourceID: source.id)
 
-        // Remove from Home cards/sections
-        settingsManager?.removeFromHome(sourceID: source.id)
-
         sources.removeAll { $0.id == source.id }
         saveSources()
         syncToiCloudIfNeeded()
@@ -192,16 +189,9 @@ final class MediaSourcesManager {
            let decoded = try? JSONDecoder().decode([MediaSource].self, from: data) {
             sources = decoded
             refreshPasswordStoredStatus()
-            cleanupOrphanedHomeItems()
         }
     }
     
-    /// Removes Home items for sources that no longer exist
-    private func cleanupOrphanedHomeItems() {
-        let validSourceIDs = Set(sources.map(\.id))
-        settingsManager?.cleanupOrphanedHomeMediaSourceItems(validSourceIDs: validSourceIDs)
-    }
-
     /// Refreshes the set of source IDs that have passwords stored (for network sources).
     /// Call this when app returns from background to sync with Keychain state.
     func refreshPasswordStoredStatus() {

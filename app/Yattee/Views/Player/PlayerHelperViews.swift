@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-#if os(iOS) || os(macOS) || os(tvOS)
-
 // MARK: - Playback Info
 
 /// Holds computed playback state flags to avoid duplicating these checks
@@ -30,7 +28,7 @@ struct CompactLabel: View {
 
     var body: some View {
         HStack(spacing: spacing) {
-            Image(systemName: systemImage)
+            Image(icon: systemImage)
             Text(text)
         }
     }
@@ -108,11 +106,8 @@ struct ErrorDetailsSheet: View {
                 .padding()
             }
             .navigationTitle(String(localized: "player.error.details.title"))
-            #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
-            #endif
             .toolbar {
-                #if !os(tvOS)
                 sheetCloseToolbarItem { dismiss() }
 
                 ToolbarItemGroup(placement: .primaryAction) {
@@ -120,34 +115,23 @@ struct ErrorDetailsSheet: View {
                     Button {
                         copyToClipboard()
                     } label: {
-                        Label(String(localized: "player.error.copy"), systemImage: "doc.on.doc")
+                        Label(String(localized: "player.error.copy"), icon: "doc.on.doc")
                     }
                     .accessibilityLabel(String(localized: "player.error.copy.accessibilityLabel"))
 
                     // Share button (not available on tvOS)
                     ShareLink(item: errorMessage) {
-                        Label(String(localized: "player.error.share"), systemImage: "square.and.arrow.up")
+                        Label(String(localized: "player.error.share"), icon: "square.and.arrow.up")
                     }
                     .accessibilityLabel(String(localized: "player.error.share.accessibilityLabel"))
                 }
-                #endif
             }
         }
-        #if os(iOS)
         .presentationDetents([.medium])
-        #endif
-        #if os(macOS)
-        .frame(minWidth: 450, minHeight: 300)
-        #endif
     }
 
     private func copyToClipboard() {
-        #if os(iOS)
         UIPasteboard.general.string = errorMessage
-        #elseif os(macOS)
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(errorMessage, forType: .string)
-        #endif
     }
 }
 
@@ -161,7 +145,7 @@ struct PlayerOverlayButton: View {
     var body: some View {
         if #available(iOS 26.0, macOS 26.0, tvOS 26.0, *) {
             Button(action: action) {
-                Image(systemName: icon)
+                Image(icon: icon)
                     .font(.title)
                     .foregroundStyle(.white)
                     .frame(width: 70, height: 70)
@@ -175,7 +159,7 @@ struct PlayerOverlayButton: View {
                     .fill(.ultraThinMaterial)
                     .frame(width: 70, height: 70)
                     .overlay {
-                        Image(systemName: icon)
+                        Image(icon: icon)
                             .font(.title)
                             .foregroundStyle(.white)
                     }
@@ -184,5 +168,3 @@ struct PlayerOverlayButton: View {
         }
     }
 }
-
-#endif

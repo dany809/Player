@@ -2,7 +2,7 @@
 //  ShareViewController.swift
 //  YatteeShareExtension
 //
-//  Handles shared URLs and opens them in Yattee.
+//  Opens a shared link in Player.
 //
 
 import UIKit
@@ -35,7 +35,7 @@ class ShareViewController: UIViewController {
                     attachment.loadItem(forTypeIdentifier: UTType.url.identifier, options: nil) { [weak self] item, _ in
                         DispatchQueue.main.async {
                             if let url = item as? URL {
-                                self?.openInYattee(url: url)
+                                self?.openInPlayer(url: url)
                             } else {
                                 self?.close()
                             }
@@ -49,7 +49,7 @@ class ShareViewController: UIViewController {
                     attachment.loadItem(forTypeIdentifier: UTType.plainText.identifier, options: nil) { [weak self] item, _ in
                         DispatchQueue.main.async {
                             if let text = item as? String, let url = self?.extractURL(from: text) {
-                                self?.openInYattee(url: url)
+                                self?.openInPlayer(url: url)
                             } else {
                                 self?.close()
                             }
@@ -80,9 +80,9 @@ class ShareViewController: UIViewController {
         return nil
     }
 
-    private func openInYattee(url: URL) {
+    private func openInPlayer(url: URL) {
         guard let encodedURL = url.absoluteString.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
-              let yatteeURL = URL(string: "yattee://open?url=\(encodedURL)") else {
+              let yatteeURL = URL(string: "player-music://open?url=\(encodedURL)") else {
             close()
             return
         }

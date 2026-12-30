@@ -14,19 +14,11 @@ struct SearchPlaylistRowView: View {
     
     // Style-based dimensions
     private var thumbnailWidth: CGFloat {
-        #if os(iOS)
         style.playlistSide
-        #else
-        style.thumbnailWidth
-        #endif
     }
     
     private var thumbnailHeight: CGFloat {
-        #if os(iOS)
         style.playlistSide
-        #else
-        style.thumbnailHeight
-        #endif
     }
     
     private var cornerRadius: CGFloat {
@@ -46,19 +38,11 @@ struct SearchPlaylistRowView: View {
     }
     
     private var titleFont: Font {
-        #if os(tvOS)
-        style == .compact ? .caption : .subheadline
-        #else
         .subheadline
-        #endif
     }
     
     private var authorFont: Font {
-        #if os(tvOS)
         style == .compact ? .caption2 : .caption
-        #else
-        style == .compact ? .caption2 : .caption
-        #endif
     }
 
     var body: some View {
@@ -109,7 +93,7 @@ struct SearchPlaylistRowView: View {
         RoundedRectangle(cornerRadius: 6)
             .fill(.quaternary)
             .overlay {
-                Image(systemName: "list.bullet.rectangle")
+                Image(icon: "list.bullet.rectangle")
                     .foregroundStyle(.secondary)
             }
     }

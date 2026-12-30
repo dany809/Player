@@ -20,9 +20,7 @@ struct TappableVideoModifier: ViewModifier {
     var context: VideoContextMenuContext = .default
     var includeContextMenu: Bool = true
     var favoritePlacement: PlayerFavoritePlacement = .hidden
-    #if os(iOS)
     @AppStorage("player.instantPlay") private var instantPlay = true
-    #endif
     var queueSource: QueueSource? = nil
     /// Display label for the queue source (e.g., playlist title, channel name)
     var sourceLabel: String? = nil
@@ -35,18 +33,11 @@ struct TappableVideoModifier: ViewModifier {
     /// Callback to load more videos via continuation
     nonisolated(unsafe) var loadMoreVideos: LoadMoreVideosCallback? = nil
 
-    // Password alert state (for WebDAV sources)
-    @State private var showingPasswordAlert = false
-    @State private var sourceNeedingPassword: MediaSource?
-    @State private var passwordInput = ""
-
     /// Whether queue feature is enabled and something is playing or queued,
     /// so "Play Next" / "Add to Queue" are meaningful alternatives to replacing playback.
     private var shouldShowQueueSheet: Bool {
         guard let env = appEnvironment else { return false }
-        #if os(iOS)
         if instantPlay && !video.isFromMediaSource { return false }
-        #endif
         let queueEnabled = env.settingsManager.queueEnabled
         let state = env.playerService.state
         // A video that played to the end no longer counts: replacing it loses nothing.
@@ -57,7 +48,6 @@ struct TappableVideoModifier: ViewModifier {
 
     @ViewBuilder
     func body(content: Content) -> some View {
-        #if os(iOS)
         if favoritePlacement == .row && !video.isFromLocalFolder {
             HStack(spacing: 4) {
                 playbackButton(content: content)
@@ -73,26 +63,12 @@ struct TappableVideoModifier: ViewModifier {
         } else {
             playbackButton(content: content)
         }
-        #else
-        playbackButton(content: content)
-        #endif
     }
 
     private func playbackButton(content: Content) -> some View {
         Button {
             dismissKeyboard()
-            #if os(tvOS)
-            let tapAction = appEnvironment?.settingsManager.tvOSVideoTapAction ?? .openInfo
-            if tapAction == .openInfo {
-                appEnvironment?.navigationCoordinator.navigate(
-                    to: .video(.loaded(video), queueContext: queueContext)
-                )
-            } else {
-                checkPasswordAndPlay()
-            }
-            #else
-            checkPasswordAndPlay()
-            #endif
+            play()
         } label: {
             content
                 .contentShape(Rectangle())
@@ -105,20 +81,6 @@ struct TappableVideoModifier: ViewModifier {
                 context: context,
                 startTime: startTime
             )
-        }
-        .alert(String(localized: "common.authenticationRequired"), isPresented: $showingPasswordAlert) {
-            SecureField(String(localized: "common.password"), text: $passwordInput)
-            Button(String(localized: "common.cancel"), role: .cancel) {
-                passwordInput = ""
-                sourceNeedingPassword = nil
-            }
-            Button(String(localized: "common.connect")) {
-                savePasswordAndContinue()
-            }
-        } message: {
-            if let source = sourceNeedingPassword {
-                Text(String(localized: "common.enterPassword \(source.name)"))
-            }
         }
         .videoQueueContext(queueContext)
     }
@@ -140,96 +102,17 @@ struct TappableVideoModifier: ViewModifier {
     
     /// Dismisses the iOS software keyboard before playing video
     private func dismissKeyboard() {
-        #if os(iOS)
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-        #endif
     }
     
-    // MARK: - Password Check & Playback
-    
-    /// Checks if video is from WebDAV source needing password, shows alert or plays directly
-    private func checkPasswordAndPlay() {
-        // Check if video is from WebDAV source needing password
-        if let sourceID = video.mediaSourceID,
-           let source = appEnvironment?.mediaSourcesManager.source(byID: sourceID),
-           appEnvironment?.mediaSourcesManager.needsPassword(for: source) == true {
-            sourceNeedingPassword = source
-            showingPasswordAlert = true
-        } else if shouldShowQueueSheet {
-            presentAppSheet(.queueAction(video, queueSource: queueSource))
-        } else {
-            playVideoAndQueueRest()
-        }
-    }
-    
-    /// Saves password for WebDAV source and continues with playback
-    private func savePasswordAndContinue() {
-        guard let source = sourceNeedingPassword, !passwordInput.isEmpty else { return }
-        appEnvironment?.mediaSourcesManager.setPassword(passwordInput, for: source)
-        passwordInput = ""
-        sourceNeedingPassword = nil
-        
-        // Now check if we should show queue sheet or play directly
+    // MARK: - Playing
+
+    private func play() {
         if shouldShowQueueSheet {
             presentAppSheet(.queueAction(video, queueSource: queueSource))
         } else {
-            playVideoAndQueueRest()
-        }
-    }
-    
-    /// Plays the tapped video and queues all subsequent videos from the list.
-    /// Checks resume action setting for partially watched videos.
-    private func playVideoAndQueueRest() {
-        guard let env = appEnvironment else { return }
-
-        // Live streams have no fixed timeline, so a resume position is meaningless -
-        // never ask, always join at the live edge.
-        guard !video.isLive else {
-            playVideoWithStartTime(0)
-            return
-        }
-
-        // Determine the saved progress: prefer explicitly passed startTime, then query database
-        // This handles cases where startTime is passed from views like Continue Watching/History
-        // that already have the watch position, avoiding issues with data not being synced yet
-        let savedProgress: TimeInterval?
-        if let passedStartTime = startTime, passedStartTime > 0 {
-            // Use the startTime that was passed to the modifier (e.g., from Continue Watching)
-            savedProgress = passedStartTime
-        } else {
-            // Query database for watch progress
-            savedProgress = env.dataManager.watchProgress(for: video.id.videoID)
-        }
-
-        let videoDuration = video.duration
-        // When duration is 0 (not yet loaded), use a large threshold to avoid false "completed" detection
-        let completionThreshold = videoDuration > 0 ? videoDuration * 0.9 : Double.greatestFiniteMagnitude
-        // Minimum threshold - treat < 5 seconds as "not watched" to avoid asking for very short progress
-        let minimumThreshold: TimeInterval = 5
-
-        // Only consider resume logic if there's meaningful saved progress (>5s) and video wasn't completed
-        if let savedProgress, savedProgress >= minimumThreshold, savedProgress < completionThreshold {
-            let resumeActionSetting = env.settingsManager.resumeAction
-
-            switch resumeActionSetting {
-            case .continueWatching:
-                // Use saved progress as start time
-                playVideoWithStartTime(savedProgress)
-            case .startFromBeginning:
-                // Always start from beginning
-                playVideoWithStartTime(0)
-            case .ask:
-                // Show the resume action sheet with data bundled together
-                presentAppSheet(.resumeAction(
-                    video,
-                    resumeTime: savedProgress,
-                    onContinue: { playVideoWithStartTime(savedProgress) },
-                    onStartOver: { playVideoWithStartTime(0) }
-                ))
-            }
-        } else {
-            // No saved progress or video was completed - play from beginning
-            playVideoWithStartTime(0)
+            // A song starts at its beginning, unless the page asks for a place in it.
+            playVideoWithStartTime(video.isLive ? 0 : startTime ?? 0)
         }
     }
 
@@ -249,11 +132,7 @@ struct TappableVideoModifier: ViewModifier {
         } else if time > 0 {
             env.playerService.openVideo(video, startTime: time)
         } else {
-            #if os(iOS)
             env.playerService.openVideo(video, startTime: 0)
-            #else
-            env.playerService.openVideo(video)
-            #endif
         }
     }
 }

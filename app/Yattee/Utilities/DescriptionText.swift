@@ -7,12 +7,7 @@
 
 import Foundation
 import SwiftUI
-#if canImport(UIKit)
 import UIKit
-#endif
-#if canImport(AppKit)
-import AppKit
-#endif
 
 // MARK: - Description Text Utilities
 
@@ -108,11 +103,7 @@ enum DescriptionText {
 /// fails or the destination isn't a URL the app can handle.
 @MainActor
 private func openInSystemBrowser(_ url: URL) {
-    #if os(iOS)
     UIApplication.shared.open(url)
-    #elseif os(macOS)
-    NSWorkspace.shared.open(url)
-    #endif
     // tvOS has no system browser and no way to tap description links in the
     // first place — this path is unreachable there.
 }
@@ -148,42 +139,21 @@ private struct HandleTimestampLinksModifier: ViewModifier {
 
             let router = URLRouter()
 
-            // 1. Definitely-playable URLs (YouTube / direct media /
-            //    custom scheme) open in-app without any prompt.
-            if router.routeConfidently(url) != nil {
+            // What the app can open itself
+            if router.route(url) != nil {
                 NotificationCenter.default.post(name: .openDescriptionLink, object: url)
                 return .handled
             }
 
-            // 2. URL shorteners — resolve first, *then* decide. This has to run
-            //    before the loose `route()` check below, because `route()` would
-            //    otherwise match bit.ly/t.co/etc. as `.externalVideo` and send
-            //    the *shortener* URL itself to yt-dlp.
+            // A short link hides where it goes, so that is looked up first
             if resolveShortLinks && URLShortenerResolver.isShortener(url) {
                 Task { @MainActor in
-                    guard let resolved = await URLShortenerResolver.resolve(url) else {
+                    guard let resolved = await URLShortenerResolver.resolve(url), router.route(resolved) != nil else {
                         openInSystemBrowser(url)
                         return
                     }
-
-                    if router.routeConfidently(resolved) != nil {
-                        NotificationCenter.default.post(name: .openDescriptionLink, object: resolved)
-                    } else {
-                        // Ambiguous destination (e.g. a news article). Let the user
-                        // decide whether to try opening in Yattee (falls back to
-                        // yt-dlp extraction) or in the system browser.
-                        NotificationCenter.default.post(name: .promptResolvedShortLink, object: resolved)
-                    }
+                    NotificationCenter.default.post(name: .openDescriptionLink, object: resolved)
                 }
-                return .handled
-            }
-
-            // 3. Non-shortener URLs that only match via the loose `.externalVideo`
-            //    fallback (e.g. vimeo.com/…, news articles, any http(s)): we
-            //    can't tell whether yt-dlp will successfully extract, so ask
-            //    the user whether to try extracting or open in the browser.
-            if router.routeConfidently(url) == nil, router.route(url) != nil {
-                NotificationCenter.default.post(name: .promptAmbiguousExternalLink, object: url)
                 return .handled
             }
 

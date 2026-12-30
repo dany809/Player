@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-#if os(iOS) || os(macOS)
-
 struct RelatedPanelPage: View {
     let context: PanelPageContext
     var settings: RelatedPageSettings = RelatedPageSettings()
@@ -69,7 +67,7 @@ struct RelatedPanelPage: View {
 
     private var emptyState: some View {
         VStack(spacing: 8) {
-            Image(systemName: "rectangle.stack.badge.play")
+            Image(icon: "rectangle.stack.badge.play")
                 .font(.title2)
                 .foregroundStyle(.secondary)
             Text(String(localized: "videoInfo.section.relatedVideos"))
@@ -80,5 +78,3 @@ struct RelatedPanelPage: View {
         .padding(.vertical, 32)
     }
 }
-
-#endif

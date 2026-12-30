@@ -9,10 +9,6 @@ import Foundation
 import Libmpv
 import Metal
 
-#if os(macOS)
-import OpenGL.GL
-#endif
-
 // MARK: - EDL Builder
 
 /// Builds MPV EDL (Edit Decision List) URLs for combining separate video and audio streams.
@@ -156,11 +152,6 @@ final class MPVClient: @unchecked Sendable {
     private let renderEventQueue = DispatchQueue(label: "stream.yattee.mpv.render-events", qos: .userInteractive)
     private var isDestroyed = false
 
-    #if os(macOS)
-    /// CGL context for thread-safe OpenGL access (macOS only).
-    private var openGLContext: CGLContextObj?
-    #endif
-
     weak var delegate: MPVClientDelegate?
 
     /// Whether the dedicated event-loop thread has been started (mpvQueue-guarded).
@@ -196,18 +187,6 @@ final class MPVClient: @unchecked Sendable {
     }
 
     // MARK: - Device Detection
-
-    #if os(tvOS)
-    /// A8-class (PowerVR Series6XT) and older GPUs: their GL driver deadlocks on
-    /// the float texture uploads mpv's renderer defaults to (issue #956).
-    /// Keyed on the Metal GPU family rather than the device model so every device
-    /// with this GPU generation is covered, e.g. Apple TV HD (AppleTV5,3, A8).
-    /// If an A10-class device ever shows the same hang, bump the check to .apple4.
-    static let hasFragileGLDriver: Bool = {
-        guard let device = MTLCreateSystemDefaultDevice() else { return true }
-        return !device.supportsFamily(.apple3) // .apple2 = A8/A8X, .apple1 = A7
-    }()
-    #endif
 
     // MARK: - Logging Helpers
 
@@ -361,20 +340,6 @@ final class MPVClient: @unchecked Sendable {
             }
 
             // Log hwdec diagnostics
-            #if os(tvOS)
-            if let hwdec = mpv_get_property_string(mpv, "hwdec") {
-                logDebug("hwdec: \(String(cString: hwdec))")
-                mpv_free(hwdec)
-            }
-            if let hwdecCodecs = mpv_get_property_string(mpv, "hwdec-codecs") {
-                logDebug("hwdec-codecs: \(String(cString: hwdecCodecs))")
-                mpv_free(hwdecCodecs)
-            }
-            if let hwdecInterop = mpv_get_property_string(mpv, "gpu-hwdec-interop") {
-                logDebug("gpu-hwdec-interop: \(String(cString: hwdecInterop))")
-                mpv_free(hwdecInterop)
-            }
-            #endif
 
             // Set up property observers
             setupPropertyObservers()
@@ -497,35 +462,18 @@ final class MPVClient: @unchecked Sendable {
         setOptionSync("target-prim", "bt.709")
         setOptionSync("target-trc", "srgb")
 
-        #if os(tvOS)
-        // Avoid the float texture uploads that hang the A8 GL driver (issue #956):
-        // dithering and LUT scalers (mpv 0.37+ defaults) and CPU frame uploads all
-        // deadlock. Zero-copy VideoToolbox uploads via IOSurface instead.
-        if Self.hasFragileGLDriver {
-            setOptionSync("dither-depth", "no")
-            setOptionSync("hwdec", "videotoolbox")
-            setOptionSync("scale", "bilinear")
-            setOptionSync("dscale", "bilinear")
-            setOptionSync("cscale", "bilinear")
-        }
-        #endif
-
         // Use display-vdrop: drops/repeats frames to match display timing
         // This is lighter weight than display-resample (no interpolation overhead)
         // and handles both hardware and software decode gracefully.
         // On tvOS, the user may override this via the debug Video Sync Mode setting.
-        #if os(tvOS)
-        setOptionSync("video-sync", SettingsManager.tvVideoSyncModeSync().rawValue)
-        #else
         setOptionSync("video-sync", "display-vdrop")
-        #endif
 
         // Allow frame dropping when decoder can't keep up (essential for software decode)
         // decoder+vo: drop at decoder level first, then at video output if still behind
         setOptionSync("framedrop", "decoder+vo")
 
         // Audio
-        setOptionSync("audio-client-name", "Yattee")
+        setOptionSync("audio-client-name", "Player")
         // Prefer avfoundation (AVSampleBufferAudioRenderer) everywhere: it is the
         // system media path, so it gets Spatial Audio / "Spatialize Stereo" and
         // head tracking, which audiounit/coreaudio output never does.
@@ -536,27 +484,12 @@ final class MPVClient: @unchecked Sendable {
         // leaks a HAL hotplug listener that crashes (use-after-free) on the next
         // audio device change — so coreaudio must stay second in the list.
         // mpv falls back to the second AO if avfoundation fails to initialize.
-        #if os(macOS)
-        setOptionSync("ao", "avfoundation,coreaudio")
-        #else
         setOptionSync("ao", "avfoundation,audiounit")
-        #endif
 
         // Cache settings for network streams
         setOptionSync("cache", "yes")
-        #if os(tvOS)
-        // Apple TV can decode 1080p60 easily, but aggressively filling a large
-        // demuxer cache during startup competes with the first seconds of
-        // rendering. Keep enough readahead for smooth playback without racing
-        // hundreds of seconds ahead immediately after load/seek.
-        setOptionSync("cache-secs", "30")
-        setOptionSync("demuxer-readahead-secs", "20")
-        setOptionSync("demuxer-max-bytes", "24MiB")
-        setOptionSync("demuxer-max-back-bytes", "8MiB")
-        #else
         setOptionSync("demuxer-max-bytes", "50MiB")
         setOptionSync("demuxer-max-back-bytes", "25MiB")
-        #endif
 
         // Logging - minimal logging for release builds
         setOptionSync("terminal", "no")
@@ -569,10 +502,9 @@ final class MPVClient: @unchecked Sendable {
         applySubtitleSettings()
 
         // Apply user-configured fixed audio delay on tvOS (in seconds; setting is ms)
-        #if os(tvOS)
-        let delaySeconds = SettingsManager.tvAudioDelayMsSync() / 1000.0
-        setOptionSync("audio-delay", String(delaySeconds))
-        #endif
+
+        let equalizer = PlayerSound.filter(PlayerSound.saved())
+        if !equalizer.isEmpty { setOptionSync("af", equalizer) }
 
         // Apply user's custom MPV options (these can override defaults)
         applyCustomOptions()
@@ -1121,22 +1053,6 @@ final class MPVClient: @unchecked Sendable {
             }
 
             // Video Sync stats (tvOS)
-            #if os(tvOS)
-            props.videoSync = getString("video-sync")
-            props.displayFps = getDouble("display-fps")
-            props.vsyncJitter = getDouble("vsync-jitter")
-            props.videoSpeedCorrection = getDouble("video-speed-correction")
-            props.audioSpeedCorrection = getDouble("audio-speed-correction")
-            props.framedrop = getString("framedrop")
-            props.audioDelay = getDouble("audio-delay")
-            props.currentVo = getString("current-vo")
-            props.currentAo = getString("current-ao")
-            props.audioDevice = getString("audio-device")
-            props.displayWidth = getInt("display-width")
-            props.displayHeight = getInt("display-height")
-            props.displayNames = getString("display-names")
-            props.decoderFrameDropCount = getInt("decoder-frame-drop-count")
-            #endif
 
             return props
         }
@@ -1305,22 +1221,6 @@ final class MPVClient: @unchecked Sendable {
                 }
                 
                 // Video Sync stats (tvOS)
-                #if os(tvOS)
-                props.videoSync = getString("video-sync")
-                props.displayFps = getDouble("display-fps")
-                props.vsyncJitter = getDouble("vsync-jitter")
-                props.videoSpeedCorrection = getDouble("video-speed-correction")
-                props.audioSpeedCorrection = getDouble("audio-speed-correction")
-                props.framedrop = getString("framedrop")
-                props.audioDelay = getDouble("audio-delay")
-                props.currentVo = getString("current-vo")
-                props.currentAo = getString("current-ao")
-                props.audioDevice = getString("audio-device")
-                props.displayWidth = getInt("display-width")
-                props.displayHeight = getInt("display-height")
-                props.displayNames = getString("display-names")
-                props.decoderFrameDropCount = getInt("decoder-frame-drop-count")
-                #endif
 
                 continuation.resume(returning: props)
             }
@@ -1770,13 +1670,6 @@ final class MPVClient: @unchecked Sendable {
                     guard let clientPtr else { return }
                     let client = Unmanaged<MPVClient>.fromOpaque(clientPtr).takeUnretainedValue()
 
-                    #if os(macOS)
-                    // On macOS with CAOpenGLLayer, don't call mpv_render_context_update() here!
-                    // That function clears the frame-ready flag after returning it.
-                    // If we call it here, then canDraw() will call it again and get 0.
-                    // Instead, just notify the layer to display - canDraw() will check the flag.
-                    client.onRenderUpdate?()
-                    #else
                     // On iOS/tvOS, check if this update includes an actual video frame.
                     // This is needed for PiP frame capture which relies on onVideoFrameReady.
                     // Dispatched on renderEventQueue (NOT mpvQueue) so frame notifications
@@ -1798,7 +1691,6 @@ final class MPVClient: @unchecked Sendable {
                             client.onVideoFrameReady?()
                         }
                     }
-                    #endif
                 }, clientPtr)
             }
 
@@ -2032,28 +1924,6 @@ final class MPVClient: @unchecked Sendable {
     }
 
     // MARK: - macOS OpenGL Context Management
-
-    #if os(macOS)
-    /// Store the CGL context for locking during render operations.
-    func setOpenGLContext(_ ctx: CGLContextObj) {
-        mpvQueue.sync {
-            openGLContext = ctx
-        }
-    }
-
-    /// Lock the OpenGL context and make it current (call before GL operations from other threads).
-    func lockAndSetOpenGLContext() {
-        guard let ctx = openGLContext else { return }
-        CGLLockContext(ctx)
-        CGLSetCurrentContext(ctx)
-    }
-
-    /// Unlock the OpenGL context.
-    func unlockOpenGLContext() {
-        guard let ctx = openGLContext else { return }
-        CGLUnlockContext(ctx)
-    }
-    #endif
 
     // MARK: - Frame Timing
 

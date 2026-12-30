@@ -5,7 +5,6 @@
 //  Artists and albums in lists, rows and grids.
 //
 
-#if os(iOS)
 import NukeUI
 import SwiftUI
 
@@ -20,7 +19,7 @@ struct PlayerArtistPicture: View {
                     if let image = state.image {
                         image.resizable().scaledToFill()
                     } else {
-                        Image(systemName: "person.fill").font(.system(size: side * 0.38)).foregroundStyle(.tertiary)
+                        Image(icon: "person.fill").font(.system(size: side * 0.38)).foregroundStyle(.tertiary)
                     }
                 }
             }
@@ -47,7 +46,7 @@ struct PlayerArtistRow: View {
                 Text(artist.detail.isEmpty ? "Artist" : artist.detail).font(.footnote).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+            Image(icon: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
         }
         .padding(.vertical, 8)
         .contentShape(Rectangle())
@@ -69,7 +68,7 @@ struct PlayerArtistCard: View {
                     .font(.footnote).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+            Image(icon: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
         }
         .padding(14)
         .background(Color.playerCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -115,4 +114,3 @@ extension PlayerMusicAlbum {
     /// The sharpest first.
     var coverURLs: [URL] { PlayerMusicPicture.covers(pictures).sorted { $0.quality > $1.quality }.map(\.url) }
 }
-#endif

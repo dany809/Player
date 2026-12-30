@@ -54,15 +54,9 @@ struct VideoListContent<Content: View>: View {
 
         if listStyle == .inset {
             list
-                #if !os(tvOS)
-                #if os(iOS)
                 .padding(.vertical, 6)
                 .background(Color.primary.opacity(0.06))
-                #else
-                .background(ListBackgroundStyle.card.color)
-                #endif
                 .clipShape(RoundedRectangle(cornerRadius: cardCornerRadius, style: .continuous))
-                #endif
                 .padding(.horizontal, cardHorizontalPadding)
                 .padding(.bottom, bottomPadding)
         } else {
@@ -100,9 +94,7 @@ struct VideoListContent<Content: View>: View {
             }
         }
     }
-    #if os(iOS)
     .background(Color(uiColor: .systemGroupedBackground))
-    #endif
 }
 
 #Preview("Plain Style") {

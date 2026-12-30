@@ -5,7 +5,6 @@
 //  Pages about an artist or an album on YouTube Music, and what they share.
 //
 
-#if os(iOS)
 import SwiftUI
 
 /// Something on YouTube Music that has a page of its own.
@@ -61,7 +60,7 @@ extension AppEnvironment {
     }
 
     /// Plays songs that belong together, from the first or from any of them.
-    func play(_ songs: [Video], from title: String, shuffled: Bool = false) {
+    func play(_ songs: [Video], from title: String, album: String? = nil, shuffled: Bool = false) {
         guard !songs.isEmpty else { return }
         // Repeating stays as it was chosen.
         if shuffled { playerService.state.queueMode = .shuffle }
@@ -69,7 +68,8 @@ extension AppEnvironment {
         // Turned around the first one, so that none of them counts as played.
         let start = shuffled ? Int.random(in: songs.indices) : 0
         queueManager.playFromList(
-            videos: Array(songs[start...] + songs[..<start]), index: 0, queueSource: .manual, sourceLabel: title
+            videos: Array(songs[start...] + songs[..<start]), index: 0,
+            queueSource: album.map { .playlist(playlistID: $0, continuation: nil) } ?? .manual, sourceLabel: title
         )
     }
 }
@@ -84,10 +84,10 @@ struct PlayerPlayButtons<More: View>: View {
         HStack(spacing: 12) {
             Button { play(false) } label: {
                 // The label keeps its size while the songs are being fetched.
-                Label("Play", systemImage: "play.fill").opacity(isBusy ? 0 : 1).overlay { if isBusy { ProgressView() } }
+                Label("Play", icon: "play.fill").opacity(isBusy ? 0 : 1).overlay { if isBusy { ProgressView() } }
             }
             .buttonStyle(PlayerPillStyle(isProminent: true))
-            Button { play(true) } label: { Label("Shuffle", systemImage: "shuffle") }
+            Button { play(true) } label: { Label("Shuffle", icon: "shuffle") }
                 .buttonStyle(PlayerRoundStyle())
             more()
         }
@@ -106,7 +106,7 @@ struct PlayerSectionTitle: View {
                 NavigationLink(value: NavigationDestination.music(all)) {
                     HStack(spacing: 6) {
                         Text(title).font(.playerDisplay(.headline))
-                        Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
+                        Image(icon: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
                     }
                     .contentShape(Rectangle())
                 }
@@ -164,7 +164,7 @@ struct PlayerPageProblem: View {
 
     var body: some View {
         ContentUnavailableView {
-            Label("Couldn't load", systemImage: "wifi.exclamationmark")
+            Label("Couldn't load", icon: "wifi.exclamationmark")
         } description: {
             Text(text)
         } actions: {
@@ -302,4 +302,3 @@ struct PlayerAllAlbumsPage: View {
         do { albums = try await PlayerMusic.albums(link) } catch { if !Task.isCancelled { problem = error.localizedDescription } }
     }
 }
-#endif

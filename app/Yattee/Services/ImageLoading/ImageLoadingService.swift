@@ -35,20 +35,10 @@ final class ImageLoadingService: Sendable {
     /// Call this once at app launch.
     func configure() {
         // Memory cache limits (platform-specific)
-        #if os(tvOS)
-        let memoryCacheLimit = 50 * 1024 * 1024  // 50 MB
-        #else
         let memoryCacheLimit = 100 * 1024 * 1024 // 100 MB
-        #endif
 
         // Disk cache limits (platform-specific)
-        #if os(tvOS)
-        let diskCacheLimit = 100 * 1024 * 1024   // 100 MB
-        #elseif os(macOS)
-        let diskCacheLimit = 500 * 1024 * 1024   // 500 MB
-        #else
         let diskCacheLimit = 300 * 1024 * 1024   // 300 MB (iOS)
-        #endif
 
         // Create data cache
         let dataCache: DataCache? = {
@@ -68,10 +58,8 @@ final class ImageLoadingService: Sendable {
 
         // Use default URLSession-based data loader
         let connection = URLSessionConfiguration.default
-        #if os(iOS)
         // A server that doesn't answer shouldn't keep a cover away for a minute.
         connection.timeoutIntervalForRequest = 12
-        #endif
         config.dataLoader = DataLoader(configuration: connection)
 
         // Set as shared pipeline with a delegate that normalizes cache keys

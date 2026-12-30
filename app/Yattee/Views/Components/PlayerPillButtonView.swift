@@ -94,7 +94,7 @@ struct PlayerPillButtonView: View {
 
     private var queueButton: some View {
         ZStack(alignment: .bottom) {
-            Image(systemName: queueModeIcon)
+            Image(icon: queueModeIcon)
                 .font(.system(size: 18, weight: .medium))
                 .foregroundStyle(.primary)
                 .frame(width: 32, height: 32)
@@ -116,7 +116,7 @@ struct PlayerPillButtonView: View {
     // MARK: - Play/Pause Button
 
     private var playPauseButton: some View {
-        Image(systemName: isPlaying ? "pause.fill" : "play.fill")
+        Image(icon: isPlaying ? "pause.fill" : "play.fill")
             .font(.system(size: 20, weight: .medium))
             .foregroundStyle(.primary)
             .frame(width: 44, height: 36)
@@ -127,7 +127,7 @@ struct PlayerPillButtonView: View {
     // MARK: - Transport Buttons (Previous/Next)
 
     private func transportButton(systemName: String, size: CGFloat, dimmed: Bool = false) -> some View {
-        Image(systemName: systemName)
+        Image(icon: systemName)
             .font(.system(size: size, weight: .medium))
             .foregroundStyle(dimmed ? .tertiary : .primary)
             .frame(width: 36, height: 36)
@@ -138,7 +138,7 @@ struct PlayerPillButtonView: View {
     // MARK: - Seek Buttons
 
     private func seekButton(systemName: String) -> some View {
-        Image(systemName: systemName)
+        Image(icon: systemName)
             .font(.system(size: 16, weight: .medium))
             .foregroundStyle(.primary)
             .frame(width: 36, height: 36)
@@ -155,7 +155,7 @@ struct PlayerPillButtonView: View {
     // MARK: - Close Button
 
     private var closeButton: some View {
-        Image(systemName: "xmark")
+        Image(icon: "xmark")
             .font(.system(size: 14, weight: .semibold))
             .foregroundStyle(.secondary)
             .frame(width: 32, height: 32)
@@ -167,7 +167,7 @@ struct PlayerPillButtonView: View {
     private var fullscreenButton: some View {
         // Wide layout (landscape) shows portrait rotate icon, and vice versa
         let icon = isWideLayout ? "rectangle.portrait.rotate" : "rectangle.landscape.rotate"
-        return Image(systemName: icon)
+        return Image(icon: icon)
             .font(.system(size: 16, weight: .medium))
             .foregroundStyle(.primary)
             .frame(width: 36, height: 36)
@@ -178,7 +178,7 @@ struct PlayerPillButtonView: View {
 
     private var orientationLockButton: some View {
         let icon = isOrientationLocked ? "lock.rotation" : "lock.rotation.open"
-        return Image(systemName: icon)
+        return Image(icon: icon)
             .font(.system(size: 16, weight: .medium))
             .foregroundStyle(isOrientationLocked ? Color.accentColor : .primary)
             .frame(width: 36, height: 36)
@@ -188,7 +188,7 @@ struct PlayerPillButtonView: View {
     // MARK: - Generic Button (fallback for other types)
 
     private var genericButton: some View {
-        Image(systemName: configuration.buttonType.systemImage)
+        Image(icon: configuration.buttonType.systemImage)
             .font(.system(size: 16, weight: .medium))
             .foregroundStyle(.primary)
             .frame(width: 36, height: 36)
@@ -197,7 +197,6 @@ struct PlayerPillButtonView: View {
 
     // MARK: - Special Buttons
 
-    #if !os(tvOS)
     private var shareButton: some View {
         Group {
             if let video {
@@ -210,11 +209,6 @@ struct PlayerPillButtonView: View {
             }
         }
     }
-    #else
-    private var shareButton: some View {
-        standardButton
-    }
-    #endif
 
     private var playbackSpeedMenu: some View {
         Menu {
@@ -226,7 +220,7 @@ struct PlayerPillButtonView: View {
                         Text(rate.displayText)
                         if playbackRate == rate {
                             Spacer()
-                            Image(systemName: "checkmark")
+                            Image(icon: "checkmark")
                         }
                     }
                 }
@@ -246,7 +240,6 @@ struct PlayerPillButtonView: View {
             .contentShape(Rectangle())
     }
 
-    #if !os(tvOS)
     @ViewBuilder
     private var contextMenuButton: some View {
         if let video {
@@ -255,11 +248,6 @@ struct PlayerPillButtonView: View {
             standardButton
         }
     }
-    #else
-    private var contextMenuButton: some View {
-        standardButton
-    }
-    #endif
 
     private var addToPlaylistButton: some View {
         Button {
@@ -283,19 +271,12 @@ struct PlayerPillButtonView: View {
 
     @ViewBuilder
     private var airplayButton: some View {
-        #if os(iOS)
         AirPlayButton(tintColor: .label)
             .frame(width: 36, height: 36)
-        #elseif os(macOS)
-        AirPlayButton()
-            .frame(width: 36, height: 36)
-        #else
-        standardButton
-        #endif
     }
 
     private var genericButtonLabel: some View {
-        Image(systemName: configuration.buttonType.systemImage)
+        Image(icon: configuration.buttonType.systemImage)
             .font(.system(size: 16, weight: .medium))
             .foregroundStyle(.primary)
             .frame(width: 36, height: 36)

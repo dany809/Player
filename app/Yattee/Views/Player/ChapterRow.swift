@@ -40,7 +40,7 @@ struct ChapterRow: View {
 
                 // Active indicator
                 if isActive {
-                    Image(systemName: "play.fill")
+                    Image(icon: "play.fill")
                         .font(.caption)
                         .foregroundStyle(Color.accentColor)
                 }
@@ -59,20 +59,14 @@ struct ChapterRow: View {
     private var thumbnailContent: some View {
         Group {
             if let thumbnail {
-                #if os(macOS)
-                Image(nsImage: thumbnail)
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-                #else
                 Image(uiImage: thumbnail)
                     .resizable()
                     .aspectRatio(contentMode: .fill)
-                #endif
             } else {
                 Rectangle()
                     .fill(.quaternary)
                     .overlay {
-                        Image(systemName: "film")
+                        Image(icon: "film")
                             .foregroundStyle(.secondary)
                     }
             }

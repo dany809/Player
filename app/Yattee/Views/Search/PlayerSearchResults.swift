@@ -6,7 +6,6 @@
 //  and albums.
 //
 
-#if os(iOS)
 import SwiftUI
 
 struct PlayerSearchResults<Songs: View>: View {
@@ -33,7 +32,7 @@ struct PlayerSearchResults<Songs: View>: View {
             PlayerSearchLoading(query: query, kind: model.musicKind, coverSide: coverSide)
         } else if let error = model.errorMessage {
             ContentUnavailableView {
-                Label("Couldn't search", systemImage: "exclamationmark.triangle")
+                Label("Couldn't search", icon: "exclamationmark.triangle")
             } description: {
                 Text(error)
             } actions: {
@@ -42,7 +41,7 @@ struct PlayerSearchResults<Songs: View>: View {
             }
         } else {
             ContentUnavailableView {
-                Label(String(localized: "search.noResults.title"), systemImage: "magnifyingglass")
+                Label(String(localized: "search.noResults.title"), icon: "magnifyingglass")
             } description: {
                 Text(String(localized: "search.noResults.description"))
             }
@@ -152,4 +151,3 @@ extension View {
         }
     }
 }
-#endif

@@ -8,7 +8,6 @@
 //
 
 import SwiftUI
-#if os(iOS)
 import QuartzCore
 import UIKit
 
@@ -451,41 +450,28 @@ struct PlayerPageBackground: View {
         .accessibilityHidden(true)
     }
 }
-#endif
 
 extension View {
     /// Lights a sheet by the song, like the page or the player it opens over.
     @ViewBuilder
     func playerSheet(isOverPlayer: Bool = false) -> some View {
-        #if os(iOS)
         if isOverPlayer {
             presentationBackground { PlayerNowPlayingBackdrop().overlay(Color.black.opacity(0.3)) }
                 .environment(\.colorScheme, .dark)
         } else {
             presentationBackground { PlayerPageBackground() }
         }
-        #else
-        self
-        #endif
     }
 
     /// The rows of a form or list on that light.
     @ViewBuilder
     func playerRows() -> some View {
-        #if os(iOS)
         listRowBackground(Color.playerCard)
-        #else
-        self
-        #endif
     }
 
     /// Puts a form or list on the song-lit page.
     @ViewBuilder
     func playerFormPage() -> some View {
-        #if os(iOS)
         scrollContentBackground(.hidden).background { PlayerPageBackground() }
-        #else
-        self
-        #endif
     }
 }

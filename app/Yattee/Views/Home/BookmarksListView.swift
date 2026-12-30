@@ -104,52 +104,11 @@ struct BookmarksListView: View {
 
     /// View options button lives on the leading edge on macOS, trailing elsewhere.
     private var viewOptionsPlacement: ToolbarItemPlacement {
-        #if os(macOS)
-        .navigation
-        #else
         .primaryAction
-        #endif
     }
 
     var body: some View {
         GeometryReader { geometry in
-            #if os(tvOS)
-            VStack(spacing: 0) {
-                // tvOS: Inline search field and action button for better focus navigation
-                HStack(spacing: 24) {
-                    TextField("search.bookmarks.placeholder", text: $searchText)
-                        .textFieldStyle(.plain)
-
-                    Button {
-                        showViewOptions = true
-                    } label: {
-                        Label(String(localized: "viewOptions.title"), systemImage: "slider.horizontal.3")
-                    }
-                }
-                .focusSection()
-                .padding(.horizontal, 48)
-                .padding(.top, 20)
-                .padding(.bottom, 20)
-
-                // Content
-                Group {
-                    if filteredBookmarks.isEmpty {
-                        emptyView
-                    } else {
-                        switch layout {
-                        case .list:
-                            listContent
-                        case .grid:
-                            gridContent
-                        }
-                    }
-                }
-                .focusSection()
-            }
-            .onChange(of: geometry.size.width, initial: true) { _, newWidth in
-                viewWidth = newWidth
-            }
-            #else
             VStack(spacing: 0) {
                 if filteredBookmarks.isEmpty {
                     emptyView
@@ -165,45 +124,26 @@ struct BookmarksListView: View {
             .onChange(of: geometry.size.width, initial: true) { _, newWidth in
                 viewWidth = newWidth
             }
-            #endif
         }
-        #if os(iOS)
         .background { PlayerPageBackground() }
-        #endif
-        #if !os(tvOS)
         .navigationTitle(String(localized: "home.bookmarks.title"))
         .toolbarTitleDisplayMode(.inlineLarge)
         .searchable(text: $searchText, prompt: Text(String(localized: "bookmarks.search.placeholder")))
         .toolbar {
-            #if os(macOS)
-            // Pin the trailing group (search field + toolbar buttons) to the right edge,
-            // matching the global Search view.
-            if #available(macOS 26, *) {
-                ToolbarSpacer(.flexible, placement: .primaryAction)
-            }
-            #endif
             ToolbarItem(placement: viewOptionsPlacement) {
                 Button {
                     showViewOptions = true
                 } label: {
-                    Label(String(localized: "viewOptions.title"), systemImage: "slider.horizontal.3")
+                    Label(String(localized: "viewOptions.title"), icon: "slider.horizontal.3")
                 }
                 .tint(Color.primary)
                 .liquidGlassTransitionSource(id: "bookmarksViewOptions", in: sheetTransition)
-                #if os(macOS)
-                .popover(isPresented: $showViewOptions, arrowEdge: .bottom) {
-                    viewOptionsSheetContent
-                }
-                #endif
             }
         }
-        #endif
-        #if !os(macOS)
         .sheet(isPresented: $showViewOptions) {
             viewOptionsSheetContent
                 .liquidGlassSheetContent(sourceID: "bookmarksViewOptions", in: sheetTransition)
         }
-        #endif
         .onAppear {
             loadBookmarks()
             loadWatchEntries()
@@ -215,16 +155,13 @@ struct BookmarksListView: View {
             loadWatchEntries()
         }
         .onChange(of: hideWatched) { loadWatchEntries() }
-        #if os(iOS)
         .task {
             // The list reloads by itself when a length is found.
             if let dataManager { await PlayerSongLengths.fillIn(dataManager) }
         }
         .task { await LocalYouTubeKit.prepare(Array(savedSongs.prefix(2)), using: appEnvironment) }
-        #endif
     }
 
-    #if os(iOS)
     private var favoritesHeader: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 16) {
@@ -238,11 +175,11 @@ struct BookmarksListView: View {
             }
             HStack(spacing: 10) {
                 Button { playFavorites(shuffle: false) } label: {
-                    Label("Play all", systemImage: "play.fill")
+                    Label("Play all", icon: "play.fill")
                 }
                 .buttonStyle(PlayerPillStyle(isProminent: true))
                 Button { playFavorites(shuffle: true) } label: {
-                    Label("Shuffle", systemImage: "shuffle")
+                    Label("Shuffle", icon: "shuffle")
                 }
                 .buttonStyle(PlayerPillStyle())
             }
@@ -259,7 +196,6 @@ struct BookmarksListView: View {
         env.playerService.state.queueMode = shuffle ? .shuffle : .normal
         env.queueManager.playFromList(videos: shuffle ? videos.shuffled() : videos, index: 0, queueSource: .manual, sourceLabel: "Favorites")
     }
-    #endif
 
     // MARK: - Empty View
 
@@ -270,7 +206,7 @@ struct BookmarksListView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             ContentUnavailableView {
-                Label(String(localized: "home.bookmarks.title"), systemImage: "heart")
+                Label(String(localized: "home.bookmarks.title"), icon: "heart")
             } description: {
                 Text(String(localized: "home.bookmarks.empty"))
             }
@@ -284,12 +220,7 @@ struct BookmarksListView: View {
         let list = filteredBookmarks
         let songs = self.songs(list)
         return VideoListContainer(listStyle: listStyle, rowStyle: rowStyle) {
-            #if os(iOS)
             favoritesHeader
-            #else
-            Spacer()
-                .frame(height: 16)
-            #endif
         } content: {
             ForEach(Array(list.enumerated()), id: \.element.videoID) { index, bookmark in
                 VideoListRow(
@@ -299,7 +230,6 @@ struct BookmarksListView: View {
                 ) {
                     bookmarkRow(bookmark: bookmark, index: index, songs: songs)
                 }
-                #if !os(tvOS)
                 .videoSwipeActions(
                     video: songs[index],
                     fixedActions: [
@@ -313,7 +243,6 @@ struct BookmarksListView: View {
                         }
                     ]
                 )
-                #endif
             }
         }
     }
@@ -324,9 +253,7 @@ struct BookmarksListView: View {
         let list = filteredBookmarks
         let songs = self.songs(list)
         return ScrollView {
-            #if os(iOS)
             favoritesHeader
-            #endif
             VideoGridContent(columns: gridConfig.effectiveColumns) {
                 ForEach(Array(list.enumerated()), id: \.element.videoID) { index, bookmark in
                     BookmarkCardView(
@@ -358,9 +285,6 @@ struct BookmarksListView: View {
                 }
             }
         }
-        #if os(tvOS)
-        .scrollClipDisabled()
-        #endif
     }
 
     // MARK: - Helper Views
@@ -386,10 +310,8 @@ struct BookmarksListView: View {
     }
 
     private func loadWatchEntries() {
-        #if os(iOS)
         // Only hiding played songs needs the whole history.
         guard hideWatched else { return }
-        #endif
         watchEntriesMap = dataManager?.watchEntriesMap() ?? [:]
     }
 

@@ -218,14 +218,7 @@ actor LocalFileClient {
             }
         }
 
-        #if os(macOS)
-        let options: URL.BookmarkCreationOptions = [
-            .withSecurityScope,
-            .securityScopeAllowOnlyReadAccess
-        ]
-        #else
         let options: URL.BookmarkCreationOptions = []
-        #endif
 
         do {
             return try url.bookmarkData(
@@ -244,11 +237,7 @@ actor LocalFileClient {
     func resolveBookmark(_ bookmarkData: Data) throws -> URL {
         var isStale = false
 
-        #if os(macOS)
-        let options: URL.BookmarkResolutionOptions = [.withSecurityScope]
-        #else
         let options: URL.BookmarkResolutionOptions = []
-        #endif
 
         let url: URL
         do {

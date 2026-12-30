@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-#if os(iOS) || os(macOS)
-
 struct CommentsPanelPage: View {
     let context: PanelPageContext
     var settings: CommentsPageSettings = CommentsPageSettings()
@@ -36,5 +34,3 @@ struct CommentsPanelPage: View {
         }
     }
 }
-
-#endif

@@ -6,7 +6,6 @@
 //  can be done. Nothing is ever deleted here.
 //
 
-#if os(iOS)
 import SwiftUI
 import UIKit
 
@@ -84,7 +83,7 @@ struct PlayerLibraryCard: View {
         let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
         Button { PlayerLibraryHelp.shared.isAsking = true } label: {
             HStack(spacing: 14) {
-                Image(systemName: "exclamationmark.triangle.fill").font(.title3).foregroundStyle(Color.playerAmber)
+                Image(icon: "exclamationmark.triangle.fill").font(.title3).foregroundStyle(Color.playerAmber)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Your library didn’t open").font(.subheadline.weight(.semibold))
                     Text("New changes aren’t kept. Tap for help.").font(.footnote).foregroundStyle(.secondary)
@@ -102,4 +101,3 @@ struct PlayerLibraryCard: View {
         .padding(.top, 22)
     }
 }
-#endif

@@ -11,7 +11,6 @@ import Foundation
 import QuartzCore
 import IOSurface
 
-#if canImport(UIKit)
 import UIKit
 
 final class MPVReflectionLayer: CALayer {
@@ -48,5 +47,3 @@ final class MPVReflectionLayer: CALayer {
         contents = nil
     }
 }
-
-#endif

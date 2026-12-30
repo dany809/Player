@@ -8,8 +8,6 @@
 
 import SwiftUI
 
-#if os(iOS)
-
 /// A song in the list under the player, known by its place in the queue or by its ID.
 private struct PlayerSongRow: Identifiable {
     let id: String
@@ -524,26 +522,16 @@ struct PortraitDetailsPanel: View {
                         }
                     },
                     onClose: {
-                        #if os(iOS)
                         appEnvironment?.closePlayer()
-                        #else
-                        appEnvironment?.queueManager.clearQueue()
-                        playerService?.stop()
-                        appEnvironment?.navigationCoordinator.isPlayerExpanded = false
-                        #endif
                     },
                     onAirPlay: { /* AirPlay - handled by system */ },
                     onPiP: {
-                        #if os(iOS)
                         if let mpvBackend = playerService?.currentBackend as? MPVBackend {
                             mpvBackend.togglePiP()
                         }
-                        #endif
                     },
                     onOrientationLock: {
-                        #if os(iOS)
                         appEnvironment?.settingsManager.inAppOrientationLock.toggle()
-                        #endif
                     },
                     onFullscreen: { onFullscreen?() },
                     onRateChanged: { rate in
@@ -563,7 +551,7 @@ struct PortraitDetailsPanel: View {
                 Button {
                     scrollToTopTrigger.toggle()
                 } label: {
-                    Image(systemName: "arrow.up")
+                    Image(icon: "arrow.up")
                         .font(.system(size: isCompact ? 16 : 18, weight: .semibold))
                         .foregroundStyle(.primary)
                         .frame(width: isCompact ? 28 : 32, height: isCompact ? 28 : 32)
@@ -609,5 +597,3 @@ struct PortraitDetailsPanel: View {
         }
     }
 }
-
-#endif

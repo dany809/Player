@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-#if os(iOS)
 import UIKit
 
 extension ExpandedPlayerSheet {
@@ -51,7 +50,6 @@ extension ExpandedPlayerSheet {
         MPVLogging.logTransition("toggleFullscreen",
             fromSize: screenBounds.size,
             toSize: isCurrentlyLandscape ? CGSize(width: screenBounds.height, height: screenBounds.width) : nil)
-
 
         if isCurrentlyLandscape {
             // Exit fullscreen → rotate to portrait
@@ -219,5 +217,3 @@ extension ExpandedPlayerSheet {
     }
 
 }
-
-#endif

@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-#if os(iOS)
-
 // MARK: - Controls Theme Modifier
 
 /// A view modifier that applies the controls theme color scheme.
@@ -541,7 +539,7 @@ struct PlayerControlsView: View {
             action()
             resetHideTimer()
         } label: {
-            Image(systemName: icon)
+            Image(icon: icon)
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: 44, height: 44)
@@ -1018,7 +1016,7 @@ struct PlayerControlsView: View {
         theme: ControlsTheme
     ) -> some View {
         if let glassStyle = buttonBackground.glassStyle {
-            Image(systemName: systemImage)
+            Image(icon: systemImage)
                 .contentTransition(.symbolEffect(.replace, options: .speed(2)))
                 .font(.system(size: fontSize, weight: .semibold, design: .rounded))
                 .foregroundStyle(.white)
@@ -1026,7 +1024,7 @@ struct PlayerControlsView: View {
                 .glassBackground(glassStyle, in: .circle, fallback: .ultraThinMaterial, colorScheme: theme.colorScheme)
                 .contentShape(Circle())
         } else {
-            Image(systemName: systemImage)
+            Image(icon: systemImage)
                 .contentTransition(.symbolEffect(.replace, options: .speed(2)))
                 .font(.system(size: fontSize, weight: .semibold, design: .rounded))
                 .foregroundStyle(.white)
@@ -1609,7 +1607,7 @@ struct PlayerControlsView: View {
         switch type {
         case .volume:
             if playerState.isMuted {
-                Image(systemName: "speaker.slash.fill")
+                Image(icon: "speaker.slash.fill")
             } else {
                 Image(systemName: "speaker.wave.3.fill", variableValue: Double(playerState.volume))
             }
@@ -1865,5 +1863,3 @@ private struct HostWindowReader: UIViewRepresentable {
         }
     }
 }
-
-#endif

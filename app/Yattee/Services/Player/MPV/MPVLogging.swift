@@ -7,11 +7,7 @@
 //
 
 import Foundation
-#if os(iOS) || os(tvOS)
 import OpenGLES
-#elseif os(macOS)
-import OpenGL
-#endif
 
 /// Centralized MPV rendering diagnostic logging.
 /// Use this to diagnose rare rendering issues (black/green screen while audio plays).

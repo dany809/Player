@@ -6,7 +6,6 @@
 //  tested in validation/MusicCatalogTests.swift.
 //
 
-#if os(iOS)
 import Foundation
 import Testing
 @testable import Yattee
@@ -66,4 +65,3 @@ struct PlayerMusicTests {
             == .artist(PlayerMusicArtist(id: "", name: "Nova Lane"), uploader: "UCsomebody"))
     }
 }
-#endif

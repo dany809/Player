@@ -148,7 +148,6 @@ extension DataManager {
         if self.bookmark(for: videoID) == nil {
             cachedBookmarkedVideoIDs.remove(videoID)
         }
-        TopShelfSnapshotWriter.writeBookmarks(dataManager: self)
     }
 
     /// Inserts a bookmark into the database.
@@ -175,7 +174,6 @@ extension DataManager {
             save()
             cachedBookmarkedVideoIDs.insert(videoID)
         }
-        TopShelfSnapshotWriter.writeBookmarks(dataManager: self)
     }
     
     /// Updates bookmark tags and note for a video.
@@ -230,7 +228,6 @@ private extension Bookmark {
     }
 }
 
-#if os(iOS)
 extension DataManager {
     /// Saved and played songs that a search finds, by title, artist or pasted
     /// link. The database does the looking, so only the songs found are loaded.
@@ -254,4 +251,3 @@ extension DataManager {
             + ((try? modelContext.fetch(played)) ?? []).map { $0.toVideo() }
     }
 }
-#endif

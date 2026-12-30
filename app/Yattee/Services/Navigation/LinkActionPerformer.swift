@@ -56,7 +56,7 @@ struct LinkActionPerformer {
     private func play(_ url: URL, startTime: TimeInterval?) async -> LinkActionResult {
         let resolved: Video
         switch await resolve(url) {
-        case .success(let video): resolved = video.0
+        case .success(let video): resolved = video
         case .failure(let failure): return failure.result
         }
         // A watch link inside a playlist queues the playlist around it
@@ -71,7 +71,7 @@ struct LinkActionPerformer {
         }
         let video: Video
         switch await resolve(url) {
-        case .success(let resolved): video = resolved.0
+        case .success(let resolved): video = resolved
         case .failure(let failure): return failure.result
         }
         let confirmed = await confirm(
@@ -104,7 +104,7 @@ struct LinkActionPerformer {
     private func bookmark(_ url: URL) async -> LinkActionResult {
         let video: Video
         switch await resolve(url) {
-        case .success(let resolved): video = resolved.0
+        case .success(let resolved): video = resolved
         case .failure(let failure): return failure.result
         }
         let dataManager = appEnvironment.dataManager
@@ -112,17 +112,17 @@ struct LinkActionPerformer {
             return .success(values(for: video))
         }
         let confirmed = await confirm(
-            title: String(localized: "linkAction.confirm.bookmark.title", defaultValue: "Add Bookmark?"),
+            title: String(localized: "linkAction.confirm.bookmark.title", defaultValue: "Add to Favorites?"),
             subject: video.title,
             detail: video.author.name,
-            confirmTitle: String(localized: "linkAction.confirm.bookmark.button", defaultValue: "Bookmark"),
+            confirmTitle: String(localized: "linkAction.confirm.bookmark.button", defaultValue: "Add"),
             systemImage: "heart"
         )
         guard confirmed else { return .cancelled }
 
         dataManager.addBookmark(for: video)
         appEnvironment.toastManager.showSuccess(
-            String(localized: "linkAction.done.bookmark", defaultValue: "Bookmarked"),
+            String(localized: "linkAction.done.bookmark", defaultValue: "Added to Favorites"),
             subtitle: video.title
         )
         return .success(values(for: video))
@@ -131,43 +131,43 @@ struct LinkActionPerformer {
     // MARK: - Playlist Actions
 
     /// The playlist a link points at, when it is one.
-    private func playlistSource(_ url: URL) -> PlaylistSource? {
-        guard case .playlist(let source) = URLRouter().route(url) else { return nil }
-        return source
+    private func playlistSource(_ url: URL) -> String? {
+        guard case .playlist(.shared(let id, _)) = URLRouter().route(url) else { return nil }
+        return id
     }
 
-    private func playPlaylist(_ source: PlaylistSource) async -> LinkActionResult {
-        let playlist: Playlist
+    private func playPlaylist(_ source: String) async -> LinkActionResult {
+        let playlist: PlayerMusic.Playlist
         switch await loadPlaylist(source) {
         case .success(let loaded): playlist = loaded
         case .failure(let failure): return failure.result
         }
         appEnvironment.queueManager.playFromList(
-            videos: playlist.videos,
+            videos: playlist.songs,
             index: 0,
-            queueSource: .playlist(playlistID: playlist.id.playlistID, continuation: nil),
+            queueSource: .playlist(playlistID: source, continuation: nil),
             sourceLabel: playlist.title
         )
-        return .success(values(for: playlist))
+        return .success(values(for: playlist, source))
     }
 
-    private func queuePlaylist(_ source: PlaylistSource, next: Bool) async -> LinkActionResult {
+    private func queuePlaylist(_ source: String, next: Bool) async -> LinkActionResult {
         let queueManager = appEnvironment.queueManager
         guard queueManager.isQueueEnabled else {
             return .failure(code: "queueDisabled", message: String(localized: "linkAction.error.queueDisabled", defaultValue: "The queue is turned off in Settings."))
         }
-        let playlist: Playlist
+        let playlist: PlayerMusic.Playlist
         switch await loadPlaylist(source) {
         case .success(let loaded): playlist = loaded
         case .failure(let failure): return failure.result
         }
-        let count = playlist.videos.count
+        let count = playlist.songs.count
         let confirmed = await confirm(
             title: next
                 ? String(localized: "linkAction.confirm.playlistPlayNext.title", defaultValue: "Play Playlist Next?")
                 : String(localized: "linkAction.confirm.playlistQueue.title", defaultValue: "Add Playlist to Queue?"),
             subject: playlist.title,
-            detail: String(localized: "linkAction.confirm.playlistVideoCount", defaultValue: "\(count) videos"),
+            detail: String(localized: "linkAction.confirm.playlistVideoCount", defaultValue: "\(count) songs"),
             confirmTitle: next
                 ? String(localized: "linkAction.confirm.playNext.button", defaultValue: "Play Next")
                 : String(localized: "linkAction.confirm.queue.button", defaultValue: "Add to Queue"),
@@ -175,14 +175,14 @@ struct LinkActionPerformer {
         )
         guard confirmed else { return .cancelled }
 
-        let queueSource = QueueSource.playlist(playlistID: playlist.id.playlistID, continuation: nil)
+        let queueSource = QueueSource.playlist(playlistID: source, continuation: nil)
         if next {
             // Each lands right after the current video, so go last to first
-            for video in playlist.videos.reversed() {
+            for video in playlist.songs.reversed() {
                 queueManager.playNext(video, queueSource: queueSource)
             }
         } else {
-            queueManager.addToQueue(playlist.videos, queueSource: queueSource)
+            queueManager.addToQueue(playlist.songs, queueSource: queueSource)
         }
         appEnvironment.toastManager.showSuccess(
             next
@@ -190,12 +190,12 @@ struct LinkActionPerformer {
                 : String(localized: "linkAction.done.queue", defaultValue: "Added to queue"),
             subtitle: playlist.title
         )
-        return .success(values(for: playlist))
+        return .success(values(for: playlist, source))
     }
 
     /// Bookmarking a playlist saves it to the library as a local playlist.
-    private func savePlaylist(_ source: PlaylistSource) async -> LinkActionResult {
-        let playlist: Playlist
+    private func savePlaylist(_ source: String) async -> LinkActionResult {
+        let playlist: PlayerMusic.Playlist
         switch await loadPlaylist(source) {
         case .success(let loaded): playlist = loaded
         case .failure(let failure): return failure.result
@@ -203,22 +203,22 @@ struct LinkActionPerformer {
         let confirmed = await confirm(
             title: String(localized: "linkAction.confirm.savePlaylist.title", defaultValue: "Save Playlist to Library?"),
             subject: playlist.title,
-            detail: String(localized: "linkAction.confirm.playlistVideoCount", defaultValue: "\(playlist.videos.count) videos"),
+            detail: String(localized: "linkAction.confirm.playlistVideoCount", defaultValue: "\(playlist.songs.count) songs"),
             confirmTitle: String(localized: "linkAction.confirm.savePlaylist.button", defaultValue: "Save"),
             systemImage: "square.and.arrow.down"
         )
         guard confirmed else { return .cancelled }
 
-        appEnvironment.dataManager.importPlaylist(playlist)
+        appEnvironment.dataManager.savePlaylist(named: playlist.title, songs: playlist.songs)
         appEnvironment.toastManager.showSuccess(
             String(localized: "playlist.imported.title"),
             subtitle: playlist.title
         )
-        return .success(values(for: playlist))
+        return .success(values(for: playlist, source))
     }
 
     /// Loads a playlist's videos, showing progress while it does.
-    private func loadPlaylist(_ source: PlaylistSource) async -> Result<Playlist, LinkActionFailure> {
+    private func loadPlaylist(_ source: String) async -> Result<PlayerMusic.Playlist, LinkActionFailure> {
         let toastID = appEnvironment.toastManager.show(
             scopes: [.main, .player],
             category: .loading,
@@ -228,13 +228,11 @@ struct LinkActionPerformer {
         defer { appEnvironment.toastManager.dismiss(id: toastID) }
 
         do {
-            let playlist = try await LinkVideoResolver(appEnvironment: appEnvironment).playlist(for: source)
-            guard !playlist.videos.isEmpty else {
-                return .failure(.loadFailed(String(localized: "linkAction.error.emptyPlaylist", defaultValue: "The playlist has no videos.")))
+            let playlist = try await PlayerMusic.playlist(source)
+            guard !playlist.songs.isEmpty else {
+                return .failure(.loadFailed(String(localized: "linkAction.error.emptyPlaylist", defaultValue: "The playlist has no songs.")))
             }
             return .success(playlist)
-        } catch LinkResolveError.noInstanceAvailable {
-            return .failure(.noSource)
         } catch {
             return .failure(.loadFailed(error.localizedDescription))
         }
@@ -292,14 +290,11 @@ struct LinkActionPerformer {
     // MARK: - Helpers
 
     private enum LinkActionFailure: Error {
-        case noSource
         case notAVideo(String)
         case loadFailed(String)
 
         var result: LinkActionResult {
             switch self {
-            case .noSource:
-                return .failure(code: "noSource", message: String(localized: "deepLink.noInstance.subtitle", defaultValue: "No source is configured for this video."))
             case .notAVideo(let message):
                 return .failure(code: "notAVideo", message: message)
             case .loadFailed(let message):
@@ -309,22 +304,19 @@ struct LinkActionPerformer {
     }
 
     /// Loads the video a link points at, showing progress while it does.
-    private func resolve(_ url: URL) async -> Result<(Video, [Stream], [Caption], [Storyboard]), LinkActionFailure> {
+    private func resolve(_ url: URL) async -> Result<Video, LinkActionFailure> {
         let toastID = appEnvironment.toastManager.show(
             scopes: [.main, .player],
             category: .loading,
-            title: String(localized: "deepLink.loading.title", defaultValue: "Loading video…"),
+            title: String(localized: "deepLink.loading.title", defaultValue: "Loading song…"),
             autoDismissDelay: 30.0
         )
         defer { appEnvironment.toastManager.dismiss(id: toastID) }
 
         do {
-            return .success(try await LinkVideoResolver(appEnvironment: appEnvironment).resolve(url))
+            return .success(try await LinkVideoResolver(appEnvironment: appEnvironment).song(at: url))
         } catch let error as LinkResolveError {
-            switch error {
-            case .noInstanceAvailable: return .failure(.noSource)
-            case .noYatteeServer, .notAVideo, .unsupportedYouTubeLink: return .failure(.notAVideo(error.localizedDescription))
-            }
+            return .failure(.notAVideo(error.localizedDescription))
         } catch {
             return .failure(.loadFailed(error.localizedDescription))
         }
@@ -347,8 +339,8 @@ struct LinkActionPerformer {
         ["videoID": video.id.videoID, "title": video.title, "channel": video.author.name]
     }
 
-    private func values(for playlist: Playlist) -> [String: String] {
-        ["playlistID": playlist.id.playlistID, "title": playlist.title, "count": String(playlist.videos.count)]
+    private func values(for playlist: PlayerMusic.Playlist, _ id: String) -> [String: String] {
+        ["playlistID": id, "title": playlist.title, "count": String(playlist.songs.count)]
     }
 
     private func playerValues() -> [String: String] {

@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-#if os(iOS)
-
 /// Renders a horizontal row of control buttons based on layout configuration.
 struct ControlsSectionRenderer: View {
     @Environment(\.appEnvironment) private var appEnvironment
@@ -322,7 +320,7 @@ struct ControlsSectionRenderer: View {
         if isLocked {
             // Locked state: show progress ring, hold to unlock
             Button { } label: {
-                Image(systemName: "lock")
+                Image(icon: "lock")
                     .font(.system(size: buttonSize.iconSize))
                     .foregroundStyle(.red)
                     .frame(width: frameSize, height: frameSize)
@@ -397,14 +395,14 @@ struct ControlsSectionRenderer: View {
     @ViewBuilder
     private func buttonContent(systemImage: String, tint: Color) -> some View {
         if let glassStyle = buttonBackground.glassStyle {
-            Image(systemName: systemImage)
+            Image(icon: systemImage)
                 .font(.system(size: buttonSize.iconSize))
                 .foregroundStyle(tint)
                 .frame(width: buttonBackgroundSize, height: buttonBackgroundSize)
                 .glassBackground(glassStyle, in: .circle, fallback: .ultraThinMaterial, colorScheme: theme.colorScheme)
                 .contentShape(Circle())
         } else {
-            Image(systemName: systemImage)
+            Image(icon: systemImage)
                 .font(.system(size: buttonSize.iconSize))
                 .foregroundStyle(tint)
                 .frame(width: buttonSize.pointSize, height: buttonSize.pointSize)
@@ -434,7 +432,7 @@ struct ControlsSectionRenderer: View {
     /// Volume icon image using variable value SF Symbol.
     private var volumeImage: Image {
         if actions.playerState.isMuted {
-            Image(systemName: "speaker.slash.fill")
+            Image(icon: "speaker.slash.fill")
         } else {
             Image(systemName: "speaker.wave.3.fill", variableValue: Double(actions.playerState.volume))
         }
@@ -469,7 +467,7 @@ struct ControlsSectionRenderer: View {
     private var panelToggleButtonContent: some View {
         let frameSize = buttonBackground.glassStyle != nil ? buttonBackgroundSize : buttonSize.pointSize
         Group {
-            Image(systemName: actions.panelToggleIcon)
+            Image(icon: actions.panelToggleIcon)
                 .font(.system(size: buttonSize.iconSize))
                 .foregroundStyle(.white)
                 .scaleEffect(x: actions.panelSide == .right ? 1 : -1)
@@ -526,7 +524,7 @@ struct ControlsSectionRenderer: View {
     @ViewBuilder
     private func playPreviousButtonContent() -> some View {
         let frameSize = buttonBackground.glassStyle != nil ? buttonBackgroundSize : buttonSize.pointSize
-        Image(systemName: "backward.fill")
+        Image(icon: "backward.fill")
             .font(.system(size: buttonSize.iconSize))
             .foregroundStyle(.white)
             .frame(width: frameSize, height: frameSize)
@@ -539,7 +537,7 @@ struct ControlsSectionRenderer: View {
     @ViewBuilder
     private func playNextButtonContent() -> some View {
         let frameSize = buttonBackground.glassStyle != nil ? buttonBackgroundSize : buttonSize.pointSize
-        Image(systemName: "forward.fill")
+        Image(icon: "forward.fill")
             .font(.system(size: buttonSize.iconSize))
             .foregroundStyle(.white)
             .frame(width: frameSize, height: frameSize)
@@ -552,7 +550,7 @@ struct ControlsSectionRenderer: View {
     @ViewBuilder
     private func playPauseButtonContent() -> some View {
         let frameSize = buttonBackground.glassStyle != nil ? buttonBackgroundSize : buttonSize.pointSize
-        Image(systemName: playPauseIcon)
+        Image(icon: playPauseIcon)
             .contentTransition(.symbolEffect(.replace, options: .speed(2)))
             .font(.system(size: buttonSize.iconSize))
             .foregroundStyle(.white)
@@ -850,7 +848,7 @@ struct ControlsSectionRenderer: View {
                     HStack {
                         Text(rate.displayText)
                         if actions.playerState.rate == rate {
-                            Image(systemName: "checkmark")
+                            Image(icon: "checkmark")
                         }
                     }
                 }
@@ -864,7 +862,7 @@ struct ControlsSectionRenderer: View {
     @ViewBuilder
     private func playbackSpeedLabel(hasText: Bool, frameSize: CGFloat) -> some View {
         let content = HStack(spacing: 2) {
-            Image(systemName: "gauge.with.needle")
+            Image(icon: "gauge.with.needle")
                 .font(.system(size: buttonSize.iconSize))
             if let rateDisplay = actions.playbackRateDisplay {
                 Text(rateDisplay)
@@ -995,7 +993,7 @@ struct ControlsSectionRenderer: View {
                 }
             }
         } label: {
-            Image(systemName: settings.systemImage)
+            Image(icon: settings.systemImage)
                 .font(.system(size: buttonSize.iconSize))
                 .foregroundStyle(.white)
                 .frame(width: frameSize, height: frameSize)
@@ -1063,5 +1061,3 @@ private struct OptionalCapsuleGlassBackgroundModifier: ViewModifier {
         }
     }
 }
-
-#endif

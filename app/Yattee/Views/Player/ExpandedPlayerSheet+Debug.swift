@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-#if os(iOS) || os(macOS)
-
 extension ExpandedPlayerSheet {
     // MARK: - Debug Timer
 
@@ -32,5 +30,3 @@ extension ExpandedPlayerSheet {
         debugUpdateTimer = nil
     }
 }
-
-#endif

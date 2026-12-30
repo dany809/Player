@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-#if os(iOS) || os(macOS) || os(tvOS)
-
 extension ExpandedPlayerSheet {
     // MARK: - Playback Actions
 
@@ -36,12 +34,8 @@ extension ExpandedPlayerSheet {
     /// Retries playback after a failure.
     func retryPlayback() {
         guard let playerService, let video = playerState?.currentVideo else { return }
-        #if os(iOS)
         // A song that failed halfway goes on from there.
         let position = playerState?.currentTime
-        #else
-        let position: TimeInterval? = nil
-        #endif
 
         Task {
             await playerService.play(video: video, startTime: position)
@@ -121,7 +115,7 @@ extension ExpandedPlayerSheet {
             Button {
                 presentSheet(.errorDetails(playerState?.errorMessage ?? "Unknown error"))
             } label: {
-                Label(String(localized: "player.error.button"), systemImage: "info.circle")
+                Label(String(localized: "player.error.button"), icon: "info.circle")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.white.opacity(0.8))
                     .padding(.horizontal, 16)
@@ -136,7 +130,7 @@ extension ExpandedPlayerSheet {
             HStack(spacing: 12) {
                 // Retry button
                 Button(action: retryPlayback) {
-                    Label(String(localized: "player.error.retry"), systemImage: "arrow.clockwise")
+                    Label(String(localized: "player.error.retry"), icon: "arrow.clockwise")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(.white.opacity(0.8))
                         .padding(.horizontal, 16)
@@ -152,7 +146,7 @@ extension ExpandedPlayerSheet {
                     Button {
                         playNextInQueue()
                     } label: {
-                        Label(String(localized: "player.autoplay.playNext"), systemImage: "forward.fill")
+                        Label(String(localized: "player.autoplay.playNext"), icon: "forward.fill")
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(.white.opacity(0.8))
                             .padding(.horizontal, 16)
@@ -166,7 +160,7 @@ extension ExpandedPlayerSheet {
                     Button {
                         closeVideo()
                     } label: {
-                        Label(String(localized: "player.close"), systemImage: "xmark")
+                        Label(String(localized: "player.close"), icon: "xmark")
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(.white.opacity(0.8))
                             .padding(.horizontal, 16)
@@ -231,5 +225,3 @@ extension ExpandedPlayerSheet {
         }
     }
 }
-
-#endif

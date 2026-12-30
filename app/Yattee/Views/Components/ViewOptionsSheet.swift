@@ -31,62 +31,8 @@ struct ViewOptionsSheet: View {
     }
 
     var body: some View {
-        #if os(tvOS)
-        tvOSContent
-        #else
         formContent
-        #endif
     }
-
-    #if os(tvOS)
-    private var tvOSContent: some View {
-        NavigationStack {
-            List {
-                Section {
-                    Picker(selection: $layout) {
-                        ForEach(VideoListLayout.allCases, id: \.self) { option in
-                            Label(option.displayName, systemImage: option.systemImage)
-                                .tag(option)
-                        }
-                    } label: {
-                        Text("viewOptions.layout")
-                    }
-                    .pickerStyle(.segmented)
-
-                    if layout == .list {
-                        PlatformMenuPicker(String(localized: "viewOptions.rowSize"), selection: $rowStyle) {
-                            Text("viewOptions.rowSize.compact").tag(VideoRowStyle.compact)
-                            Text("viewOptions.rowSize.regular").tag(VideoRowStyle.regular)
-                            Text("viewOptions.rowSize.large").tag(VideoRowStyle.large)
-                        }
-                    }
-
-                    if layout == .grid {
-                        Picker("viewOptions.columns.header", selection: $gridColumns) {
-                            ForEach(GridConstants.minAllowedColumns...max(GridConstants.minAllowedColumns, maxGridColumns), id: \.self) { count in
-                                Text("\(count)").tag(count)
-                            }
-                        }
-                        .pickerStyle(.segmented)
-                    }
-
-                    if let hideWatched = hideWatched {
-                        Toggle("viewOptions.hideWatched", isOn: hideWatched)
-                    }
-
-                    if let hideShorts = hideShorts {
-                        Toggle("viewOptions.hideShorts", isOn: hideShorts)
-                    }
-                }
-            }
-            .scrollClipDisabled()
-            .padding(.horizontal, 40)
-            .padding(.vertical, 24)
-        }
-        .presentationDetents([.height(360), .large])
-        .presentationDragIndicator(.visible)
-    }
-    #endif
 
     private var formContent: some View {
         Form {
@@ -96,7 +42,7 @@ struct ViewOptionsSheet: View {
                 // Layout picker (segmented)
                 Picker(selection: $layout) {
                     ForEach(VideoListLayout.allCases, id: \.self) { option in
-                        Label(option.displayName, systemImage: option.systemImage)
+                        Label(option.displayName, icon: option.systemImage)
                             .tag(option)
                     }
                 } label: {
@@ -117,19 +63,11 @@ struct ViewOptionsSheet: View {
 
                 // Grid-specific options
                 if layout == .grid {
-                    #if os(tvOS)
-                    Picker("viewOptions.columns.header", selection: $gridColumns) {
-                        ForEach(GridConstants.minAllowedColumns...max(GridConstants.minAllowedColumns, maxGridColumns), id: \.self) { count in
-                            Text("\(count)").tag(count)
-                        }
-                    }
-                    #else
                     Stepper(
                         "viewOptions.columns \(effectiveColumns)",
                         value: $gridColumns,
                         in: GridConstants.minAllowedColumns...max(GridConstants.minAllowedColumns, maxGridColumns)
                     )
-                    #endif
                 }
 
                 // Filters (optional)
@@ -144,16 +82,10 @@ struct ViewOptionsSheet: View {
             }
             .playerRows()
         }
-        #if os(iOS)
         .scrollContentBackground(.hidden)
         .presentationDetents([.height(260)])
         .presentationDragIndicator(.visible)
         .playerSheet()
-        #endif
-        #if os(macOS)
-        .formStyle(.grouped)
-        .frame(width: 300)
-        #endif
     }
 }
 

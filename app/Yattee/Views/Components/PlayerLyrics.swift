@@ -8,7 +8,6 @@
 //
 
 import SwiftUI
-#if os(iOS)
 import UIKit
 
 // MARK: - Loading
@@ -426,7 +425,7 @@ struct PlayerLyricStrip: View {
     }
 
     private func quiet(_ text: LocalizedStringKey) -> some View {
-        Label(text, systemImage: "quote.bubble")
+        Label(text, icon: "quote.bubble")
             .font(.subheadline.weight(.medium))
             .foregroundStyle(.secondary)
     }
@@ -617,12 +616,12 @@ struct PlayerLyricsView: View {
             Button {
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { showsStyles.toggle() }
             } label: {
-                Image(systemName: "textformat").roundButton()
+                Image(icon: "textformat").roundButton()
             }
             .buttonStyle(PlayerPressStyle(scale: 0.88))
             .accessibilityLabel("Lyrics style")
             .accessibilityValue(style.name)
-            Button { dismiss() } label: { Image(systemName: "chevron.down").roundButton() }
+            Button { dismiss() } label: { Image(icon: "chevron.down").roundButton() }
                 .buttonStyle(PlayerPressStyle(scale: 0.88))
                 .accessibilityLabel("Close lyrics")
         }
@@ -647,7 +646,7 @@ struct PlayerLyricsView: View {
                         withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { showsStyles = false }
                     }
                 } label: {
-                    Label(item.name, systemImage: item.icon)
+                    Label(item.name, icon: item.icon)
                         .font(.subheadline.weight(.semibold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -921,4 +920,3 @@ private extension View {
             .contentShape(Circle())
     }
 }
-#endif

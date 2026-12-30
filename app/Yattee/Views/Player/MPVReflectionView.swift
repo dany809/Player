@@ -9,7 +9,6 @@
 
 import SwiftUI
 
-#if os(iOS)
 import UIKit
 
 /// Shows the mirrored video frames the MPV render view captures while the
@@ -75,5 +74,3 @@ struct MPVReflectionView: UIViewRepresentable {
         }
     }
 }
-
-#endif

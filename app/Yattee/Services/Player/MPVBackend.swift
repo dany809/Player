@@ -13,11 +13,7 @@ import Libmpv
 import CoreMedia
 import CoreVideo
 
-#if canImport(UIKit)
 import UIKit
-#elseif canImport(AppKit)
-import AppKit
-#endif
 
 /// MPV-based player backend implementation.
 /// Supports all video formats including VP9, AV1, and DASH.
@@ -47,17 +43,87 @@ final class MPVBackend: PlayerBackend {
     private var trackTransitionMuted = false
 
     func silenceForTrackChange() {
-        trackTransitionMuted = true
-        mpvClient?.setVolume(Double(_volume * 100), muted: true)
-        mpvClient?.pause()
+        let wasPlaying = isPlaying
         isPlaying = false
+        guard wasPlaying, PlayerSound.shared.choices.fades else { return silence() }
+        fade(to: 0, over: 0.14) { [weak self] in self?.silence() }
     }
+
+    private func silence() {
+        trackTransitionMuted = true
+        applyVolume()
+        mpvClient?.pause()
+    }
+
+    // MARK: - Fades
+
+    /// From 0, silent, to 1. On top of the volume.
+    private var fadeLevel: Float = 1
+    private var fadeTask: Task<Void, Never>?
+    /// How long the next start takes to swell.
+    private var swell = 0.0
+
+    private func applyVolume() {
+        mpvClient?.setVolume(Double(_volume * fadeLevel * 100), muted: _isMuted || trackTransitionMuted)
+    }
+
+    /// Moves the loudness evenly for the ear. The last call wins, and what an
+    /// earlier one wanted to do afterwards doesn't happen.
+    func fade(to target: Float, over seconds: Double, then done: (@MainActor () -> Void)? = nil) {
+        fadeTask?.cancel()
+        let from = fadeLevel
+        guard seconds > 0.02, abs(from - target) > 0.01 else {
+            fadeLevel = target
+            applyVolume()
+            done?()
+            return
+        }
+        fadeTask = Task { @MainActor [weak self] in
+            let start = ContinuousClock.now
+            while !Task.isCancelled {
+                guard let self else { return }
+                let part = min(1, (ContinuousClock.now - start) / .seconds(seconds))
+                // Two songs that cross stay as loud together as each was alone.
+                let way = target > from ? sin(part * .pi / 2) : 1 - cos(part * .pi / 2)
+                fadeLevel = from + (target - from) * Float(way)
+                applyVolume()
+                if part >= 1 { break }
+                try? await Task.sleep(for: .milliseconds(30))
+            }
+            guard !Task.isCancelled else { return }
+            self?.fadeTask = nil
+            done?()
+        }
+    }
+
+    /// The next `play()` swells over this many seconds.
+    func startSoftly(over seconds: Double) { swell = seconds }
+
+    private func startFade() {
+        let choices = PlayerSound.shared.choices
+        let seconds = swell > 0 ? swell : choices.fades ? 0.3 : 0
+        swell = 0
+        // A song that just fades out comes back from where it is.
+        if !isPlaying, seconds > 0 { if fadeTask == nil || fadeLevel >= 1 { fadeLevel = 0 } } else { fadeLevel = 1 }
+        fade(to: 1, over: seconds)
+    }
+
+    // MARK: - Sound
+
+    /// The equalizer, for the song that is on and the next ones.
+    func applyEqualizer() { mpvClient?.setProperty("af", PlayerSound.filter(PlayerSound.shared.choices)) }
+
+    /// Turns the song up or down by decibels, so that all are as loud.
+    func setGain(_ decibels: Double) { mpvClient?.setProperty("volume-gain", decibels) }
+
+    /// Seconds until the song is over, as far as it is known.
+    var timeLeft: Double { duration > 0 ? max(0, duration - currentTime) : .infinity }
 
     var volume: Float {
         get { _volume }
         set {
             _volume = newValue
-            mpvClient?.setVolume(Double(newValue * 100), muted: _isMuted || trackTransitionMuted)
+            applyVolume()
         }
     }
 
@@ -65,7 +131,7 @@ final class MPVBackend: PlayerBackend {
         get { _isMuted }
         set {
             _isMuted = newValue
-            mpvClient?.setVolume(Double(_volume * 100), muted: newValue || trackTransitionMuted)
+            applyVolume()
         }
     }
 
@@ -77,12 +143,8 @@ final class MPVBackend: PlayerBackend {
     // MARK: - Private Properties
 
     private var mpvClient: MPVClient?
-    #if os(iOS)
     private var videoFillsFrame = false
-    #endif
-    #if os(macOS)
-    private var renderView: MPVOGLView?
-    #elseif targetEnvironment(simulator) && (os(iOS) || os(tvOS))
+    #if targetEnvironment(simulator)
     private var renderView: MPVSoftwareRenderView?
     #else
     private var renderView: MPVRenderView?
@@ -99,14 +161,9 @@ final class MPVBackend: PlayerBackend {
     // Attempt 1: 3s timeout, 1s delay | Attempt 2: 3s timeout, 3s delay
     // Attempt 3: 10s timeout, 5s delay | Attempt 4: 10s timeout, fail
     private var retryCount = 0
-    #if os(iOS)
     // Avoid 35 seconds of repeated opens of the same failed URL.
     private let retryDelays: [TimeInterval] = [0.25]
     private let loadTimeouts: [TimeInterval] = [5, 5]
-    #else
-    private let retryDelays: [TimeInterval] = [1, 3, 5]
-    private let loadTimeouts: [TimeInterval] = [3, 3, 10, 10]
-    #endif
     private var isInitialLoading = false  // Prevents event handler from interfering during load
     private var currentLoadingID: UUID?   // Tracks current load operation for cancellation
     private var isWaitingForExternalAudio = false  // True when waiting for external audio track to load
@@ -150,16 +207,12 @@ final class MPVBackend: PlayerBackend {
     private var hwdecFallbackAlertPending = false
     private var lastScenePhase: ScenePhase = .active
     private var lastScenePhaseChange: Date?
-    #if os(tvOS)
-    private var videoGamma: String = ""
-    #endif
     
     // Async initialization tracking
     private var setupTask: Task<Void, Error>?
     private(set) var isSetupComplete = false
     private let setupStartTime = Date()
 
-    #if os(iOS)
     #if targetEnvironment(simulator)
     private var _playerView: MPVSoftwareRenderView?
     #else
@@ -213,56 +266,6 @@ final class MPVBackend: PlayerBackend {
         MPVLogging.log("MPVBackend.resumeRendering called")
         _playerView?.resumeRendering()
     }
-    #elseif os(tvOS)
-    #if targetEnvironment(simulator)
-    private var _playerView: MPVSoftwareRenderView?
-    #else
-    private var _playerView: MPVRenderView?
-    #endif
-    var playerView: UIView? { _playerView }
-    #elseif os(macOS)
-    private var _playerView: MPVOGLView?
-    var playerView: NSView? { _playerView }
-
-    // PiP support using AVSampleBufferDisplayLayer bridge
-    private var pipBridge: MPVPiPBridge?
-
-    /// Whether PiP is currently active.
-    var isPiPActive: Bool { pipBridge?.isPiPActive ?? false }
-
-    /// Whether PiP is possible.
-    var isPiPPossible: Bool { pipBridge?.isPiPPossible ?? false }
-
-    /// Callback for when user wants to restore from PiP to main app.
-    var onRestoreFromPiP: (() async -> Void)?
-
-    /// Callback for when PiP starts.
-    var onPiPDidStart: (() -> Void)?
-
-    /// Callback for when PiP stops without restore (user clicked close button in PiP).
-    var onPiPDidStopWithoutRestore: (() -> Void)?
-
-    /// Whether PiP setup has been completed
-    private var isPiPSetUp = false
-
-    /// Reference to player state for updating PiP availability
-    private weak var pipPlayerState: PlayerState?
-
-    /// Reference to container view for updating layer frame
-    private weak var pipContainerView: NSView?
-
-    /// Pause video rendering
-    func pauseRendering() {
-        MPVLogging.log("MPVBackend.pauseRendering called")
-        _playerView?.pauseRendering()
-    }
-
-    /// Resume video rendering
-    func resumeRendering() {
-        MPVLogging.log("MPVBackend.resumeRendering called")
-        _playerView?.resumeRendering()
-    }
-    #endif
 
     // MARK: - Initialization
 
@@ -308,7 +311,6 @@ final class MPVBackend: PlayerBackend {
         try await task.value
     }
 
-    #if os(iOS)
     /// Whether mpv itself runs, and whether its setup is over.
     private var isEngineRunning = false
     private var hasSetupEnded = false
@@ -319,15 +321,12 @@ final class MPVBackend: PlayerBackend {
         if setupTask == nil { beginSetup() }
         while !isEngineRunning, !hasSetupEnded { try await Task.sleep(for: .milliseconds(10)) }
     }
-    #endif
 
     // MARK: - Setup
 
     /// Async setup - moves heavy OpenGL initialization off main thread.
     private func setupMPVAsync() async {
-        #if os(iOS)
         defer { hasSetupEnded = true }
-        #endif
         let startTime = Date()
         MPVLogging.log("setupMPVAsync: starting")
 
@@ -337,12 +336,6 @@ final class MPVBackend: PlayerBackend {
         mpvClient = client
 
         // Create render view (fast on main thread)
-        #if os(macOS)
-        let view = MPVOGLView()
-        renderView = view
-        _playerView = view
-        MPVLogging.log("setupMPVAsync: macOS render view created")
-        #elseif os(iOS)
         #if targetEnvironment(simulator)
         // Use software rendering in simulator (OpenGL ES not available)
         let view = MPVSoftwareRenderView()
@@ -355,27 +348,12 @@ final class MPVBackend: PlayerBackend {
         _playerView = view
         MPVLogging.log("setupMPVAsync: OpenGL render view created (iOS device)")
         #endif
-        #elseif os(tvOS)
-        #if targetEnvironment(simulator)
-        // Use software rendering in simulator (OpenGL ES not available)
-        let view = MPVSoftwareRenderView()
-        renderView = view
-        _playerView = view
-        MPVLogging.log("setupMPVAsync: software render view created (tvOS simulator)")
-        #else
-        let view = MPVRenderView()
-        renderView = view
-        _playerView = view
-        MPVLogging.log("setupMPVAsync: OpenGL render view created (tvOS device)")
-        #endif
-        #endif
 
         // Set up first-frame callback for accurate ready detection
         view.onFirstFrameRendered = { [weak self] in
             self?.handleFirstFrameRendered()
         }
 
-        #if os(iOS)
         // Set up window callback for PiP setup (view needs to be in window for PiP)
         view.onDidMoveToWindow = { [weak self] containerView in
             guard let self, !self.isPiPSetUp, self.pipPlayerState != nil else { return }
@@ -392,15 +370,12 @@ final class MPVBackend: PlayerBackend {
                 self?.pipPlayerState?.isPiPPossible = self?.isPiPPossible ?? false
             }
         }
-        #endif
 
         // Initialize MPV and setup render view (HEAVY WORK - now async)
         do {
             MPVLogging.log("setupMPVAsync: initializing client")
             try client.initialize()
-            #if os(iOS)
             isEngineRunning = true
-            #endif
 
             MPVLogging.log("setupMPVAsync: setting up render view (OpenGL)")
             let glSetupStart = Date()
@@ -434,13 +409,6 @@ final class MPVBackend: PlayerBackend {
         stopBufferStallDetection()
         stopPlaybackStatsLogging()
 
-        #if os(macOS)
-        // Clear MPV client callbacks before destroying - these reference the render view
-        // which will be deallocated
-        mpvClient?.onRenderUpdate = nil
-        mpvClient?.onVideoFrameReady = nil
-        #endif
-
         // Remove player view from its superview to prevent orphaned views
         // covering new player views in the view hierarchy
         _playerView?.removeFromSuperview()
@@ -456,15 +424,11 @@ final class MPVBackend: PlayerBackend {
     func load(stream: Stream, audioStream: Stream?, autoplay: Bool, useEDL: Bool) async throws {
         // Wait for setup to complete before loading
         MPVLogging.log("MPVBackend.load: waiting for setup")
-        #if os(iOS)
         if stream.isAudioOnly, audioStream == nil {
             try await waitForEngine()
         } else {
             try await waitForSetup()
         }
-        #else
-        try await waitForSetup()
-        #endif
         MPVLogging.log("MPVBackend.load: setup complete, proceeding with load")
         
         // Disable EDL for live streams - MPV's EDL doesn't handle live streams properly
@@ -510,9 +474,7 @@ final class MPVBackend: PlayerBackend {
 
         // Reset state (but keep videoWidth/videoHeight for smooth aspect ratio transition)
         isReady = false
-        #if os(iOS)
         isPictureReturning = false
-        #endif
         isInitialLoading = true
         loadFailedDuringWait = false
         lastLoadErrorDetail = nil
@@ -551,7 +513,7 @@ final class MPVBackend: PlayerBackend {
 
         // Clear the render view to black to hide any old frame from previous video
         renderView?.clearToBlack()
-        #if !os(macOS) && !targetEnvironment(simulator)
+        #if !targetEnvironment(simulator)
         // Audio-only streams have nothing to draw; don't render at display rate.
         renderView?.hasNoVideo = stream.isAudioOnly
         #endif
@@ -566,11 +528,6 @@ final class MPVBackend: PlayerBackend {
                 disableVideoTrack: stream.requiresVideoTrackDisabled || isVideoDisabledForBackground
             )
             
-            #if !os(iOS)
-            // Give MPV a moment to process the loadfile command
-            try await Task.sleep(for: .milliseconds(100))
-            #endif
-
             // Log diagnostics asynchronously (background priority) - don't block video loading
             // These are non-critical diagnostic logs that shouldn't impact UI responsiveness
             Task.detached(priority: .background) { [weak self] in
@@ -673,13 +630,17 @@ final class MPVBackend: PlayerBackend {
         guard isReady else {
             // Not ready yet - set pending flag to auto-play when ready
             LoggingService.shared.debug("MPV: play() called while not ready, setting pendingPlayAfterSeek", category: .mpv)
+            fadeTask?.cancel()
+            fadeTask = nil
+            (trackTransitionMuted, fadeLevel) = (false, 1)
+            applyVolume()
             pendingPlayAfterSeek = true
             return
         }
 
         LoggingService.shared.debug("MPV: play() called, isReady=\(isReady), cacheTime=\(demuxerCacheTime)s", category: .mpv)
         trackTransitionMuted = false
-        mpvClient?.setVolume(Double(_volume * 100), muted: _isMuted)
+        startFade()
         mpvClient?.play()
         isPlaying = true
         delegate?.backend(self, didChangeState: .playing)
@@ -790,13 +751,18 @@ final class MPVBackend: PlayerBackend {
     }
 
     func pause() {
-        mpvClient?.pause()
+        let wasPlaying = isPlaying
         isPlaying = false
+        if wasPlaying, PlayerSound.shared.choices.fades {
+            fade(to: 0, over: 0.22) { [weak self] in self?.mpvClient?.pause() }
+        } else if fadeTask == nil || fadeLevel <= 0.01 || !PlayerSound.shared.choices.fades {
+            // Not in the middle of a fade that ends with a pause
+            mpvClient?.pause()
+        }
         delegate?.backend(self, didChangeState: .paused)
     }
 
     func stop() {
-        #if os(iOS) || os(macOS)
         // Stop PiP if active before stopping playback
         if pipBridge?.isPiPActive == true {
             stopPiP()
@@ -810,22 +776,6 @@ final class MPVBackend: PlayerBackend {
         pipPlayerState?.pipState = .inactive
         // Note: Don't clear onFrameReady/onFirstFrameRendered callbacks - they're
         // set once in setupMPV() and needed for subsequent video loads when reusing backend
-        #endif
-
-        #if os(macOS)
-        // On macOS, also clean up PiP bridge callbacks to prevent crashes
-        // during window close
-        pipBridge?.onPiPStatusChanged = nil
-        pipBridge?.onPiPWillStart = nil
-        pipBridge?.onPiPWillStop = nil
-        pipBridge?.onPiPRenderSizeChanged = nil
-
-        // NOTE: Do NOT clear mpvClient?.onRenderUpdate here!
-        // The onRenderUpdate callback is set once during setup and needs to persist
-        // across video changes. Clearing it here would break rendering for subsequent
-        // videos since setup() is only called once per backend lifetime.
-        // The callback will be properly cleared in cleanup() when the backend is destroyed.
-        #endif
 
         // Stop buffer stall detection
         stopBufferStallDetection()
@@ -841,14 +791,8 @@ final class MPVBackend: PlayerBackend {
         bufferedTime = 0
         currentStream = nil
         loadedStreamHasVideo = false
-        #if os(iOS)
         isPictureReturning = false
-        #endif
         resetHwdecFallbackTracking()
-        #if os(tvOS)
-        videoGamma = ""
-        clearTVDisplayCriteria()
-        #endif
         delegate?.backend(self, didChangeState: .idle)
     }
 
@@ -916,7 +860,6 @@ final class MPVBackend: PlayerBackend {
     /// Tracks if an initial seek is pending after load completes
     /// When true, handleFirstFrameRendered won't call backendDidBecomeReady until seek completes
     private var pendingInitialSeek = false
-
 
     // MARK: - Subtitles
 
@@ -1011,23 +954,6 @@ final class MPVBackend: PlayerBackend {
         stats.containerFps = props.containerFps
 
         // Video Sync stats (for tvOS frame timing diagnostics)
-        #if os(tvOS)
-        stats.videoSync = props.videoSync
-        stats.displayFps = props.displayFps
-        stats.vsyncJitter = props.vsyncJitter
-        stats.videoSpeedCorrection = props.videoSpeedCorrection
-        stats.audioSpeedCorrection = props.audioSpeedCorrection
-        stats.framedrop = props.framedrop
-        stats.displayLinkFps = renderView?.displayLinkTargetFPS
-        stats.audioDelay = props.audioDelay
-        stats.currentVo = props.currentVo
-        stats.currentAo = props.currentAo
-        stats.audioDevice = props.audioDevice
-        stats.displayWidth = props.displayWidth
-        stats.displayHeight = props.displayHeight
-        stats.displayNames = props.displayNames
-        stats.decoderFrameDropCount = props.decoderFrameDropCount
-        #endif
 
         return stats
     }
@@ -1035,11 +961,7 @@ final class MPVBackend: PlayerBackend {
     // MARK: - Background Playback
 
     func handleScenePhase(_ phase: ScenePhase, isPiPActive: Bool) {
-        #if os(iOS)
         let pipActive = self.isPiPActive || isPiPActive
-        #else
-        let pipActive = isPiPActive
-        #endif
 
         MPVLogging.logAppLifecycle("handleScenePhase(\(phase))",
             isPiPActive: pipActive, isRendering: nil)
@@ -1053,11 +975,9 @@ final class MPVBackend: PlayerBackend {
             delegate?.backendDidFallBackToSoftwareDecoding(self)
         }
 
-        #if os(iOS)
         if phase == .active {
             restoreVideoAfterBackground()
         }
-        #endif
 
         guard !pipActive else {
             MPVLogging.log("handleScenePhase: skipping (pip:\(pipActive))")
@@ -1071,24 +991,18 @@ final class MPVBackend: PlayerBackend {
             // Same approach as handlePlayerSheetVisibility
             LoggingService.shared.debug("MPV: Pausing rendering for background", category: .mpv)
             MPVLogging.log("handleScenePhase: pausing rendering for background")
-            #if os(macOS)
-            _playerView?.pauseRendering()
-            #elseif targetEnvironment(simulator)
+            #if targetEnvironment(simulator)
             (playerView as? MPVSoftwareRenderView)?.pauseRendering()
             #else
             (playerView as? MPVRenderView)?.pauseRendering()
             #endif
-            #if os(iOS)
             scheduleBackgroundVideoDisable()
-            #endif
 
         case .active:
             // Resume rendering
             LoggingService.shared.debug("MPV: Resuming rendering for foreground", category: .mpv)
             MPVLogging.log("handleScenePhase: resuming rendering for foreground")
-            #if os(macOS)
-            _playerView?.resumeRendering()
-            #elseif targetEnvironment(simulator)
+            #if targetEnvironment(simulator)
             (playerView as? MPVSoftwareRenderView)?.resumeRendering()
             #else
             (playerView as? MPVRenderView)?.resumeRendering()
@@ -1101,7 +1015,6 @@ final class MPVBackend: PlayerBackend {
 
     // MARK: - Background Video Decoding
 
-    #if os(iOS)
     /// Seconds in the background before video decoding is turned off, so a
     /// quick app switch returns without the resync hitch.
     private static let backgroundVideoDisableDelay: TimeInterval = 5
@@ -1116,7 +1029,6 @@ final class MPVBackend: PlayerBackend {
         }
     }
     private var pictureReturnTask: Task<Void, Never>?
-    #endif
 
     /// Video decoding is off (`vid=no`) because the app is in the background
     /// without PiP. Pausing rendering alone keeps mpv decoding every frame
@@ -1128,7 +1040,6 @@ final class MPVBackend: PlayerBackend {
     /// is only kept for retries and is cleared once loading succeeds.)
     private var loadedStreamHasVideo = false
 
-    #if os(iOS)
     private func scheduleBackgroundVideoDisable() {
         backgroundVideoDisableWork?.cancel()
         let work = DispatchWorkItem { [weak self] in
@@ -1190,7 +1101,6 @@ final class MPVBackend: PlayerBackend {
         // Both are in memory by now, so this doesn't have to load anything.
         if abs(offset) > 0.25 { client.seekAsync(to: currentTime, mode: "absolute+exact") }
     }
-    #endif
 
     /// Handles player sheet visibility changes for background audio playback.
     /// - Parameter isVisible: true when sheet appears, false when it disappears
@@ -1200,7 +1110,6 @@ final class MPVBackend: PlayerBackend {
     /// causing severe A/V desync when video is re-enabled. Instead, we keep decoding
     /// running but pause the display link to save GPU while maintaining sync.
     func handlePlayerSheetVisibility(isVisible: Bool) {
-        #if os(iOS)
         let hasFirstFrame = hasDisplayedVideo
         let currentlyPlaying = isPlaying
         let ready = isReady
@@ -1217,12 +1126,10 @@ final class MPVBackend: PlayerBackend {
             MPVLogging.log("handlePlayerSheetVisibility: pausing rendering")
             _playerView?.pauseRendering()
         }
-        #endif
     }
 
     // MARK: - Picture-in-Picture (iOS)
 
-    #if os(iOS)
     /// Tracks whether PiP has been set up
     private var isPiPSetUp = false
 
@@ -1368,175 +1275,6 @@ final class MPVBackend: PlayerBackend {
         pipBridge.enqueueFrame(pixelBuffer, presentationTime: presentationTime)
     }
 
-    #elseif os(macOS)
-
-    // MARK: - Picture-in-Picture (macOS)
-
-    /// Set up PiP if not already set up.
-    /// Called from the representable when the view is updated.
-    func setupPiPIfNeeded(in containerView: NSView, playerState: PlayerState?) {
-        // Always store playerState so we have it for later
-        pipPlayerState = playerState
-
-        // Only proceed with actual setup if not already done and view is in window
-        guard !isPiPSetUp, containerView.window != nil else {
-            if isPiPSetUp {
-                // Re-wire bridge callbacks in case stop() cleared them since
-                // setup (the backend is reused across videos)
-                wirePiPBridgeCallbacks()
-                // If playerState changed, update isPiPPossible
-                if let playerState {
-                    playerState.isPiPPossible = isPiPPossible
-                }
-            }
-            return
-        }
-
-        // Store container reference for updating layer frame after layout
-        pipContainerView = containerView
-
-        setupPiP(in: containerView)
-        isPiPSetUp = true
-
-        // Update sampleBufferLayer frame after a short delay now that container has been laid out
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
-            if let containerView = self?.pipContainerView, containerView.bounds.size != .zero {
-                // On macOS, use the method that calculates frame relative to window's content view
-                self?.pipBridge?.updateLayerFrame(for: containerView)
-            }
-        }
-        // Note: playerState.isPiPPossible is updated via KVO observation in pipBridge.onPiPPossibleChanged
-    }
-
-    /// Set up PiP with the given container view.
-    func setupPiP(in containerView: NSView) {
-        // Create PiP bridge if needed
-        if pipBridge == nil {
-            pipBridge = MPVPiPBridge()
-        }
-
-        guard let pipBridge else { return }
-
-        // Set up the bridge with this backend and the container
-        pipBridge.setup(backend: self, in: containerView)
-
-        wirePiPBridgeCallbacks()
-
-        // Manually notify current state now that callbacks are set up
-        pipBridge.notifyPiPPossibleState()
-    }
-
-    /// (Re)connect the PiP bridge callbacks. stop() clears them to prevent
-    /// crashes during window close, but the backend is reused across videos,
-    /// so they must be wired again before the next PiP session — otherwise
-    /// PiP starts without notifying PlayerService and the player window
-    /// stays visible alongside the PiP window.
-    private func wirePiPBridgeCallbacks() {
-        guard let pipBridge else { return }
-
-        // Use the restore callback set by PlayerService
-        pipBridge.onRestoreUserInterface = { [weak self] in
-            await self?.onRestoreFromPiP?()
-        }
-
-        // Update render view's PiP status to control main view rendering
-        pipBridge.onPiPStatusChanged = { [weak self] isActive in
-            LoggingService.shared.debug("MPVBackend (macOS): onPiPStatusChanged isActive=\(isActive), onPiPDidStart=\(self?.onPiPDidStart != nil ? "set" : "nil")", category: .mpv)
-            self?._playerView?.isPiPActive = isActive
-            self?.pipPlayerState?.pipState = isActive ? .active : .inactive
-            if isActive {
-                self?.onPiPDidStart?()
-            } else {
-                self?._playerView?.captureFramesForPiP = false
-                // The layer was cleared to black when PiP started and macOS
-                // drawing is pull-based — force a repaint so the restored
-                // window shows the current frame even while paused. If the
-                // view isn't in a window yet, the forced draw stays armed and
-                // the setFrameSize/viewDidMoveToWindow retries complete it.
-                self?._playerView?.resumeRendering()
-            }
-        }
-
-        // Clear main view to black immediately when PiP starts animating
-        pipBridge.onPiPWillStart = { [weak self] in
-            self?._playerView?.captureFramesForPiP = true
-            self?._playerView?.isPiPActive = true
-            self?._playerView?.clearMainViewForPiP()
-        }
-
-        pipBridge.onPiPWillStop = { [weak self] in
-            _ = self
-        }
-
-        // Clean up hidden window when PiP is closed (not restored)
-        pipBridge.onPiPDidStopWithoutRestore = { [weak self] in
-            self?.onPiPDidStopWithoutRestore?()
-        }
-
-        // Connect frame capture from render view to PiP bridge
-        _playerView?.onFrameReady = { [weak self] pixelBuffer, presentationTime in
-            self?.enqueueFrameForPiP(pixelBuffer, presentationTime: presentationTime)
-        }
-
-        // Update playerState when isPiPPossible changes (via KVO)
-        pipBridge.onPiPPossibleChanged = { [weak self] isPossible in
-            self?.pipPlayerState?.isPiPPossible = isPossible
-        }
-
-        // Update render view's PiP capture size when PiP window size changes
-        pipBridge.onPiPRenderSizeChanged = { [weak self] size in
-            self?._playerView?.updatePiPTargetSize(size)
-        }
-    }
-
-    /// Start Picture-in-Picture.
-    func startPiP() {
-        guard pipBridge != nil else {
-            LoggingService.shared.warning("MPV (macOS): Cannot start PiP - not set up", category: .mpv)
-            return
-        }
-
-        // Re-wire bridge callbacks in case stop() cleared them since setup
-        // (the backend is reused across videos)
-        wirePiPBridgeCallbacks()
-
-        // Enable frame capture for PiP - start capturing BEFORE requesting PiP
-        _playerView?.captureFramesForPiP = true
-
-        // Wait a moment for frames to be captured, then start PiP
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
-            self?.pipBridge?.startPiP()
-        }
-    }
-
-    /// Stop Picture-in-Picture.
-    func stopPiP() {
-        pipBridge?.stopPiP()
-    }
-
-    /// Toggle Picture-in-Picture.
-    func togglePiP() {
-        if isPiPActive {
-            stopPiP()
-        } else {
-            startPiP()
-        }
-    }
-
-    /// Called by render view when a frame is ready for PiP display.
-    func enqueueFrameForPiP(_ pixelBuffer: CVPixelBuffer, presentationTime: CMTime) {
-        guard let pipBridge else { return }
-
-        pipBridge.updatePlaybackState(
-            duration: duration,
-            currentTime: currentTime,
-            isPaused: !isPlaying
-        )
-
-        pipBridge.enqueueFrame(pixelBuffer, presentationTime: presentationTime)
-    }
-    #endif
-
     // MARK: - Private Methods
 
     /// Called when the render view has rendered its first frame.
@@ -1550,9 +1288,7 @@ final class MPVBackend: PlayerBackend {
         }
 
         hasDisplayedVideo = true
-        #if os(iOS)
         isPictureReturning = false
-        #endif
         LoggingService.shared.debug("MPV: First frame rendered, hasDisplayedVideo = true, pendingInitialSeek = \(pendingInitialSeek), cacheTime = \(demuxerCacheTime)s", category: .mpv)
 
         // If we're waiting to mark ready after a resume seek, do it now
@@ -1738,7 +1474,7 @@ extension MPVBackend: MPVClientDelegate {
             if let paused = value as? Bool {
                 LoggingService.shared.debug("MPV: pause = \(paused), isReady = \(isReady), hasReachedEOF = \(hasReachedEOF)", category: .mpv)
                 isPlaying = !paused
-                #if !os(macOS) && !targetEnvironment(simulator)
+                #if !targetEnvironment(simulator)
                 renderView?.isPlaybackPaused = paused
                 #endif
                 // Only send state changes after we're ready (have actual video)
@@ -1822,18 +1558,7 @@ extension MPVBackend: MPVClientDelegate {
             if let fps = value as? Double, fps > 0 {
                 containerFps = fps
                 updateRenderViewFPS()
-                #if os(tvOS)
-                applyTVDisplayCriteria()
-                #endif
             }
-
-        #if os(tvOS)
-        case "video-params/gamma":
-            if let gamma = value as? String {
-                videoGamma = gamma
-                applyTVDisplayCriteria()
-            }
-        #endif
 
         case "paused-for-cache":
             if let isPausedForCache = value as? Bool {
@@ -1894,7 +1619,6 @@ extension MPVBackend: MPVClientDelegate {
         // them can still be stale (e.g. new width paired with old height).
         // Debounce so capture buffers and the PiP window never see that
         // transient mixed size.
-        #if os(iOS) || os(macOS)
         pipVideoSizeUpdateTask?.cancel()
         pipVideoSizeUpdateTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(100))
@@ -1910,7 +1634,6 @@ extension MPVBackend: MPVClientDelegate {
             self.renderView?.videoContentHeight = height
             self.pipBridge?.updateVideoAspectRatio(CGFloat(width) / CGFloat(height))
         }
-        #endif
 
         // Update render view with video FPS for display link frame rate matching
         updateRenderViewFPS()
@@ -1920,34 +1643,12 @@ extension MPVBackend: MPVClientDelegate {
         checkAndMarkReadyIfVideoAvailable()
     }
 
-    #if os(tvOS)
-    /// Apply tvOS display-mode criteria (frame rate / dynamic range) based on the
-    /// currently-cached MPV video parameters. Safe to call repeatedly as more info
-    /// arrives (fps may land before gamma or vice versa).
-    private func applyTVDisplayCriteria() {
-        let fps = containerFps > 0 ? containerFps : nil
-        let gamma = videoGamma.isEmpty ? nil : videoGamma
-        Task { @MainActor in
-            TVDisplayModeManager.shared.apply(fps: fps, gamma: gamma)
-        }
-    }
-
-    private func clearTVDisplayCriteria() {
-        Task { @MainActor in
-            TVDisplayModeManager.shared.clear()
-        }
-    }
-    #endif
-
     /// Seed render/display cadence from API metadata before MPV finishes probing.
     /// MPV will overwrite this later with the exact container FPS when available.
     private func applyStreamFrameRateHint(_ stream: Stream) {
         guard let fps = stream.fps, fps > 0 else { return }
         containerFps = Double(fps)
         updateRenderViewFPS()
-        #if os(tvOS)
-        applyTVDisplayCriteria()
-        #endif
     }
 
     /// Update render view's video FPS for display link frame rate matching
@@ -2018,16 +1719,7 @@ extension MPVBackend: MPVClientDelegate {
             hwdecTrackingArmed = true
             startPlaybackStatsLogging()
             // Log hwdec diagnostics on tvOS (use cached values to avoid sync fetch)
-            #if os(tvOS)
-            let codec = videoCodec.isEmpty ? "unknown" : videoCodec
-            let hwdec = hwdecCurrent.isEmpty ? "none" : hwdecCurrent
-            let interop = hwdecInterop.isEmpty ? "none" : hwdecInterop
-            LoggingService.shared.debug("MPV: Video codec: \(codec), hwdec-current: \(hwdec), hwdec-interop: \(interop)", category: .mpv)
-            applyTVDisplayCriteria()
-            #endif
-            #if os(iOS) || os(tvOS)
             reactivateAudioSession()
-            #endif
 
         case MPV_EVENT_PLAYBACK_RESTART:
             // PLAYBACK_RESTART fires when seek/load completes and playback can begin
@@ -2041,18 +1733,14 @@ extension MPVBackend: MPVClientDelegate {
             // (no video frames or dimensions to wait for)
             checkAndMarkReadyIfAudioOnlyDetected()
 
-            #if os(iOS) || os(tvOS)
             reactivateAudioSession()
-            #endif
 
         case MPV_EVENT_SEEK:
             LoggingService.shared.debug("MPV: Seek completed", category: .mpv)
 
         case MPV_EVENT_AUDIO_RECONFIG:
             LoggingService.shared.debug("MPV: Audio reconfigured", category: .mpv)
-            #if os(iOS) || os(tvOS)
             reactivateAudioSession()
-            #endif
 
         default:
             break
@@ -2061,7 +1749,6 @@ extension MPVBackend: MPVClientDelegate {
 
     // MARK: - Audio Session
 
-    #if os(iOS) || os(tvOS)
     /// Ensures audio session is active for Now Playing integration.
     /// Call this before setting up Now Playing info to ensure the system
     /// recognizes the app as an active media source.
@@ -2075,22 +1762,17 @@ extension MPVBackend: MPVClientDelegate {
     private func reactivateAudioSession() {
         do {
             let session = AVAudioSession.sharedInstance()
-            #if os(iOS)
             // The same settings as PlayerService. When the two differ, every song
             // changes the session twice, which holds up the screen and the sound.
             if session.category != .playback || session.mode != .default {
                 try session.setCategory(.playback, mode: .default)
             }
-            #else
-            try session.setCategory(.playback, mode: .moviePlayback, options: [])
-            #endif
             try session.setActive(true, options: [])
             LoggingService.shared.debug("MPV: Audio session reactivated for Now Playing", category: .mpv)
         } catch {
             LoggingService.shared.error("MPV: Failed to reactivate audio session: \(error.localizedDescription)", category: .mpv)
         }
     }
-    #endif
 
     private func handleEndFile(reason: MPVEndFileReason, errorCode: Int32 = 0, errorString: String? = nil) {
         switch reason {
@@ -2227,9 +1909,7 @@ extension MPVBackend: MPVClientDelegate {
             "thermal: \(ProcessInfo.processInfo.thermalState.rawValue)"
                 + " lowPower: \(ProcessInfo.processInfo.isLowPowerModeEnabled)",
         ]
-        #if os(iOS) || os(macOS)
         context.append("pip: \(isPiPActive)")
-        #endif
         let recentLines = mpvClient?.recentLogLines().map(\.formatted) ?? []
         context.append("recent mpv log (\(recentLines.count) lines):")
         context.append(contentsOf: recentLines)
@@ -2256,16 +1936,10 @@ extension MPVBackend: MPVClientDelegate {
         guard playbackStatsTask == nil else { return }
 
         playbackStatsTask = Task { @MainActor [weak self] in
-            #if os(macOS)
-            var previousHealth: MPVRenderHealth?
-            var previousVoDrops: Int?
-            var watchdogFiredLastTick = false
-            #endif
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(10))
                 guard let self, !Task.isCancelled, let client = self.mpvClient else { return }
 
-                #if !os(macOS)
                 // Only macOS needs the property fetch every tick (render
                 // watchdog below). Elsewhere the batched mpv_get_property
                 // calls contend with the playback core and caused a visible
@@ -2279,75 +1953,15 @@ extension MPVBackend: MPVClientDelegate {
                     }
                     continue
                 }
-                #endif
 
                 let props = await client.getDebugPropertiesAsync()
                 if let hwdec = props.hwdecCurrent {
                     self.checkHwdecFallback(hwdec, source: "poll")
                 }
 
-                #if os(macOS)
-                // Render watchdog — runs every tick regardless of the verbose
-                // gate. Detects a stalled video output: playback advancing and
-                // frames being consumed (skip-render) or dropped by the VO,
-                // but not a single successful draw since the last tick. That
-                // is the "permanent black video" signature (shared render view
-                // parented in a non-visible window); attempt recovery by
-                // re-attaching the view to a visible container.
-                let health = self._playerView?.renderHealthSnapshot()
-                if let health {
-                    let drawsDelta = health.draws &- (previousHealth?.draws ?? health.draws)
-                    let skipsDelta = health.skips &- (previousHealth?.skips ?? health.skips)
-                    let voDrops = props.frameDropCount
-                    let voDropsDelta = (voDrops ?? 0) - (previousVoDrops ?? voDrops ?? 0)
-
-                    if watchdogFiredLastTick {
-                        let outcome = drawsDelta > 0 ? "succeeded" : "failed"
-                        LoggingService.shared.warning(
-                            "MPV render watchdog: recovery \(outcome) (draws=+\(drawsDelta), skips=+\(skipsDelta), attach: \(self._playerView?.attachmentDescription ?? "no view"))",
-                            category: .mpv
-                        )
-                        watchdogFiredLastTick = false
-                    }
-
-                    if self.isPlaying, !self.isPiPActive, previousHealth != nil,
-                       drawsDelta == 0, skipsDelta > 20 || voDropsDelta > 50 {
-                        LoggingService.shared.warning(
-                            "MPV render watchdog: video output stalled (draws=+0, skips=+\(skipsDelta), voDrops=+\(voDropsDelta), attach: \(self._playerView?.attachmentDescription ?? "no view")) - attempting recovery",
-                            category: .mpv
-                        )
-                        MPVContainerNSView.recoverSharedPlayerViewIfNeeded()
-                        self._playerView?.resumeRendering()
-                        watchdogFiredLastTick = true
-                    }
-
-                    previousVoDrops = voDrops ?? previousVoDrops
-                }
-
-                // Misplaced-view check: the player window is on screen but the
-                // shared render view lives in a different window (e.g. the mini
-                // capsule preview grabbed it during an expand race). Draws look
-                // healthy, yet the player window shows black.
-                if !self.isPiPActive,
-                   let playerWindow = ExpandedPlayerWindowManager.shared.currentPlayerWindow,
-                   playerWindow.isVisible,
-                   let view = self._playerView, view.window !== playerWindow {
-                    LoggingService.shared.warning(
-                        "MPV render watchdog: player view outside visible player window (attach: \(view.attachmentDescription)) - re-attaching",
-                        category: .mpv
-                    )
-                    if MPVContainerNSView.recoverSharedPlayerViewIfNeeded() {
-                        self.resumeRendering()
-                    }
-                }
-                #endif
-
                 // Gate on the verbose setting each tick (not at task start) so
                 // toggling it mid-playback takes effect without a reload
                 guard MPVLogging.verboseEnabled else {
-                    #if os(macOS)
-                    previousHealth = health
-                    #endif
                     continue
                 }
 
@@ -2373,19 +1987,6 @@ extension MPVBackend: MPVClientDelegate {
                     cache.append("eof=\(state.eofCached)")
                 }
                 if !cache.isEmpty { parts.append("cache(\(cache.joined(separator: " ")))") }
-
-                #if os(macOS)
-                if let health {
-                    let drawsDelta = health.draws &- (previousHealth?.draws ?? health.draws)
-                    let skipsDelta = health.skips &- (previousHealth?.skips ?? health.skips)
-                    let droppedDelta = health.droppedDraws &- (previousHealth?.droppedDraws ?? health.droppedDraws)
-                    parts.append("render(draws=+\(drawsDelta) skips=+\(skipsDelta) dropped=+\(droppedDelta))")
-                }
-                if let view = self._playerView {
-                    parts.append("attach(\(view.attachmentDescription))")
-                }
-                previousHealth = health
-                #endif
 
                 LoggingService.shared.info("MPV playback stats: \(parts.joined(separator: " "))", category: .mpv)
             }

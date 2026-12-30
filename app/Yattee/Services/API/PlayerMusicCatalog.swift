@@ -116,6 +116,23 @@ enum PlayerMusicAnswer {
         return request
     }
 
+    /// Asks how loud a song is. Only apps are told, so this asks like one.
+    static func loudness(of id: String) -> URLRequest {
+        let client = ["clientName": "ANDROID_VR", "clientVersion": "1.65.10", "hl": "en"]
+        var request = URLRequest(url: URL(string: "https://www.youtube.com/youtubei/v1/player?prettyPrint=false")!)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 6
+        request.httpShouldHandleCookies = false
+        request.httpBody = try? JSONSerialization.data(withJSONObject: ["videoId": id, "context": ["client": client]])
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        return request
+    }
+
+    /// Decibels above what YouTube plays songs at.
+    static func loudness(in data: Data) -> Double? {
+        (box("audioConfig", in: read(data)["playerConfig"])?["loudnessDb"] as? NSNumber)?.doubleValue
+    }
+
     static func read(_ data: Data) -> Box { (try? JSONSerialization.jsonObject(with: data)) as? Box ?? [:] }
 
     /// The value of a key, wherever it is.
@@ -453,6 +470,16 @@ enum PlayerMusicCatalog {
         }
         let list = Answer.find("playlistId", in: header["buttons"]) as? String
         return PlayerMusicAlbumPage(album: album, tracks: tracks, listID: list.flatMap { $0.hasPrefix("OLAK") ? $0 : nil })
+    }
+
+    /// The name and cover of a playlist that somebody made, and its first songs.
+    static func playlist(in data: Data) -> (title: String, pictures: [PlayerMusicPicture], songs: Part<PlayerMusicSong>)? {
+        let answer = PlayerMusicAnswer.read(data)
+        let header = PlayerMusicAnswer.box("musicResponsiveHeaderRenderer", in: answer) ?? PlayerMusicAnswer.box("musicDetailHeaderRenderer", in: answer)
+        let title = PlayerMusicAnswer.text(header?["title"])
+        let songs = songs(in: data)
+        guard !title.isEmpty || !songs.items.isEmpty else { return nil }
+        return (title, PlayerMusicAnswer.pictures(header?["thumbnail"]), songs)
     }
 
     /// Every album or single of an artist.

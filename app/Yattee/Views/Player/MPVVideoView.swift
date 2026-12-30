@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-#if os(iOS) || os(macOS) || os(tvOS)
-
 /// SwiftUI view that wraps MPV video rendering with custom controls.
 struct MPVVideoView: View {
     @Environment(\.appEnvironment) private var appEnvironment
@@ -49,7 +47,6 @@ struct MPVVideoView: View {
     /// Whether current video is widescreen (aspect ratio > 1.0)
     var isWidescreenVideo: Bool = false
 
-    #if os(iOS)
     /// Callback for toggling orientation lock
     var onToggleOrientationLock: (() -> Void)? = nil
 
@@ -61,7 +58,6 @@ struct MPVVideoView: View {
 
     /// Callback for showing queue management sheet
     var onShowQueue: (() -> Void)? = nil
-    #endif
 
     /// Debug stats for overlay (updated periodically when visible)
     @State private var debugStats: MPVDebugStats = MPVDebugStats()
@@ -143,14 +139,12 @@ struct MPVVideoView: View {
             applies: appliesAspectRatio
         ))
         .onAppear {
-            #if os(iOS) || os(macOS)
             // Resume the MPV display link when the expanded video view appears.
             // MiniPlayerView pauses rendering when its video preview hides during expand;
             // PlayerService.playerSheetDidAppear skips resuming while PiP is active, so it
             // can't be relied on to resume. On macOS this also recovers the sheet re-open
             // black screen when the shared render view reappears without a window re-parent.
             backend.resumeRendering()
-            #endif
             // Start debug updates if overlay is already visible when view appears
             if playerState.showDebugOverlay {
                 startDebugUpdates()
@@ -192,7 +186,6 @@ struct MPVVideoView: View {
 
     @ViewBuilder
     private var controlsView: some View {
-        #if os(iOS)
         PlayerControlsView(
             playerState: playerState,
             onPlayPause: {
@@ -236,13 +229,11 @@ struct MPVVideoView: View {
             onVolumeChanged: { [weak appEnvironment] volume in
                 playerService.currentBackend?.volume = volume
                 appEnvironment?.settingsManager.playerVolume = volume
-                appEnvironment?.remoteControlCoordinator.broadcastStateUpdate()
             },
-            onMuteToggled: { [weak appEnvironment] in
+            onMuteToggled: {
                 let newMuted = !playerState.isMuted
                 playerService.currentBackend?.isMuted = newMuted
                 playerState.isMuted = newMuted
-                appEnvironment?.remoteControlCoordinator.broadcastStateUpdate()
             },
             currentVideo: playerState.currentVideo,
             availableCaptions: playerService.availableCaptions,
@@ -274,47 +265,6 @@ struct MPVVideoView: View {
                 playerService.selectEmbeddedSubtitleTrack(trackID)
             }
         )
-        #elseif os(macOS)
-        MacOSPlayerControlsView(
-            playerState: playerState,
-            onPlayPause: {
-                playerService.togglePlayPause()
-            },
-            onSeek: { time in
-                await playerService.seek(to: time)
-            },
-            onSeekForward: { seconds in
-                playerService.seekForward(by: seconds)
-            },
-            onSeekBackward: { seconds in
-                playerService.seekBackward(by: seconds)
-            },
-            onToggleFullscreen: onToggleFullscreen,
-            isFullscreen: isFullscreen,
-            onClose: onClose,
-            onPlayNext: {
-                await playerService.playNext()
-            },
-            onVolumeChanged: { [weak appEnvironment] volume in
-                playerService.currentBackend?.volume = volume
-                appEnvironment?.settingsManager.playerVolume = volume
-                appEnvironment?.remoteControlCoordinator.broadcastStateUpdate()
-            },
-            onMuteToggled: { [weak appEnvironment] in
-                let newMuted = !playerState.isMuted
-                playerService.currentBackend?.isMuted = newMuted
-                playerState.isMuted = newMuted
-                appEnvironment?.remoteControlCoordinator.broadcastStateUpdate()
-            },
-            onRateChanged: { rate in
-                playerState.rate = rate
-                playerService.currentBackend?.rate = Float(rate.rawValue)
-            }
-        )
-        #else
-        // tvOS uses its own player controls (TVPlayerControlsView)
-        EmptyView()
-        #endif
     }
 }
 
@@ -344,5 +294,3 @@ struct ConditionalAspectRatio: ViewModifier {
     }
     .aspectRatio(16/9, contentMode: .fit)
 }
-
-#endif

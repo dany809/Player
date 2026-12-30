@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-#if os(iOS)
-
 /// Value passed to gesture callbacks containing translation and velocity.
 struct SwipeGestureValue {
     var translation: CGSize = .zero
@@ -73,5 +71,3 @@ private extension CGPoint {
         CGSize(width: x, height: y)
     }
 }
-
-#endif

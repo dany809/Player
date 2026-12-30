@@ -5,7 +5,6 @@
 //  An album: its cover, which lights the page, and its songs in their order.
 //
 
-#if os(iOS)
 import SwiftUI
 
 struct PlayerAlbumPage: View {
@@ -52,7 +51,7 @@ struct PlayerAlbumPage: View {
                 if let list = loaded?.page.listID, let link = URL(string: "https://music.youtube.com/playlist?list=" + list) {
                     let name = shown.artist.isEmpty ? shown.title : "\(shown.title) – \(shown.artist)"
                     PlayerShareLink(PlayerShared(link: link, name: name, pictures: covers)) {
-                        Label("Share", systemImage: "square.and.arrow.up")
+                        Label("Share", icon: "square.and.arrow.up")
                     }
                     .tint(.primary)
                 }
@@ -85,8 +84,8 @@ struct PlayerAlbumPage: View {
                 Text(details).font(.footnote).foregroundStyle(.secondary)
             }
             .padding(.horizontal, PlayerLayout.margin)
-            PlayerPlayButtons { appEnvironment?.play(songs, from: shown.title, shuffled: $0) } more: {
-                Button(action: save) { Label(isSaved ? "Saved" : "Save as Playlist", systemImage: isSaved ? "checkmark" : "plus") }
+            PlayerPlayButtons { appEnvironment?.play(songs, from: shown.title, album: album.id, shuffled: $0) } more: {
+                Button(action: save) { Label(isSaved ? "Saved" : "Save as Playlist", icon: isSaved ? "checkmark" : "plus") }
                     .buttonStyle(PlayerRoundStyle())
                     .contentTransition(.symbolEffect(.replace))
                     .disabled(isSaved)
@@ -128,7 +127,7 @@ struct PlayerAlbumPage: View {
     private func row(_ song: Video, at index: Int) -> some View {
         PlayerTrackRow(number: index + 1, song: song, showsArtist: song.author.name != shown.artist)
             .tappableVideo(
-                song, queueSource: .manual, sourceLabel: shown.title, videoList: songs, videoIndex: index, favoritePlacement: .row
+                song, queueSource: .playlist(playlistID: album.id, continuation: nil), sourceLabel: shown.title, videoList: songs, videoIndex: index, favoritePlacement: .row
             )
             .videoSwipeActions(video: song)
             .padding(.leading, PlayerLayout.margin - 4)
@@ -148,9 +147,7 @@ struct PlayerAlbumPage: View {
 
     private func save() {
         guard let appEnvironment, !songs.isEmpty else { return }
-        appEnvironment.dataManager.importPlaylist(Playlist(
-            id: PlaylistID(source: nil, playlistID: shown.id), title: shown.title, videoCount: songs.count, videos: songs
-        ))
+        appEnvironment.dataManager.savePlaylist(named: shown.title, songs: songs)
         withAnimation { isSaved = true }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         appEnvironment.toastManager.showSuccess("Saved to Playlists", subtitle: shown.title)
@@ -190,4 +187,3 @@ private struct PlayerTrackRow: View {
         .accessibilityIdentifier("album.track")
     }
 }
-#endif
