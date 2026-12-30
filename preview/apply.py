@@ -37,7 +37,7 @@ edit("Services/Player/LocalYouTubeKit.swift", (
 # Search asks this Mac
 catalog = root / "Services/API/PlayerDirectCatalog.swift"
 text = catalog.read_text()
-assert text.count('"https://www.googleapis.com/youtube/v3/') == 2 and 'credentials.value(forKey: "api-key")' in text
+assert text.count('"https://www.googleapis.com/youtube/v3/') == 1 and 'credentials.value(forKey: "api-key")' in text
 catalog.write_text(text.replace('"https://www.googleapis.com/youtube/v3/', '"http://127.0.0.1:8123/youtube/v3/')
                    .replace('credentials.value(forKey: "api-key")', "DemoHarness.searchKey"))
 

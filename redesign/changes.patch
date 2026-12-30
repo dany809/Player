@@ -26809,10 +26809,20 @@ index 0ca79dd..3142a26 100644
      private enum CodingKeys: String, CodingKey {
          case software
 diff --git a/Yattee/Services/API/PlayerDirectCatalog.swift b/Yattee/Services/API/PlayerDirectCatalog.swift
-index 22d5b2d..4f0302b 100644
+index 22d5b2d..d9c43f7 100644
 --- a/Yattee/Services/API/PlayerDirectCatalog.swift
 +++ b/Yattee/Services/API/PlayerDirectCatalog.swift
-@@ -80,10 +80,39 @@ enum PlayerDirectCatalog {
+@@ -71,7 +71,8 @@ enum PlayerDirectCatalog {
+     static func search(_ query: String, library: [Video] = []) async throws -> [Video] {
+         let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+         if let id = videoID(from: term) {
+-            return [library.first { $0.id.videoID == id } ?? Video.metadataPlaceholder(for: id)]
++            if let own = library.first(where: { $0.id.videoID == id }) { return [own] }
++            return [await details(of: id)]
+         }
+         let local = library.filter {
+             $0.title.localizedCaseInsensitiveContains(term) || $0.author.name.localizedCaseInsensitiveContains(term)
+@@ -80,34 +81,52 @@ enum PlayerDirectCatalog {
              if !local.isEmpty { return unique(local) }
              throw CatalogError.keyNeeded
          }
@@ -26822,8 +26832,21 @@ index 22d5b2d..4f0302b 100644
          let cacheKey = term.lowercased()
          if let cached = cache[cacheKey], Date().timeIntervalSince(cached.date) < 600 {
 -            return unique(cached.videos + local)
+-        }
+-        var url = URLComponents(string: "https://www.googleapis.com/youtube/v3/search")!
+-        url.queryItems = [
+-            URLQueryItem(name: "part", value: "snippet"),
+-            URLQueryItem(name: "type", value: "video"),
+-            URLQueryItem(name: "videoCategoryId", value: "10"),
+-            URLQueryItem(name: "maxResults", value: "25"),
+-            URLQueryItem(name: "q", value: term),
+-            URLQueryItem(name: "key", value: key)
+-        ]
+-        var request = URLRequest(url: url.url!)
+-        request.timeoutInterval = 10
+-        request.setValue(Bundle.main.bundleIdentifier ?? "Player", forHTTPHeaderField: "X-Ios-Bundle-Identifier")
 +            return unique(cached.videos + own)
-         }
++        }
 +        var videos: [Video]
 +        do {
 +            videos = try await page(term, key: key)
@@ -26850,18 +26873,11 @@ index 22d5b2d..4f0302b 100644
 +
 +    /// One page of results, with the length of each.
 +    private static func page(_ term: String, key: String, length: String? = nil) async throws -> [Video] {
-         var url = URLComponents(string: "https://www.googleapis.com/youtube/v3/search")!
-         url.queryItems = [
-             URLQueryItem(name: "part", value: "snippet"),
-@@ -93,6 +122,7 @@ enum PlayerDirectCatalog {
-             URLQueryItem(name: "q", value: term),
-             URLQueryItem(name: "key", value: key)
-         ]
-+        if let length { url.queryItems?.append(URLQueryItem(name: "videoDuration", value: length)) }
-         var request = URLRequest(url: url.url!)
-         request.timeoutInterval = 10
-         request.setValue(Bundle.main.bundleIdentifier ?? "Player", forHTTPHeaderField: "X-Ios-Bundle-Identifier")
-@@ -101,13 +131,11 @@ enum PlayerDirectCatalog {
++        var query = ["part": "snippet", "type": "video", "videoCategoryId": "10", "maxResults": "25", "q": term]
++        if let length { query["videoDuration"] = length }
++        let request = apiRequest("search", query, key: key, timeout: 10)
+         let data: Data
+         let response: URLResponse
          do { (data, response) = try await URLSession.shared.data(for: request) }
          catch {
              try Task.checkCancellation()
@@ -26875,31 +26891,82 @@ index 22d5b2d..4f0302b 100644
              if http.statusCode == 429 { throw CatalogError.quota }
              if http.statusCode == 403 && String(decoding: data, as: UTF8.self).contains("quotaExceeded") {
                  throw CatalogError.quota
-@@ -115,25 +143,55 @@ enum PlayerDirectCatalog {
+@@ -115,25 +134,88 @@ enum PlayerDirectCatalog {
              throw CatalogError.rejected
          }
          let decoded = try JSONDecoder().decode(Response.self, from: data)
 -        let videos = decoded.items.compactMap { item -> Video? in
+-            guard let id = item.id.videoId else { return nil }
+-            let s = item.snippet
+-            let thumbnails = (s.thumbnails ?? [:]).map { name, image in
+-                Thumbnail(url: image.url, quality: Thumbnail.Quality(rawValue: name) ?? .default,
+-                          width: image.width, height: image.height)
 +        let seconds = await lengths(of: decoded.items.compactMap(\.id.videoId), key: key)
 +        return decoded.items.compactMap { item -> Video? in
-             guard let id = item.id.videoId else { return nil }
-             let s = item.snippet
-             let thumbnails = (s.thumbnails ?? [:]).map { name, image in
-                 Thumbnail(url: image.url, quality: Thumbnail.Quality(rawValue: name) ?? .default,
-                           width: image.width, height: image.height)
++            item.id.videoId.map { video($0, item.snippet, seconds: seconds[$0] ?? 0) }
++        }
++    }
++
++    private static func apiRequest(_ path: String, _ query: [String: String], key: String, timeout: Double) -> URLRequest {
++        var url = URLComponents(string: "https://www.googleapis.com/youtube/v3/" + path)!
++        url.queryItems = query.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
++            + [URLQueryItem(name: "key", value: key)]
++        var request = URLRequest(url: url.url!)
++        request.timeoutInterval = timeout
++        request.setValue(Bundle.main.bundleIdentifier ?? "Player", forHTTPHeaderField: "X-Ios-Bundle-Identifier")
++        return request
++    }
++
++    private static func video(_ id: String, _ s: Response.Snippet, seconds: Double) -> Video {
++        let thumbnails = (s.thumbnails ?? [:]).map { name, image in
++            Thumbnail(url: image.url, quality: Thumbnail.Quality(rawValue: name) ?? .default,
++                      width: image.width, height: image.height)
++        }
++        return Video(id: .global(id), title: s.title.decodingHTMLEntities, description: s.description?.decodingHTMLEntities,
++                     author: Author(id: s.channelId, name: s.channelTitle.decodingHTMLEntities),
++                     duration: seconds, publishedAt: nil, publishedText: nil,
++                     viewCount: nil, likeCount: nil, thumbnails: thumbnails,
++                     isLive: s.liveBroadcastContent == "live",
++                     isUpcoming: s.liveBroadcastContent == "upcoming", scheduledStartTime: nil)
++    }
++
++    /// The song behind a link. With a key its length is known too. Without one
++    /// YouTube still tells the name, the channel and the cover.
++    static func details(of id: String) async -> Video {
++        struct Answer: Decodable {
++            struct Item: Decodable {
++                struct Details: Decodable { let duration: String? }
++                let snippet: Response.Snippet
++                let contentDetails: Details?
              }
 -            return Video(id: .global(id), title: s.title, description: s.description,
 -                         author: Author(id: s.channelId, name: s.channelTitle),
 -                         duration: 0, publishedAt: nil, publishedText: nil,
-+            return Video(id: .global(id), title: s.title.decodingHTMLEntities, description: s.description?.decodingHTMLEntities,
-+                         author: Author(id: s.channelId, name: s.channelTitle.decodingHTMLEntities),
-+                         duration: seconds[id] ?? 0, publishedAt: nil, publishedText: nil,
-                          viewCount: nil, likeCount: nil, thumbnails: thumbnails,
-                          isLive: s.liveBroadcastContent == "live",
-                          isUpcoming: s.liveBroadcastContent == "upcoming", scheduledStartTime: nil)
+-                         viewCount: nil, likeCount: nil, thumbnails: thumbnails,
+-                         isLive: s.liveBroadcastContent == "live",
+-                         isUpcoming: s.liveBroadcastContent == "upcoming", scheduledStartTime: nil)
++            let items: [Item]
          }
 -        if cache.count >= 40, let oldest = cache.min(by: { $0.value.date < $1.value.date }) {
 -            cache.removeValue(forKey: oldest.key)
++        struct Card: Decodable { let title: String; let author_name: String?; let thumbnail_url: URL? }
++        if let key = credentials.value(forKey: "api-key"), !key.isEmpty {
++            let request = apiRequest("videos", ["part": "snippet,contentDetails", "id": id], key: key, timeout: 5)
++            if let (data, _) = try? await URLSession.shared.data(for: request),
++               let item = try? JSONDecoder().decode(Answer.self, from: data).items.first {
++                return video(id, item.snippet, seconds: PlayerSongRadio.seconds(iso: item.contentDetails?.duration ?? ""))
++            }
+         }
+-        cache[cacheKey] = Entry(videos: videos, date: Date())
+-        return unique(videos + local)
++        var request = URLRequest(url: URL(string: "https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=\(id)")!)
++        request.timeoutInterval = 5
++        guard let (data, _) = try? await URLSession.shared.data(for: request),
++              let card = try? JSONDecoder().decode(Card.self, from: data) else { return .metadataPlaceholder(for: id) }
++        return Video(id: .global(id), title: card.title, description: nil,
++                     author: Author(id: "", name: card.author_name ?? ""), duration: 0, publishedAt: nil, publishedText: nil,
++                     viewCount: nil, likeCount: nil, thumbnails: card.thumbnail_url.map { [Thumbnail(url: $0, quality: .high)] } ?? [],
++                     isLive: false, isUpcoming: false, scheduledStartTime: nil)
 +    }
 +
 +    /// How long these songs are, for up to 50 of them. Empty without a key.
@@ -26918,20 +26985,10 @@ index 22d5b2d..4f0302b 100644
 +                let contentDetails: Details?
 +            }
 +            let items: [Item]
-         }
--        cache[cacheKey] = Entry(videos: videos, date: Date())
--        return unique(videos + local)
++        }
 +        guard !ids.isEmpty else { return [:] }
-+        var url = URLComponents(string: "https://www.googleapis.com/youtube/v3/videos")!
-+        url.queryItems = [
-+            URLQueryItem(name: "part", value: "contentDetails"),
-+            URLQueryItem(name: "id", value: ids.joined(separator: ",")),
-+            URLQueryItem(name: "fields", value: "items(id,contentDetails/duration)"),
-+            URLQueryItem(name: "key", value: key)
-+        ]
-+        var request = URLRequest(url: url.url!)
-+        request.timeoutInterval = 4
-+        request.setValue(Bundle.main.bundleIdentifier ?? "Player", forHTTPHeaderField: "X-Ios-Bundle-Identifier")
++        let request = apiRequest("videos", ["part": "contentDetails", "id": ids.joined(separator: ","), "fields": "items(id,contentDetails/duration)"],
++                              key: key, timeout: 4)
 +        guard let (data, _) = try? await URLSession.shared.data(for: request),
 +              let answer = try? JSONDecoder().decode(Answer.self, from: data) else { return [:] }
 +        return Dictionary(answer.items.map { ($0.id, PlayerSongRadio.seconds(iso: $0.contentDetails?.duration ?? "")) },
@@ -26939,7 +26996,7 @@ index 22d5b2d..4f0302b 100644
      }
  
      static func unique(_ videos: [Video]) -> [Video] {
-@@ -141,9 +199,14 @@ enum PlayerDirectCatalog {
+@@ -141,9 +223,14 @@ enum PlayerDirectCatalog {
          return videos.filter { seen.insert($0.id).inserted }
      }
  
@@ -27926,7 +27983,7 @@ index e4c874c..f36ce08 100644
  
      private func perform(_ command: LinkAction.PlayerCommand) async -> LinkActionResult {
 diff --git a/Yattee/Services/Navigation/LinkVideoResolver.swift b/Yattee/Services/Navigation/LinkVideoResolver.swift
-index 062664a..ec7a13f 100644
+index 062664a..c9bd961 100644
 --- a/Yattee/Services/Navigation/LinkVideoResolver.swift
 +++ b/Yattee/Services/Navigation/LinkVideoResolver.swift
 @@ -13,7 +13,7 @@ struct LinkVideoResolver {
@@ -27938,18 +27995,35 @@ index 062664a..ec7a13f 100644
      /// as-is, anything else through Yattee Server's extraction.
      func resolve(_ url: URL) async throws -> (Video, [Stream], [Caption], [Storyboard]) {
          let router = URLRouter()
-@@ -24,7 +24,7 @@ struct LinkVideoResolver {
+@@ -24,9 +24,9 @@ struct LinkVideoResolver {
              guard case .id(let videoID) = source else {
                  throw LinkResolveError.notAVideo
              }
 -            // YouTube/PeerTube - use content-aware instance selection
 +            // YouTube - use content-aware instance selection
              guard let instance = appEnvironment.instancesManager.instance(for: videoID.source) else {
-                 throw LinkResolveError.noInstanceAvailable
+-                throw LinkResolveError.noInstanceAvailable
++                return (try await self.video(videoID), [], [], [])
              }
-@@ -71,8 +71,8 @@ struct LinkVideoResolver {
+             let (video, streams, captions, storyboards) = try await appEnvironment.contentService
+                 .videoWithProxyStreamsAndCaptionsAndStoryboards(
+@@ -70,9 +70,22 @@ struct LinkVideoResolver {
+         }
      }
  
++    /// The video behind an ID. An iPhone without a server asks YouTube itself.
++    func video(_ videoID: VideoID) async throws -> Video {
++        if let instance = appEnvironment.instancesManager.instance(for: videoID.source) {
++            return try await appEnvironment.contentService.video(id: videoID.videoID, instance: instance)
++        }
++        #if os(iOS)
++        if case .global(let provider) = videoID.source, provider == ContentSource.youtubeProvider {
++            return await PlayerDirectCatalog.details(of: videoID.videoID)
++        }
++        #endif
++        throw LinkResolveError.noInstanceAvailable
++    }
++
      /// Resolves a link to the screen that shows it: a video's details page
 -    /// (loaded here so a bad link fails before navigating), or the playlist /
 -    /// channel screen, which loads its own content. A `?t=` timestamp is
@@ -27958,6 +28032,19 @@ index 062664a..ec7a13f 100644
      /// carried to the details page's Play.
      func resolveDestination(_ url: URL) async throws -> NavigationDestination {
          let router = URLRouter()
+@@ -88,11 +101,7 @@ struct LinkVideoResolver {
+         let destination = router.route(url)
+         switch destination {
+         case .video(.id(let videoID), _):
+-            guard let instance = appEnvironment.instancesManager.instance(for: videoID.source) else {
+-                throw LinkResolveError.noInstanceAvailable
+-            }
+-            let video = try await appEnvironment.contentService.video(id: videoID.videoID, instance: instance)
+-            return details(video)
++            return details(try await self.video(videoID))
+ 
+         case .video(.loaded(let video), _):
+             return details(video)
 diff --git a/Yattee/Services/Navigation/NavigationCoordinator.swift b/Yattee/Services/Navigation/NavigationCoordinator.swift
 index 5995d9a..79fdb30 100644
 --- a/Yattee/Services/Navigation/NavigationCoordinator.swift
@@ -39295,7 +39382,7 @@ index eacb1bf..2ee2aa7 100644
                              )
                              .padding(.horizontal)
 diff --git a/Yattee/YatteeApp.swift b/Yattee/YatteeApp.swift
-index 5bbb42e..9172b03 100644
+index 5bbb42e..aea7992 100644
 --- a/Yattee/YatteeApp.swift
 +++ b/Yattee/YatteeApp.swift
 @@ -31,7 +31,7 @@ struct YatteeApp: App {
@@ -39405,6 +39492,44 @@ index 5bbb42e..9172b03 100644
  
          // Auto-delete old history entries based on retention setting
          performHistoryCleanup()
+@@ -626,7 +613,12 @@ struct YatteeApp: App {
+ 
+     /// Fetch a video by ID and present the queue action sheet for it.
+     private func presentQueueSheetFromDeepLink(videoID: VideoID) async {
++        let resolver = LinkVideoResolver(appEnvironment: appEnvironment)
+         guard let instance = appEnvironment.instancesManager.instance(for: videoID.source) else {
++            if let video = try? await resolver.video(videoID) {
++                appEnvironment.navigationCoordinator.presenter.present(.queueAction(video))
++                return
++            }
+             appEnvironment.toastManager.showError(
+                 String(localized: "deepLink.noInstance.title", defaultValue: "Can't open video"),
+                 subtitle: String(
+@@ -646,10 +638,7 @@ struct YatteeApp: App {
+         )
+ 
+         do {
+-            let video = try await appEnvironment.contentService.video(
+-                id: videoID.videoID,
+-                instance: instance
+-            )
++            let video = try await resolver.video(videoID)
+             appEnvironment.toastManager.dismiss(id: toastID)
+             // The top-most sheet host (the player when expanded) presents it
+             appEnvironment.navigationCoordinator.presenter.present(.queueAction(video))
+@@ -754,6 +743,12 @@ struct YatteeApp: App {
+             category: .general
+         )
+         guard let instance = appEnvironment.instancesManager.instance(for: videoID.source) else {
++            // Without a server the iPhone looks the song up and plays it by itself.
++            let resolver = LinkVideoResolver(appEnvironment: appEnvironment)
++            if let video = try? await resolver.video(videoID) {
++                await resolver.play(video, from: url, startTime: startTime)
++                return
++            }
+             LoggingService.shared.warning(
+                 "Deep link play: no instance configured for source \(videoID.source) — aborting",
+                 category: .general
 diff --git a/YatteeTests/APIParsingTests.swift b/YatteeTests/APIParsingTests.swift
 index 3f12dd6..22997c3 100644
 --- a/YatteeTests/APIParsingTests.swift
