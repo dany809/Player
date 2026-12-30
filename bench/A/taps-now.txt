@@ -7,6 +7,7 @@ Test Case '-[TapTests.ScreenTests testEndsOfPages]' passed (206.229 seconds).
 Test Case '-[TapTests.ScreenTests testGoToAlbum]' passed (21.166 seconds).
 Test Case '-[TapTests.ScreenTests testHome]' passed (55.052 seconds).
 Test Case '-[TapTests.ScreenTests testHomeOpensHistoryAndSettings]' passed (19.683 seconds).
+Test Case '-[TapTests.ScreenTests testLyricsByTheOtherName]' passed (20.655 seconds).
 
         home-listener: 17 remarks
             clipped: Text clipped – 48 'Kestrel & Co.'  70x13 at 93,587
@@ -195,3 +196,13 @@ ok      Search shows כל הדרכים מובילות
 ok      כל הדרכים מובילות from Search plays
         heard 2.01 s after the tap
 ok      its lyrics are found by the artist's other name
+ok      Search in Video mode shows Slow Harbour
+ok      Slow Harbour from Search in Video mode plays
+        heard 1.36 s after the tap
+ok      from the start it is the music video's sound: id=clip0000004
+ok      and the picture joins: playing video 1280x720 at 5 s, waits for picture: 0, Slow Harbour
+ok      from the same video: id=clip0000004
+ok      a pull closes the player
+ok      Search, which has no music video shows Say It Plain
+ok      Say It Plain from Search, which has no music video plays
+        heard 1.11 s after the tap
