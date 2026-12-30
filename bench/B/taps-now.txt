@@ -20,6 +20,7 @@ Test Case '-[TapTests.ScreenTests testSoundSettings]' passed (58.847 seconds).
 Test Case '-[TapTests.ScreenTests testSwipePlaysNext]' passed (32.028 seconds).
 Test Case '-[TapTests.ScreenTests testTips]' passed (35.129 seconds).
 Test Case '-[TapTests.ScreenTests testVideoModeFromAList]' passed (26.837 seconds).
+Test Case '-[TapTests.ScreenTests testWidgetOnTheHomeScreen]' passed (100.649 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -214,3 +215,20 @@ ok      a song from Next in Video mode plays
 ok      the Home Screen offers widgets
 ok      the widgets open
 ok      Player has widgets
+ok      it can be added
+ok      the widget shows Paper Moon
+ok      with a pause button
+ok      which pauses: paused
+ok      and becomes play
+ok      next plays the next song: Slow Harbour
+ok      and the widget shows it
+ok      the widgets know the song: (
+    "Paper Moon",
+    true,
+    8
+)
+ok      and what was played before: (
+    "Paper Moon",
+    true,
+    8
+)
