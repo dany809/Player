@@ -20,6 +20,7 @@ Test Case '-[TapTests.ScreenTests testSettings]' passed (102.041 seconds).
 Test Case '-[TapTests.ScreenTests testSongsStartFast]' failed (70.010 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:568: error: -[TapTests.ScreenTests testSoundSettings] : failed - which can be set
 Test Case '-[TapTests.ScreenTests testSoundSettings]' failed (71.318 seconds).
+Test Case '-[TapTests.ScreenTests testSwipePlaysNext]' passed (35.977 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -171,3 +172,9 @@ ok      Favorites shows Say It Plain
 ok      Say It Plain from Favorites plays
         heard 2.90 s after the tap
 ok      a pull closes the player
+ok      a swipe offers Play Next
+ok      and no download
+ok      it says so
+ok      and the song is next: Marigold | Official Visualizer
+ok      the first list explains the swipe
+ok      it can be closed
