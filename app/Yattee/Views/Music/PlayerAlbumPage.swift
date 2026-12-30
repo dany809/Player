@@ -20,6 +20,8 @@ struct PlayerAlbumPage: View {
 
     private var shown: PlayerMusicAlbum { loaded?.page.album ?? album }
     private var songs: [Video] { loaded?.songs ?? [] }
+    /// The cover that one tapped stays, so that nothing changes when the page arrives.
+    private var covers: [URL] { album.coverURLs.isEmpty ? shown.coverURLs : album.coverURLs }
 
     var body: some View {
         ScrollView {
@@ -52,11 +54,10 @@ struct PlayerAlbumPage: View {
             }
         }
         .environment(\.playerPalette, palette)
-        .task(id: album.id) {
-            async let colors = PlayerAmbience.shared.palette(of: album.coverURLs, id: album.id)
-            if loaded == nil { await load() }
-            palette = await colors
+        .task(id: covers) {
+            if palette == nil, !covers.isEmpty { palette = await PlayerAmbience.shared.palette(of: covers, id: album.id) }
         }
+        .task { if loaded == nil { await load() } }
     }
 
     // MARK: - Header
@@ -64,7 +65,7 @@ struct PlayerAlbumPage: View {
     private var header: some View {
         VStack(spacing: 18) {
             let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
-            PlayerArtwork(urls: album.coverURLs.isEmpty ? shown.coverURLs : album.coverURLs, cornerRadius: 16)
+            PlayerArtwork(urls: covers, cornerRadius: 16)
                 .frame(width: Self.side, height: Self.side)
                 .playerEdge(shape, strength: 0.5)
                 .shadow(color: (palette?.main.color(luminance: 0.2) ?? .clear).opacity(0.7), radius: 36, y: 10)

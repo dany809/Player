@@ -49,7 +49,9 @@ extension AppEnvironment {
     /// Plays songs that belong together, from the first or from any of them.
     func play(_ songs: [Video], from title: String, shuffled: Bool = false) {
         guard !songs.isEmpty else { return }
-        playerService.state.queueMode = shuffled ? .shuffle : .normal
+        // Repeating stays as it was chosen.
+        if shuffled { playerService.state.queueMode = .shuffle }
+        else if playerService.state.queueMode == .shuffle { playerService.state.queueMode = .normal }
         // Turned around the first one, so that none of them counts as played.
         let start = shuffled ? Int.random(in: songs.indices) : 0
         queueManager.playFromList(

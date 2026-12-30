@@ -11,7 +11,15 @@ import Foundation
 
 enum PlayerMusicError: LocalizedError {
     case noAnswer
-    var errorDescription: String? { "YouTube Music doesn't answer. Check the connection and try again." }
+    /// It knows nobody by this name.
+    case noPage
+
+    var errorDescription: String? {
+        switch self {
+        case .noAnswer: "YouTube Music doesn't answer. Check the connection and try again."
+        case .noPage: "YouTube Music has no page for this artist."
+        }
+    }
 }
 
 @MainActor
@@ -142,7 +150,7 @@ enum PlayerMusic {
                let named = try? await artistPage(match.id), !named.isEmpty {
                 best = named
             }
-            guard let best, !best.isEmpty else { throw PlayerMusicError.noAnswer }
+            guard let best, !best.isEmpty else { throw PlayerMusicError.noPage }
             return try await playable(best)
         }
     }
@@ -297,10 +305,15 @@ extension PlayerMusicPicture {
     }
 
     /// The same picture in another size, square.
-    func sized(_ side: Int) -> URL? {
+    func sized(_ side: Int) -> URL? { asked("=w\(side)-h\(side)", instead: #"=w\d+-h\d+"#) }
+
+    /// A part of the picture in this shape, with the face in it.
+    func cut(_ width: Int, _ height: Int) -> URL? { asked("=w\(width)-h\(height)-p-l90-rj", instead: #"=w\d+-h\d+[^=]*$"#) }
+
+    private func asked(_ size: String, instead old: String) -> URL? {
         let text = url.absoluteString
-        guard let size = text.range(of: #"=w\d+-h\d+"#, options: .regularExpression) else { return nil }
-        return URL(string: text.replacingCharacters(in: size, with: "=w\(side)-h\(side)"))
+        guard let range = text.range(of: old, options: .regularExpression) else { return nil }
+        return URL(string: text.replacingCharacters(in: range, with: size))
     }
 }
 

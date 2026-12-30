@@ -16,6 +16,7 @@ struct PlayerArtistPage: View {
     @Environment(\.appEnvironment) private var appEnvironment
     @State private var loaded: PlayerMusic.Artist?
     @State private var isMissing = false
+    @State private var problem: String?
     @State private var palette: PlayerPalette?
     /// Every song, for Play and Shuffle.
     @State private var allSongs: [Video] = []
@@ -39,7 +40,13 @@ struct PlayerArtistPage: View {
         ScrollView {
             VStack(spacing: 0) {
                 hero
-                if let loaded { shelves(loaded) } else { waiting }
+                if let loaded {
+                    shelves(loaded)
+                } else if let problem {
+                    PlayerPageProblem(text: problem) { Task { await load() } }
+                } else {
+                    waiting
+                }
             }
             .padding(.bottom, 32)
         }
@@ -55,7 +62,11 @@ struct PlayerArtistPage: View {
             }
         }
         .environment(\.playerPalette, palette)
-        .task(id: artist) { await load() }
+        .task { await load() }
+        .task(id: shown.pictures) {
+            guard palette == nil, let picture = shown.pictures.max(by: { $0.width < $1.width }) else { return }
+            palette = await PlayerAmbience.shared.palette(of: [picture.url], id: "artist-" + shown.id)
+        }
     }
 
     // MARK: - The picture
@@ -64,11 +75,14 @@ struct PlayerArtistPage: View {
         Color.primary.opacity(0.05)
             .overlay {
                 FallbackLazyImage(urls: heroURLs) { state in
-                    if let image = state.image {
-                        image.resizable().scaledToFill().transition(.opacity)
-                    } else if loaded != nil {
-                        Image(systemName: "person.fill").font(.system(size: 90)).foregroundStyle(.quaternary)
+                    ZStack {
+                        if let image = state.image {
+                            image.resizable().scaledToFill().transition(.opacity)
+                        } else if loaded != nil, !state.isLoading {
+                            Image(systemName: "person.fill").font(.system(size: 90)).foregroundStyle(.quaternary)
+                        }
                     }
+                    .animation(.easeOut(duration: 0.35), value: state.image != nil)
                 }
             }
             .frame(height: Self.height)
@@ -102,12 +116,11 @@ struct PlayerArtistPage: View {
             }
     }
 
-    /// The picture of the page, which is wider than the small round one.
+    /// The page's own picture, which is much wider than a phone. Google cuts it
+    /// to the shape that is asked for, around the face.
     private var heroURLs: [URL] {
-        let pictures = shown.pictures
-        guard let best = pictures.max(by: { $0.width < $1.width }) else { return [] }
-        let fitting = pictures.filter { $0.height >= 700 }.min { $0.width < $1.width } ?? best
-        return best.width == best.height ? [best.sized(1200), best.url].compactMap { $0 } : [fitting.url, best.url]
+        guard loaded != nil, let picture = shown.pictures.max(by: { $0.width < $1.width }) else { return [] }
+        return [picture.cut(1290, 1200), picture.url].compactMap { $0 }
     }
 
     // MARK: - What there is
@@ -183,22 +196,19 @@ struct PlayerArtistPage: View {
 
     private func load() async {
         guard loaded == nil else { return }
-        await light(artist)
+        problem = nil
         do {
             let page = try await PlayerMusic.page(of: artist)
             withAnimation(.easeOut(duration: 0.25)) { loaded = page }
-            if palette == nil { await light(page.page.artist) }
-            await LocalYouTubeKit.prepare(Array(page.songs.prefix(2)), using: appEnvironment)
+            async let ready: Void = LocalYouTubeKit.prepare(Array(page.songs.prefix(2)), using: appEnvironment)
             // Play starts sooner when the list is there already.
             if !LocalYouTubeKit.isMetered { await fetchAll(page) }
+            await ready
+        } catch PlayerMusicError.noPage {
+            isMissing = true
         } catch {
-            if !Task.isCancelled { isMissing = true }
+            if !Task.isCancelled { problem = error.localizedDescription }
         }
-    }
-
-    private func light(_ artist: PlayerMusicArtist) async {
-        guard let picture = artist.pictures.max(by: { $0.width < $1.width }) else { return }
-        palette = await PlayerAmbience.shared.palette(of: [picture.url], id: "artist-" + artist.id)
     }
 
     private func fetchAll(_ artist: PlayerMusic.Artist) async {
