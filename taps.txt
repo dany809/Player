@@ -1,16 +1,118 @@
-iOS 27.0 (27.0 - 24A434) - com.apple.CoreSimulator.SimRuntime.iOS-27-0
-iOS 27.1 (27.1 - 24A94425) - com.apple.CoreSimulator.SimRuntime.iOS-27-1
-iOS 27.2 (27.2 - 24B8117) - com.apple.CoreSimulator.SimRuntime.iOS-27-2
-iOS 27.2 (27.2 - 24B91016s) - com.apple.CoreSimulator.SimRuntime.iOS-27-2-iPhone19-4
-** TEST SUCCEEDED **
-Test Case '-[TapTests.TapTests testLyricLinesChange]' passed (110.503 seconds).
-Test Case '-[TapTests.TapTests testRow4Share]' passed (90.014 seconds).
+iOS 18.5 (18.5 - 22F77) - com.apple.CoreSimulator.SimRuntime.iOS-18-5
+iOS 18.6 (18.6 - 22G86) - com.apple.CoreSimulator.SimRuntime.iOS-18-6
+iOS 26.0 (26.0.1 - 23A8464) - com.apple.CoreSimulator.SimRuntime.iOS-26-0
+iOS 26.1 (26.1 - 23B86) - com.apple.CoreSimulator.SimRuntime.iOS-26-1
+iOS 26.2 (26.2 - 23C54) - com.apple.CoreSimulator.SimRuntime.iOS-26-2
+/Users/runner/work/Player/Player/preview/taps/Tests/PlayerTestCase.swift:141: error: -[TapTests.ScreenTests testLyricsByTheOtherName] : Failed to resolve query: Application stream.yattee.app is not running
+/Users/runner/work/Player/Player/preview/taps/Tests/PlayerTestCase.swift:156: error: -[TapTests.ScreenTests testClosingKeepsTheQueue] : Failed to get matching snapshot: Application stream.yattee.app is not running
+/Users/runner/work/Player/Player/preview/taps/Tests/PlayerTestCase.swift:156: error: -[TapTests.ScreenTests testMusicVideoOfASong] : Failed to get matching snapshot: Application stream.yattee.app is not running
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:113: error: -[TapTests.ScreenTests testClosingKeepsTheQueue] : failed - two songs are up next []
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:138: error: -[TapTests.ScreenTests testDamagedLibrary] : failed - the app says so
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:165: error: -[TapTests.ScreenTests testEndsOfPages] : failed - album has the mini player
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:165: error: -[TapTests.ScreenTests testEndsOfPages] : failed - artist has the mini player
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:165: error: -[TapTests.ScreenTests testEndsOfPages] : failed - favorites has the mini player
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:165: error: -[TapTests.ScreenTests testEndsOfPages] : failed - history has the mini player
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:165: error: -[TapTests.ScreenTests testEndsOfPages] : failed - home has the mini player
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:165: error: -[TapTests.ScreenTests testEndsOfPages] : failed - playlist has the mini player
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:165: error: -[TapTests.ScreenTests testEndsOfPages] : failed - playlists has the mini player
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:165: error: -[TapTests.ScreenTests testEndsOfPages] : failed - search-results has the mini player
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:189: error: -[TapTests.ScreenTests testHome] : failed - Home opens
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:190: error: -[TapTests.ScreenTests testHome] : failed - the card shows the last song
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:191: error: -[TapTests.ScreenTests testHome] : failed - the tabs are there, without Downloads
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:222: error: -[TapTests.ScreenTests testHomeOpensHistoryAndSettings] : failed - Home has a History button
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:236: error: -[TapTests.ScreenTests testSearch] : failed - recent searches show
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:237: error: -[TapTests.ScreenTests testSearch] : failed - with what was searched
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:240: error: -[TapTests.ScreenTests testSearch] : failed - there is a search field
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:275: error: -[TapTests.ScreenTests testSearchHasMore] : failed - songs are found
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:285: error: -[TapTests.ScreenTests testArtistAndAlbum] : failed - the artist shows above the songs
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:330: error: -[TapTests.ScreenTests testGoToAlbum] : failed - songs are found
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:345: error: -[TapTests.ScreenTests testMusicVideoOfASong] : failed - from the start it is the music video's sound: 
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:346: error: -[TapTests.ScreenTests testMusicVideoOfASong] : failed - and the picture joins:    at 0 s, waits for picture: , 
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:347: error: -[TapTests.ScreenTests testMusicVideoOfASong] : failed - from the same video: 
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:362: error: -[TapTests.ScreenTests testAlbumSongThatIsAVideo] : failed - the album opens
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:384: error: -[TapTests.ScreenTests testSearchSaysThatItRuns] : failed - a search that takes long says that it runs
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:385: error: -[TapTests.ScreenTests testSearchSaysThatItRuns] : failed - and then shows what it found
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:391: error: -[TapTests.ScreenTests testSearchFindsNothing] : failed - it says that nothing was found
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:397: error: -[TapTests.ScreenTests testSearchIsRefused] : failed - it says why the search failed
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:398: error: -[TapTests.ScreenTests testSearchIsRefused] : failed - and offers to try again
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:405: error: -[TapTests.ScreenTests testSearchHasABackup] : failed - songs are found with the key
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:47: error: -[TapTests.ScreenTests testHome] : Failed to application stream.yattee.app is not running
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:57: error: -[TapTests.ScreenTests testClosingKeepsTheQueue] : failed - a playlist shows Low Winter Sun
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:57: error: -[TapTests.ScreenTests testLyricsByTheOtherName] : failed - Search shows כל הדרכים מובילות
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:57: error: -[TapTests.ScreenTests testMusicVideoOfASong] : failed - Search in Video mode shows Slow Harbour
+Test Case '-[TapTests.ScreenTests testAlbumSongThatIsAVideo]' failed (117.970 seconds).
+Test Case '-[TapTests.ScreenTests testArtistAndAlbum]' failed (56.938 seconds).
+Test Case '-[TapTests.ScreenTests testClosingKeepsTheQueue]' failed (104.315 seconds).
+Test Case '-[TapTests.ScreenTests testDamagedLibrary]' failed (107.762 seconds).
+Test Case '-[TapTests.ScreenTests testEndsOfPages]' failed (861.796 seconds).
+Test Case '-[TapTests.ScreenTests testGoToAlbum]' failed (115.915 seconds).
+Test Case '-[TapTests.ScreenTests testHome]' failed (132.595 seconds).
+Test Case '-[TapTests.ScreenTests testHomeOpensHistoryAndSettings]' failed (116.712 seconds).
+Test Case '-[TapTests.ScreenTests testLyricsByTheOtherName]' failed (105.964 seconds).
+Test Case '-[TapTests.ScreenTests testMusicVideoOfASong]' failed (132.508 seconds).
+Test Case '-[TapTests.ScreenTests testSearch]' failed (139.163 seconds).
+Test Case '-[TapTests.ScreenTests testSearchFindsNothing]' failed (108.163 seconds).
+Test Case '-[TapTests.ScreenTests testSearchHasABackup]' failed (118.416 seconds).
+Test Case '-[TapTests.ScreenTests testSearchHasMore]' failed (115.653 seconds).
+Test Case '-[TapTests.ScreenTests testSearchIsRefused]' failed (110.188 seconds).
+Test Case '-[TapTests.ScreenTests testSearchSaysThatItRuns]' failed (121.233 seconds).
 
-== iPhone 18 Pro
-Share {{327.33333333333331, 707.66666666666663}, {42.666666666666686, 44}} middle: opens, lyrics: false
-Share {{327.33333333333331, 707.66666666666663}, {42.666666666666686, 44}} top left: opens, lyrics: false
-Share {{327.33333333333331, 707.66666666666663}, {42.666666666666686, 44}} bottom right: opens, lyrics: false
-Test Suite 'TapTests' started at 2026-12-30 12:38:46.619.
-Test Case '-[TapTests.TapTests testLyricLinesChange]' started.
-Test Case '-[TapTests.TapTests testRow4Share]' started.
-Test Suite 'TapTests' passed at 2026-12-30 12:42:07.147.
+== iPhone 15 Pro Max
+FAILED  the album opens
+FAILED  the artist shows above the songs
+FAILED  a playlist shows Low Winter Sun
+FAILED  two songs are up next []
+FAILED  the app says so
+FAILED  home has the mini player
+FAILED  favorites has the mini player
+FAILED  playlists has the mini player
+FAILED  playlist has the mini player
+FAILED  history has the mini player
+FAILED  search-results has the mini player
+FAILED  artist has the mini player
+FAILED  album has the mini player
+FAILED  songs are found
+FAILED  Home opens
+FAILED  the card shows the last song
+FAILED  the tabs are there, without Downloads
+FAILED  Home has a History button
+FAILED  Search shows כל הדרכים מובילות
+FAILED  Search in Video mode shows Slow Harbour
+FAILED  from the start it is the music video's sound: 
+FAILED  and the picture joins:    at 0 s, waits for picture: , 
+FAILED  from the same video: 
+FAILED  recent searches show
+FAILED  with what was searched
+ok      nothing asks for a key
+FAILED  there is a search field
+FAILED  it says that nothing was found
+FAILED  songs are found with the key
+ok      no hour-long mixes
+FAILED  songs are found
+FAILED  it says why the search failed
+FAILED  and offers to try again
+FAILED  a search that takes long says that it runs
+FAILED  and then shows what it found
+ok      and stops saying so
+Test Suite 'ScreenTests' started at 2026-12-30 14:12:27.696.
+Test Case '-[TapTests.ScreenTests testAlbumSongThatIsAVideo]' started.
+Test Case '-[TapTests.ScreenTests testArtistAndAlbum]' started.
+Test Case '-[TapTests.ScreenTests testClosingKeepsTheQueue]' started.
+Test Suite 'ScreenTests' started at 2026-12-30 14:17:14.218.
+Test Case '-[TapTests.ScreenTests testDamagedLibrary]' started.
+Test Case '-[TapTests.ScreenTests testEndsOfPages]' started.
+Test Case '-[TapTests.ScreenTests testGoToAlbum]' started.
+Test Case '-[TapTests.ScreenTests testHome]' started.
+Test Suite 'ScreenTests' started at 2026-12-30 14:37:36.306.
+Test Case '-[TapTests.ScreenTests testHomeOpensHistoryAndSettings]' started.
+Test Case '-[TapTests.ScreenTests testLyricsByTheOtherName]' started.
+Test Suite 'ScreenTests' started at 2026-12-30 14:41:21.500.
+Test Case '-[TapTests.ScreenTests testMusicVideoOfASong]' started.
+Test Suite 'ScreenTests' started at 2026-12-30 14:43:36.185.
+Test Case '-[TapTests.ScreenTests testSearch]' started.
+Test Case '-[TapTests.ScreenTests testSearchFindsNothing]' started.
+Test Case '-[TapTests.ScreenTests testSearchHasABackup]' started.
+Test Case '-[TapTests.ScreenTests testSearchHasMore]' started.
+Test Case '-[TapTests.ScreenTests testSearchIsRefused]' started.
+Test Case '-[TapTests.ScreenTests testSearchSaysThatItRuns]' started.
+Test Case '-[TapTests.ScreenTests testSharedLink]' started.

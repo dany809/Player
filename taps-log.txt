@@ -1,451 +1,797 @@
-Player/Player/preview/taps
-    write-file /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests-OutputFileMap.json
-
-WriteAuxiliaryFile /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources/Entitlements-Simulated.plist (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    write-file /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources/Entitlements-Simulated.plist
-
-MkDir /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    /bin/mkdir -p /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest
-
-ProcessProductPackaging "" /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests.xctest-Simulated.xcent (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    
-    Entitlements:
-    
-    {
-    "application-identifier" = "FAKETEAMID.com.player.taps.xctrunner";
-    "keychain-access-groups" =     (
-        "FAKETEAMID.com.player.taps.xctrunner"
-    );
-}
-    
-    builtin-productPackagingUtility -entitlements -format xml -o /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests.xctest-Simulated.xcent
-
-ProcessProductPackagingDER /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests.xctest-Simulated.xcent /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests.xctest-Simulated.xcent.der (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    /usr/bin/derq query -f xml -i /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests.xctest-Simulated.xcent -o /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests.xctest-Simulated.xcent.der --raw
-
-ProcessInfoPlistFile /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Info.plist /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/empty-TapTests.plist (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    builtin-infoPlistUtility /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/empty-TapTests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/ProductTypeInfoPlistAdditions.plist -o /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Info.plist
-
-SwiftDriver TapTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    builtin-SwiftDriver -- /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name TapTests -Onone @/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.SwiftFileList -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /Users/runner/work/_temp/taps/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/_temp/taps/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/_temp/taps/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-e829b21a6f8c9b70876ba0858053c0444d9d9db8bd6230e456490c80ea63f8ae.sdkstatcache -output-file-map /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/_temp/taps/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/_temp/taps/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/work/_temp/taps/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-generated-files.hmap -Xcc -I/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-own-target-headers.hmap -Xcc -I/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-project-headers.hmap -Xcc -I/Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests-Swift.h -working-directory /Users/runner/work/Player/Player/preview/taps -experimental-emit-module-separately -disable-cmo
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/ptrauth-AVQK81YMCDXTZQSEP0AE7YMJ5.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/DeveloperToolsSupport-E7WG2TKPNEKVJUH4SQPDTW8Y6.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_Builtin_float-7H0IAV80BOMYTIXKX2CC4NIJO.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_Builtin_stdbool-EM5Q7A9860TL9EW9YOZQMV2BU.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_Builtin_stdarg-AY8SV9R5VSL3X1XA2YU4QWRFW.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_Builtin_stddef-4ENU9RLYTSJL4JE41U3MWES0F.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/ptrcheck-D4D8MEVCG2MCCBWJDU6GQLOJT.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_AvailabilityInternal-3V76WAJS7RBB65DH3ETJR12QE.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_SwiftConcurrencyShims-3QZXDW8I4BG0R8LDRX3WBXDRP.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/SwiftShims-AIAVFUUEIDLS1VYL3FGQONFZ3.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_DarwinFoundation1-A9J5MBADII6SFWK31U8A0377R.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_DarwinFoundation2-2QD9H4MJ1VYZU8QUKKVDPN8VS.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_Builtin_limits-C1WXX5TVT0PXZHMB5FCQDZAUQ.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_Builtin_stdint-5SBXZKQ0U9QLCCXGQJUAOITFE.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_Builtin_tgmath-2ZJ06U58H6Z5FUZPVB0CUXXYE.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/sys_types-224I2BR9KTC2OJDAA48QTJHSA.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/string_h-8BN4J0JMOEFPHLQRNOI16LRJJ.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_Builtin_intrinsics-38A2DN9NIOS3K6S4C4OJS2AT3.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_Builtin_stdatomic-7ZWEO042L6ATN7E1QNLU3BJ22.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_DarwinFoundation3-3XAOT0WWT86S9ENRGK9RWFK38.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_Builtin_inttypes-AGOIRYURNRAJ8EQS9PZXD4WNN.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/Darwin-5DA5VSH5EVN7MFMFA8JFF06HZ.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/simd-52DV3WSK8N1D6WP6NVNY0C9BW.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/MachO-7NMU4RMI56NZI9HTMDZEL338T.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/ObjectiveC-3NM6UXWSQN88KVCTL455SQUK.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/Spatial-14OQFHUNRS8UDJMUK2FM8XYCE.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/os_object-6EZ981HD5XPAWFW7NNF2T6KLW.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/os_workgroup-EG3423XLF59M926YMI7807WU5.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/Dispatch-5V8RCP9XYTJ9T421HHT6EOSR.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/CoreFoundation-BAWM28VXSX4Z2VVHG33Z2EFHB.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/XPC-3K3VQ00Y2906ODXLZUOWYU9NV.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/os-C3JSJBUS47R8RZ1PLTQJS6SQ9.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/CFNetwork-CAF94WP2YWTCF5G3D6UC9UR2Q.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/Security-5NVM0JEDUISIRQKQWKMQ3LE0U.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/CoreGraphics-C36YG5KSW73XZTR1FXQR1FCQK.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/Foundation-ABL5AIIBOQPFHY46V11QEDZDG.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/ImageIO-5NFJCPFY0MR8TG1BU5U0BRMDQ.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/CoreText-N9P49RKX26ICISDN8V0WHLFS.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/Accessibility-3I992O3NYBR5UTESFEX8PGQK4.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/DataDetection-C5SNNGAHIX6RL4W00HA1P9GMO.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/OpenGLES-902KFLS3QBPIRLUY8RLBKZ349.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/IOSurface-2932ZPN2DTFARNJYZW6A1U73I.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/OSLog-EQ920MEJ0LXG3B0TY81M2KM1V.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/Symbols-9ZOLCKJB0OTIF4SXY7DS6IX5U.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/UIUtilities-E6DA4EY3M6WVE4MXE68AI7DUP.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/Metal-68UA3JBT3ES1JWAM2JE192K2J.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/_LocationEssentials-6IRKJLEO6RAFTXRM4FJL65511.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/CoreTransferable-AC439T7GQB1GTCTBIEWJ3VFJL.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/UniformTypeIdentifiers-3706AA1JB98CM9ZPRSVNAWJH1.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/CoreLocation-6BO2FDLILZD1OAAFMLT9LCRW2.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/UserNotifications-89494KPCW6DRX83QXA1LW7GAY.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/FileProvider-262GQFZ3YWQDIV7XZ9PD3FRA1.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/CoreVideo-5LG9RHT5EJFRL7FQBKAVK68KB.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/CoreMotion-1LXXI1FYXL72E67YQ9WCGMRAQ.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/QuartzCore-C5B9Q6RF44BO36G74WMR4E9SO.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/CoreImage-6GRXM4TU1XRN8HVZETPWWMFF1.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/SwiftUICore-O9R97Y78K7SC7AN2N9RYWK3L.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules/UIKit-993MI4YBZ5E40AHEQPTD7D42N.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-DXTO88BSSEE15W09AFTY95B9O.pcm
-
-SwiftExplicitDependencyCompileModuleFromInterface arm64 /Users/runner/work/_temp/taps/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-3TC2A341KHYO2.swiftmodule
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/_temp/taps/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-459DMK3IBT4OO4YVW2HHBK0PB.pcm
-
-SwiftExplicitDependencyCompileModuleFromInterface arm64 /Users/runner/work/_temp/taps/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-85ML5OXYKPQQ.swiftmodule
-
-SwiftEmitModule normal arm64 Emitting\ module\ for\ TapTests (in target 'TapTests' from project 'Taps')
-
-SwiftCompile normal arm64 (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    
-
-SwiftCompile normal arm64 Compiling\ PlayerTestCase.swift /Users/runner/work/Player/Player/preview/taps/Tests/PlayerTestCase.swift (in target 'TapTests' from project 'Taps')
-
-SwiftCompile normal arm64 /Users/runner/work/Player/Player/preview/taps/Tests/PlayerTestCase.swift (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    builtin-SwiftPerFileCompile PlayerTestCase.swift
-
-SwiftCompile normal arm64 Compiling\ TapTests.swift /Users/runner/work/Player/Player/preview/taps/Tests/TapTests.swift (in target 'TapTests' from project 'Taps')
-
-SwiftCompile normal arm64 /Users/runner/work/Player/Player/preview/taps/Tests/TapTests.swift (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    builtin-SwiftPerFileCompile TapTests.swift
-
-SwiftCompile normal arm64 Compiling\ ScreenTests.swift /Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift (in target 'TapTests' from project 'Taps')
-
-SwiftCompile normal arm64 /Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    builtin-SwiftPerFileCompile ScreenTests.swift
-
-SwiftDriverJobDiscovery normal arm64 Emitting module for TapTests (in target 'TapTests' from project 'Taps')
-
-SwiftDriver\ Compilation\ Requirements TapTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name TapTests -Onone @/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.SwiftFileList -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /Users/runner/work/_temp/taps/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/_temp/taps/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/_temp/taps/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-e829b21a6f8c9b70876ba0858053c0444d9d9db8bd6230e456490c80ea63f8ae.sdkstatcache -output-file-map /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/_temp/taps/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/_temp/taps/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/work/_temp/taps/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-generated-files.hmap -Xcc -I/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-own-target-headers.hmap -Xcc -I/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-project-headers.hmap -Xcc -I/Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests-Swift.h -working-directory /Users/runner/work/Player/Player/preview/taps -experimental-emit-module-separately -disable-cmo
-
-SwiftDriverJobDiscovery normal arm64 Compiling PlayerTestCase.swift (in target 'TapTests' from project 'Taps')
-
-SwiftDriverJobDiscovery normal arm64 Compiling TapTests.swift (in target 'TapTests' from project 'Taps')
-
-SwiftMergeGeneratedHeaders /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources/TapTests-Swift.h /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests-Swift.h (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests-Swift.h -o /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources/TapTests-Swift.h
-
-Copy /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.swiftmodule (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.swiftmodule /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests.swiftmodule/arm64-apple-ios-simulator.swiftmodule
-
-Copy /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.swiftdoc (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.swiftdoc /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests.swiftmodule/arm64-apple-ios-simulator.swiftdoc
-
-Copy /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.abi.json (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.abi.json /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests.swiftmodule/arm64-apple-ios-simulator.abi.json
-
-Copy /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.swiftsourceinfo (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.swiftsourceinfo /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
-
-SwiftDriverJobDiscovery normal arm64 Compiling ScreenTests.swift (in target 'TapTests' from project 'Taps')
-
-SwiftDriver\ Compilation TapTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    builtin-Swift-Compilation -- /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name TapTests -Onone @/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.SwiftFileList -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /Users/runner/work/_temp/taps/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/_temp/taps/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/_temp/taps/SDKStatCaches.noindex/iphonesimulator27.1-24A94232-e829b21a6f8c9b70876ba0858053c0444d9d9db8bd6230e456490c80ea63f8ae.sdkstatcache -output-file-map /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/_temp/taps/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/_temp/taps/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/work/_temp/taps/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-generated-files.hmap -Xcc -I/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-own-target-headers.hmap -Xcc -I/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-project-headers.hmap -Xcc -I/Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests-Swift.h -working-directory /Users/runner/work/Player/Player/preview/taps -experimental-emit-module-separately -disable-cmo
-
-Ld /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/TapTests normal (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios18.0-simulator -bundle -isysroot /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk -Os -Xlinker -no_warn_duplicate_libraries -L/Users/runner/work/_temp/taps/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator -L/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/runner/work/_temp/taps/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk/Developer/Library/Frameworks -filelist /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests_lto.o -rdynamic -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.swiftmodule -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests.xctest-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests.xctest-Simulated.xcent.der -Xlinker -no_adhoc_codesign -o /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/TapTests
-
-GenerateDSYMFile /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest.dSYM /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/TapTests (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    export PATH\=/Applications/Xcode_27.1.app/Contents/SharedFrameworks/SwiftBuild.framework/Versions/A/PlugIns/SWBBuildService.bundle/Contents/PlugIns/SWBUniversalPlatformPlugin.bundle/Contents/Frameworks/SWBUniversalPlatform.framework/Resources:/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.BRnNSf/Metal.xctoolchain/usr/bin:/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.BRnNSf/Metal.xctoolchain/usr/local/bin:/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.BRnNSf/Metal.xctoolchain/usr/libexec:/Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin:/Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/local/bin:/Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/libexec:/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/usr/bin:/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/usr/local/bin:/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/bin:/Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/local/bin:/Applications/Xcode_27.1.app/Contents/Developer/usr/bin:/Applications/Xcode_27.1.app/Contents/Developer/usr/local/bin:/opt/homebrew/opt/rustup/bin:/opt/homebrew/lib/ruby/gems/3.4.0/bin:/opt/homebrew/opt/ruby@3.4/bin:/Users/runner/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Users/runner/.cargo/bin:/usr/local/opt/curl/bin:/usr/local/bin:/usr/local/sbin:/Users/runner/bin:/Users/runner/.yarn/bin:/Users/runner/Library/Android/sdk/tools:/Users/runner/Library/Android/sdk/platform-tools:/Library/Frameworks/Python.framework/Versions/Current/bin:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/usr/bin:/bin:/usr/sbin:/sbin:/Users/runner/.dotnet/tools
-    /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/TapTests -o /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest.dSYM
-
-ExtractAppIntentsMetadata (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.BRnNSf/Metal.xctoolchain --module-name TapTests --sdk-root /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.1.sdk --xcode-version 27A9275 --platform-family iOS --deployment-target 18.0 --bundle-identifier com.player.taps --output /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest --target-triple arm64-apple-ios18.0-simulator --binary-file /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/TapTests --dependency-file /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests_dependency_info.dat --stringsdata-file /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.SwiftFileList --metadata-file-list /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
-2026-12-30 12:38:24.049 appintentsmetadataprocessor[14395:45631] Starting appintentsmetadataprocessor export
-2026-12-30 12:38:24.061 appintentsmetadataprocessor[14395:45631] warning: Metadata extraction skipped, no AppIntents.framework dependency found
-
-CopySwiftLibs /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/TapTests --scan-folder /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Frameworks --scan-folder /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/PlugIns --scan-folder /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/SystemExtensions --scan-folder /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.1.266.1.BRnNSf/Metal.xctoolchain --toolchain /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
-
-AppIntentsSSUTraining (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Info.plist --temp-dir-path /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/ssu --bundle-id com.player.taps --product-path /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest --extracted-metadata-path /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Metadata.appintents --metadata-file-list /Users/runner/work/_temp/taps/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests.DependencyMetadataFileList --source-file /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Info.plist --archive-ssu-assets
-2026-12-30 12:38:24.124 appintentsnltrainingprocessor[14396:45636] Parsing options for appintentsnltrainingprocessor
-2026-12-30 12:38:24.125 appintentsnltrainingprocessor[14396:45636] Starting AppIntents SSU YAML Generation
-2026-12-30 12:38:24.132 appintentsnltrainingprocessor[14396:45636] No AppShortcuts found - Skipping.
-
-MkDir /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    /bin/mkdir -p /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app
-
-CopyPlistFile /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/Info.plist /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    builtin-copyPlist --validate --convert xml1 --macro-expansion WRAPPEDPRODUCTNAME TapTests-Runner --macro-expansion WRAPPEDPRODUCTBUNDLEIDENTIFIER com.player.taps.xctrunner --macro-expansion TESTPRODUCTNAME TapTests --macro-expansion TESTPRODUCTBUNDLEIDENTIFIER com.player.taps --copy-value UIDeviceFamily /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Info.plist --outdir /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app -- /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist
-
-CopyAndPreserveArchs /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/TapTests-Runner (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/XCTRunner -output /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/TapTests-Runner -extract arm64
-
-Copy /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PkgInfo /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks /Applications/Xcode_27.1.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app
-
-CodeSign /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    
-    Signing Identity:     "Sign to Run Locally"
-    
-    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest
-
-CodeSign /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    
-    Signing Identity:     "Sign to Run Locally"
-    
-    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app
-/Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app: replacing existing signature
-
-RegisterExecutionPolicyException /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    builtin-RegisterExecutionPolicyException /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest
-
-Touch /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest (in target 'TapTests' from project 'Taps')
-    cd /Users/runner/work/Player/Player/preview/taps
-    /usr/bin/touch -c /Users/runner/work/_temp/taps/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest
-
-PruneExplicitPrecompiledModules /Users/runner/work/_temp/taps/Build/Intermediates.noindex/ExplicitPrecompiledModules
-
-PruneExplicitPrecompiledModules /Users/runner/work/_temp/taps/SDKExplicitPrecompiledModules
-
-PruneExplicitPrecompiledModules /Users/runner/work/_temp/taps/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
-
-warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'TapTests' from project 'Taps')
-2026-12-30 12:38:27.343 xcodebuild[13161:41954] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
-2026-12-30 12:38:33.398800+0000 TapTests-Runner[14425:45945] [Default] Running tests...
-objc[14425]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.90L9EU/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x1068c8310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.90L9EU/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x1068fc398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+t =   106.40s         Checking existence of `Any (First Match)`
+    t =   106.40s         Capturing element debug description
+    t =   107.33s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   107.33s         Checking existence of `Any (First Match)`
+    t =   107.33s         Capturing element debug description
+    t =   108.40s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   108.40s         Checking existence of `Any (First Match)`
+    t =   108.40s         Capturing element debug description
+    t =   109.33s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   109.33s         Checking existence of `Any (First Match)`
+    t =   109.33s         Capturing element debug description
+    t =   110.36s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   110.36s         Checking existence of `Any (First Match)`
+    t =   110.36s         Capturing element debug description
+    t =   111.33s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   111.33s         Checking existence of `Any (First Match)`
+    t =   111.33s         Capturing element debug description
+    t =   112.36s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   112.36s         Checking existence of `Any (First Match)`
+    t =   112.36s         Capturing element debug description
+    t =   113.33s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   113.33s         Checking existence of `Any (First Match)`
+    t =   113.33s         Capturing element debug description
+    t =   113.34s     Checking existence of `Any (First Match)`
+    t =   114.35s     Checking existence of `Any (First Match)` (retry 1)
+    t =   115.35s     Checking existence of `Any (First Match)` (retry 2)
+    t =   115.36s Collecting debug information to assist test failure triage
+NOTE FAILED  Home opens
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:189: error: -[TapTests.ScreenTests testHome] : failed - Home opens
+    t =   115.68s Waiting 8.0s for Any (First Match) to exist
+    t =   116.73s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   116.73s         Checking existence of `Any (First Match)`
+    t =   116.73s         Capturing element debug description
+    t =   117.68s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   117.68s         Checking existence of `Any (First Match)`
+    t =   117.68s         Capturing element debug description
+    t =   118.70s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   118.70s         Checking existence of `Any (First Match)`
+    t =   118.70s         Capturing element debug description
+    t =   119.70s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   119.70s         Checking existence of `Any (First Match)`
+    t =   119.70s         Capturing element debug description
+    t =   120.77s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   120.77s         Checking existence of `Any (First Match)`
+    t =   120.77s         Capturing element debug description
+    t =   121.70s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   121.70s         Checking existence of `Any (First Match)`
+    t =   121.70s         Capturing element debug description
+    t =   122.70s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   122.70s         Checking existence of `Any (First Match)`
+    t =   122.70s         Capturing element debug description
+    t =   123.69s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   123.69s         Checking existence of `Any (First Match)`
+    t =   123.70s         Capturing element debug description
+    t =   123.70s     Checking existence of `Any (First Match)`
+    t =   124.71s     Checking existence of `Any (First Match)` (retry 1)
+    t =   125.73s     Checking existence of `Any (First Match)` (retry 2)
+    t =   125.73s Collecting debug information to assist test failure triage
+NOTE FAILED  the card shows the last song
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:190: error: -[TapTests.ScreenTests testHome] : failed - the card shows the last song
+    t =   126.03s Checking existence of `"Playlists" Button`
+    t =   127.04s Checking existence of `"Playlists" Button` (retry 1)
+    t =   128.05s Checking existence of `"Playlists" Button` (retry 2)
+NOTE FAILED  the tabs are there, without Downloads
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:191: error: -[TapTests.ScreenTests testHome] : failed - the tabs are there, without Downloads
+    t =   128.36s Checking existence of `Any (First Match)`
+    t =   129.36s Checking existence of `Any (First Match)` (retry 1)
+    t =   130.37s Checking existence of `Any (First Match)` (retry 2)
+    t =   130.39s Swipe up Application 'stream.yattee.app'
+    t =   130.39s     Wait for stream.yattee.app to idle
+    t =   130.39s     Find the Application 'stream.yattee.app'
+    t =   131.40s     Retrying `Swipe up Application 'stream.yattee.app'` (attempt #2)
+    t =   131.40s         Wait for stream.yattee.app to idle
+    t =   131.40s         Find the Application 'stream.yattee.app'
+    t =   132.42s     Retrying `Swipe up Application 'stream.yattee.app'` (attempt #3)
+    t =   132.42s         Wait for stream.yattee.app to idle
+    t =   132.42s         Find the Application 'stream.yattee.app'
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:47: error: -[TapTests.ScreenTests testHome] : Failed to application stream.yattee.app is not running
+    t =   132.43s Tear Down
+    t =   132.43s     Terminate stream.yattee.app:0
+2026-12-30 14:37:32.214180+0000 TapTests-Runner[40072:105617] [general] *** Assertion failure in -[TapTests.ScreenTests _caughtUnhandledDeveloperExceptionPermittingControlFlowInterruptions:caughtInterruptionException:whileExecutingBlock:], XCTestCase+IssueHandling.m:273
+Test Case '-[TapTests.ScreenTests testHome]' failed (132.595 seconds).
+2026-12-30 14:37:32.292873+0000 TapTests-Runner[40072:105617] [Default] Flushing outgoing messages to the IDE with timeout 600.00s
+2026-12-30 14:37:32.300397+0000 TapTests-Runner[40072:106027] [Default] Received confirmation that IDE processed remaining outgoing messages
+2026-12-30 14:37:34.676210+0000 TapTests-Runner[24848:289620] [Default] Running tests...
     t =      nans Interface orientation changed to Portrait
-Test Suite 'Selected tests' started at 2026-12-30 12:38:46.617.
-Test Suite 'TapTests.xctest' started at 2026-12-30 12:38:46.619.
-Test Suite 'TapTests' started at 2026-12-30 12:38:46.619.
-Test Case '-[TapTests.TapTests testLyricLinesChange]' started.
-    t =     0.01s Start Test at 2026-12-30 12:38:46.630
-    t =     1.01s Set Up
-    t =     1.05s Open stream.yattee.app
-    t =     1.05s     Launch stream.yattee.app
-    t =     1.06s         Terminate stream.yattee.app:12808
-    t =     3.68s         Setting up automation session
-    t =    10.48s         Wait for stream.yattee.app to idle
-    t =    16.32s Waiting 40.0s for "Queue" Button to exist
-    t =    17.38s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
-    t =    17.38s         Checking existence of `"Queue" Button`
-    t =    51.30s Checking existence of `"player.expandedSheet" Any`
-    t =    51.41s Get all elements bound by index for: Elements matching predicate 'label == "Lyrics"'
-    t =    51.53s Find the Button (Element at index 0)
-    t =    51.66s Find the Button (Element at index 1)
-    t =    51.78s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (220.2, 729.7)
-    t =    51.78s     Wait for stream.yattee.app to idle
-    t =    51.80s     Find the Application 'stream.yattee.app'
-    t =    51.98s     Check for interrupting elements affecting "Player" Application
-    t =    52.26s     Synthesize event
-    t =    52.27s         Find the Application 'stream.yattee.app'
-    t =    52.42s         Find the Application 'stream.yattee.app'
-    t =    52.59s         Find the Application 'stream.yattee.app'
-    t =    53.24s     Wait for stream.yattee.app to idle
-    t =    53.69s Waiting 12.0s for "Lyrics style" Button to exist
-    t =    54.73s     Checking `Expect predicate `existsNoRetry == 1` for object "Lyrics style" Button`
-    t =    54.73s         Checking existence of `"Lyrics style" Button`
-    t =    74.85s Terminate stream.yattee.app:14980
-    t =    75.87s Open stream.yattee.app
-    t =    75.87s     Launch stream.yattee.app
-    t =    79.28s         Setting up automation session
-    t =    82.37s         Wait for stream.yattee.app to idle
-    t =   107.88s Tear Down
-    t =   107.88s     Terminate stream.yattee.app:17341
-Test Case '-[TapTests.TapTests testLyricLinesChange]' passed (110.503 seconds).
-Test Case '-[TapTests.TapTests testRow4Share]' started.
-    t =     0.00s Start Test at 2026-12-30 12:40:37.132
+
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+
+Test Suite 'Selected tests' started at 2026-12-30 14:37:36.303.
+Test Suite 'TapTests.xctest' started at 2026-12-30 14:37:36.306.
+Test Suite 'ScreenTests' started at 2026-12-30 14:37:36.306.
+Test Case '-[TapTests.ScreenTests testHomeOpensHistoryAndSettings]' started.
+    t =     0.00s Start Test at 2026-12-30 14:37:36.309
+    t =     0.03s Set Up
+    t =     0.05s Open stream.yattee.app
+    t =     0.05s     Launch stream.yattee.app
+    t =     1.56s         Setting up automation session
+    t =    61.60s         Wait for stream.yattee.app to idle
+    t =    93.90s Waiting 20.0s for Button (First Match) to exist
+    t =    94.92s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    94.92s         Checking existence of `Button (First Match)`
+    t =    94.92s         Capturing element debug description
+    t =    95.96s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    95.96s         Checking existence of `Button (First Match)`
+    t =    95.96s         Capturing element debug description
+    t =    96.92s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    96.92s         Checking existence of `Button (First Match)`
+    t =    96.92s         Capturing element debug description
+    t =    97.96s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    97.96s         Checking existence of `Button (First Match)`
+    t =    97.96s         Capturing element debug description
+    t =    98.92s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    98.92s         Checking existence of `Button (First Match)`
+    t =    98.92s         Capturing element debug description
+    t =    99.99s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    99.99s         Checking existence of `Button (First Match)`
+    t =    99.99s         Capturing element debug description
+    t =   100.92s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   100.92s         Checking existence of `Button (First Match)`
+    t =   100.92s         Capturing element debug description
+    t =   101.95s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   101.95s         Checking existence of `Button (First Match)`
+    t =   101.95s         Capturing element debug description
+    t =   102.90s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   102.90s         Checking existence of `Button (First Match)`
+    t =   102.91s         Capturing element debug description
+    t =   103.95s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   103.95s         Checking existence of `Button (First Match)`
+    t =   103.96s         Capturing element debug description
+    t =   104.90s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   104.90s         Checking existence of `Button (First Match)`
+    t =   104.91s         Capturing element debug description
+    t =   105.95s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   105.95s         Checking existence of `Button (First Match)`
+    t =   105.96s         Capturing element debug description
+    t =   106.90s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   106.90s         Checking existence of `Button (First Match)`
+    t =   106.90s         Capturing element debug description
+    t =   107.95s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   107.95s         Checking existence of `Button (First Match)`
+    t =   107.95s         Capturing element debug description
+    t =   108.90s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   108.90s         Checking existence of `Button (First Match)`
+    t =   108.91s         Capturing element debug description
+    t =   109.97s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   109.97s         Checking existence of `Button (First Match)`
+    t =   109.97s         Capturing element debug description
+    t =   110.92s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   110.92s         Checking existence of `Button (First Match)`
+    t =   110.92s         Capturing element debug description
+    t =   111.99s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   111.99s         Checking existence of `Button (First Match)`
+    t =   111.99s         Capturing element debug description
+    t =   112.92s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   112.92s         Checking existence of `Button (First Match)`
+    t =   112.92s         Capturing element debug description
+    t =   113.90s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   113.90s         Checking existence of `Button (First Match)`
+    t =   113.90s         Capturing element debug description
+    t =   113.91s     Checking existence of `Button (First Match)`
+    t =   114.92s     Checking existence of `Button (First Match)` (retry 1)
+    t =   115.92s     Checking existence of `Button (First Match)` (retry 2)
+    t =   115.92s Collecting debug information to assist test failure triage
+NOTE FAILED  Home has a History button
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:222: error: -[TapTests.ScreenTests testHomeOpensHistoryAndSettings] : failed - Home has a History button
+    t =   116.65s Tear Down
+    t =   116.65s     Terminate stream.yattee.app:0
+Test Case '-[TapTests.ScreenTests testHomeOpensHistoryAndSettings]' failed (116.712 seconds).
+Test Case '-[TapTests.ScreenTests testLyricsByTheOtherName]' started.
+    t =     0.00s Start Test at 2026-12-30 14:39:33.021
     t =     0.04s Set Up
     t =     0.05s Open stream.yattee.app
     t =     0.05s     Launch stream.yattee.app
-    t =     3.97s         Setting up automation session
-    t =     5.67s         Wait for stream.yattee.app to idle
-    t =     8.92s Waiting 40.0s for "Queue" Button to exist
-    t =     9.97s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
-    t =     9.98s         Checking existence of `"Queue" Button`
-    t =    13.52s Get all elements bound by index for: Elements matching predicate 'label == "Share"'
-    t =    13.80s Find the Button (Element at index 0)
-    t =    14.21s Checking existence of `"player.expandedSheet" Any`
-    t =    14.44s Get all elements bound by index for: Elements matching predicate 'label == "Share"'
-    t =    14.55s Find the Button (Element at index 0)
-    t =    14.73s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (348.7, 729.7)
-    t =    14.73s     Wait for stream.yattee.app to idle
-    t =    14.90s     Find the Application 'stream.yattee.app'
-    t =    15.10s     Check for interrupting elements affecting "Player" Application
-    t =    15.24s     Synthesize event
-    t =    15.25s         Find the Application 'stream.yattee.app'
-    t =    15.38s         Find the Application 'stream.yattee.app'
-    t =    15.52s         Find the Application 'stream.yattee.app'
-    t =    15.96s     Wait for stream.yattee.app to idle
-    t =    17.41s Checking existence of `"ActivityListView" Other`
-    t =    17.88s Checking existence of `"Copy" Cell`
-    t =    18.16s Checking existence of `"Copy" Button`
-    t =    18.63s Checking existence of `"ActivityListView" Other`
-    t =    18.86s Checking existence of `"Copy" Cell`
-    t =    19.11s Checking existence of `"Copy" Button`
-    t =    19.52s Checking existence of `"ActivityListView" Other`
-    t =    19.76s Checking existence of `"Copy" Cell`
-    t =    20.02s Checking existence of `"Copy" Button`
-    t =    20.49s Checking existence of `"ActivityListView" Other`
-    t =    20.92s Checking existence of `"Copy" Cell`
-    t =    21.42s Checking existence of `"Copy" Button`
-    t =    21.96s Checking existence of `"ActivityListView" Other`
-    t =    23.25s Checking existence of `"Close lyrics" Button`
-NOTE Share {{327.33333333333331, 707.66666666666663}, {42.666666666666686, 44}} middle: opens, lyrics: false
-    t =    24.32s Terminate stream.yattee.app:18171
-    t =    26.37s Open stream.yattee.app
-    t =    26.37s     Launch stream.yattee.app
-    t =    26.83s         Setting up automation session
-    t =    31.88s         Wait for stream.yattee.app to idle
-    t =    35.50s Waiting 40.0s for "Queue" Button to exist
-    t =    36.56s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
-    t =    36.56s         Checking existence of `"Queue" Button`
-    t =    39.91s Get all elements bound by index for: Elements matching predicate 'label == "Share"'
-    t =    40.12s Find the Button (Element at index 0)
-    t =    40.51s Checking existence of `"player.expandedSheet" Any`
-    t =    40.59s Get all elements bound by index for: Elements matching predicate 'label == "Share"'
-    t =    40.76s Find the Button (Element at index 0)
-    t =    40.86s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (330.7, 711.2)
-    t =    40.86s     Wait for stream.yattee.app to idle
-    t =    40.92s     Find the Application 'stream.yattee.app'
-    t =    41.39s     Check for interrupting elements affecting "Player" Application
-    t =    41.69s     Synthesize event
-    t =    41.70s         Find the Application 'stream.yattee.app'
-    t =    41.88s         Find the Application 'stream.yattee.app'
-    t =    42.11s         Find the Application 'stream.yattee.app'
-    t =    42.66s     Wait for stream.yattee.app to idle
-    t =    43.02s Checking existence of `"ActivityListView" Other`
-    t =    43.51s Checking existence of `"Copy" Cell`
-    t =    43.96s Checking existence of `"Copy" Button`
-    t =    47.32s Checking existence of `"ActivityListView" Other`
-    t =    48.87s Checking existence of `"Close lyrics" Button`
-NOTE Share {{327.33333333333331, 707.66666666666663}, {42.666666666666686, 44}} top left: opens, lyrics: false
-    t =    49.24s Terminate stream.yattee.app:18492
-    t =    51.28s Open stream.yattee.app
-    t =    51.29s     Launch stream.yattee.app
-    t =    55.15s         Setting up automation session
-    t =    57.50s         Wait for stream.yattee.app to idle
-    t =    61.11s Waiting 40.0s for "Queue" Button to exist
-    t =    62.12s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
-    t =    62.12s         Checking existence of `"Queue" Button`
-    t =    66.01s Get all elements bound by index for: Elements matching predicate 'label == "Share"'
-    t =    66.31s Find the Button (Element at index 0)
-    t =    66.73s Checking existence of `"player.expandedSheet" Any`
-    t =    66.81s Get all elements bound by index for: Elements matching predicate 'label == "Share"'
-    t =    67.02s Find the Button (Element at index 0)
-    t =    67.22s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (366.6, 748.1)
-    t =    67.22s     Wait for stream.yattee.app to idle
-    t =    67.56s     Find the Application 'stream.yattee.app'
-    t =    67.97s     Check for interrupting elements affecting "Player" Application
-    t =    68.59s     Synthesize event
-    t =    68.66s         Find the Application 'stream.yattee.app'
-    t =    68.88s         Find the Application 'stream.yattee.app'
-    t =    69.47s         Find the Application 'stream.yattee.app'
-    t =    70.48s     Wait for stream.yattee.app to idle
-    t =    71.52s Checking existence of `"ActivityListView" Other`
-    t =    74.55s Checking existence of `"Copy" Cell`
-    t =    75.91s Checking existence of `"Close lyrics" Button`
-NOTE Share {{327.33333333333331, 707.66666666666663}, {42.666666666666686, 44}} bottom right: opens, lyrics: false
-    t =    76.24s Terminate stream.yattee.app:18939
-    t =    89.29s Tear Down
-    t =    89.29s     Terminate stream.yattee.app:0
-Test Case '-[TapTests.TapTests testRow4Share]' passed (90.014 seconds).
-Test Suite 'TapTests' passed at 2026-12-30 12:42:07.147.
-	 Executed 2 tests, with 0 failures (0 unexpected) in 200.517 (200.527) seconds
-Test Suite 'TapTests.xctest' passed at 2026-12-30 12:42:07.152.
-	 Executed 2 tests, with 0 failures (0 unexpected) in 200.517 (200.533) seconds
-Test Suite 'Selected tests' passed at 2026-12-30 12:42:07.152.
-	 Executed 2 tests, with 0 failures (0 unexpected) in 200.517 (200.535) seconds
-2026-12-30 12:42:07.541 xcodebuild[13161:41954] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
-2026-12-30 12:42:07.587 xcodebuild[13161:41954] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
-2026-12-30 12:42:07.707 xcodebuild[13161:41954] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
-2026-12-30 12:42:08.241 xcodebuild[13161:41954] [MT] IDETestOperationsObserverDebug: 223.655 elapsed -- Testing started completed.
-2026-12-30 12:42:08.241 xcodebuild[13161:41954] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
-2026-12-30 12:42:08.241 xcodebuild[13161:41954] [MT] IDETestOperationsObserverDebug: 223.655 sec, +223.655 sec -- end
+    t =     1.09s         Setting up automation session
+    t =    61.13s         Wait for stream.yattee.app to idle
+    t =    93.44s Waiting 8.0s for Any (First Match) to exist
+    t =    94.47s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    94.48s         Checking existence of `Any (First Match)`
+    t =    94.48s         Capturing element debug description
+    t =    95.45s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    95.45s         Checking existence of `Any (First Match)`
+    t =    95.45s         Capturing element debug description
+    t =    96.52s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    96.52s         Checking existence of `Any (First Match)`
+    t =    96.52s         Capturing element debug description
+    t =    97.47s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    97.47s         Checking existence of `Any (First Match)`
+    t =    97.48s         Capturing element debug description
+    t =    98.54s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    98.54s         Checking existence of `Any (First Match)`
+    t =    98.54s         Capturing element debug description
+    t =    99.47s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    99.48s         Checking existence of `Any (First Match)`
+    t =    99.48s         Capturing element debug description
+    t =   100.46s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   100.46s         Checking existence of `Any (First Match)`
+    t =   100.46s         Capturing element debug description
+    t =   101.45s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   101.45s         Checking existence of `Any (First Match)`
+    t =   101.45s         Capturing element debug description
+    t =   101.45s     Checking existence of `Any (First Match)`
+    t =   102.46s     Checking existence of `Any (First Match)` (retry 1)
+    t =   103.46s     Checking existence of `Any (First Match)` (retry 2)
+    t =   103.46s Collecting debug information to assist test failure triage
+NOTE FAILED  Search shows כל הדרכים מובילות
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:57: error: -[TapTests.ScreenTests testLyricsByTheOtherName] : failed - Search shows כל הדרכים מובילות
+    t =   103.88s Checking existence of `"player.expandedSheet" Any`
+    t =   104.89s Checking existence of `"player.expandedSheet" Any` (retry 1)
+    t =   105.91s Checking existence of `"player.expandedSheet" Any` (retry 2)
+    t =   105.91s Get all elements bound by index for: Elements matching predicate 'label == "Lyrics"'
+/Users/runner/work/Player/Player/preview/taps/Tests/PlayerTestCase.swift:141: error: -[TapTests.ScreenTests testLyricsByTheOtherName] : Failed to resolve query: Application stream.yattee.app is not running
+    t =   105.92s Tear Down
+    t =   105.92s         Terminate stream.yattee.app:0
+2026-12-30 14:41:18.966903+0000 TapTests-Runner[24848:289620] [general] *** Assertion failure in -[TapTests.ScreenTests _caughtUnhandledDeveloperExceptionPermittingControlFlowInterruptions:caughtInterruptionException:whileExecutingBlock:], XCTestCase+IssueHandling.m:273
+Test Case '-[TapTests.ScreenTests testLyricsByTheOtherName]' failed (105.964 seconds).
+2026-12-30 14:41:18.985347+0000 TapTests-Runner[24848:289620] [Default] Flushing outgoing messages to the IDE with timeout 600.00s
+2026-12-30 14:41:18.986354+0000 TapTests-Runner[24848:299451] [Default] Received confirmation that IDE processed remaining outgoing messages
+2026-12-30 14:41:20.431332+0000 TapTests-Runner[39621:322011] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
 
-Test session results, code coverage, and logs:
-	/Users/runner/work/_temp/taps/Logs/Test/Test-Taps-2026.12.30_12-37-46-+0000.xcresult
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
 
-** TEST SUCCEEDED **
+Test Suite 'Selected tests' started at 2026-12-30 14:41:21.499.
+Test Suite 'TapTests.xctest' started at 2026-12-30 14:41:21.500.
+Test Suite 'ScreenTests' started at 2026-12-30 14:41:21.500.
+Test Case '-[TapTests.ScreenTests testMusicVideoOfASong]' started.
+    t =     0.00s Start Test at 2026-12-30 14:41:21.503
+    t =     0.05s Set Up
+    t =     0.07s Open stream.yattee.app
+    t =     0.07s     Launch stream.yattee.app
+    t =     1.33s         Setting up automation session
+    t =    61.38s         Wait for stream.yattee.app to idle
+    t =    93.68s Waiting 8.0s for Any (First Match) to exist
+    t =    94.69s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    94.69s         Checking existence of `Any (First Match)`
+    t =    94.69s         Capturing element debug description
+    t =    95.72s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    95.72s         Checking existence of `Any (First Match)`
+    t =    95.73s         Capturing element debug description
+    t =    96.69s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    96.69s         Checking existence of `Any (First Match)`
+    t =    96.69s         Capturing element debug description
+    t =    97.74s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    97.74s         Checking existence of `Any (First Match)`
+    t =    97.74s         Capturing element debug description
+    t =    98.68s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    98.69s         Checking existence of `Any (First Match)`
+    t =    98.69s         Capturing element debug description
+    t =    99.72s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    99.73s         Checking existence of `Any (First Match)`
+    t =    99.73s         Capturing element debug description
+    t =   100.73s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   100.73s         Checking existence of `Any (First Match)`
+    t =   100.73s         Capturing element debug description
+    t =   101.70s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   101.70s         Checking existence of `Any (First Match)`
+    t =   101.70s         Capturing element debug description
+    t =   101.70s     Checking existence of `Any (First Match)`
+    t =   102.71s     Checking existence of `Any (First Match)` (retry 1)
+    t =   103.72s     Checking existence of `Any (First Match)` (retry 2)
+    t =   103.72s Collecting debug information to assist test failure triage
+NOTE FAILED  Search in Video mode shows Slow Harbour
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:57: error: -[TapTests.ScreenTests testMusicVideoOfASong] : failed - Search in Video mode shows Slow Harbour
+NOTE FAILED  from the start it is the music video's sound: 
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:345: error: -[TapTests.ScreenTests testMusicVideoOfASong] : failed - from the start it is the music video's sound: 
+NOTE FAILED  and the picture joins:    at 0 s, waits for picture: , 
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:346: error: -[TapTests.ScreenTests testMusicVideoOfASong] : failed - and the picture joins:    at 0 s, waits for picture: , 
+NOTE FAILED  from the same video: 
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:347: error: -[TapTests.ScreenTests testMusicVideoOfASong] : failed - from the same video: 
+    t =   132.45s Find the Application 'stream.yattee.app'
+    t =   132.45s     Collecting debug information to assist test failure triage
+/Users/runner/work/Player/Player/preview/taps/Tests/PlayerTestCase.swift:156: error: -[TapTests.ScreenTests testMusicVideoOfASong] : Failed to get matching snapshot: Application stream.yattee.app is not running
+    t =   132.45s Tear Down
+    t =   132.45s         Terminate stream.yattee.app:0
+2026-12-30 14:43:34.000590+0000 TapTests-Runner[39621:322011] [general] *** Assertion failure in -[TapTests.ScreenTests _caughtUnhandledDeveloperExceptionPermittingControlFlowInterruptions:caughtInterruptionException:whileExecutingBlock:], XCTestCase+IssueHandling.m:273
+Test Case '-[TapTests.ScreenTests testMusicVideoOfASong]' failed (132.508 seconds).
+2026-12-30 14:43:34.010865+0000 TapTests-Runner[39621:322011] [Default] Flushing outgoing messages to the IDE with timeout 600.00s
+2026-12-30 14:43:34.011225+0000 TapTests-Runner[39621:322033] [Default] Received confirmation that IDE processed remaining outgoing messages
+2026-12-30 14:43:35.201077+0000 TapTests-Runner[47958:340513] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
 
-Testing started
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+
+Test Suite 'Selected tests' started at 2026-12-30 14:43:36.184.
+Test Suite 'TapTests.xctest' started at 2026-12-30 14:43:36.184.
+Test Suite 'ScreenTests' started at 2026-12-30 14:43:36.185.
+Test Case '-[TapTests.ScreenTests testSearch]' started.
+    t =     0.00s Start Test at 2026-12-30 14:43:36.186
+    t =     0.03s Set Up
+    t =     0.05s Open stream.yattee.app
+    t =     0.05s     Launch stream.yattee.app
+    t =     1.40s         Setting up automation session
+    t =    61.44s         Wait for stream.yattee.app to idle
+    t =    93.69s Waiting 20.0s for Any (First Match) to exist
+    t =    94.75s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    94.75s         Checking existence of `Any (First Match)`
+    t =    94.75s         Capturing element debug description
+    t =    95.71s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    95.71s         Checking existence of `Any (First Match)`
+    t =    95.71s         Capturing element debug description
+    t =    96.71s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    96.71s         Checking existence of `Any (First Match)`
+    t =    96.71s         Capturing element debug description
+    t =    97.71s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    97.71s         Checking existence of `Any (First Match)`
+    t =    97.71s         Capturing element debug description
+    t =    98.74s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    98.74s         Checking existence of `Any (First Match)`
+    t =    98.74s         Capturing element debug description
+    t =    99.70s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    99.70s         Checking existence of `Any (First Match)`
+    t =    99.70s         Capturing element debug description
+    t =   100.74s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   100.74s         Checking existence of `Any (First Match)`
+    t =   100.74s         Capturing element debug description
+    t =   101.71s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   101.71s         Checking existence of `Any (First Match)`
+    t =   101.71s         Capturing element debug description
+    t =   102.78s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   102.78s         Checking existence of `Any (First Match)`
+    t =   102.78s         Capturing element debug description
+    t =   103.74s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   103.74s         Checking existence of `Any (First Match)`
+    t =   103.74s         Capturing element debug description
+    t =   104.71s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   104.71s         Checking existence of `Any (First Match)`
+    t =   104.71s         Capturing element debug description
+    t =   105.74s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   105.74s         Checking existence of `Any (First Match)`
+    t =   105.74s         Capturing element debug description
+    t =   106.70s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   106.70s         Checking existence of `Any (First Match)`
+    t =   106.70s         Capturing element debug description
+    t =   107.71s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   107.71s         Checking existence of `Any (First Match)`
+    t =   107.71s         Capturing element debug description
+    t =   108.71s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   108.71s         Checking existence of `Any (First Match)`
+    t =   108.71s         Capturing element debug description
+    t =   109.71s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   109.71s         Checking existence of `Any (First Match)`
+    t =   109.71s         Capturing element debug description
+    t =   110.74s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   110.74s         Checking existence of `Any (First Match)`
+    t =   110.75s         Capturing element debug description
+    t =   111.71s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   111.71s         Checking existence of `Any (First Match)`
+    t =   111.71s         Capturing element debug description
+    t =   112.71s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   112.71s         Checking existence of `Any (First Match)`
+    t =   112.71s         Capturing element debug description
+    t =   113.71s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   113.71s         Checking existence of `Any (First Match)`
+    t =   113.71s         Capturing element debug description
+    t =   113.71s     Checking existence of `Any (First Match)`
+    t =   114.72s     Checking existence of `Any (First Match)` (retry 1)
+    t =   115.73s     Checking existence of `Any (First Match)` (retry 2)
+    t =   115.73s Collecting debug information to assist test failure triage
+NOTE FAILED  recent searches show
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:236: error: -[TapTests.ScreenTests testSearch] : failed - recent searches show
+    t =   116.52s Waiting 8.0s for Any (First Match) to exist
+    t =   117.54s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   117.54s         Checking existence of `Any (First Match)`
+    t =   117.54s         Capturing element debug description
+    t =   118.54s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   118.54s         Checking existence of `Any (First Match)`
+    t =   118.54s         Capturing element debug description
+    t =   119.54s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   119.54s         Checking existence of `Any (First Match)`
+    t =   119.54s         Capturing element debug description
+    t =   120.57s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   120.57s         Checking existence of `Any (First Match)`
+    t =   120.57s         Capturing element debug description
+    t =   121.54s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   121.54s         Checking existence of `Any (First Match)`
+    t =   121.54s         Capturing element debug description
+    t =   122.61s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   122.61s         Checking existence of `Any (First Match)`
+    t =   122.61s         Capturing element debug description
+    t =   123.57s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   123.57s         Checking existence of `Any (First Match)`
+    t =   123.57s         Capturing element debug description
+    t =   124.52s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   124.53s         Checking existence of `Any (First Match)`
+    t =   124.53s         Capturing element debug description
+    t =   124.53s     Checking existence of `Any (First Match)`
+    t =   125.54s     Checking existence of `Any (First Match)` (retry 1)
+    t =   126.55s     Checking existence of `Any (First Match)` (retry 2)
+    t =   126.55s Collecting debug information to assist test failure triage
+NOTE FAILED  with what was searched
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:237: error: -[TapTests.ScreenTests testSearch] : failed - with what was searched
+    t =   126.80s Checking existence of `Any (First Match)`
+    t =   127.81s Checking existence of `Any (First Match)` (retry 1)
+    t =   128.82s Checking existence of `Any (First Match)` (retry 2)
+NOTE ok      nothing asks for a key
+    t =   128.82s Waiting 8.0s for SearchField (First Match) to exist
+    t =   129.89s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
+    t =   129.89s         Checking existence of `SearchField (First Match)`
+    t =   129.89s         Capturing element debug description
+    t =   130.84s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
+    t =   130.84s         Checking existence of `SearchField (First Match)`
+    t =   130.84s         Capturing element debug description
+    t =   131.88s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
+    t =   131.88s         Checking existence of `SearchField (First Match)`
+    t =   131.88s         Capturing element debug description
+    t =   132.82s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
+    t =   132.83s         Checking existence of `SearchField (First Match)`
+    t =   132.83s         Capturing element debug description
+    t =   133.87s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
+    t =   133.87s         Checking existence of `SearchField (First Match)`
+    t =   133.87s         Capturing element debug description
+    t =   134.87s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
+    t =   134.88s         Checking existence of `SearchField (First Match)`
+    t =   134.88s         Capturing element debug description
+    t =   135.83s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
+    t =   135.83s         Checking existence of `SearchField (First Match)`
+    t =   135.83s         Capturing element debug description
+    t =   136.82s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
+    t =   136.83s         Checking existence of `SearchField (First Match)`
+    t =   136.83s         Capturing element debug description
+    t =   136.83s     Checking existence of `SearchField (First Match)`
+    t =   137.85s     Checking existence of `SearchField (First Match)` (retry 1)
+    t =   138.85s     Checking existence of `SearchField (First Match)` (retry 2)
+    t =   138.85s Collecting debug information to assist test failure triage
+NOTE FAILED  there is a search field
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:240: error: -[TapTests.ScreenTests testSearch] : failed - there is a search field
+    t =   139.13s Tear Down
+    t =   139.13s     Terminate stream.yattee.app:0
+Test Case '-[TapTests.ScreenTests testSearch]' failed (139.163 seconds).
+Test Case '-[TapTests.ScreenTests testSearchFindsNothing]' started.
+    t =     0.00s Start Test at 2026-12-30 14:45:55.351
+    t =     0.06s Set Up
+    t =     0.06s Open stream.yattee.app
+    t =     0.06s     Launch stream.yattee.app
+    t =     1.18s         Setting up automation session
+    t =    61.21s         Wait for stream.yattee.app to idle
+    t =    93.55s Waiting 12.0s for Any (First Match) to exist
+    t =    94.61s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    94.61s         Checking existence of `Any (First Match)`
+    t =    94.61s         Capturing element debug description
+    t =    95.58s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    95.58s         Checking existence of `Any (First Match)`
+    t =    95.58s         Capturing element debug description
+    t =    96.55s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    96.55s         Checking existence of `Any (First Match)`
+    t =    96.55s         Capturing element debug description
+    t =    97.61s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    97.61s         Checking existence of `Any (First Match)`
+    t =    97.61s         Capturing element debug description
+    t =    98.56s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    98.56s         Checking existence of `Any (First Match)`
+    t =    98.56s         Capturing element debug description
+    t =    99.61s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    99.61s         Checking existence of `Any (First Match)`
+    t =    99.61s         Capturing element debug description
+    t =   100.56s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   100.56s         Checking existence of `Any (First Match)`
+    t =   100.56s         Capturing element debug description
+    t =   101.58s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   101.58s         Checking existence of `Any (First Match)`
+    t =   101.58s         Capturing element debug description
+    t =   102.58s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   102.58s         Checking existence of `Any (First Match)`
+    t =   102.58s         Capturing element debug description
+    t =   103.61s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   103.61s         Checking existence of `Any (First Match)`
+    t =   103.61s         Capturing element debug description
+    t =   104.58s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   104.58s         Checking existence of `Any (First Match)`
+    t =   104.58s         Capturing element debug description
+    t =   105.55s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   105.55s         Checking existence of `Any (First Match)`
+    t =   105.55s         Capturing element debug description
+    t =   105.56s     Checking existence of `Any (First Match)`
+    t =   106.56s     Checking existence of `Any (First Match)` (retry 1)
+    t =   107.58s     Checking existence of `Any (First Match)` (retry 2)
+    t =   107.58s Collecting debug information to assist test failure triage
+NOTE FAILED  it says that nothing was found
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:391: error: -[TapTests.ScreenTests testSearchFindsNothing] : failed - it says that nothing was found
+    t =   108.14s Tear Down
+    t =   108.14s     Terminate stream.yattee.app:0
+Test Case '-[TapTests.ScreenTests testSearchFindsNothing]' failed (108.163 seconds).
+Test Case '-[TapTests.ScreenTests testSearchHasABackup]' started.
+    t =     0.00s Start Test at 2026-12-30 14:47:43.514
+    t =     0.05s Set Up
+    t =     0.05s Open stream.yattee.app
+    t =     0.05s     Launch stream.yattee.app
+    t =     1.34s         Setting up automation session
+    t =    61.36s         Wait for stream.yattee.app to idle
+    t =    93.72s Waiting 20.0s for Any (First Match) to exist
+    t =    94.79s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    94.79s         Checking existence of `Any (First Match)`
+    t =    94.79s         Capturing element debug description
+    t =    95.73s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    95.73s         Checking existence of `Any (First Match)`
+    t =    95.73s         Capturing element debug description
+    t =    96.75s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    96.75s         Checking existence of `Any (First Match)`
+    t =    96.75s         Capturing element debug description
+    t =    97.78s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    97.78s         Checking existence of `Any (First Match)`
+    t =    97.78s         Capturing element debug description
+    t =    98.73s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    98.73s         Checking existence of `Any (First Match)`
+    t =    98.73s         Capturing element debug description
+    t =    99.75s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    99.75s         Checking existence of `Any (First Match)`
+    t =    99.75s         Capturing element debug description
+    t =   100.73s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   100.73s         Checking existence of `Any (First Match)`
+    t =   100.73s         Capturing element debug description
+    t =   101.75s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   101.75s         Checking existence of `Any (First Match)`
+    t =   101.75s         Capturing element debug description
+    t =   102.73s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   102.73s         Checking existence of `Any (First Match)`
+    t =   102.73s         Capturing element debug description
+    t =   103.82s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   103.82s         Checking existence of `Any (First Match)`
+    t =   103.82s         Capturing element debug description
+    t =   104.80s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   104.80s         Checking existence of `Any (First Match)`
+    t =   104.80s         Capturing element debug description
+    t =   105.73s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   105.73s         Checking existence of `Any (First Match)`
+    t =   105.73s         Capturing element debug description
+    t =   106.78s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   106.78s         Checking existence of `Any (First Match)`
+    t =   106.78s         Capturing element debug description
+    t =   107.74s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   107.74s         Checking existence of `Any (First Match)`
+    t =   107.74s         Capturing element debug description
+    t =   108.78s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   108.78s         Checking existence of `Any (First Match)`
+    t =   108.78s         Capturing element debug description
+    t =   109.73s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   109.73s         Checking existence of `Any (First Match)`
+    t =   109.73s         Capturing element debug description
+    t =   110.75s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   110.75s         Checking existence of `Any (First Match)`
+    t =   110.75s         Capturing element debug description
+    t =   111.73s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   111.73s         Checking existence of `Any (First Match)`
+    t =   111.73s         Capturing element debug description
+    t =   112.74s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   112.75s         Checking existence of `Any (First Match)`
+    t =   112.75s         Capturing element debug description
+    t =   113.73s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   113.73s         Checking existence of `Any (First Match)`
+    t =   113.73s         Capturing element debug description
+    t =   113.73s     Checking existence of `Any (First Match)`
+    t =   114.73s     Checking existence of `Any (First Match)` (retry 1)
+    t =   115.74s     Checking existence of `Any (First Match)` (retry 2)
+    t =   115.74s Collecting debug information to assist test failure triage
+NOTE FAILED  songs are found with the key
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:405: error: -[TapTests.ScreenTests testSearchHasABackup] : failed - songs are found with the key
+    t =   116.03s Checking existence of `Any (First Match)`
+    t =   117.04s Checking existence of `Any (First Match)` (retry 1)
+    t =   118.05s Checking existence of `Any (First Match)` (retry 2)
+NOTE ok      no hour-long mixes
+    t =   118.36s Tear Down
+    t =   118.36s     Terminate stream.yattee.app:0
+Test Case '-[TapTests.ScreenTests testSearchHasABackup]' failed (118.416 seconds).
+Test Case '-[TapTests.ScreenTests testSearchHasMore]' started.
+    t =     0.00s Start Test at 2026-12-30 14:49:41.931
+    t =     0.04s Set Up
+    t =     0.04s Open stream.yattee.app
+    t =     0.04s     Launch stream.yattee.app
+    t =     1.03s         Setting up automation session
+    t =    61.06s         Wait for stream.yattee.app to idle
+    t =    93.32s Waiting 20.0s for Any (First Match) to exist
+    t =    94.37s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    94.37s         Checking existence of `Any (First Match)`
+    t =    94.37s         Capturing element debug description
+    t =    95.32s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    95.32s         Checking existence of `Any (First Match)`
+    t =    95.32s         Capturing element debug description
+    t =    96.38s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    96.38s         Checking existence of `Any (First Match)`
+    t =    96.38s         Capturing element debug description
+    t =    97.33s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    97.33s         Checking existence of `Any (First Match)`
+    t =    97.33s         Capturing element debug description
+    t =    98.39s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    98.40s         Checking existence of `Any (First Match)`
+    t =    98.40s         Capturing element debug description
+    t =    99.33s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    99.33s         Checking existence of `Any (First Match)`
+    t =    99.34s         Capturing element debug description
+    t =   100.39s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   100.39s         Checking existence of `Any (First Match)`
+    t =   100.39s         Capturing element debug description
+    t =   101.33s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   101.33s         Checking existence of `Any (First Match)`
+    t =   101.33s         Capturing element debug description
+    t =   102.36s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   102.36s         Checking existence of `Any (First Match)`
+    t =   102.36s         Capturing element debug description
+    t =   103.41s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   103.41s         Checking existence of `Any (First Match)`
+    t =   103.41s         Capturing element debug description
+    t =   104.33s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   104.33s         Checking existence of `Any (First Match)`
+    t =   104.33s         Capturing element debug description
+    t =   105.33s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   105.33s         Checking existence of `Any (First Match)`
+    t =   105.33s         Capturing element debug description
+    t =   106.37s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   106.37s         Checking existence of `Any (First Match)`
+    t =   106.37s         Capturing element debug description
+    t =   107.33s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   107.34s         Checking existence of `Any (First Match)`
+    t =   107.34s         Capturing element debug description
+    t =   108.33s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   108.33s         Checking existence of `Any (First Match)`
+    t =   108.33s         Capturing element debug description
+    t =   109.36s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   109.36s         Checking existence of `Any (First Match)`
+    t =   109.36s         Capturing element debug description
+    t =   110.33s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   110.33s         Checking existence of `Any (First Match)`
+    t =   110.33s         Capturing element debug description
+    t =   111.40s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   111.40s         Checking existence of `Any (First Match)`
+    t =   111.40s         Capturing element debug description
+    t =   112.36s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   112.36s         Checking existence of `Any (First Match)`
+    t =   112.36s         Capturing element debug description
+    t =   113.32s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   113.32s         Checking existence of `Any (First Match)`
+    t =   113.32s         Capturing element debug description
+    t =   113.32s     Checking existence of `Any (First Match)`
+    t =   114.33s     Checking existence of `Any (First Match)` (retry 1)
+    t =   115.33s     Checking existence of `Any (First Match)` (retry 2)
+    t =   115.33s Collecting debug information to assist test failure triage
+NOTE FAILED  songs are found
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:275: error: -[TapTests.ScreenTests testSearchHasMore] : failed - songs are found
+    t =   115.64s Tear Down
+    t =   115.64s     Terminate stream.yattee.app:0
+Test Case '-[TapTests.ScreenTests testSearchHasMore]' failed (115.653 seconds).
+Test Case '-[TapTests.ScreenTests testSearchIsRefused]' started.
+    t =     0.00s Start Test at 2026-12-30 14:51:37.584
+    t =     0.05s Set Up
+    t =     0.05s Open stream.yattee.app
+    t =     0.05s     Launch stream.yattee.app
+    t =     0.60s         Setting up automation session
+    t =    60.63s         Wait for stream.yattee.app to idle
+    t =    92.94s Waiting 12.0s for Any (First Match) to exist
+    t =    93.97s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    93.98s         Checking existence of `Any (First Match)`
+    t =    93.98s         Capturing element debug description
+    t =    94.98s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    94.98s         Checking existence of `Any (First Match)`
+    t =    94.98s         Capturing element debug description
+    t =    95.95s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    95.95s         Checking existence of `Any (First Match)`
+    t =    95.96s         Capturing element debug description
+    t =    96.94s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    96.94s         Checking existence of `Any (First Match)`
+    t =    96.95s         Capturing element debug description
+    t =    97.98s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    97.98s         Checking existence of `Any (First Match)`
+    t =    97.98s         Capturing element debug description
+    t =    99.04s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    99.04s         Checking existence of `Any (First Match)`
+    t =    99.04s         Capturing element debug description
+    t =    99.98s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    99.98s         Checking existence of `Any (First Match)`
+    t =    99.98s         Capturing element debug description
+    t =   100.96s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   100.96s         Checking existence of `Any (First Match)`
+    t =   100.96s         Capturing element debug description
+    t =   101.97s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   101.98s         Checking existence of `Any (First Match)`
+    t =   101.98s         Capturing element debug description
+    t =   102.95s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   102.95s         Checking existence of `Any (First Match)`
+    t =   102.95s         Capturing element debug description
+    t =   103.98s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   103.98s         Checking existence of `Any (First Match)`
+    t =   103.98s         Capturing element debug description
+    t =   104.95s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   104.95s         Checking existence of `Any (First Match)`
+    t =   104.95s         Capturing element debug description
+    t =   104.95s     Checking existence of `Any (First Match)`
+    t =   105.96s     Checking existence of `Any (First Match)` (retry 1)
+    t =   106.97s     Checking existence of `Any (First Match)` (retry 2)
+    t =   106.97s Collecting debug information to assist test failure triage
+NOTE FAILED  it says why the search failed
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:397: error: -[TapTests.ScreenTests testSearchIsRefused] : failed - it says why the search failed
+    t =   107.39s Checking existence of `"Retry" Button`
+    t =   108.40s Checking existence of `"Retry" Button` (retry 1)
+    t =   109.41s Checking existence of `"Retry" Button` (retry 2)
+NOTE FAILED  and offers to try again
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:398: error: -[TapTests.ScreenTests testSearchIsRefused] : failed - and offers to try again
+    t =   110.14s Tear Down
+    t =   110.14s     Terminate stream.yattee.app:0
+Test Case '-[TapTests.ScreenTests testSearchIsRefused]' failed (110.188 seconds).
+Test Case '-[TapTests.ScreenTests testSearchSaysThatItRuns]' started.
+    t =     0.00s Start Test at 2026-12-30 14:53:27.774
+    t =     0.05s Set Up
+    t =     0.05s Open stream.yattee.app
+    t =     0.05s     Launch stream.yattee.app
+    t =     0.91s         Setting up automation session
+    t =    60.95s         Wait for stream.yattee.app to idle
+    t =    93.22s Waiting 6.0s for Any (First Match) to exist
+    t =    94.29s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    94.29s         Checking existence of `Any (First Match)`
+    t =    94.29s         Capturing element debug description
+    t =    95.26s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    95.26s         Checking existence of `Any (First Match)`
+    t =    95.26s         Capturing element debug description
+    t =    96.24s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    96.24s         Checking existence of `Any (First Match)`
+    t =    96.24s         Capturing element debug description
+    t =    97.25s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    97.25s         Checking existence of `Any (First Match)`
+    t =    97.26s         Capturing element debug description
+    t =    98.25s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    98.26s         Checking existence of `Any (First Match)`
+    t =    98.26s         Capturing element debug description
+    t =    99.23s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    99.23s         Checking existence of `Any (First Match)`
+    t =    99.23s         Capturing element debug description
+    t =    99.23s     Checking existence of `Any (First Match)`
+    t =   100.24s     Checking existence of `Any (First Match)` (retry 1)
+    t =   101.25s     Checking existence of `Any (First Match)` (retry 2)
+    t =   101.26s Collecting debug information to assist test failure triage
+NOTE FAILED  a search that takes long says that it runs
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:384: error: -[TapTests.ScreenTests testSearchSaysThatItRuns] : failed - a search that takes long says that it runs
+    t =   101.85s Waiting 15.0s for Any (First Match) to exist
+    t =   102.88s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   102.89s         Checking existence of `Any (First Match)`
+    t =   102.89s         Capturing element debug description
+    t =   103.92s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   103.92s         Checking existence of `Any (First Match)`
+    t =   103.92s         Capturing element debug description
+    t =   104.85s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   104.85s         Checking existence of `Any (First Match)`
+    t =   104.86s         Capturing element debug description
+    t =   105.89s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   105.89s         Checking existence of `Any (First Match)`
+    t =   105.89s         Capturing element debug description
+    t =   106.85s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   106.85s         Checking existence of `Any (First Match)`
+    t =   106.85s         Capturing element debug description
+    t =   107.86s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   107.86s         Checking existence of `Any (First Match)`
+    t =   107.86s         Capturing element debug description
+    t =   108.93s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   108.93s         Checking existence of `Any (First Match)`
+    t =   108.93s         Capturing element debug description
+    t =   109.85s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   109.85s         Checking existence of `Any (First Match)`
+    t =   109.86s         Capturing element debug description
+    t =   110.89s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   110.89s         Checking existence of `Any (First Match)`
+    t =   110.89s         Capturing element debug description
+    t =   111.85s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   111.85s         Checking existence of `Any (First Match)`
+    t =   111.86s         Capturing element debug description
+    t =   112.89s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   112.89s         Checking existence of `Any (First Match)`
+    t =   112.89s         Capturing element debug description
+    t =   113.92s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   113.92s         Checking existence of `Any (First Match)`
+    t =   113.92s         Capturing element debug description
+    t =   114.87s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   114.87s         Checking existence of `Any (First Match)`
+    t =   114.87s         Capturing element debug description
+    t =   115.92s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   115.93s         Checking existence of `Any (First Match)`
+    t =   115.93s         Capturing element debug description
+    t =   116.85s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   116.85s         Checking existence of `Any (First Match)`
+    t =   116.85s         Capturing element debug description
+    t =   116.86s     Checking existence of `Any (First Match)`
+    t =   117.87s     Checking existence of `Any (First Match)` (retry 1)
+    t =   118.88s     Checking existence of `Any (First Match)` (retry 2)
+    t =   118.88s Collecting debug information to assist test failure triage
+NOTE FAILED  and then shows what it found
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:385: error: -[TapTests.ScreenTests testSearchSaysThatItRuns] : failed - and then shows what it found
+    t =   119.17s Checking existence of `Any (First Match)`
+    t =   120.17s Checking existence of `Any (First Match)` (retry 1)
+    t =   121.18s Checking existence of `Any (First Match)` (retry 2)
+NOTE ok      and stops saying so
+    t =   121.19s Tear Down
+    t =   121.19s     Terminate stream.yattee.app:0
+Test Case '-[TapTests.ScreenTests testSearchSaysThatItRuns]' failed (121.233 seconds).
+Test Case '-[TapTests.ScreenTests testSharedLink]' started.
+    t =     0.00s Start Test at 2026-12-30 14:55:29.010
+    t =     0.05s Set Up
+    t =     0.05s Open stream.yattee.app
+    t =     0.05s     Launch stream.yattee.app
+    t =     1.27s         Setting up automation session
+/Users/runner/work/Player/Player/preview/phones.sh: line 4: 18774 Alarm clock: 14         perl -e 'alarm shift; exec @ARGV' "$@"
