@@ -26,9 +26,6 @@ struct SearchView: View {
     }
 
     @State private var showFilterSheet = false
-    #if os(iOS)
-    @State private var showCatalogKey = false
-    #endif
     @State private var selectedSearchInstance: Instance?
     @State private var searchViewModel: SearchViewModel?
     @State private var searchHistory: [SearchHistory] = []
@@ -114,12 +111,6 @@ struct SearchView: View {
 
     var body: some View {
         tvOSOrDefaultContent
-        #if os(iOS)
-        .modifier(PlayerSearchKeyPrompt(isPresented: $showCatalogKey) {
-            guard !searchTextBinding.wrappedValue.isEmpty else { return }
-            Task { await searchViewModel?.search(query: searchTextBinding.wrappedValue) }
-        })
-        #endif
         #if !os(macOS)
         .sheet(isPresented: $showViewOptions) {
             viewOptionsSheetContent
@@ -279,15 +270,7 @@ struct SearchView: View {
                 .focusSection()
         }
         #else
-        VStack(spacing: 8) {
-            #if os(iOS)
-            // The empty page shows this row itself, further down.
-            if !searchTextBinding.wrappedValue.isEmpty, !PlayerDirectCatalog.hasKey {
-                catalogKeyRow
-            }
-            #endif
-            searchContent
-        }
+        VStack(spacing: 8) { searchContent }
         #if os(iOS)
         .background { PlayerPageBackground() }
         #endif
@@ -366,10 +349,16 @@ struct SearchView: View {
             if searchTextBinding.wrappedValue.isEmpty {
                 emptySearchView
             } else if let vm = searchViewModel {
+                #if os(iOS)
+                if vm.hasSearched {
+                    PlayerSearchResults(model: vm, query: searchTextBinding.wrappedValue, coverSide: rowStyle.coverSide) {
+                        songResults
+                    }
+                } else {
+                    whileTyping(vm)
+                }
+                #else
                 if !vm.hasSearched {
-                    #if os(iOS)
-                    recentsWhileTyping
-                    #else
                     if !vm.suggestions.isEmpty && !hasResults {
                         suggestionsView
                     } else if vm.isFetchingSuggestions && !hasResults {
@@ -379,13 +368,8 @@ struct SearchView: View {
                         Spacer()
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
-                    #endif
                 } else if vm.isSearching && !hasResults {
-                    #if os(iOS)
-                    PlayerSearchLoading(query: searchTextBinding.wrappedValue, coverSide: rowStyle.coverSide)
-                    #else
                     resultsViewWithLoading
-                    #endif
                 } else if let error = vm.errorMessage, !hasResults {
                     errorView(error)
                 } else if hasResults {
@@ -393,6 +377,7 @@ struct SearchView: View {
                 } else {
                     noResultsView
                 }
+                #endif
             } else {
                 Spacer()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -674,43 +659,10 @@ struct SearchView: View {
     }
 
     #if os(iOS)
-    /// Opens the search key prompt while search is not set up. After that, the
-    /// key is in Settings.
-    private var catalogKeyRow: some View {
-        Button {
-            showCatalogKey = true
-        } label: {
-            HStack(spacing: 14) {
-                Image(systemName: "key.fill")
-                    .font(.system(size: 17, weight: .semibold))
-                    .frame(width: 40, height: 40)
-                    .background(Color.primary.opacity(0.10), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Set up full music search")
-                        .font(.callout.weight(.medium))
-                    Text("Add a YouTube API key to search every song.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-                .multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
-            }
-            .padding(12)
-            .background(Color.primary.opacity(0.09), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        }
-        .buttonStyle(PlayerPressStyle(scale: 0.98))
-        .padding(.horizontal, PlayerLayout.margin)
-    }
-
     /// What the search page shows before anything is typed.
     private var browseHeader: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            if !PlayerDirectCatalog.hasKey { catalogKeyRow }
-            PlayerDiscoveryChips(onSearch: executeSearch)
-        }
-        .padding(.top, 8)
+        PlayerDiscoveryChips(onSearch: executeSearch)
+            .padding(.top, 8)
     }
     #endif
 
@@ -942,50 +894,81 @@ struct SearchView: View {
     }
 
     #if os(iOS)
-    /// While typing: the recent searches that fit, or the latest ones when none does.
-    private var recentsWhileTyping: some View {
-        let recents = PlayerRecentSearches.fitting(searchTextBinding.wrappedValue, in: searchHistory.map(\.query))
+    /// While typing: recent searches that fit, what YouTube Music offers, and artists.
+    private func whileTyping(_ vm: SearchViewModel) -> some View {
+        let text = searchTextBinding.wrappedValue
+        let recents = PlayerRecentSearches.fitting(text, in: searchHistory.map(\.query))
+        // The latest searches stand in until there is something that fits.
+        let shown = vm.suggestions.isEmpty ? recents : Array(recents.filter { PlayerRecentSearches.fits(text, $0) }.prefix(3))
+        let offers = vm.suggestions.filter { offer in !shown.contains { $0.caseInsensitiveCompare(offer) == .orderedSame } }
         return List {
-            if !recents.isEmpty {
-                Text(String(localized: "search.recentSearches.title"))
-                    .font(.playerDisplay(.headline))
-                    .accessibilityAddTraits(.isHeader)
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-            }
-            ForEach(recents, id: \.self) { query in
-                Button {
-                    executeSearch(query)
-                } label: {
-                    HStack(spacing: 14) {
-                        Image(systemName: "clock.arrow.circlepath")
-                            .foregroundStyle(.secondary)
-                            .frame(width: 24)
-                        Text(query).lineLimit(2)
-                        Spacer(minLength: 0)
+            ForEach(shown, id: \.self) { query in
+                searchRow(query, icon: "clock.arrow.circlepath")
+                    .accessibilityIdentifier("search.recent")
+                    .swipeActions {
+                        Button(role: .destructive) {
+                            searchHistory.filter { $0.query == query }.forEach(deleteHistory)
+                        } label: {
+                            Label(String(localized: "common.delete"), systemImage: "trash")
+                        }
                     }
-                    .frame(minHeight: 32)
-                    .contentShape(Rectangle())
+            }
+            ForEach(offers, id: \.self) { query in
+                searchRow(query, icon: "magnifyingglass")
+                    .accessibilityIdentifier("search.offer")
+            }
+            ForEach(vm.hintedArtists, id: \.id) { artist in
+                Button {
+                    dismissKeyboard()
+                    appEnvironment?.navigationCoordinator.navigate(to: .artist(artist))
+                } label: {
+                    PlayerArtistRow(artist: artist)
                 }
                 .buttonStyle(.plain)
-                .accessibilityIdentifier("search.recent")
                 .listRowBackground(Color.clear)
-                .swipeActions {
-                    Button(role: .destructive) {
-                        searchHistory.filter { $0.query == query }.forEach(deleteHistory)
-                    } label: {
-                        Label(String(localized: "common.delete"), systemImage: "trash")
-                    }
-                }
+                .listRowSeparator(.hidden)
             }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.interactively)
+        .animation(.easeOut(duration: 0.18), value: offers)
         .accessibilityIdentifier("search.recents")
+    }
+
+    private func searchRow(_ query: String, icon: String) -> some View {
+        Button {
+            executeSearch(query)
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: icon)
+                    .foregroundStyle(.secondary)
+                    .frame(width: 24)
+                PlayerName(query).lineLimit(2)
+                Spacer(minLength: 0)
+            }
+            .frame(minHeight: 32)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+    }
+
+    /// Songs or videos as a list or a grid.
+    private var songResults: some View {
+        Group {
+            if layout == .list { listResultsContent } else { gridResultsContent }
+        }
+        .background(
+            GeometryReader { geometry in
+                Color.clear.onChange(of: geometry.size.width, initial: true) { _, width in viewWidth = width }
+            }
+        )
     }
     #endif
 
+    #if !os(iOS)
     @ViewBuilder
     private var suggestionsView: some View {
         if let vm = searchViewModel {
@@ -1016,9 +999,6 @@ struct SearchView: View {
                 }
             }
             .listStyle(.plain)
-            #if os(iOS)
-            .scrollContentBackground(.hidden)
-            #endif
         }
     }
 
@@ -1034,11 +1014,7 @@ struct SearchView: View {
 
     private func errorView(_ error: String) -> some View {
         ContentUnavailableView {
-            #if os(iOS)
-            Label("Couldn't search", systemImage: "exclamationmark.triangle")
-            #else
             Label(String(localized: "common.error"), systemImage: "exclamationmark.triangle")
-            #endif
         } description: {
             Text(error)
         } actions: {
@@ -1048,12 +1024,17 @@ struct SearchView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
+    #endif
 
     /// Queue source for search results
     private var searchQueueSource: QueueSource {
+        #if os(iOS)
+        return .search(query: searchTextBinding.wrappedValue, continuation: nil)
+        #else
         let page = searchViewModel?.page ?? 1
         let continuationString = page > 1 ? String(page) : nil
         return .search(query: searchTextBinding.wrappedValue, continuation: continuationString)
+        #endif
     }
 
     /// Unified results combining all content types for display.
@@ -1094,6 +1075,7 @@ struct SearchView: View {
         return results
     }
 
+    #if !os(iOS)
     /// Background style based on layout and list style.
     private var resultsBackgroundStyle: ListBackgroundStyle {
         if layout == .list && listStyle == .inset {
@@ -1103,7 +1085,6 @@ struct SearchView: View {
         }
     }
 
-    #if !os(iOS)
     @ViewBuilder
     private var resultsViewWithLoading: some View {
         if searchViewModel != nil {
@@ -1125,7 +1106,6 @@ struct SearchView: View {
             #endif
         }
     }
-    #endif
 
     @ViewBuilder
     private var resultsView: some View {
@@ -1177,6 +1157,7 @@ struct SearchView: View {
             #endif
         }
     }
+    #endif
 
     @ViewBuilder
     private var listResultsContent: some View {
