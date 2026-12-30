@@ -11,6 +11,8 @@ import NukeUI
 struct PlaylistRowView: View {
     let playlist: LocalPlaylist
     var style: VideoRowStyle = .regular
+    /// Whether a tap opens it.
+    var opens = true
 
     private var titleFont: Font {
         style == .compact ? .subheadline.weight(.medium) : .callout.weight(.medium)
@@ -33,9 +35,12 @@ struct PlaylistRowView: View {
             }
 
             Spacer(minLength: 0)
-            Image(icon: "chevron.right")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.tertiary)
+            if opens {
+                Image(icon: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
         }
     }
 }

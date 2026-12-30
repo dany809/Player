@@ -185,19 +185,24 @@ struct PlayerKaraokeText: View {
         let isPlaying = state.playbackState == .playing
         TimelineView(.animation(minimumInterval: 1 / 60, paused: !isActive || !isPlaying)) { timeline in
             let now = time(at: timeline.date, isPlaying: isPlaying)
-            // The quiet words, and over them the sung ones with their glow. Both are
-            // always there and never drawn twice: a copy that only came along when a
-            // line lit up was in another place than the line while that moved.
+            // The quiet words, the sung ones and the dot are one drawing. Words that
+            // were a layer of their own came after the line while that moved, and
+            // showed twice.
             words
-                .textRenderer(PlayerKaraokeRenderer(words: line.words, time: now, dim: dim, light: 0))
-                .overlay {
-                    words
-                        .textRenderer(PlayerKaraokeRenderer(
-                            words: line.words, time: now, dim: 0, light: isActive ? 1 : 0,
-                            dotSize: reduceMotion ? 0 : dotSize, dotRim: dotRim
-                        ))
-                        // As a shadow, so that it can spill past the text.
-                        .shadow(color: isActive ? glow ?? .clear : .clear, radius: glowRadius)
+                .textRenderer(PlayerKaraokeRenderer(
+                    words: line.words, time: now, dim: dim, light: isActive ? 1 : 0,
+                    dotSize: reduceMotion ? 0 : dotSize, dotRim: dotRim
+                ))
+                .background {
+                    // The light around them needs a layer, to spill past the text. It is
+                    // only a blur, in which no word can be read.
+                    if isActive, let glow {
+                        words
+                            .textRenderer(PlayerKaraokeRenderer(words: line.words, time: now, dim: 0, light: 1))
+                            .foregroundStyle(glow)
+                            .blur(radius: glowRadius * 0.5)
+                            .transition(.opacity)
+                    }
                 }
                 .animation(.easeOut(duration: 0.35), value: isActive)
                 .animation(.easeOut(duration: 0.35), value: dim)

@@ -56,6 +56,8 @@ struct FallbackLazyImage<Content: View>: View {
             candidateIndex = 0
             attempt += 1
         }
+        // What it shows is always named beside it.
+        .accessibilityHidden(true)
     }
 
     /// Whether the connection was the problem, and not the picture.

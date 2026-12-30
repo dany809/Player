@@ -2770,7 +2770,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skipping to Next"
+            "value" : "Skipped a song that didn’t play"
           }
         }
       }
@@ -3899,7 +3899,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Accent Color"
+            "value" : "Accent color"
           }
         }
       }
@@ -3965,7 +3965,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Icon"
+            "value" : "App icon"
           }
         }
       }
@@ -4025,7 +4025,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Incognito Mode"
+            "value" : "Incognito mode"
           }
         }
       }
@@ -4175,7 +4175,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Player Controls"
+            "value" : "Player controls"
           }
         }
       }
@@ -4536,46 +4536,13 @@
     "To" : {
 
     },
-    "toast.player.hwdecFallback.subtitle" : {
-      "comment" : "Toast subtitle shown (only with Enable Logging on) when hardware video decoding stopped mid-playback",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Details were logged — please export logs and report it"
-          }
-        }
-      }
-    },
-    "toast.player.hwdecFallback.title" : {
-      "comment" : "Toast title shown (only with Enable Logging on) when hardware video decoding stopped mid-playback",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hardware Decoding Stopped"
-          }
-        }
-      }
-    },
     "toast.player.refreshingStream.title" : {
       "comment" : "Toast title shown when stream URLs are being refreshed due to expiration",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Refreshing Stream"
-          }
-        }
-      }
-    },
-    "toast.player.streamRefreshed.title" : {
-      "comment" : "Toast title shown when stream URLs were successfully refreshed",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stream Refreshed"
+            "value" : "Reconnecting"
           }
         }
       }
@@ -4586,7 +4553,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stream Refresh Failed"
+            "value" : "The song stopped loading"
           }
         }
       }

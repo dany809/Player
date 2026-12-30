@@ -20,7 +20,7 @@ struct AdvancedSettingsView: View {
                         LabeledContent {
                             Text(hasSearchKey ? "Added" : "Not set")
                         } label: {
-                            Label("Backup search key", image: "icon.key").foregroundStyle(.primary)
+                            Label { Text("Backup search key").foregroundStyle(.primary) } icon: { Image("icon.key").foregroundStyle(.tint) }
                         }
                         .contentShape(Rectangle())
                     }
