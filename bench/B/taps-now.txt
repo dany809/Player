@@ -2,6 +2,7 @@ Test Case '-[TapTests.ScreenTests testArtistFromThePlayer]' passed (24.573 secon
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:686: error: -[TapTests.ScreenTests testBackupWithACode] : failed - 8 favorites and 3 playlists are back: 8 5
 Test Case '-[TapTests.ScreenTests testBackupWithACode]' failed (94.780 seconds).
 Test Case '-[TapTests.ScreenTests testComingBackToAVideo]' passed (55.881 seconds).
+Test Case '-[TapTests.ScreenTests testCrossfade]' passed (34.095 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -31,3 +32,7 @@ ok      it plays
 ok      song 2 plays
         the one before was at 5.3 s of 9
 ok      it started before the other one was over
+ok      song 3 plays
+        the one before was at 4.9 s of 9
+ok      it started before the other one was over
+ok      the player stays open
