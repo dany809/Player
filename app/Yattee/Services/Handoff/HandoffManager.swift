@@ -213,6 +213,10 @@ final class HandoffManager {
         case .settings, .mediaSources, .mediaSource, .mediaBrowser,
              .importPlaylists, .directMedia, .openedLinks:
             return false
+        #if os(iOS)
+        case .music:
+            return false
+        #endif
         }
 
         activity.userInfo = userInfo

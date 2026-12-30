@@ -20,10 +20,9 @@ enum PlayerDirectCatalog {
         return credentials.set(key, forKey: "api-key", synchronizable: false) == errSecSuccess
     }
     enum CatalogError: LocalizedError {
-        case keyNeeded, rejected, quota, unavailable
+        case rejected, quota, unavailable
         var errorDescription: String? {
             switch self {
-            case .keyNeeded: return "Add a YouTube Data API key using the key button, or paste a YouTube link."
             case .rejected: return "YouTube search rejected the request. Check your API key and restrictions."
             case .quota: return "YouTube search quota reached. Saved songs and links still work."
             case .unavailable: return "Search is unavailable. Try again or paste a YouTube link."
@@ -47,8 +46,6 @@ enum PlayerDirectCatalog {
         }
         struct Image: Decodable { let url: URL; let width: Int?; let height: Int? }
     }
-    private struct Entry { let videos: [Video]; let date: Date }
-    private static var cache: [String: Entry] = [:]
 
     static func videoID(from text: String) -> String? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -63,59 +60,42 @@ enum PlayerDirectCatalog {
                     id = url.path.split(separator: "/").dropFirst().first.map(String.init)
                 }
             }
-        } else { id = trimmed }
+        } else if trimmed.range(of: "^([A-Za-z]?[a-z]+|[A-Z]+)$", options: .regularExpression) == nil {
+            // "Evanescence" has as many letters as an ID.
+            id = trimmed
+        }
         guard let id, id.range(of: "^[A-Za-z0-9_-]{11}$", options: .regularExpression) != nil else { return nil }
         return id
     }
 
+    /// For when YouTube Music doesn't answer: what the YouTube Data API finds
+    /// with a key, and the songs that are saved here.
     static func search(_ query: String, library: [Video] = []) async throws -> [Video] {
         let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        if let id = videoID(from: term) {
-            if let own = library.first(where: { $0.id.videoID == id }) { return [own] }
-            return [await details(of: id)]
-        }
         let local = library.filter {
             $0.title.localizedCaseInsensitiveContains(term) || $0.author.name.localizedCaseInsensitiveContains(term)
         }
-        guard let key = credentials.value(forKey: "api-key"), !key.isEmpty else {
-            if !local.isEmpty { return unique(local) }
-            throw CatalogError.keyNeeded
-        }
         // Songs only, unless the words ask for a mix or an album.
         let allowsMixes = PlayerSongFilter.asksForMix(term)
-        let own = allowsMixes ? local : local.filter { !$0.isLongMix }
-        let cacheKey = term.lowercased()
-        if let cached = cache[cacheKey], Date().timeIntervalSince(cached.date) < 600 {
-            return unique(cached.videos + own)
+        let own = unique(allowsMixes ? local : local.filter { !$0.isLongMix })
+        guard let key = credentials.value(forKey: "api-key"), !key.isEmpty else {
+            if !own.isEmpty { return own }
+            throw CatalogError.unavailable
         }
-        var videos: [Video]
         do {
-            videos = try await page(term, key: key)
-            if !allowsMixes {
-                videos = videos.filter { !$0.isLongMix }
-                // Some searches find little but mixes. Ask again for short videos.
-                if videos.count < 6 {
-                    let short = (try? await page(term, key: key, length: "short")) ?? []
-                    videos = unique(videos + short.filter { !$0.isLongMix })
-                }
-            }
+            var videos = try await page(term, key: key)
+            if !allowsMixes { videos = videos.filter { !$0.isLongMix } }
+            return unique(videos + own)
         } catch {
             try Task.checkCancellation()
-            if !own.isEmpty { return unique(own) }
+            if !own.isEmpty { return own }
             throw error
         }
-        try Task.checkCancellation()
-        if cache.count >= 40, let oldest = cache.min(by: { $0.value.date < $1.value.date }) {
-            cache.removeValue(forKey: oldest.key)
-        }
-        cache[cacheKey] = Entry(videos: videos, date: Date())
-        return unique(videos + own)
     }
 
     /// One page of results, with the length of each.
-    private static func page(_ term: String, key: String, length: String? = nil) async throws -> [Video] {
-        var query = ["part": "snippet", "type": "video", "videoCategoryId": "10", "maxResults": "25", "q": term]
-        if let length { query["videoDuration"] = length }
+    private static func page(_ term: String, key: String) async throws -> [Video] {
+        let query = ["part": "snippet", "type": "video", "videoCategoryId": "10", "maxResults": "25", "q": term]
         let request = apiRequest("search", query, key: key, timeout: 10)
         let data: Data
         let response: URLResponse
@@ -163,9 +143,10 @@ enum PlayerDirectCatalog {
                      isUpcoming: s.liveBroadcastContent == "upcoming", scheduledStartTime: nil)
     }
 
-    /// The song behind a link. With a key its length is known too. Without one
+    /// The song behind a link. When neither YouTube Music nor a key knows it,
     /// YouTube still tells the name, the channel and the cover.
     static func details(of id: String) async -> Video {
+        if let song = await PlayerMusic.details(of: [id])[id] { return song.video }
         struct Answer: Decodable {
             struct Item: Decodable {
                 struct Details: Decodable { let duration: String? }
@@ -192,9 +173,10 @@ enum PlayerDirectCatalog {
                      isLive: false, isUpcoming: false, scheduledStartTime: nil)
     }
 
-    /// How long these songs are, for up to 50 of them. Empty without a key.
+    /// How long these songs are, for up to 50 of them. Empty without an answer.
     static func lengths(of ids: [String]) async -> [String: Double] {
-        guard let key = credentials.value(forKey: "api-key"), !key.isEmpty else { return [:] }
+        let known = await PlayerMusic.details(of: ids).mapValues(\.duration).filter { $0.value > 0 }
+        guard known.isEmpty, let key = credentials.value(forKey: "api-key"), !key.isEmpty else { return known }
         return await lengths(of: ids, key: key)
     }
 
@@ -229,11 +211,11 @@ enum PlayerDirectCatalog {
         // YouTube Music knows best what goes with a song, and needs no key.
         let songs = await PlayerSongSuggestions.songs(like: seed)
         if !songs.isEmpty { return songs.prefix(20).map(\.video) }
-        let artist = seed.author.name.trimmingCharacters(in: .whitespacesAndNewlines)
         let local = library().filter { $0.id != seed.id && $0.author.name == seed.author.name && !$0.isLongMix }
-        guard !artist.isEmpty, hasKey else { return Array(unique(local).prefix(12)) }
-        let found = (try? await search(artist, library: local)) ?? local
-        return Array(unique(found).filter { $0.id != seed.id }.prefix(12))
+        guard !seed.songArtist.isEmpty, let found = try? await PlayerMusic.search(seed.songArtist, .songs).songs else {
+            return Array(unique(local).prefix(12))
+        }
+        return Array(unique(found + local).filter { $0.id != seed.id }.prefix(12))
     }
 
     static func withRelated(_ video: Video, _ related: [Video]) -> Video {

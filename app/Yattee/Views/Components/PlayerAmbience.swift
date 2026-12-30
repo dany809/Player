@@ -256,10 +256,14 @@ final class PlayerAmbience {
 
     /// The colors of any song's cover.
     func palette(for video: Video) async -> PlayerPalette? {
-        let id = video.id.videoID
+        await palette(of: video.thumbnailURLsByQuality, id: video.id.videoID)
+    }
+
+    /// The colors of an album's cover or an artist's picture.
+    func palette(of pictures: [URL], id: String) async -> PlayerPalette? {
         if let known = cache[id] { return known }
         // The picture that rows show is enough for color, and is usually here already.
-        for url in PlayerCoverURLs.fitting(50, video.thumbnailURLsByQuality) {
+        for url in PlayerCoverURLs.fitting(50, pictures) {
             guard let image = try? await ImagePipeline.shared.image(for: ImageRequest(url: url)).cgImage else {
                 if Task.isCancelled { return nil }
                 continue

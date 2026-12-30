@@ -62,6 +62,12 @@ extension View {
     }
 }
 
+extension EnvironmentValues {
+    /// The colors of a page about one album or artist. Other pages have those
+    /// of the current song.
+    @Entry var playerPalette: PlayerPalette?
+}
+
 // MARK: - Beams
 
 /// One shaft of light, placed in shares of the view's size.
@@ -419,12 +425,14 @@ struct PlayerNowPlayingBackdrop: View {
     }
 }
 
-/// The page behind the rest of the app, lit by the song from top to bottom.
+/// The page behind the rest of the app, lit by the song from top to bottom, or
+/// by the cover that the page is about.
 struct PlayerPageBackground: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.playerPalette) private var own
 
     var body: some View {
-        let palette = PlayerAmbience.shared.palette
+        let palette = own ?? PlayerAmbience.shared.palette
         let dark = colorScheme == .dark
         let depth = dark ? palette.depth : 1
         ZStack {
