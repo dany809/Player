@@ -1,1 +1,1 @@
-compile demo; bring; taps 'ScreenTests/testLandscape ScreenTests/testOffline ScreenTests/testCrashLog ScreenTests/testMixesAndRecap ScreenTests/testAccessibility ScreenTests/testWidgetOnTheHomeScreen TapTests/testLyricLinesChange'; bring
+compile demo; bring; taps 'ScreenTests/testWidgetOnTheHomeScreen ScreenTests/testWidgets TapTests/testLyricLinesChange'; bring

@@ -201,7 +201,10 @@ struct PlayerKaraokeText: View {
                             .textRenderer(PlayerKaraokeRenderer(words: line.words, time: now, dim: 0, light: 1))
                             .foregroundStyle(glow)
                             .blur(radius: glowRadius * 0.5)
-                            .transition(.opacity)
+                            // Comes when the line has settled, and leaves at once
+                            .transition(.asymmetric(
+                                insertion: .opacity.animation(.easeOut(duration: 0.3).delay(0.35)), removal: .opacity.animation(.easeIn(duration: 0.12))
+                            ))
                     }
                 }
                 .animation(.easeOut(duration: 0.35), value: isActive)
