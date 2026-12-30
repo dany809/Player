@@ -103,6 +103,85 @@ final class ScreenTests: PlayerTestCase {
         if !old.isEmpty { note("        words of a video app on \(place): \(old)") }
     }
 
+    // MARK: Nothing gets lost
+
+    /// Closing the player offers to undo it, and Home still has the queue.
+    func testClosingKeepsTheQueue() {
+        start("playlist", opensPlayer: false, plays: true)
+        play("Low Winter Sun", from: "a playlist")
+        let waiting = queue
+        expect(waiting.count == 2, "two songs are up next \(waiting)")
+        closePlayer()
+        guard expect(miniPlayer.waitForExistence(timeout: 5), "the mini player is there") else { return }
+        miniPlayer.buttons["Close"].tap()
+        expect(button("Undo").waitForExistence(timeout: 4), "closing it offers Undo")
+        picture("closed-undo")
+        expect(queue.isEmpty && title.isEmpty, "the player is empty")
+        button("Undo").tap()
+        hear("Low Winter Sun", from: "Undo", limit: 5)
+        expect(queue == waiting, "the queue is back \(queue)")
+        expect(state["expanded"] as? Bool == false, "in the mini player, as before")
+
+        // Later, and after the app was closed
+        miniPlayer.buttons["Close"].tap()
+        rest(1.5)
+        app.terminate()
+        start("home", opensPlayer: false, plays: true)
+        button("Play").tap()
+        hear("Low Winter Sun", from: "Home", limit: 5)
+        expect(queue == waiting, "Home plays it with its queue \(queue)")
+    }
+
+    /// A library that doesn't open is not replaced by an empty one without a word.
+    func testDamagedLibrary() {
+        start("home", opensPlayer: false, broken: true)
+        guard expect(app.alerts.firstMatch.waitForExistence(timeout: 12), "the app says so") else { return }
+        rest(0.6)
+        picture("library-problem")
+        app.alerts.buttons["Not Now"].tap()
+        rest(1)
+        expect(shows("New changes aren’t kept"), "Home keeps a note")
+        picture("library-card")
+        find("New changes aren’t kept").tap()
+        expect(app.alerts.firstMatch.waitForExistence(timeout: 4), "which asks again")
+        app.alerts.buttons["Start Fresh…"].tap()
+        expect(app.alerts.buttons["Start Fresh"].waitForExistence(timeout: 4), "starting over asks first")
+        rest(0.6)
+        picture("library-fresh")
+        app.alerts.buttons["Start Fresh"].tap()
+        expect(wait(8) { state["libraryProblem"] as? Bool == false }, "a new library opens")
+        expect((state["setAside"] as? Int ?? 0) >= 1, "the old one is set aside")
+        app.terminate()
+        start("home", opensPlayer: false)
+        expect(!app.alerts.firstMatch.exists && state["libraryProblem"] as? Bool == false, "and it opens the next time")
+    }
+
+    // MARK: Ends of pages
+
+    /// Scrolled to its end, a page has nothing left under the mini player or the tabs.
+    func testEndsOfPages() {
+        for page in ["home", "favorites", "playlists", "playlist", "history", "search-results", "artist", "album"] {
+            start(page, opensPlayer: false, holds: true)
+            guard expect(miniPlayer.waitForExistence(timeout: 12), "\(page) has the mini player") else { app.terminate(); continue }
+            rest(1.5)
+            for _ in 0..<(page == "search-results" ? 12 : 7) { app.swipeUp(velocity: .fast) }
+            rest(1.4)
+            picture("end-\(page)")
+            // Not the bars themselves, and what is in them
+            guard let whole = try? app.snapshot() else { app.terminate(); continue }
+            var bars: [CGRect] = [], left: [XCUIElementSnapshot] = [whole], touchable: [XCUIElementSnapshot] = []
+            while let next = left.popLast() {
+                if next.elementType == .tabBar || next.identifier == "player.miniPlayer" || next.elementType == .searchField { bars.append(next.frame); continue }
+                if [.button, .link, .cell, .switch].contains(next.elementType), !next.label.isEmpty { touchable.append(next) }
+                left.append(contentsOf: next.children)
+            }
+            let top = bars.filter { $0.height > 20 }.map(\.minY).min() ?? app.frame.maxY
+            let hidden = touchable.filter { $0.frame.midY > top && $0.frame.minY < app.frame.maxY && $0.frame.width > 60 }
+            expect(hidden.isEmpty, "\(page) ends above the bars at \(Int(top)) \(hidden.prefix(4).map { "\($0.label) \(NSCoder.string(for: $0.frame))" })")
+            app.terminate()
+        }
+    }
+
     // MARK: Home
 
     func testHome() {

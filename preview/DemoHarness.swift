@@ -16,6 +16,8 @@ enum DemoHarness {
     private static let plays = ProcessInfo.processInfo.environment["PLAYER_PLAYS"] == "yes"
     /// How many seconds it takes to look a song up, as YouTube does.
     private static let lookup = Double(ProcessInfo.processInfo.environment["PLAYER_LOOKUP"] ?? "") ?? 0
+    /// A song is in the mini player, whatever page is up.
+    private static let holds = ProcessInfo.processInfo.environment["PLAYER_HOLDS"] == "yes"
     /// Search needs no key. With one it goes on when YouTube Music is closed.
     static var searchKey: String? { screen == "search-backup" ? "demo" : nil }
     private static let songs = ProcessInfo.processInfo.environment["PLAYER_TITLES"] == "hebrew" ? hebrewSongs : englishSongs
@@ -111,7 +113,9 @@ enum DemoHarness {
                     "videoMode": !env.settingsManager.audioOnlyModeEnabled, "awaitsPicture": state.isAwaitingVideo,
                     "queue": state.queue.map(\.video.title), "label": env.queueManager.currentQueueSourceLabel ?? "",
                     "lookups": lookups, "expanded": env.navigationCoordinator.isPlayerExpanded,
-                    "ready": isReady, "heardAfter": heardAfter, "inFront": UIApplication.shared.applicationState == .active
+                    "ready": isReady, "heardAfter": heardAfter, "inFront": UIApplication.shared.applicationState == .active,
+                    "libraryProblem": env.dataManager.storeProblem != nil,
+                    "setAside": (try? FileManager.default.contentsOfDirectory(atPath: LibraryStore.asideFolder.path).count) ?? 0
                 ]
                 if let data = try? JSONSerialization.data(withJSONObject: info) {
                     try? data.write(to: URL(fileURLWithPath: path), options: .atomic)
@@ -230,6 +234,15 @@ enum DemoHarness {
         }
     }
 
+    /// Runs before the library is opened.
+    static func beforeLibrary() {
+        guard ProcessInfo.processInfo.environment["PLAYER_BROKEN"] == "yes" else { return }
+        let home = LibraryStore.home
+        try? FileManager.default.createDirectory(at: home.deletingLastPathComponent(), withIntermediateDirectories: true)
+        for end in ["-wal", "-shm"] { try? FileManager.default.removeItem(atPath: home.path + end) }
+        try? Data(String(repeating: "this is not a database ", count: 400).utf8).write(to: home)
+    }
+
     static func run(_ env: AppEnvironment, showLyrics: Binding<Bool>) async {
         guard !screen.isEmpty else { return }
         env.settingsManager.onboardingCompleted = true
@@ -246,6 +259,7 @@ enum DemoHarness {
         if screen != "empty" { seed(env) }
         await PlayerAmbience.shared.follow(env.dataManager.watchHistory(limit: 1).first?.toVideo())
         try? await Task.sleep(for: .milliseconds(600))
+        if holds { play(env, 2, audio: true) }
 
         switch screen {
         case "big-home", "big-search": play(env, 2, audio: true); if screen == "big-search" { nav.router.select(.search) }

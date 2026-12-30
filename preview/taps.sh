@@ -53,7 +53,7 @@ kill $looker $watcher $profiler 2>/dev/null
 [ -z "$profiler" ] || python3 "$here/hotspots.py" "$folder" > "$out/smooth.txt" 2>&1
 date +"%T done"
 for file in "$folder"/*.png; do
-  [ -f "$file" ] && sips --resampleWidth 480 -s format jpeg -s formatOptions 80 "$file" --out "$out/$(basename "${file%.png}").jpg" >/dev/null
+  [ -f "$file" ] && sips --resampleWidth 480 -s format jpeg -s formatOptions 65 "$file" --out "$out/$(basename "${file%.png}").jpg" >/dev/null
 done
 cp "$folder"/tree-*.txt "$folder"/log-*.txt "$out/" 2>/dev/null
 # The longest freezes, and the first ones as they were seen

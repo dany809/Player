@@ -78,6 +78,20 @@ final class TapTests: PlayerTestCase {
         XCTAssertTrue(shows, "the source is named")
     }
 
+    /// In slow motion, to see that no words show twice while the lines change.
+    func testLyricLinesChange() {
+        start("player", slow: 6)
+        film("line-card", frames: 26)
+        tap("Lyrics")
+        XCTAssertTrue(app.buttons["Lyrics style"].waitForExistence(timeout: 12), "the lyrics open")
+        rest(3)
+        film("line-lines", frames: 22)
+        app.terminate()
+        start("lyrics-stage", opensPlayer: false, slow: 6)
+        rest(2)
+        film("line-stage", frames: 26)
+    }
+
     // MARK: System menus elsewhere
 
     func testMenuOnHome() {
