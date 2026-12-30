@@ -114,7 +114,6 @@ final class PlayerService {
     private weak var toastManager: ToastManager?
     private weak var queueManager: QueueManager?
     private weak var playerControlsLayoutService: PlayerControlsLayoutService?
-    private weak var handoffManager: HandoffManager?
     private weak var watchHistorySyncService: WatchHistorySyncService?
 
     // MARK: - Private State
@@ -454,12 +453,8 @@ final class PlayerService {
                 } else {
                     seekTime = startTime
                 }
-            } else if settingsManager?.resumeAction != .startFromBeginning,
-                      let savedProgress, savedProgress > 0, savedProgress < completionThreshold {
-                // No explicit startTime - use saved progress if video wasn't completed
-                seekTime = savedProgress
             } else {
-                // No saved progress or video was completed
+                // A song starts at its beginning
                 seekTime = 0
             }
 
@@ -576,9 +571,6 @@ final class PlayerService {
             backend.play()
             failedInARow = 0
             LoggingService.shared.logPlayer("Startup: play command after \(String(format: "%.2f", Date().timeIntervalSince(startupStartedAt)))s")
-
-            // Update Handoff activity for cross-device continuation
-            handoffManager?.updateActivity(for: .video(.id(video.id)))
 
             // Fetch dislike counts for YouTube videos (only for online content)
             // Note: Captions are now fetched together with video details and streams
@@ -749,9 +741,6 @@ final class PlayerService {
         saveProgressAndSync()
         watchHistorySyncService?.endSession()
         cleanup()
-
-        // Clear Handoff activity
-        handoffManager?.invalidateCurrentActivity()
 
         // Clear video first, then reset (reset clears isClosingVideo)
         state.setCurrentVideo(nil, stream: nil)
@@ -2754,11 +2743,6 @@ final class PlayerService {
         }
     }
 
-    /// Sets the handoff manager for activity updates.
-    func setHandoffManager(_ manager: HandoffManager) {
-        self.handoffManager = manager
-    }
-
     /// Sets the service that mirrors playback into an account's server history.
     func setWatchHistorySyncService(_ service: WatchHistorySyncService) {
         self.watchHistorySyncService = service
@@ -2878,8 +2862,6 @@ final class PlayerService {
         dataManager.updateWatchProgressLocal(for: video, seconds: state.currentTime, duration: state.duration, isLive: state.isLive)
         watchHistorySyncService?.recordProgress(videoID: video.id.videoID)
 
-        // Update Handoff activity with current playback time
-        handoffManager?.updatePlaybackTime(state.currentTime)
     }
 
     /// Saves progress as 100% completed when video finishes naturally.
@@ -2905,8 +2887,6 @@ final class PlayerService {
         dataManager.updateWatchProgress(for: video, seconds: completedDuration, duration: completedDuration)
         watchHistorySyncService?.recordProgress(videoID: video.id.videoID)
 
-        // Update Handoff activity with completed time
-        handoffManager?.updatePlaybackTime(completedDuration)
     }
 
     /// Saves progress and triggers iCloud sync for watch history.

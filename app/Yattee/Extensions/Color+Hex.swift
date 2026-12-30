@@ -54,18 +54,3 @@ extension Color {
         return String(format: "#%02X%02X%02X", r, g, b)
     }
 }
-
-// MARK: - Environment: position-based colorful color
-
-private struct HomeShortcutColorfulColorKey: EnvironmentKey {
-    static let defaultValue: Color? = nil
-}
-
-extension EnvironmentValues {
-    /// The colorful-style fill color resolved from the shortcut's grid position.
-    /// When set, it overrides a card's fixed `colorfulColor`.
-    var homeShortcutColorfulColor: Color? {
-        get { self[HomeShortcutColorfulColorKey.self] }
-        set { self[HomeShortcutColorfulColorKey.self] = newValue }
-    }
-}

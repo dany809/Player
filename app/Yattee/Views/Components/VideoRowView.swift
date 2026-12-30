@@ -10,10 +10,8 @@ import SwiftUI
 /// A video row for list layouts.
 ///
 /// Automatically handles DeArrow integration for titles and thumbnails.
-/// On iOS/macOS, supports configurable tap zones for thumbnail and text area.
 struct VideoRowView: View {
     @Environment(\.appEnvironment) private var appEnvironment
-    @Environment(\.videoQueueContext) private var videoQueueContext
 
     let video: Video
     var style: VideoRowStyle = .regular
@@ -39,14 +37,6 @@ struct VideoRowView: View {
     }
     
     @Environment(\.dynamicTypeSize) private var typeSize
-
-    private var thumbnailTapAction: VideoTapAction {
-        appEnvironment?.settingsManager.thumbnailTapAction ?? .playVideo
-    }
-    
-    private var textAreaTapAction: VideoTapAction {
-        appEnvironment?.settingsManager.textAreaTapAction ?? .playVideo
-    }
 
     private var accessibilityLabelText: String {
         var parts = [video.songTitle(using: appEnvironment?.deArrowBrandingProvider), video.songArtist]
@@ -110,13 +100,6 @@ struct VideoRowView: View {
         }
         .clipped()
         .contentShape(Rectangle())
-        .if(thumbnailTapAction != .playVideo && !disableInternalTapHandling) { view in
-            view.highPriorityGesture(
-                TapGesture().onEnded {
-                    handleTapAction(thumbnailTapAction)
-                }
-            )
-        }
     }
     
     @ViewBuilder
@@ -153,28 +136,6 @@ struct VideoRowView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
-        .if(textAreaTapAction != .playVideo && !disableInternalTapHandling) { view in
-            view.highPriorityGesture(
-                TapGesture().onEnded {
-                    handleTapAction(textAreaTapAction)
-                }
-            )
-        }
-    }
-    
-    private func handleTapAction(_ action: VideoTapAction) {
-        guard let env = appEnvironment else { return }
-        
-        switch action {
-        case .playVideo:
-            // This should not be called since we only add gesture for non-playVideo actions
-            // The .tappableVideo() modifier will handle playVideo actions
-            break
-        case .openInfo:
-            env.navigationCoordinator.navigate(to: .video(.loaded(video), queueContext: videoQueueContext))
-        case .none:
-            break
-        }
     }
 }
 

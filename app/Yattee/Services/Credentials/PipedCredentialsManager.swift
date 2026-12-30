@@ -164,9 +164,6 @@ final class PipedCredentialsManager: InstanceCredentialsManager {
 
         // Update tracked set for reactive UI
         loggedInInstanceIDs.remove(instance.id)
-
-        // Clear Feed cache on logout
-        HomeInstanceCache.shared.clear(instanceID: instance.id, contentType: .feed)
     }
 
     /// Checks if an instance has a stored token.

@@ -17,21 +17,6 @@ final class NavigationCoordinator {
     /// Shared sheets requested from outside the view tree.
     let presenter = PresentationRouter()
 
-    init() {
-        router.onSelectionChange = { [weak self] _ in
-            self?.updateHandoffForCurrentTab()
-        }
-    }
-
-    /// Currently selected home sub-tab.
-    var selectedHomeTab: HomeTab = .playlists {
-        didSet {
-            if router.selection == .home {
-                updateHandoffForCurrentTab()
-            }
-        }
-    }
-
     /// Bumped when navigation arriving from outside the app (a notification,
     /// a deep link, Handoff) needs the main window's sheets out of the way.
     /// Sheets observe it via `.dismissesOnExternalNavigation(_:)`.
@@ -70,16 +55,6 @@ final class NavigationCoordinator {
     /// (landscape) layout. Set from the sheet's layout pass so non-view code
     /// (remote control state) reads the real layout instead of screen bounds.
     var isWideScreenLayoutActive = false
-
-    /// Resolved short-link URL awaiting user confirmation ("Try in Yattee" vs
-    /// "Open in Browser"). Dual-hosted (root and expanded player)
-    /// so the dialog is visible whether or not the expanded player is covering
-    /// the main app view.
-    var resolvedShortLinkPrompt: URL?
-
-    /// Candidate URL that isn't confidently a video (loose `.externalVideo`
-    /// match) awaiting user confirmation before yt-dlp extraction. Dual-hosted.
-    var ambiguousExternalLinkPrompt: URL?
 
     /// Counter that increments each time the player should expand.
     /// Used to trigger presentation even when isPlayerExpanded is already true.
@@ -239,43 +214,11 @@ final class NavigationCoordinator {
         }
     }
 
-    /// Reference to HandoffManager for updating activities on navigation.
-    private weak var handoffManager: HandoffManager?
-
-    /// Reference to MediaSourcesManager for navigating to media source directories.
-    private weak var mediaSourcesManager: MediaSourcesManager?
-
-    // MARK: - Handoff Integration
-
-    /// Set the HandoffManager reference for activity updates.
-    func setHandoffManager(_ manager: HandoffManager) {
-        self.handoffManager = manager
-    }
-
-    /// Set the MediaSourcesManager reference for media source navigation.
-    func setMediaSourcesManager(_ manager: MediaSourcesManager) {
-        self.mediaSourcesManager = manager
-    }
-
     // MARK: - Navigation Actions
 
-    /// Navigate to a destination by pushing it onto the selected section's stack.
+    /// Opens a page in the tab that is open.
     func navigate(to destination: NavigationDestination) {
-        // Settings has its own navigation stack, so it can't be pushed onto a
-        // section's stack: it is a section, a sheet, or a window instead.
-        if case .settings = destination {
-            openSettings()
-            return
-        }
-        router.push(destination)
-        handoffManager?.updateActivity(for: destination)
-    }
-
-    /// Shows Settings the way the current layout presents it: the Settings
-    /// section where the layout has one, otherwise the Home screen's sheet
-    /// (`NavigationRouter.ensureSelectionIsAvailable`), or on macOS its window.
-    func openSettings() {
-        router.select(.settings)
+        if case .settings = destination { router.openSettings() } else { router.push(destination) }
     }
 
     // MARK: - Sheet Presentation
@@ -310,65 +253,13 @@ final class NavigationCoordinator {
 
     // MARK: - Convenience Navigation
 
-    /// Navigate to an opened link's screen, collapsing the full-screen player
-    /// so the pushed screen is visible instead of landing underneath it.
-    /// A macOS player in its own window doesn't cover the main window, so it
-    /// stays open.
-    func navigateToOpenedLink(_ destination: NavigationDestination) {
-        let coversMainWindow = true
-        if isPlayerExpanded, coversMainWindow {
-            isPlayerCollapsing = true
-            isPlayerExpanded = false
-        }
-        navigate(to: destination)
-    }
-
     /// Shows a song's artist. Without a page for the name, what the search finds for it.
-    /// For media source videos (SMB, WebDAV, local), navigates to the parent directory.
     func navigateToArtist(of video: Video, collapsePlayer: Bool = false) {
         if collapsePlayer {
             isPlayerCollapsing = true
             isPlayerExpanded = false
         }
-
-        // Handle media source videos (SMB, WebDAV, local folders)
-        if video.isFromMediaSource,
-           let sourceID = video.mediaSourceID,
-           let filePath = video.mediaSourceFilePath,
-           let source = mediaSourcesManager?.source(byID: sourceID) {
-            let directoryPath = (filePath as NSString).deletingLastPathComponent
-            navigate(to: .mediaBrowser(source, path: directoryPath))
-        } else {
-            navigate(to: .music(video.artistPlace))
-        }
-    }
-
-    // MARK: - Handoff Updates
-
-    /// Updates Handoff activity based on the selected section.
-    private func updateHandoffForCurrentTab() {
-        let destination: NavigationDestination?
-
-        switch router.selection {
-        case .home:
-            switch selectedHomeTab {
-            case .playlists:
-                destination = .playlists
-            case .history:
-                destination = .history
-            }
-        case .search:
-            // Search updates handoff when a search is performed, not on tab selection
-            destination = nil
-        case .mediaSource, .instance, .sources:
-            destination = nil
-        default:
-            destination = router.selection.navigationDestination()
-        }
-
-        if let destination {
-            handoffManager?.updateActivity(for: destination)
-        }
+        navigate(to: .music(video.artistPlace))
     }
 }
 

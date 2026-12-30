@@ -542,7 +542,7 @@ struct SearchView: View {
                                 ScrollView(.horizontal, showsIndicators: false) {
                                     LazyHStack(spacing: horizontalCardSpacing) {
                                         ForEach(recentPlaylists) { recentPlaylist in
-                                            NavigationLink(value: NavigationDestination.playlist(.remote(playlistIDFromRecent(recentPlaylist), instance: nil, title: recentPlaylist.title))) {
+                                            NavigationLink(value: NavigationDestination.playlist(.shared(playlistIDFromRecent(recentPlaylist).playlistID, title: recentPlaylist.title))) {
                                                 PlaylistCardView(
                                                     playlist: playlistFromRecent(recentPlaylist),
                                                     isCompact: false
@@ -794,7 +794,7 @@ struct SearchView: View {
                     }
 
             case .playlist(let playlist):
-                NavigationLink(value: NavigationDestination.playlist(.remote(playlist.id, instance: nil, title: playlist.title))) {
+                NavigationLink(value: NavigationDestination.playlist(.shared(playlist.id.playlistID, title: playlist.title))) {
                     SearchPlaylistRowView(playlist: playlist, style: rowStyle)
                         .contentShape(Rectangle())
                 }
@@ -841,7 +841,7 @@ struct SearchView: View {
                             }
 
                         case .playlist(let playlist):
-                            NavigationLink(value: NavigationDestination.playlist(.remote(playlist.id, instance: nil, title: playlist.title))) {
+                            NavigationLink(value: NavigationDestination.playlist(.shared(playlist.id.playlistID, title: playlist.title))) {
                                 PlaylistCardView(playlist: playlist, isCompact: gridConfig.isCompactCards)
                                     .frame(maxHeight: .infinity, alignment: .top)
                                     .contentShape(Rectangle())

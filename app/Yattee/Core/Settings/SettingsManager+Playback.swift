@@ -52,20 +52,6 @@ extension SettingsManager {
         return true
     }
 
-    /// tvOS only: when enabled, the Siri remote Menu button closes the video
-    /// (clears queue, stops playback) instead of only collapsing the player.
-    /// When enabled, the explicit top-bar close button is hidden.
-    var tvOSMenuButtonClosesVideo: Bool {
-        get {
-            if let cached = _tvOSMenuButtonClosesVideo { return cached }
-            return bool(for: .tvOSMenuButtonClosesVideo, default: false)
-        }
-        set {
-            _tvOSMenuButtonClosesVideo = newValue
-            set(newValue, for: .tvOSMenuButtonClosesVideo)
-        }
-    }
-
     var allowSoftwareDecodedFormats: Bool {
         get {
             if let cached = _allowSoftwareDecodedFormats { return cached }
@@ -147,19 +133,6 @@ extension SettingsManager {
     }
 
     // MARK: - Resume Behavior
-
-    /// Action to perform when starting a partially watched video.
-    /// Default is `.continueWatching` to maintain existing behavior.
-    var resumeAction: ResumeAction {
-        get {
-            // Songs always start from the beginning. There is no question and no setting.
-            return .startFromBeginning
-        }
-        set {
-            _resumeAction = newValue
-            set(newValue.rawValue, for: .resumeAction)
-        }
-    }
 
     // MARK: - Volume Settings
 

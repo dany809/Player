@@ -292,21 +292,6 @@ extension SettingsManager {
 
     // MARK: - Clipboard
 
-    /// Whether to detect video URLs from clipboard when app becomes active.
-    /// Only applies to external site URLs (not YouTube). Default is false.
-    var clipboardURLDetectionEnabled: Bool {
-        get {
-            if let cached = _clipboardURLDetectionEnabled { return cached }
-            // Default to false
-            let value = localDefaults.object(forKey: "clipboardURLDetectionEnabled") as? Bool
-            return value ?? false
-        }
-        set {
-            _clipboardURLDetectionEnabled = newValue
-            localDefaults.set(newValue, forKey: "clipboardURLDetectionEnabled")
-        }
-    }
-
     // MARK: - Privacy Settings
 
     /// Whether incognito mode is enabled. When enabled, watch history is not recorded.
@@ -413,24 +398,6 @@ extension SettingsManager {
 
     // MARK: - Handoff Settings
 
-    /// Whether Apple Handoff is enabled on this device. Default is false.
-    /// When enabled, the app broadcasts its current activity for continuation on other devices.
-    /// This is a local-only setting (not synced to iCloud).
-    var handoffEnabled: Bool {
-        get {
-            if let cached = _handoffEnabled { return cached }
-            // Default to false if not set
-            if localDefaults.object(forKey: "handoffEnabled") == nil {
-                return false
-            }
-            return localDefaults.bool(forKey: "handoffEnabled")
-        }
-        set {
-            _handoffEnabled = newValue
-            localDefaults.set(newValue, forKey: "handoffEnabled")
-        }
-    }
-
     // MARK: - Sharing Settings
 
     /// Whether share links to YouTube videos point at the active instance's
@@ -454,24 +421,6 @@ extension SettingsManager {
 
     // MARK: - Link Action Settings
 
-    /// Default action when opening links from share extension or URL schemes.
-    /// Options: Open (play), Ask every time. Default is "open".
-    /// This is a local-only setting (not synced to iCloud).
-    var defaultLinkAction: DefaultLinkAction {
-        get {
-            if let cached = _defaultLinkAction { return cached }
-            guard let rawValue = localDefaults.string(forKey: "defaultLinkAction"),
-                  let action = DefaultLinkAction(rawValue: rawValue) else {
-                return .open
-            }
-            return action
-        }
-        set {
-            _defaultLinkAction = newValue
-            localDefaults.set(newValue.rawValue, forKey: "defaultLinkAction")
-        }
-    }
-
     /// Whether URL scheme actions that change saved state (queue, bookmark)
     /// run without asking first. Off by default: any web
     /// page can open a yattee:// link. Local-only, like `defaultLinkAction`.
@@ -488,79 +437,8 @@ extension SettingsManager {
 
     // MARK: - Video Tap Actions (iOS/macOS only)
 
-    /// Action to perform when tapping on video thumbnails. Default is playVideo.
-    var thumbnailTapAction: VideoTapAction {
-        get {
-            if let cached = _thumbnailTapAction { return cached }
-            guard let rawValue = localDefaults.string(forKey: "thumbnailTapAction"),
-                  let action = VideoTapAction(rawValue: rawValue) else {
-                return .playVideo
-            }
-            return action
-        }
-        set {
-            _thumbnailTapAction = newValue
-            localDefaults.set(newValue.rawValue, forKey: "thumbnailTapAction")
-        }
-    }
-
-    /// Action to perform when tapping on video text area (title/author/metadata). Default is openInfo.
-    var textAreaTapAction: VideoTapAction {
-        get {
-            if let cached = _textAreaTapAction { return cached }
-            guard let rawValue = localDefaults.string(forKey: "textAreaTapAction"),
-                  let action = VideoTapAction(rawValue: rawValue) else {
-                return .playVideo
-            }
-            return action
-        }
-        set {
-            _textAreaTapAction = newValue
-            localDefaults.set(newValue.rawValue, forKey: "textAreaTapAction")
-        }
-    }
-
-    /// Where the video info view shows its actions. Default is the toolbar.
-    var videoInfoActionsLayout: VideoInfoActionsLayout {
-        get {
-            if let cached = _videoInfoActionsLayout { return cached }
-            guard let rawValue = localDefaults.string(forKey: "videoInfoActionsLayout"),
-                  let layout = VideoInfoActionsLayout(rawValue: rawValue) else {
-                return .toolbar
-            }
-            return layout
-        }
-        set {
-            _videoInfoActionsLayout = newValue
-            localDefaults.set(newValue.rawValue, forKey: "videoInfoActionsLayout")
-        }
-    }
-
-    /// Action pinned to the video info toolbar (toolbar layout only). Default is the heart
-    /// because the hero thumbnail already plays on tap.
-    var videoInfoPrimaryAction: VideoInfoPrimaryAction {
-        get {
-            if let cached = _videoInfoPrimaryAction { return cached }
-            guard let rawValue = localDefaults.string(forKey: "videoInfoPrimaryAction"),
-                  let action = VideoInfoPrimaryAction(rawValue: rawValue) else {
-                return .bookmark
-            }
-            return action
-        }
-        set {
-            _videoInfoPrimaryAction = newValue
-            localDefaults.set(newValue.rawValue, forKey: "videoInfoPrimaryAction")
-        }
-    }
-
     // MARK: - Video Tap Action (tvOS only)
 
     // MARK: - Onboarding
 
-    /// Whether onboarding has been completed on this device.
-    /// This is a local-only setting (not synced to iCloud) so each device shows onboarding once.
-    var onboardingCompleted: Bool {
-        get { localDefaults.bool(forKey: SettingsKey.onboardingCompleted.rawValue) }
-        set { localDefaults.set(newValue, forKey: SettingsKey.onboardingCompleted.rawValue) }
-    }
 }

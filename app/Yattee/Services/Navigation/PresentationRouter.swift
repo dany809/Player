@@ -24,10 +24,6 @@ enum AppSheet: Identifiable {
     case queueAction(Video, queueSource: QueueSource? = nil)
     /// Details of a playback or loading error.
     case errorDetails(String)
-    /// Open a link, optionally prefilled.
-    case openLink(URL?)
-    /// Continue / start over for a partially watched video.
-    case resumeAction(Video, resumeTime: TimeInterval, onContinue: () -> Void, onStartOver: () -> Void)
     /// Asks before a URL scheme action changes saved state.
     case linkActionConfirmation(LinkActionConfirmation)
 
@@ -39,12 +35,8 @@ enum AppSheet: Identifiable {
             return "addToPlaylist-\(video.id.id)"
         case .errorDetails:
             return "errorDetails"
-        case .openLink:
-            return "openLink"
         case .queueAction(let video, _):
             return "queueAction-\(video.id.id)"
-        case .resumeAction(let video, _, _, _):
-            return "resumeAction-\(video.id.id)"
         case .linkActionConfirmation(let confirmation):
             return "linkActionConfirmation-\(confirmation.id)"
         }
@@ -170,13 +162,9 @@ private struct AppSheetHost: ViewModifier {
                     .playerSheet(isOverPlayer: halfHeight)
             case .errorDetails(let message):
                 ErrorDetailsSheet(errorMessage: message)
-            case .openLink(let url):
-                OpenLinkSheet(prefilledURL: url)
             case .queueAction(let video, let queueSource):
                 QueueActionSheet(video: video, queueSource: queueSource)
                     .playerSheet()
-            case .resumeAction(let video, let resumeTime, let onContinue, let onStartOver):
-                ResumeActionSheet(video: video, resumeTime: resumeTime, onContinue: onContinue, onStartOver: onStartOver)
             case .linkActionConfirmation(let confirmation):
                 LinkActionConfirmationSheet(confirmation: confirmation)
             }

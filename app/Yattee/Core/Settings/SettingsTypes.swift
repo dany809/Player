@@ -243,19 +243,6 @@ enum FloatingPanelSide: String, CaseIterable, Codable {
 
 // MARK: - Link Action
 
-/// Default action when opening links from share extension or URL schemes.
-enum DefaultLinkAction: String, CaseIterable, Codable {
-    case open
-    case ask
-
-    var displayName: String {
-        switch self {
-        case .open: return String(localized: "settings.behavior.linkAction.open")
-        case .ask: return String(localized: "settings.behavior.linkAction.ask")
-        }
-    }
-}
-
 // MARK: - Mini Player Video Tap Action
 
 /// Action to perform when tapping on video in mini player.
@@ -274,23 +261,6 @@ enum MiniPlayerVideoTapAction: String, CaseIterable, Codable {
 }
 
 // MARK: - Navigation Style
-
-/// Navigation layout on screens that fit the sidebar (iPad, iPhone Duo inner screen).
-enum NavigationStyle: String, CaseIterable, Codable {
-    /// Sidebar where it fits, tab bar elsewhere.
-    case automatic
-    /// Tab bar everywhere.
-    case tabBar
-
-    var displayName: String {
-        switch self {
-        case .automatic:
-            return String(localized: "settings.navigationStyle.automatic")
-        case .tabBar:
-            return String(localized: "settings.navigationStyle.tabBar")
-        }
-    }
-}
 
 // MARK: - Mini Player Minimize Behavior
 
@@ -312,86 +282,9 @@ enum MiniPlayerMinimizeBehavior: String, CaseIterable, Codable {
 
 // MARK: - Video Tap Action
 
-/// Action to perform when tapping on video cards/rows (iOS/macOS only).
-enum VideoTapAction: String, CaseIterable, Codable {
-    case playVideo
-    case openInfo
-    case none
-
-    var displayName: String {
-        switch self {
-        case .playVideo:
-            return String(localized: "settings.behavior.videoTap.playVideo")
-        case .openInfo:
-            return String(localized: "settings.behavior.videoTap.openInfo")
-        case .none:
-            return String(localized: "settings.behavior.videoTap.none")
-        }
-    }
-}
-
 // MARK: - Video Info Actions
 
-/// Where the video info view shows its actions (Play, Share, Add to Playlist, Bookmark).
-enum VideoInfoActionsLayout: String, CaseIterable, Codable {
-    /// Inline button rows below the header.
-    case buttons
-    /// Primary action in the toolbar; the rest in an ellipsis menu (default).
-    case toolbar
-
-    var displayName: String {
-        switch self {
-        case .buttons:
-            return String(localized: "settings.videoInfo.actionsLayout.buttons")
-        case .toolbar:
-            return String(localized: "settings.videoInfo.actionsLayout.toolbar")
-        }
-    }
-}
-
-/// The action pinned to the video info toolbar when `VideoInfoActionsLayout.toolbar` is active.
-enum VideoInfoPrimaryAction: String, CaseIterable, Codable {
-    case play
-    case share
-    case addToPlaylist
-    case bookmark
-
-    var displayName: String {
-        switch self {
-        case .play:
-            return String(localized: "video.context.play")
-        case .share:
-            return String(localized: "video.share")
-        case .addToPlaylist:
-            return String(localized: "video.context.addToPlaylist")
-        case .bookmark:
-            return String(localized: "video.bookmark")
-        }
-    }
-}
-
 // MARK: - Resume Action
-
-/// Action to perform when starting a partially watched video.
-enum ResumeAction: String, CaseIterable, Codable {
-    /// Continue playback from where the user left off.
-    case continueWatching
-    /// Always start from the beginning.
-    case startFromBeginning
-    /// Ask the user each time.
-    case ask
-
-    var displayName: String {
-        switch self {
-        case .continueWatching:
-            return String(localized: "settings.playback.resumeAction.continueWatching")
-        case .startFromBeginning:
-            return String(localized: "settings.playback.resumeAction.startFromBeginning")
-        case .ask:
-            return String(localized: "settings.playback.resumeAction.ask")
-        }
-    }
-}
 
 // MARK: - Volume Mode
 
@@ -441,72 +334,3 @@ enum SystemControlsSeekDuration: Int, CaseIterable, Codable {
 
 // MARK: - Video Swipe Actions
 
-/// Available swipe actions for video lists.
-enum VideoSwipeAction: String, CaseIterable, Codable, Identifiable {
-    case playNext
-    case addToQueue
-    case share
-    case videoInfo
-    case goToChannel
-    case addToBookmarks
-    case addToPlaylist
-    case markWatched
-
-    var id: String { rawValue }
-
-    /// SF Symbol name for this action.
-    var symbolImage: String {
-        switch self {
-        case .playNext: return "text.line.first.and.arrowtriangle.forward"
-        case .addToQueue: return "text.append"
-        case .share: return "square.and.arrow.up"
-        case .videoInfo: return "info.circle"
-        case .goToChannel: return "person.circle"
-        case .addToBookmarks: return "heart"
-        case .addToPlaylist: return "text.badge.plus"
-        case .markWatched: return "eye"
-        }
-    }
-
-    /// Tint color for the icon.
-    var tint: Color { .white }
-
-    /// Background color for the action button.
-    var backgroundColor: Color {
-        switch self {
-        case .playNext: return .blue
-        case .addToQueue: return .indigo
-        case .share: return .orange
-        case .videoInfo: return .gray
-        case .goToChannel: return .purple
-        case .addToBookmarks: return .yellow
-        case .addToPlaylist: return .teal
-        case .markWatched: return .cyan
-        }
-    }
-
-    /// Localized display name for this action.
-    var displayName: String {
-        switch self {
-        case .playNext: return String(localized: "swipeAction.playNext")
-        case .addToQueue: return String(localized: "swipeAction.addToQueue")
-        case .share: return String(localized: "swipeAction.share")
-        case .videoInfo: return String(localized: "swipeAction.videoInfo")
-        case .goToChannel: return String(localized: "swipeAction.goToChannel")
-        case .addToBookmarks: return String(localized: "swipeAction.addToBookmarks")
-        case .addToPlaylist: return String(localized: "swipeAction.addToPlaylist")
-        case .markWatched: return String(localized: "swipeAction.markWatched")
-        }
-    }
-
-    /// Default visibility: two actions. The first one is Play Next, which is
-    /// what a list of songs is swiped for.
-    static var defaultVisibility: [VideoSwipeAction: Bool] {
-        let shown: Set<VideoSwipeAction> = [.playNext, .share]
-        var visibility = [VideoSwipeAction: Bool]()
-        for action in allCases {
-            visibility[action] = shown.contains(action)
-        }
-        return visibility
-    }
-}

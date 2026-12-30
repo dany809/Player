@@ -93,10 +93,6 @@ struct VideoContextMenuContent: View {
 
     // MARK: - Snapshotted Values (captured at init to prevent observation)
 
-    /// Snapshotted remote control enabled state.
-    private let remoteControlEnabled: Bool
-    /// Snapshotted discovered devices list.
-    private let snapshotDevices: [DiscoveredDevice]
     /// Snapshotted queue enabled setting.
     private let queueEnabled: Bool
     /// Snapshotted bookmark state.
@@ -119,8 +115,6 @@ struct VideoContextMenuContent: View {
         self.startTime = startTime
 
         // Snapshot observable values to prevent view updates during playback
-        self.remoteControlEnabled = appEnvironment?.remoteControlCoordinator.isEnabled ?? false
-        self.snapshotDevices = appEnvironment?.remoteControlCoordinator.discoveredDevices ?? []
         self.queueEnabled = appEnvironment?.settingsManager.queueEnabled ?? true
         self.isBookmarked = appEnvironment?.dataManager.isBookmarked(videoID: video.id.videoID) ?? false
         // Queue actions only make sense when there's already a video playing or queued
@@ -155,11 +149,6 @@ struct VideoContextMenuContent: View {
         context != .player && queueEnabled && hasQueueItems
     }
 
-    /// Computed at render time to always show current watch state
-    private var isWatched: Bool {
-        appEnvironment?.dataManager.watchEntry(for: video.id.videoID)?.isFinished ?? false
-    }
-
     @ViewBuilder
     private var playShareButtons: some View {
         // Play (hidden in player context since video is already playing)
@@ -177,8 +166,6 @@ struct VideoContextMenuContent: View {
         PlayerShareLink(PlayerShared(video, in: appEnvironment)) {
             Label(String(localized: "video.context.share"), systemImage: "square.and.arrow.up")
         }
-
-        // The macOS ShareLink menu has no Copy Link item (#972)
     }
 
     /// Add to bookmarks / Remove from bookmarks
@@ -218,86 +205,22 @@ struct VideoContextMenuContent: View {
             playShareButtons
         }
 
-        // Mark as Watched / Unwatched
-        if !video.isFromLocalFolder {
-            Button {
-                if isWatched {
-                    appEnvironment?.dataManager.markAsUnwatched(videoID: video.id.videoID)
-                } else {
-                    appEnvironment?.dataManager.markAsWatched(video: video)
-                }
-            } label: {
-                if isWatched {
-                    Label(String(localized: "video.context.markUnwatched"), systemImage: "eye.slash")
-                } else {
-                    Label(String(localized: "video.context.markWatched"), systemImage: "eye")
-                }
-            }
-        }
-
         // Queue actions (hidden in player context and when queue feature is disabled)
         if showQueueActions {
             Button {
-                appEnvironment?.queueManager.playNext(video)
-                appEnvironment?.toastManager.showSuccess(
-                    String(localized: "linkAction.done.playNext", defaultValue: "Playing next"), subtitle: video.title
-                )
+                appEnvironment?.playNext(video)
             } label: {
                 Label(String(localized: "video.context.playNext"), systemImage: "text.line.first.and.arrowtriangle.forward")
             }
 
             Button {
-                appEnvironment?.queueManager.addToQueue(video)
-                appEnvironment?.toastManager.showSuccess(
-                    String(localized: "linkAction.done.queue", defaultValue: "Added to queue"), subtitle: video.title
-                )
+                appEnvironment?.addToQueue(video)
             } label: {
                 Label(String(localized: "video.context.addToQueue"), systemImage: "text.append")
             }
         }
 
-        // Play on remote devices (for non-player contexts - play video directly on remote device)
-        if context != .player, remoteControlEnabled, !snapshotDevices.isEmpty {
-            Divider()
-
-            ForEach(snapshotDevices) { device in
-                Button {
-                    playOnRemoteDevice(device)
-                } label: {
-                    Label(
-                        String(format: String(localized: "video.context.playOn %@"), device.name),
-                        systemImage: device.platform.iconName
-                    )
-                }
-            }
-        }
-
-        // Move to remote devices (only in player context where video is playing)
-        if context == .player, remoteControlEnabled, !snapshotDevices.isEmpty {
-            Divider()
-
-            ForEach(snapshotDevices) { device in
-                Button {
-                    moveToRemoteDevice(device)
-                } label: {
-                    Label(
-                        String(format: String(localized: "video.context.moveTo %@"), device.name),
-                        systemImage: device.platform.iconName
-                    )
-                }
-            }
-        }
-
         Divider()
-
-        // Video Info
-        Button {
-            // Collapses the expanded player (also for related/queue rows
-            // shown inside it) so the pushed screen isn't left underneath.
-            appEnvironment?.navigationCoordinator.navigateToOpenedLink(.video(.loaded(video)))
-        } label: {
-            Label(String(localized: "video.context.info"), systemImage: "info.circle")
-        }
 
         // Go to artist (hidden for media browser, or when the artist isn't known)
         if showGoToChannel && video.author.hasRealChannelInfo {
@@ -328,77 +251,6 @@ struct VideoContextMenuContent: View {
             } label: {
                 Label(String(localized: "video.context.addToPlaylist"), systemImage: "text.badge.plus")
             }
-        }
-    }
-
-    // MARK: - Remote Control
-
-    /// Play a video on a remote device (from non-player context).
-    /// Sends the video to play from the beginning on the remote device.
-    private func playOnRemoteDevice(_ device: DiscoveredDevice) {
-        LoggingService.shared.logRemoteControl("[VideoContextMenu] playOnRemoteDevice called for device: \(device.name)")
-        guard let remoteControl = appEnvironment?.remoteControlCoordinator else {
-            LoggingService.shared.logRemoteControlError("[VideoContextMenu] No remoteControlCoordinator available", error: nil)
-            return
-        }
-
-        LoggingService.shared.logRemoteControl("[VideoContextMenu] Starting Task for remote playback")
-        Task {
-            LoggingService.shared.logRemoteControl("[VideoContextMenu] Task started, checking connection")
-            // Connect to device if not already connected
-            if !remoteControl.controllingDevices.contains(device.id) {
-                LoggingService.shared.logRemoteControl("[VideoContextMenu] Connecting to device: \(device.name)")
-                try? await remoteControl.connect(to: device)
-            }
-
-            // Get the appropriate instance URL for the video's content type
-            let instanceURL = appEnvironment?.instancesManager.instance(for: video.id.source)?.url.absoluteString
-
-            LoggingService.shared.logRemoteControl("[VideoContextMenu] Calling loadVideo on remoteControl")
-            // Send load video command (starts from beginning, doesn't pause local since nothing is playing)
-            await remoteControl.loadVideo(
-                videoID: video.id.videoID,
-                videoTitle: video.title,
-                videoSource: video.id.source,
-                instanceURL: instanceURL,
-                startTime: video.isLive ? nil : startTime,
-                pauseLocalPlayback: false,
-                on: device
-            )
-            LoggingService.shared.logRemoteControl("[VideoContextMenu] loadVideo call completed")
-        }
-        LoggingService.shared.logRemoteControl("[VideoContextMenu] playOnRemoteDevice returning (Task launched)")
-    }
-
-    /// Move the currently playing video to a remote device.
-    /// Sends the video with current playback time and pauses local playback when remote device starts playing.
-    private func moveToRemoteDevice(_ device: DiscoveredDevice) {
-        guard let remoteControl = appEnvironment?.remoteControlCoordinator else { return }
-
-        // Get current playback time from player service
-        let currentTime = appEnvironment?.playerService.state.currentTime ?? 0
-
-        Task {
-            // Connect to device if not already connected
-            if !remoteControl.controllingDevices.contains(device.id) {
-                try? await remoteControl.connect(to: device)
-            }
-
-            // Get the appropriate instance URL for the video's content type
-            let instanceURL = appEnvironment?.instancesManager.instance(for: video.id.source)?.url.absoluteString
-
-            // Send load video command with current playback time
-            // pauseLocalPlayback: true will pause local playback when remote device confirms it started playing
-            // Live streams have no shared timeline - the remote device joins the stream at the live edge
-            await remoteControl.loadVideo(
-                videoID: video.id.videoID,
-                videoTitle: video.title,
-                videoSource: video.id.source,
-                instanceURL: instanceURL,
-                startTime: video.isLive ? nil : currentTime,
-                pauseLocalPlayback: true,
-                on: device
-            )
         }
     }
 }

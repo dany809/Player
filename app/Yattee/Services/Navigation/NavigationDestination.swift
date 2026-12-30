@@ -1,199 +1,69 @@
 //
 //  NavigationDestination.swift
-//  Yattee
+//  Player
 //
-//  Navigation destinations for the app.
+//  Every page that can open on top of another one.
 //
 
-import Foundation
 import SwiftUI
 
-/// Source for video navigation - either a loaded video or just an ID to fetch.
-enum VideoSource: Hashable, Sendable {
-    case id(VideoID)
-    case loaded(Video)
-}
-
-/// Navigation destinations for the app.
 enum NavigationDestination: Hashable {
-    /// Video info page - can be initialized with either a loaded video or just an ID.
-    case video(VideoSource, queueContext: VideoQueueContext? = nil)
     case playlist(PlaylistSource)
-    case continueWatching
-    case settings
     case playlists
     case bookmarks
     case history
+    case settings
     case search(String)
-    /// External video URL to be extracted via Yattee Server.
-    case externalVideo(URL)
-    /// Direct media URL (mp4, m3u8, etc.) to play without extraction.
-    case directMedia(URL)
-    /// Media sources list.
-    case mediaSources
-    /// Browse a specific media source by ID (for sidebar navigation).
-    case mediaSource(UUID)
-    /// Browse a specific media source at a path.
-    case mediaBrowser(MediaSource, path: String, showOnlyPlayable: Bool = false)
-    /// Browse a specific instance (Popular/Trending).
-    case instanceBrowse(Instance, initialTab: InstanceBrowseView.BrowseTab? = nil)
-    /// Import playlists from an instance.
-    case importPlaylists(instance: Instance)
-    /// Several links opened at once, resolved into mixed results.
-    case openedLinks([URL])
     /// An artist or an album on YouTube Music.
     case music(PlayerMusicPlace)
+    /// A song that a link names. It plays, and has no page.
+    case video(VideoID)
+    /// A file on the web that plays as it is.
+    case directMedia(URL)
 }
 
 extension NavigationDestination {
-    /// Returns the transition ID for zoom navigation animations, if applicable.
-    ///
-    /// Used to connect source views (NavigationLinks) with destination views
-    /// for smooth zoom transitions. Returns nil for destinations that don't
-    /// support zoom transitions.
+    /// What a page grows out of, if it does.
     var transitionID: AnyHashable? {
         switch self {
-        case .video(let source, _):
-            switch source {
-            case .id(let videoID): return videoID
-            case .loaded(let video): return video.id
-            }
-        case .playlist(let source):
-            return source.transitionID
-        case .music(let place):
-            return place.transitionID
-        default:
-            return nil
+        case .playlist(let source): source.transitionID
+        case .music(let place): place.transitionID
+        default: nil
         }
     }
 
     @ViewBuilder
     func view() -> some View {
         switch self {
-        case .video(let source, let queueContext):
-            switch source {
-            case .id(let videoID):
-                VideoInfoView(videoID: videoID)
-                    .videoQueueContext(queueContext)
-            case .loaded(let video):
-                VideoInfoView(video: video)
-                    .videoQueueContext(queueContext)
-            }
-        case .playlist(let source):
-            UnifiedPlaylistDetailView(source: source)
-        case .continueWatching:
-            ContinueWatchingView()
-        case .settings:
-            SettingsView()
-        case .playlists:
-            PlaylistsListView()
-        case .bookmarks:
-            BookmarksListView()
-        case .history:
-            HistoryListView()
-        case .search(let query):
-            SearchView(initialQuery: query)
-        case .externalVideo(let url):
-            ExternalVideoView(url: url)
-        case .directMedia(let url):
-            // Direct media URLs are typically handled inline by OpenLinkSheet,
-            // but if navigated to directly, show video info with the created video
-            VideoInfoView(video: DirectMediaHelper.createVideo(from: url))
-        case .mediaSources:
-            MediaSourcesView()
-        case .mediaSource(let id):
-            MediaSourceByIDView(sourceID: id)
-        case .mediaBrowser(let source, let path, let showOnlyPlayable):
-            MediaBrowserView(source: source, path: path, showOnlyPlayable: showOnlyPlayable)
-        case .instanceBrowse(let instance, let initialTab):
-            InstanceBrowseView(instance: instance, initialTab: initialTab)
-        case .importPlaylists(let instance):
-            ImportPlaylistsView(instance: instance)
-        case .openedLinks(let urls):
-            OpenedLinksView(urls: urls)
-        case .music(let place):
-            place.page
+        case .playlist(let source): PlaylistView(source: source)
+        case .playlists: PlaylistsListView()
+        case .bookmarks: BookmarksListView()
+        case .history: HistoryListView()
+        case .search(let query): SearchView(initialQuery: query)
+        case .music(let place): place.page
+        case .settings, .video, .directMedia: EmptyView()
         }
     }
 }
 
-// MARK: - Media Source by ID View
-
-/// Helper view that looks up a MediaSource by ID and shows MediaBrowserView.
-private struct MediaSourceByIDView: View {
-    let sourceID: UUID
-    @Environment(\.appEnvironment) private var appEnvironment
-
-    var body: some View {
-        if let source = appEnvironment?.mediaSourcesManager.source(byID: sourceID) {
-            MediaBrowserView(source: source, path: "/")
-        } else {
-            ContentUnavailableView {
-                Label(String(localized: "navigation.sourceNotFound"), systemImage: "externaldrive.badge.exclamationmark")
-            } description: {
-                Text(String(localized: "navigation.sourceNotFound.description"))
-            } actions: {
-            }
-        }
-    }
-}
-
-// MARK: - Navigation Destination Modifier
-
-/// A view modifier that registers navigation destination handlers for all app destinations.
-/// Apply this to views that contain NavigationLink(value: NavigationDestination) to ensure
-/// the navigation stack can resolve all destination types.
-///
-/// Also applies zoom navigation transitions for supported destinations (video, playlist)
-/// when a zoom transition namespace is available in the environment.
-struct NavigationDestinationHandlerModifier: ViewModifier {
+/// Lets the pages of a navigation stack open every other page.
+private struct NavigationDestinationHandlerModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .opaqueWindowBackground()
-            .miniPlayerBottomClearance()
             .navigationDestination(for: NavigationDestination.self) { destination in
                 Group {
                     if let transitionID = destination.transitionID {
-                        destination.view()
-                            .zoomTransitionDestination(id: transitionID)
+                        destination.view().zoomTransitionDestination(id: transitionID)
                     } else {
                         destination.view()
                     }
                 }
                 .opaqueWindowBackground()
-                .miniPlayerBottomClearance()
             }
-    }
-}
-
-extension EnvironmentValues {
-    /// Height of the split view's floating mini player, which every page in
-    /// the detail column reserves as bottom safe area. Zero elsewhere.
-    @Entry var miniPlayerBottomClearance: CGFloat = 0
-}
-
-/// Reserves the floating mini player's height at the bottom of a page.
-private struct MiniPlayerBottomClearanceModifier: ViewModifier {
-    @Environment(\.miniPlayerBottomClearance) private var clearance
-
-    func body(content: Content) -> some View {
-        content
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                Color.clear.frame(height: clearance)
-            }
-    }
-}
-
-private extension View {
-    func miniPlayerBottomClearance() -> some View {
-        modifier(MiniPlayerBottomClearanceModifier())
     }
 }
 
 extension View {
-    /// Adds navigation destination handlers for all app navigation destinations.
-    /// Use this on views within a NavigationStack that contain NavigationLink(value:).
-    func withNavigationDestinations() -> some View {
-        modifier(NavigationDestinationHandlerModifier())
-    }
+    func withNavigationDestinations() -> some View { modifier(NavigationDestinationHandlerModifier()) }
 }

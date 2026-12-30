@@ -1,0 +1,396 @@
+//
+//  SettingsManager.swift
+//  Yattee
+//
+//  Manages user settings with iCloud sync via NSUbiquitousKeyValueStore.
+//
+
+import Foundation
+import SwiftUI
+import CoreHaptics
+import UIKit
+
+/// Manages application settings with platform-specific keys and iCloud sync.
+@MainActor
+@Observable
+final class SettingsManager {
+    // MARK: - Storage
+
+    let ubiquitousStore = NSUbiquitousKeyValueStore.default
+    let localDefaults = UserDefaults.standard
+
+    // MARK: - Backing Storage for @Observable
+    // These stored properties trigger observation when modified.
+    // Internal access for extension use.
+
+    // Theme
+    var _theme: AppTheme?
+    var _accentColor: AccentColor?
+    var _customAccentColor: String?
+    var _accentColorDark: AccentColor?
+    var _customAccentColorDark: String?
+    var _useSeparateDarkAccentColor: Bool?
+    var _showWatchedCheckmark: Bool?
+
+    // Accounts
+    var _showAccountPickers: Bool?
+
+    // Playback
+    var _preferredQuality: VideoQuality?
+    var _cellularQuality: VideoQuality?
+    var _backgroundPlaybackEnabled: Bool?
+    var _preferredAudioLanguage: String?
+    var _preferredSubtitlesLanguage: String?
+    var _playerVolume: Float?
+    var _allowSoftwareDecodedFormats: Bool?
+    var _audioOnlyModeEnabled: Bool?
+
+    // Return YouTube Dislike & DeArrow
+    var _returnYouTubeDislikeEnabled: Bool?
+    var _deArrowEnabled: Bool?
+    var _deArrowReplaceTitles: Bool?
+    var _deArrowReplaceThumbnails: Bool?
+    var _deArrowAPIURL: String?
+    var _deArrowThumbnailAPIURL: String?
+
+    // Short link resolution
+    var _resolveShortLinksEnabled: Bool?
+
+    // User Agent
+    var _customUserAgent: String?
+    var _randomizeUserAgentPerRequest: Bool?
+
+    // Player
+    var _keepPlayerPinnedEnabled: Bool?
+    var _inAppOrientationLock: Bool?
+    var _rotateToMatchAspectRatio: Bool?
+    var _preferPortraitBrowsing: Bool?
+    var _tabletopReflection: Bool?
+
+    // Mini Player Minimize Behavior is kept as it's not part of the preset
+
+    // Mini Player Minimize Behavior (iOS 26+)
+    var _miniPlayerMinimizeBehavior: (any RawRepresentable)?
+
+    // Haptics (iOS)
+    var _hapticFeedbackEnabled: Bool?
+    var _hapticFeedbackIntensity: HapticFeedbackIntensity?
+
+    // iCloud sync
+    var _iCloudSyncEnabled: Bool?
+    var _lastSyncTime: Date?
+    var _syncInstances: Bool?
+    var _syncSubscriptions: Bool?
+    var _syncBookmarks: Bool?
+    var _syncPlaybackHistory: Bool?
+    var _syncPlaylists: Bool?
+    var _syncSettings: Bool?
+    var _syncMediaSources: Bool?
+    var _syncSearchHistory: Bool?
+
+    // Search history
+    var _searchHistoryLimit: Int?
+
+    // Home settings
+    var _homeSectionItemsLimit: Int?
+
+    // Custom MPV options (local-only)
+    var _customMPVOptions: [String: String]?
+
+    // iCloud startup sync protection
+    /// When true, suppresses iCloud writes from set() methods to prevent
+    /// stale local values from overwriting newer iCloud data during app startup.
+    var isInitialSyncPending = false
+
+    // Advanced settings
+    var _showAdvancedStreamDetails: Bool?
+    var _showPlayerAreaDebug: Bool?
+    var _verboseMPVLogging: Bool?
+    var _mpvBufferSeconds: Double?
+    var _mpvUseEDLStreams: Bool?
+    var _zoomTransitionsEnabled: Bool?
+
+    // Details panel settings
+    var _floatingDetailsPanelWidth: CGFloat?
+    var _landscapeDetailsPanelVisible: Bool?
+    var _landscapeDetailsPanelPinned: Bool?
+    var _portraitDetailsPanelLastVisible: Bool?
+    var _landscapeDetailsPanelLastVisible: Bool?
+    var _cornerPanelColumnWidth: CGFloat?
+
+    // Clipboard and privacy
+    var _incognitoModeEnabled: Bool?
+    var _historyRetentionDays: Int?
+    var _saveWatchHistory: Bool?
+    var _saveRecentSearches: Bool?
+    var _saveRecentPlaylists: Bool?
+
+    // Queue settings
+    var _queueEnabled: Bool?
+    var _queueAutoPlayNext: Bool?
+    var _queueAutoPlayCountdown: Int?
+
+    // Sharing settings
+    var _privacyFrontendSharingEnabled: Bool?
+
+    // Link action settings
+    var _linkActionsRunWithoutConfirmation: Bool?
+
+    // Appearance settings
+    var _listStyle: VideoListStyle?
+    var _appIcon: AppIcon?
+
+
+    // MARK: - Initialization
+
+    /// Logs KVStore change reason for debugging iCloud account switches.
+    private func logKVStoreChangeReason(_ reason: Int) {
+        let reasonDescription: String
+        switch reason {
+        case NSUbiquitousKeyValueStoreServerChange:
+            reasonDescription = "ServerChange"
+        case NSUbiquitousKeyValueStoreInitialSyncChange:
+            reasonDescription = "InitialSyncChange"
+        case NSUbiquitousKeyValueStoreQuotaViolationChange:
+            reasonDescription = "QuotaViolationChange"
+        case NSUbiquitousKeyValueStoreAccountChange:
+            reasonDescription = "AccountChange (iCloud account switched!)"
+            LoggingService.shared.logCloudKit("SettingsManager: iCloud account changed - settings will sync with new account")
+        default:
+            reasonDescription = "Unknown(\(reason))"
+        }
+        
+        LoggingService.shared.logCloudKit("SettingsManager KVStore change: \(reasonDescription)")
+    }
+    
+    init() {
+        // Listen for external changes from iCloud
+        NotificationCenter.default.addObserver(
+            forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification,
+            object: ubiquitousStore,
+            queue: .main
+        ) { [weak self] notification in
+            let changeReason = notification.userInfo?[NSUbiquitousKeyValueStoreChangeReasonKey] as? Int
+            let changedKeys = notification.userInfo?[NSUbiquitousKeyValueStoreChangedKeysKey] as? [String]
+
+            // Only process iCloud changes if sync is enabled
+            Task { @MainActor [weak self] in
+                // Log change reason for debugging account switches
+                if let changeReason {
+                    self?.logKVStoreChangeReason(changeReason)
+                }
+
+                if let changedKeys {
+                    LoggingService.shared.logCloudKit("SettingsManager KVStore changed keys: \(changedKeys)")
+                }
+
+                guard let self, self.iCloudSyncEnabled else { return }
+                let keySet = changedKeys.map { Set($0) }
+                self.refreshFromiCloud(changedKeys: keySet)
+                self.updateLastSyncTime()
+            }
+        }
+
+        // One-shot migration: move legacy unprefixed values for keys that became
+        // platform-specific into their new iOS./macOS./tvOS. slots. Must run before
+        // the initial iCloud refresh so it can seed the prefixed iCloud slot from the
+        // current local value before any remote data is read.
+        migrateLayoutKeysToPlatformPrefixed()
+
+        // Initial sync from iCloud to local storage (async to avoid blocking app launch)
+        // This ensures local defaults have the latest iCloud values before any reads.
+        // While sync is pending, suppress iCloud writes from set() to prevent stale
+        // local values from overwriting newer iCloud data.
+        if localDefaults.bool(forKey: "iCloudSyncEnabled") {
+            isInitialSyncPending = true
+            LoggingService.shared.logCloudKit("SettingsManager.init: isInitialSyncPending = true, suppressing iCloud writes until refresh completes")
+            Task { @MainActor [weak self] in
+                defer {
+                    self?.isInitialSyncPending = false
+                    LoggingService.shared.logCloudKit("SettingsManager.init: isInitialSyncPending = false, iCloud writes re-enabled")
+                }
+                self?.ubiquitousStore.synchronize()
+                self?.refreshFromiCloud()
+            }
+        }
+    }
+
+    // MARK: - Storage Helpers
+    // Internal access for extension use.
+
+    func platformKey(_ key: SettingsKey) -> String {
+        let baseKey = key.rawValue
+        return key.isPlatformSpecific ? "iOS.\(baseKey)" : baseKey
+    }
+
+    /// Returns the companion key used to store the last-modified timestamp for a protected setting.
+    func modifiedAtKey(for key: SettingsKey) -> String {
+        "\(platformKey(key))_modifiedAt"
+    }
+
+    func string(for key: SettingsKey) -> String? {
+        // Always read from local storage to avoid blocking on iCloud XPC calls
+        return localDefaults.string(forKey: platformKey(key))
+    }
+
+    func bool(for key: SettingsKey, default defaultValue: Bool = false) -> Bool {
+        // Always read from local storage to avoid blocking on iCloud XPC calls
+        let pKey = platformKey(key)
+        if localDefaults.object(forKey: pKey) != nil {
+            return localDefaults.bool(forKey: pKey)
+        }
+        return defaultValue
+    }
+
+    func data(for key: SettingsKey) -> Data? {
+        // Always read from local storage to avoid blocking on iCloud XPC calls
+        return localDefaults.data(forKey: platformKey(key))
+    }
+
+    func integer(for key: SettingsKey, default defaultValue: Int) -> Int {
+        // Always read from local storage to avoid blocking on iCloud XPC calls
+        let pKey = platformKey(key)
+        if localDefaults.object(forKey: pKey) != nil {
+            return localDefaults.integer(forKey: pKey)
+        }
+        return defaultValue
+    }
+
+    func double(for key: SettingsKey) -> Double {
+        // Always read from local storage to avoid blocking on iCloud XPC calls
+        return localDefaults.double(forKey: platformKey(key))
+    }
+
+    func set(_ value: String, for key: SettingsKey) {
+        let pKey = platformKey(key)
+        localDefaults.set(value, forKey: pKey)
+
+        // Only write to iCloud if sync is enabled, settings sync is enabled, key is not local-only,
+        // and initial sync has completed (to prevent stale values overwriting iCloud during startup)
+        if iCloudSyncEnabled && syncSettings && !key.isLocalOnly && !isInitialSyncPending {
+            ubiquitousStore.set(value, forKey: pKey)
+        } else if isInitialSyncPending && !key.isLocalOnly {
+            LoggingService.shared.logCloudKit("set(String): suppressed iCloud write for \(pKey) (initial sync pending)")
+        }
+    }
+
+    func set(_ value: Bool, for key: SettingsKey) {
+        let pKey = platformKey(key)
+        localDefaults.set(value, forKey: pKey)
+
+        if iCloudSyncEnabled && syncSettings && !key.isLocalOnly && !isInitialSyncPending {
+            ubiquitousStore.set(value, forKey: pKey)
+        } else if isInitialSyncPending && !key.isLocalOnly {
+            LoggingService.shared.logCloudKit("set(Bool): suppressed iCloud write for \(pKey) (initial sync pending)")
+        }
+    }
+
+    func set(_ value: Data, for key: SettingsKey) {
+        let pKey = platformKey(key)
+        localDefaults.set(value, forKey: pKey)
+
+        if iCloudSyncEnabled && syncSettings && !key.isLocalOnly && !isInitialSyncPending {
+            ubiquitousStore.set(value, forKey: pKey)
+        } else if isInitialSyncPending && !key.isLocalOnly {
+            LoggingService.shared.logCloudKit("set(Data): suppressed iCloud write for \(pKey) (initial sync pending)")
+        }
+    }
+
+    func set(_ value: Int, for key: SettingsKey) {
+        let pKey = platformKey(key)
+        localDefaults.set(value, forKey: pKey)
+
+        if iCloudSyncEnabled && syncSettings && !key.isLocalOnly && !isInitialSyncPending {
+            ubiquitousStore.set(value, forKey: pKey)
+        } else if isInitialSyncPending && !key.isLocalOnly {
+            LoggingService.shared.logCloudKit("set(Int): suppressed iCloud write for \(pKey) (initial sync pending)")
+        }
+    }
+
+    func set(_ value: Double, for key: SettingsKey) {
+        let pKey = platformKey(key)
+        localDefaults.set(value, forKey: pKey)
+
+        if iCloudSyncEnabled && syncSettings && !key.isLocalOnly && !isInitialSyncPending {
+            ubiquitousStore.set(value, forKey: pKey)
+        } else if isInitialSyncPending && !key.isLocalOnly {
+            LoggingService.shared.logCloudKit("set(Double): suppressed iCloud write for \(pKey) (initial sync pending)")
+        }
+    }
+
+    // MARK: - Cache Management
+
+    /// Clears cached values to force re-read from storage
+    func clearCache() {
+        _theme = nil
+        _accentColor = nil
+        _customAccentColor = nil
+        _accentColorDark = nil
+        _customAccentColorDark = nil
+        _useSeparateDarkAccentColor = nil
+        _showWatchedCheckmark = nil
+        _showAccountPickers = nil
+        _preferredQuality = nil
+        _cellularQuality = nil
+        _backgroundPlaybackEnabled = nil
+        _preferredAudioLanguage = nil
+        _preferredSubtitlesLanguage = nil
+        _playerVolume = nil
+        _allowSoftwareDecodedFormats = nil
+        _audioOnlyModeEnabled = nil
+        _returnYouTubeDislikeEnabled = nil
+        _deArrowEnabled = nil
+        _deArrowReplaceTitles = nil
+        _deArrowReplaceThumbnails = nil
+        _deArrowAPIURL = nil
+        _deArrowThumbnailAPIURL = nil
+        _resolveShortLinksEnabled = nil
+        _customUserAgent = nil
+        _randomizeUserAgentPerRequest = nil
+        _keepPlayerPinnedEnabled = nil
+        _hapticFeedbackEnabled = nil
+        _hapticFeedbackIntensity = nil
+        _inAppOrientationLock = nil
+        _rotateToMatchAspectRatio = nil
+        _preferPortraitBrowsing = nil
+        _tabletopReflection = nil
+        _iCloudSyncEnabled = nil
+        _lastSyncTime = nil
+        _syncInstances = nil
+        _syncSubscriptions = nil
+        _syncBookmarks = nil
+        _syncPlaybackHistory = nil
+        _syncPlaylists = nil
+        _syncSettings = nil
+        _syncMediaSources = nil
+        _syncSearchHistory = nil
+        _searchHistoryLimit = nil
+        // miniPlayerShowVideo and miniPlayerVideoTapAction moved to preset
+        _miniPlayerMinimizeBehavior = nil
+        _homeSectionItemsLimit = nil
+        _showAdvancedStreamDetails = nil
+        _showPlayerAreaDebug = nil
+        _verboseMPVLogging = nil
+        _mpvBufferSeconds = nil
+        _mpvUseEDLStreams = nil
+        _zoomTransitionsEnabled = nil
+        _floatingDetailsPanelWidth = nil
+        _landscapeDetailsPanelVisible = nil
+        _landscapeDetailsPanelPinned = nil
+        _portraitDetailsPanelLastVisible = nil
+        _landscapeDetailsPanelLastVisible = nil
+        _cornerPanelColumnWidth = nil
+        _incognitoModeEnabled = nil
+        _historyRetentionDays = nil
+        _saveWatchHistory = nil
+        _saveRecentSearches = nil
+        _saveRecentPlaylists = nil
+        _queueEnabled = nil
+        _queueAutoPlayNext = nil
+        _queueAutoPlayCountdown = nil
+        _privacyFrontendSharingEnabled = nil
+        _linkActionsRunWithoutConfirmation = nil
+        _listStyle = nil
+        _appIcon = nil
+    }
+}
