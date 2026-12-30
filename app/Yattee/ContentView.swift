@@ -20,6 +20,7 @@ struct ContentView: View {
                 #if os(iOS)
                 AdaptiveTabView(appEnvironment: appEnvironment)
                     .playerAmbience(appEnvironment)
+                    .guardsLibrary(appEnvironment)
                 #elseif os(macOS)
                 unifiedContentView(appEnvironment: appEnvironment)
                 #elseif os(tvOS)

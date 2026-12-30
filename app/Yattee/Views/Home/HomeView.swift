@@ -491,6 +491,7 @@ struct HomeView: View {
     @ViewBuilder
     private var homeContent: some View {
         #if os(iOS)
+        if dataManager?.storeProblem != nil { PlayerLibraryCard() }
         if isLibraryEmpty {
             PlayerHomeWelcome { appEnvironment?.navigationCoordinator.router.select(.search) }
         } else {

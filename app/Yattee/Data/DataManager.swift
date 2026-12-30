@@ -59,7 +59,11 @@ final class DataManager {
     }
 
     @ObservationIgnored private var storeWasCreatedValue = false
-    
+
+    /// Why the library couldn't be opened. Until it can, the app runs on an empty
+    /// one that isn't kept, and says so.
+    private(set) var storeProblem: String?
+
     /// Cached set of bookmarked video IDs for fast O(1) lookup.
     /// Updated when bookmarks are added/removed locally or via CloudKit sync.
     var cachedBookmarkedVideoIDs: Set<String> = []
@@ -134,9 +138,7 @@ final class DataManager {
 
         let start = Date()
         let opened = Self.makeStore(inMemory: isInMemory)
-        store = (opened.container, opened.container.mainContext)
-        store?.context.autosaveEnabled = true
-        storeWasCreatedValue = opened.created
+        use(opened)
 
         if !isInMemory {
             let duration = Date().timeIntervalSince(start)
@@ -155,6 +157,46 @@ final class DataManager {
         refreshBookmarkCache()
     }
 
+    private typealias Opened = (container: ModelContainer, created: Bool, url: URL?, problem: String?)
+
+    private func use(_ opened: Opened) {
+        store = (opened.container, opened.container.mainContext)
+        store?.context.autosaveEnabled = true
+        storeWasCreatedValue = opened.created
+        storeProblem = opened.problem
+    }
+
+    /// Tries to open a library again that didn't open before, such as when the
+    /// iPhone was still locked. Returns whether it is open now.
+    @discardableResult
+    func reopenStore() -> Bool {
+        guard storeProblem != nil else { return true }
+        let opened = Self.makeStore(inMemory: false)
+        guard opened.problem == nil else {
+            storeProblem = opened.problem
+            return false
+        }
+        use(opened)
+        refreshBookmarkCache()
+        for name: Notification.Name in [.bookmarksDidChange, .playlistsDidChange, .watchHistoryDidChange, .searchHistoryDidChange] {
+            NotificationCenter.default.post(name: name, object: nil)
+        }
+        return true
+    }
+
+    /// Begins an empty library. The one that doesn't open is set aside, not deleted.
+    func startFreshStore() -> Bool {
+        guard storeProblem != nil else { return true }
+        do {
+            let place = try LibraryStore.setAside()
+            LoggingService.shared.warning("The library was set aside", category: .diagnostics, details: place.path)
+        } catch {
+            LoggingService.shared.error("The library couldn't be set aside", category: .diagnostics, details: "\(error)")
+            return false
+        }
+        return reopenStore()
+    }
+
     private func openedStore() -> (container: ModelContainer, context: ModelContext) {
         if store == nil {
             openStore(trigger: "lazy access")
@@ -163,9 +205,9 @@ final class DataManager {
         return store
     }
 
-    /// Builds the container, falling back to in-memory storage if the
-    /// persistent store cannot be opened.
-    private static func makeStore(inMemory: Bool) -> (container: ModelContainer, created: Bool, url: URL?) {
+    /// Builds the container. If the library cannot be opened, the app gets one
+    /// in memory together with the reason, for the user to be told.
+    private static func makeStore(inMemory: Bool) -> Opened {
         // IMPORTANT: We intentionally do NOT use SwiftData's built-in CloudKit sync.
         // SwiftData CloudKit sync uses internal UUIDs which causes duplicates when
         // the same data is created on multiple devices (each device generates different IDs).
@@ -183,12 +225,12 @@ final class DataManager {
         if inMemory {
             // swiftlint:disable:next force_try
             let container = try! ModelContainer(for: schema, configurations: [memoryConfiguration])
-            return (container, false, nil)
+            return (container, false, nil, nil)
         }
 
         let configuration = ModelConfiguration(
             schema: schema,
-            isStoredInMemoryOnly: false,
+            url: LibraryStore.place(),
             cloudKitDatabase: .none  // Explicitly disable SwiftData CloudKit sync
         )
         let storeExisted = FileManager.default.fileExists(atPath: configuration.url.path)
@@ -198,15 +240,15 @@ final class DataManager {
                 "SwiftData initialized with local storage (CloudKit sync via CKSyncEngine)",
                 details: "store: \(configuration.url.path), existed: \(storeExisted)"
             )
-            return (container, !storeExisted, configuration.url)
+            return (container, !storeExisted, configuration.url, nil)
         } catch {
-            LoggingService.shared.logCloudKitError(
-                "Persistent store unavailable, falling back to in-memory storage",
-                error: error
+            LoggingService.shared.error(
+                "The library couldn't be opened. Nothing is kept until it can be",
+                category: .diagnostics, details: "\(configuration.url.path)\n\(error)"
             )
             // swiftlint:disable:next force_try
             let container = try! ModelContainer(for: schema, configurations: [memoryConfiguration])
-            return (container, false, nil)
+            return (container, false, nil, "\(error)")
         }
     }
 
