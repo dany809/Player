@@ -4,32 +4,13 @@
 //
 //  Songs that go with a song, as YouTube Music's radio picks them, and the
 //  order in which Shuffle plays them. Foundation only, so
-//  validation/SongRadioTests.swift can compile and run it on its own.
+//  validation/SongRadioTests.swift can compile and run it without the app.
 //
 
 import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
-
-/// A song that YouTube Music suggests.
-struct PlayerRadioSong: Equatable, Sendable {
-    struct Picture: Equatable, Sendable {
-        let url: URL
-        let width: Int
-        let height: Int
-    }
-
-    let id: String
-    let title: String
-    let artist: String
-    let artistID: String?
-    /// In seconds. 0 when it isn't known.
-    let duration: Double
-    /// Released by an artist or a label, not uploaded by a listener.
-    let isOfficial: Bool
-    let pictures: [Picture]
-}
 
 /// Tells a song from a video with dozens of songs in it.
 enum PlayerSongFilter {
@@ -91,82 +72,21 @@ struct PlayerSongMark: Equatable, Sendable {
 enum PlayerSongRadio {
     // MARK: - YouTube Music
 
-    static func request(like videoID: String, at date: Date = Date()) -> URLRequest {
-        let day = DateFormatter()
-        day.calendar = Calendar(identifier: .gregorian)
-        day.locale = Locale(identifier: "en_US_POSIX")
-        day.timeZone = TimeZone(identifier: "UTC")
-        day.dateFormat = "yyyyMMdd"
-        let client = ["clientName": "WEB_REMIX", "clientVersion": "1.\(day.string(from: date)).01.00", "hl": "en"]
-        let body: [String: Any] = [
-            "context": ["client": client],
-            "enablePersistentPlaylistPanel": true,
-            "isAudioOnly": true,
-            "tunerSettingValue": "AUTOMIX_SETTING_NORMAL",
-            "videoId": videoID,
-            "playlistId": "RDAMVM" + videoID,
-            "params": "wAEB"
-        ]
-        var request = URLRequest(url: URL(string: "https://music.youtube.com/youtubei/v1/next?prettyPrint=false")!)
-        request.httpMethod = "POST"
-        request.timeoutInterval = 8
-        request.httpShouldHandleCookies = false
-        request.httpBody = try? JSONSerialization.data(withJSONObject: body)
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("https://music.youtube.com", forHTTPHeaderField: "Origin")
-        request.setValue("SOCS=CAI", forHTTPHeaderField: "Cookie")
-        request.setValue(
-            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15",
-            forHTTPHeaderField: "User-Agent"
-        )
-        return request
+    static func request(like videoID: String) -> URLRequest {
+        PlayerMusicAnswer.request("next", [
+            "enablePersistentPlaylistPanel": true, "isAudioOnly": true, "tunerSettingValue": "AUTOMIX_SETTING_NORMAL",
+            "videoId": videoID, "playlistId": "RDAMVM" + videoID, "params": "wAEB"
+        ])
     }
 
     /// Every song of an answer in its order. The first is the one asked about.
-    static func songs(in data: Data) -> [PlayerRadioSong] {
-        guard let answer = try? JSONSerialization.jsonObject(with: data),
-              let list = find("playlistPanelRenderer", in: answer) as? [String: Any],
-              let rows = list["contents"] as? [[String: Any]] else { return [] }
-        return rows.compactMap { row in
-            // A song that also has a video comes wrapped together with it.
+    static func songs(in data: Data) -> [PlayerMusicSong] {
+        let list = PlayerMusicAnswer.box("playlistPanelRenderer", in: PlayerMusicAnswer.read(data))
+        return (list?["contents"] as? [[String: Any]] ?? []).compactMap { row in
+            // A song that also has a video can come wrapped together with it.
             let wrapped = (row["playlistPanelVideoWrapperRenderer"] as? [String: Any])?["primaryRenderer"] as? [String: Any]
-            return ((wrapped ?? row)["playlistPanelVideoRenderer"] as? [String: Any]).flatMap(song)
+            return ((wrapped ?? row)["playlistPanelVideoRenderer"] as? [String: Any]).flatMap(PlayerMusicAnswer.queued)
         }
-    }
-
-    private static func song(_ item: [String: Any]) -> PlayerRadioSong? {
-        guard let id = item["videoId"] as? String, id.count == 11, item["unplayableText"] == nil else { return nil }
-        let title = runs(item["title"]).map(text).joined()
-        let kind = find("musicVideoType", in: item["navigationEndpoint"] ?? [:]) as? String ?? ""
-        guard !title.isEmpty, !kind.hasSuffix("PODCAST_EPISODE") else { return nil }
-
-        // "Artist & Other • Album • 2019" or "Artist • 20M views • 142K likes"
-        var artist = ""
-        var artistID: String?
-        for run in runs(item["longBylineText"] ?? item["shortBylineText"]) {
-            let piece = text(run)
-            if piece.trimmingCharacters(in: .whitespaces) == "•" { break }
-            artist += piece
-            if artistID == nil { artistID = find("browseId", in: run) as? String }
-        }
-        let length = runs(item["lengthText"]).map(text).joined()
-        let pictures = ((item["thumbnail"] as? [String: Any])?["thumbnails"] as? [[String: Any]] ?? []).compactMap { picture in
-            (picture["url"] as? String).flatMap { URL(string: $0) }.map {
-                PlayerRadioSong.Picture(url: $0, width: picture["width"] as? Int ?? 0, height: picture["height"] as? Int ?? 0)
-            }
-        }
-        return PlayerRadioSong(
-            id: id, title: title, artist: artist.trimmingCharacters(in: .whitespaces), artistID: artistID,
-            duration: seconds(length), isOfficial: ["_ATV", "_OMV", "_SOURCE_MUSIC"].contains { kind.hasSuffix($0) },
-            pictures: pictures
-        )
-    }
-
-    /// "3:28" and "1:00:17"
-    static func seconds(_ length: String) -> Double {
-        let parts = length.split(separator: ":").map { Double($0) }
-        guard !parts.isEmpty, parts.count <= 3, !parts.contains(nil) else { return 0 }
-        return parts.reduce(0) { $0 * 60 + ($1 ?? 0) }
     }
 
     /// "PT3M28S" and "P1DT2H"
@@ -174,29 +94,6 @@ enum PlayerSongRadio {
         guard let match = length.wholeMatch(of: #/P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?/#) else { return 0 }
         func number(_ part: Substring?) -> Double { part.flatMap { Double($0) } ?? 0 }
         return number(match.1) * 86400 + number(match.2) * 3600 + number(match.3) * 60 + number(match.4)
-    }
-
-    private static func runs(_ value: Any?) -> [[String: Any]] {
-        let value = value as? [String: Any]
-        if let plain = value?["simpleText"] as? String { return [["text": plain]] }
-        return value?["runs"] as? [[String: Any]] ?? []
-    }
-
-    private static func text(_ run: [String: Any]) -> String { run["text"] as? String ?? "" }
-
-    /// The value of a key, wherever it is.
-    private static func find(_ key: String, in value: Any) -> Any? {
-        if let object = value as? [String: Any] {
-            if let hit = object[key] { return hit }
-            for child in object.values {
-                if let hit = find(key, in: child) { return hit }
-            }
-        } else if let list = value as? [Any] {
-            for child in list {
-                if let hit = find(key, in: child) { return hit }
-            }
-        }
-        return nil
     }
 
     // MARK: - Choosing
@@ -214,8 +111,8 @@ enum PlayerSongRadio {
 
     /// One song each, none twice, and none of them the song itself. Releases
     /// come before listeners' uploads, which are often not songs at all.
-    static func suggestions(from songs: [PlayerRadioSong], for videoID: String) -> [PlayerRadioSong] {
-        func mark(_ song: PlayerRadioSong) -> PlayerSongMark { PlayerSongMark(title: song.title, artist: song.artist) }
+    static func suggestions(from songs: [PlayerMusicSong], for videoID: String) -> [PlayerMusicSong] {
+        func mark(_ song: PlayerMusicSong) -> PlayerSongMark { PlayerSongMark(title: song.title, artist: song.artist) }
         let single = songs.filter {
             $0.id != videoID && ($0.duration == 0 || $0.duration >= 45)
                 && !PlayerSongFilter.isMix(title: $0.title, duration: $0.duration)

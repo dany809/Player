@@ -74,7 +74,7 @@ struct SongRadioTests {
         let few = PlayerSongRadio.suggestions(from: songs, for: "seed0000001")
         check(few.map(\.id) == ["other000001", "wrapped0001", "upload00002"], "no song itself, no other upload of it, no mix, releases first")
         let many = songs + (0..<14).map { index in
-            PlayerRadioSong(id: "many\(index)", title: "Song \(index)", artist: "Artist \(index % 3)", artistID: nil, duration: 200, isOfficial: true, pictures: [])
+            PlayerMusicSong(id: "many\(index)", title: "Song \(index)", artist: "Artist \(index % 3)", artistID: nil, duration: 200, isOfficial: true, pictures: [])
         }
         check(!PlayerSongRadio.suggestions(from: many, for: "seed0000001").contains { !$0.isOfficial }, "uploads are left out when there are enough releases")
 

@@ -1,11 +1,15 @@
 name: Song suggestions check
 
-# Asks YouTube Music which songs go with a song, with the app's own code, to
-# see whether it still answers in the shape the app expects.
+# Asks YouTube Music which songs go with a song, and searches it, with the app's
+# own code, to see whether it still answers in the shape the app expects.
 on:
   push:
     branches: [redesign-5.0, player-5.0-fixes]
-    paths: ["validation/SongRadioTests.swift", "app/Yattee/Services/Player/PlayerSongRadio.swift"]
+    paths:
+      - "validation/SongRadioTests.swift"
+      - "validation/MusicCatalogTests.swift"
+      - "app/Yattee/Services/Player/PlayerSongRadio.swift"
+      - "app/Yattee/Services/API/PlayerMusicCatalog.swift"
   workflow_dispatch:
 
 permissions:
@@ -20,7 +24,13 @@ jobs:
       - name: Ask for songs like these
         run: |
           set -euo pipefail
-          swiftc -parse-as-library app/Yattee/Services/Player/PlayerSongRadio.swift \
-            app/Yattee/Views/Components/PlayerLyricsMatcher.swift validation/SongRadioTests.swift -o /tmp/song-radio-tests
+          music="app/Yattee/Services/API/PlayerMusicCatalog.swift app/Yattee/Services/Player/PlayerSongRadio.swift app/Yattee/Views/Components/PlayerLyricsMatcher.swift"
+          swiftc -parse-as-library $music validation/SongRadioTests.swift -o /tmp/song-radio-tests
           # A pop video, a lyrics upload, two Hebrew songs, an hour-long mix, an Arabic mix
           /tmp/song-radio-tests dQw4w9WgXcQ XwxLwG2_Sxk fXFLjct5agw ZTNmNJnvdzc sTwmZksK8Ww YlDAzMpbZso
+      - name: Search for artists, their songs and albums
+        run: |
+          set -euo pipefail
+          music="app/Yattee/Services/API/PlayerMusicCatalog.swift app/Yattee/Services/Player/PlayerSongRadio.swift app/Yattee/Views/Components/PlayerLyricsMatcher.swift"
+          swiftc -parse-as-library $music validation/MusicCatalogTests.swift -o /tmp/music-tests
+          /tmp/music-tests "daft punk" "עומר אדם" "travis scott" "central cee" "עדן חסון"

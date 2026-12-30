@@ -50,7 +50,7 @@ struct LyricsSources {
     }
 
     /// What the app finds in LRCLIB.
-    static func lrclib(_ song: PlayerRadioSong) -> PlayerLyrics {
+    static func lrclib(_ song: PlayerMusicSong) -> PlayerLyrics {
         typealias M = PlayerLyricsMatcher
         let names = Array(M.names(title: song.title, channel: song.artist).prefix(3))
         guard let first = names.first else { return .missing }
