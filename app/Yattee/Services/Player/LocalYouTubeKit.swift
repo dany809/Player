@@ -19,6 +19,15 @@ enum LocalYouTubeKit {
     private static var searchWarmup: Task<Void, Never>?
     /// Mobile data, a hotspot or Low Data Mode: fewer songs are looked up ahead.
     static var isMetered = false
+    /// Video mode is on.
+    static var wantsPicture = false
+
+    /// What to ask YouTube for. A song under its cover has no picture of its
+    /// own, so in Video mode its music video plays, when there is one.
+    static func source(of video: Video) async -> String {
+        guard wantsPicture, video.isArtTrack else { return video.id.videoID }
+        return await PlayerMusic.pictureID(of: video) ?? video.id.videoID
+    }
 
     private static func cached(_ id: String, now: Date = Date()) -> [Candidate] {
         let items = (cache[id] ?? []).filter { $0.expiresAt > now }
@@ -40,10 +49,12 @@ enum LocalYouTubeKit {
         }
     }
 
-    static func invalidate(videoID: String) {
-        cache.removeValue(forKey: videoID)
-        cacheOrder.removeAll { $0 == videoID }
-        inFlight.removeValue(forKey: videoID)?.task.cancel()
+    static func invalidate(_ video: Video) async {
+        for videoID in Set([video.id.videoID, await source(of: video)]) {
+            cache.removeValue(forKey: videoID)
+            cacheOrder.removeAll { $0 == videoID }
+            inFlight.removeValue(forKey: videoID)?.task.cancel()
+        }
     }
 
     /// YouTube ties a stream's address to the connection it was asked from, so
@@ -155,7 +166,8 @@ enum LocalYouTubeKit {
                   !video.isLive, !video.isUpcoming,
                   seen.insert(video.id.videoID).inserted else { continue }
             count += 1
-            let id = video.id.videoID
+            let id = await source(of: video)
+            guard !Task.isCancelled else { return }
             if !cached(id).isEmpty { continue }
             if let pending = inFlight.values.first, inFlight[id] == nil {
                 _ = try? await pending.task.value
@@ -179,6 +191,7 @@ enum LocalYouTubeKit {
         guard let environment, !environment.settingsManager.incognitoModeEnabled,
               environment.connectivityMonitor.isOnline, !environment.connectivityMonitor.isConstrained,
               environment.playerService.state.playbackState != .loading else { return }
+        wantsPicture = !environment.settingsManager.audioOnlyModeEnabled
         await warm(videos, limit: isMetered ? 2 : 5)
     }
 

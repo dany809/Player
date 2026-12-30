@@ -58,4 +58,13 @@ extension PlayerMusicPicture {
         return URL(string: text.replacingCharacters(in: range, with: size))
     }
 }
+
+extension Video {
+    /// A song from YouTube Music: sound under its cover. The picture that
+    /// YouTube has for it is that cover, standing still.
+    var isArtTrack: Bool {
+        guard case .global(let provider) = id.source, provider == ContentSource.youtubeProvider else { return false }
+        return thumbnails.contains { $0.url.host()?.hasSuffix("googleusercontent.com") == true }
+    }
+}
 #endif
