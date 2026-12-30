@@ -43,17 +43,17 @@ struct PlayerSharedCover: Transferable {
         DataRepresentation(exportedContentType: .jpeg) { try await $0.jpeg() }
     }
 
-    @concurrent func jpeg() async throws -> Data {
+    @concurrent func jpeg(side: CGFloat = 480) async throws -> Data {
         for url in PlayerCoverURLs.fitting(180, pictures) {
             guard let picture = try? await ImagePipeline.shared.image(for: ImageRequest(url: url)),
-                  let data = Self.square(picture).jpegData(compressionQuality: 0.88) else { continue }
+                  let data = Self.square(picture, side).jpegData(compressionQuality: 0.88) else { continue }
             return data
         }
         throw URLError(.resourceUnavailable)
     }
 
     /// The middle of the picture, without the black bars that some have built in.
-    private static func square(_ picture: UIImage) -> UIImage {
+    private static func square(_ picture: UIImage, _ most: CGFloat) -> UIImage {
         let size = picture.size
         let bars = PlayerArtwork.isLetterboxed(size)
         let side = min(size.width, bars ? size.height * 3 / 4 : size.height)
@@ -61,7 +61,7 @@ struct PlayerSharedCover: Transferable {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         format.opaque = true
-        let edge = min(side, 480)
+        let edge = min(side, most)
         return UIGraphicsImageRenderer(size: CGSize(width: edge, height: edge), format: format).image { _ in
             let scale = edge / side
             picture.draw(in: CGRect(

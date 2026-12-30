@@ -142,3 +142,18 @@ final class PlayerPlayLog {
 
     private static let writing = DispatchQueue(label: "player.plays", qos: .utility)
 }
+
+extension AppEnvironment {
+    /// The first time, the log starts with what the history knows, so that the
+    /// mixes and the recap don't begin with nothing.
+    func startPlayLog() {
+        let settings = settingsManager
+        PlayerPlayLog.shared.isAllowed = { !settings.incognitoModeEnabled && settings.saveWatchHistory }
+        PlayerPlayLog.shared.startIfNeeded {
+            dataManager.watchHistory(limit: 5000).compactMap { entry in
+                let song = entry.toVideo()
+                return song.isOnYouTube && !song.isLongMix ? PlayerPlay(song, date: entry.updatedAt, heard: entry.watchedSeconds) : nil
+            }
+        }
+    }
+}
