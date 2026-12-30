@@ -1,4 +1,6 @@
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:822: error: -[TapTests.ScreenTests testAccessibility] : failed - everything on search has a name
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:822: error: -[TapTests.ScreenTests testAccessibility] : failed - everything on recap has a name
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:822: error: -[TapTests.ScreenTests testAccessibility] : failed - everything on mix has a name
 
         home-listener: 28 remarks
             clipped: Text clipped – 48 'Cassette Summer'  59x33 at 287,552
@@ -51,3 +53,16 @@ ok      everything on playlists has a name
 ok      everything on playlist has a name
         history: 0 remarks
 ok      everything on history has a name
+        recap: 7 remarks
+            clipped: Text clipped – 48 '7 songs by 7 artists, on 30 days'  217x18 at 42,495
+            clipped: Text clipped – 48 'Low Winter Sun'  122x20 at 126,740
+            clipped: Text clipped – 48 'The Lanterns'  90x18 at 126,698
+            clipped: Text clipped – 48 'Your December so far'  257x24 at 42,346
+            clipped: Text clipped – 48 'minutes of music'  204x24 at 42,463
+            fixed size: Dynamic Type font sizes are unsupported – 48 '383'  194x93 at 42,370
+            name: Element has no description – 43 ''  737x415 at -153,121
+FAILED  everything on recap has a name
+        mix: 2 remarks
+            fixed size: Dynamic Type font sizes are unsupported – 48 'On Repeat'  114x21 at 32,258
+            name: Element has no description – 43 ''  277x155 at -40,136
+FAILED  everything on mix has a name
