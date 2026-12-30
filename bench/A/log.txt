@@ -9,3 +9,25 @@ WARN Yattee/Views/Components/PlayerVisualStyle.swift:864:14: warning: 'showsRout
 
 15:27:25 phone iPhone 15 Pro Max F7CBFCAD-40D5-4D13-B383-824CCD553853
 15:27:34 taps on        3 tests
+15:33:46 xcodebuild test: 65
+/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 81: 57364 Terminated: 15          ( while sleep 20; do
+    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
+done )
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:937: error: -[TapTests.ScreenTests testLandscape] : XCTAssertTrue failed - the video plays: playing audio  at 113 s, waits for picture: 0, Nova Lane - Paper Moon (Official Audio)
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:940: error: -[TapTests.ScreenTests testLandscape] : XCTAssertTrue failed - the player turns
+Test Case '-[TapTests.ScreenTests testLandscape]' failed (102.253 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:751: error: -[TapTests.ScreenTests testWidgetOnTheHomeScreen] : failed - the widget shows Nova Lane - Paper Moon (Official Audio)
+Test Case '-[TapTests.ScreenTests testWidgetOnTheHomeScreen]' failed (77.242 seconds).
+Test Case '-[TapTests.TapTests testLyricLinesChange]' passed (97.054 seconds).
+** TEST FAILED **
+no button for the quality
+ok      the Home Screen offers widgets
+ok      the widgets open
+ok      Player has widgets
+ok      it can be added
+FAILED  the widget shows Nova Lane - Paper Moon (Official Audio)
+ok      with a pause button
+ok      which pauses: paused
+ok      and becomes play
+ok      next plays the next song: Slow Harbour
+ok      and the widget shows it
