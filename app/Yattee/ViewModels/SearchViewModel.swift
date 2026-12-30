@@ -54,7 +54,6 @@ final class SearchViewModel {
     /// Separate playlist array (for SearchView style display).
     private(set) var playlists: [Playlist] = []
 
-    #if os(iOS)
     // MARK: - YouTube Music
 
     /// The tab that is open: songs, videos, artists or albums.
@@ -96,7 +95,6 @@ final class SearchViewModel {
         isLoadingMore = false
         errorMessage = nil
     }
-    #endif
 
     // MARK: - UI State
 
@@ -124,9 +122,7 @@ final class SearchViewModel {
     // MARK: - Computed
 
     var hasResults: Bool {
-        #if os(iOS)
         if !artists.isEmpty || !albums.isEmpty { return true }
-        #endif
         return !resultItems.isEmpty || !videos.isEmpty || !playlists.isEmpty
     }
 
@@ -158,11 +154,9 @@ final class SearchViewModel {
         
         // Cancel any in-flight search to prevent race conditions
         searchTask?.cancel()
-        #if os(iOS)
         if instance.id == PlayerDirectCatalog.source.id {
             LocalYouTubeKit.cancelSearchWarmup()
         }
-        #endif
         
         // Increment filter version to invalidate any pending results
         filterVersion += 1
@@ -181,12 +175,10 @@ final class SearchViewModel {
             resultItems = []
             videos = []
             playlists = []
-            #if os(iOS)
             artists = []
             albums = []
             moreMusic = nil
             if trimmedQuery != topArtistQuery { topArtist = nil }
-            #endif
         }
 
         lastQuery = trimmedQuery
@@ -198,7 +190,6 @@ final class SearchViewModel {
         searchTask = Task {
             do {
                 let result: SearchResult
-                #if os(iOS)
                 if searchesMusic {
                     let found = try await music(for: trimmedQuery, after: resetResults ? nil : moreMusic)
                     guard versionAtStart == filterVersion else { return }
@@ -211,10 +202,6 @@ final class SearchViewModel {
                     result = try await contentService.search(query: trimmedQuery, instance: instance,
                                                             page: page, filters: filtersAtStart)
                 }
-                #else
-                result = try await contentService.search(query: trimmedQuery, instance: instance,
-                                                        page: page, filters: filtersAtStart)
-                #endif
                 
                 // Check if filters changed while we were waiting - discard stale results
                 guard versionAtStart == filterVersion else { return }
@@ -222,9 +209,7 @@ final class SearchViewModel {
                 if resetResults {
                     // Fresh results
                     videos = filterHiddenVideos(result.videos)
-                    #if os(iOS)
                     PlayerCoverURLs.prefetch(videos)
-                    #endif
                     playlists = result.playlists
 
                     // Build unified result items from ordered items
@@ -279,7 +264,6 @@ final class SearchViewModel {
                 }
 
                 hasMoreResults = result.nextPage != nil
-                #if os(iOS)
                 if searchesMusic, resetResults, settingsManager?.incognitoModeEnabled != true {
                     LocalYouTubeKit.warmSearchResults(videos)
                 }
@@ -287,19 +271,14 @@ final class SearchViewModel {
                 if !searchesMusic {
                     prefetchBranding(for: result.videos)
                 }
-                #else
-                prefetchBranding(for: result.videos)
-                #endif
             } catch {
                 // Check if filters changed - don't show error for stale request
                 guard versionAtStart == filterVersion else { return }
                 // Don't report cancellation errors
                 if !Task.isCancelled {
                     errorMessage = error.localizedDescription
-                    #if os(iOS)
                     // Otherwise the end of the list asks again and again.
                     if searchesMusic, !resetResults { hasMoreResults = false }
-                    #endif
                 }
             }
 
@@ -321,9 +300,7 @@ final class SearchViewModel {
     /// Clears all search results and resets state.
     func clearResults() {
         searchTask?.cancel()
-        #if os(iOS)
         if instance.id == PlayerDirectCatalog.source.id { LocalYouTubeKit.cancelSearchWarmup() }
-        #endif
         resultItems = []
         videos = []
         playlists = []
@@ -334,10 +311,8 @@ final class SearchViewModel {
         suggestions = []
         suggestionsTask?.cancel()
         lastQuery = ""
-        #if os(iOS)
         clearMusic()
         hintedArtists = []
-        #endif
     }
 
     /// Clears search results without clearing suggestions.
@@ -352,12 +327,9 @@ final class SearchViewModel {
         hasMoreResults = true
         hasSearched = false
         lastQuery = ""
-        #if os(iOS)
         clearMusic()
-        #endif
     }
 
-    #if os(iOS)
     /// A new search starts with songs.
     private func clearMusic() {
         artists = []
@@ -400,7 +372,6 @@ final class SearchViewModel {
             withAnimation(.easeOut(duration: 0.25)) { topArtist = artist }
         }
     }
-    #endif
 
     // MARK: - Suggestions
 
@@ -414,7 +385,6 @@ final class SearchViewModel {
             isFetchingSuggestions = false
             return
         }
-        #if os(iOS)
         if searchesMusic {
             suggestionsTask = Task {
                 try? await Task.sleep(for: .milliseconds(180))
@@ -426,7 +396,6 @@ final class SearchViewModel {
             }
             return
         }
-        #endif
 
         isFetchingSuggestions = true
 
@@ -455,9 +424,7 @@ final class SearchViewModel {
     func cancelSuggestions() {
         suggestionsTask?.cancel()
         suggestions = []
-        #if os(iOS)
         hintedArtists = []
-        #endif
         isFetchingSuggestions = false
     }
 

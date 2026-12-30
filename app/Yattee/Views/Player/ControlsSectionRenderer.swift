@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-#if os(iOS)
-
 /// Renders a horizontal row of control buttons based on layout configuration.
 struct ControlsSectionRenderer: View {
     @Environment(\.appEnvironment) private var appEnvironment
@@ -1063,5 +1061,3 @@ private struct OptionalCapsuleGlassBackgroundModifier: ViewModifier {
         }
     }
 }
-
-#endif

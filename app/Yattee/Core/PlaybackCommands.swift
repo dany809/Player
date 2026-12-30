@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-#if !os(tvOS)
 /// Playback-related menu bar commands.
 /// Works on both macOS and iPadOS 26+.
 struct PlaybackCommands: Commands {
@@ -381,4 +380,3 @@ struct PlaybackCommands: Commands {
         navigationCoordinator.isPlayerExpanded = false
     }
 }
-#endif

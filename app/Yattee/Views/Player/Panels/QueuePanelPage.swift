@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-#if os(iOS) || os(macOS)
-
 struct QueuePanelPage: View {
     var settings: QueuePageSettings = QueuePageSettings()
     var bottomInset: CGFloat = 0
@@ -22,5 +20,3 @@ struct QueuePanelPage: View {
         .panelListLeadingMargin()
     }
 }
-
-#endif

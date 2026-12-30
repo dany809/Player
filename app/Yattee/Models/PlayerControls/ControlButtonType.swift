@@ -234,31 +234,6 @@ enum ControlButtonType: String, Codable, Hashable, Sendable, CaseIterable {
 
     /// Button types available for top/bottom sections.
     static var availableForHorizontalSections: [ControlButtonType] {
-        #if os(macOS)
-        [
-            .spacer,
-            .timeDisplay,
-            .titleAuthor,
-            .playPrevious,
-            .playPause,
-            .playNext,
-            .seek,
-            .queue,
-            .close,
-            .keepOnTop,
-            .volume,
-            .pictureInPicture,
-            .fullscreen,
-            .controlsLock,
-            .settings,
-            .playbackSpeed,
-            .share,
-            .contextMenu,
-            .autoPlayNext,
-            .audioMode,
-            .mpvDebug
-        ]
-        #else
         [
             .spacer,
             .timeDisplay,
@@ -291,7 +266,6 @@ enum ControlButtonType: String, Codable, Hashable, Sendable, CaseIterable {
             .airplay,
             .mpvDebug
         ]
-        #endif
     }
 
     /// Button types available for the player pill (curated subset).
@@ -319,25 +293,6 @@ enum ControlButtonType: String, Codable, Hashable, Sendable, CaseIterable {
 
     /// Button types available for the mini player (curated subset for compact UI).
     static var availableForMiniPlayer: [ControlButtonType] {
-        #if os(macOS)
-        [
-            // Transport
-            .playPause,
-            .playPrevious,
-            .playNext,
-            .seek,
-            // Queue & Actions
-            .queue,
-            .close,
-            // Player Actions
-            .share,
-            .addToPlaylist,
-            .pictureInPicture,
-            // Utility
-            .playbackSpeed,
-            .audioMode
-        ]
-        #else
         [
             // Transport
             .playPause,
@@ -356,6 +311,5 @@ enum ControlButtonType: String, Codable, Hashable, Sendable, CaseIterable {
             .playbackSpeed,
             .audioMode
         ]
-        #endif
     }
 }

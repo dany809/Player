@@ -17,15 +17,7 @@ enum DevicePlatform: String, Codable, Sendable {
 
     /// Returns the platform of the current device.
     static var current: DevicePlatform {
-        #if os(iOS)
         return .iOS
-        #elseif os(macOS)
-        return .macOS
-        #elseif os(tvOS)
-        return .tvOS
-        #else
-        return .iOS
-        #endif
     }
 
     /// SF Symbol name for the platform icon.

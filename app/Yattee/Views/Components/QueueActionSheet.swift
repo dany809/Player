@@ -15,13 +15,8 @@ struct QueueActionSheet: View {
     let video: Video
     var queueSource: QueueSource?
 
-    #if os(iOS)
     private var songTitle: String { video.songTitle(using: appEnvironment?.deArrowBrandingProvider) }
     private var songArtist: String { video.songArtist }
-    #else
-    private var songTitle: String { video.title }
-    private var songArtist: String { video.author.name }
-    #endif
 
     var body: some View {
         VStack(spacing: 0) {
@@ -34,17 +29,8 @@ struct QueueActionSheet: View {
 
             // Video preview
             HStack(spacing: 12) {
-                #if os(iOS)
                 DeArrowVideoThumbnail(video: video, cornerRadius: 10, artworkAspectRatio: 1)
                     .frame(width: 68, height: 68)
-                #else
-                DeArrowVideoThumbnail(
-                    video: video,
-                    duration: video.formattedDuration
-                )
-                .frame(width: 120, height: 68)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-                #endif
 
                 VStack(alignment: .leading, spacing: 4) {
                     PlayerName(songTitle)
@@ -70,11 +56,7 @@ struct QueueActionSheet: View {
             VStack(spacing: 0) {
                 // Play Now (primary action)
                 Button {
-                    #if os(iOS)
                     appEnvironment?.playerService.openVideo(video, startTime: 0)
-                    #else
-                    appEnvironment?.playerService.openVideo(video)
-                    #endif
                     dismiss()
                 } label: {
                     HStack {

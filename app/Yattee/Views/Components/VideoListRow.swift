@@ -47,20 +47,12 @@ struct VideoListRow<Content: View>: View {
 
     /// Horizontal padding for row content.
     private var horizontalPadding: CGFloat {
-        #if os(iOS)
         listStyle == .inset ? 12 : PlayerLayout.margin
-        #else
-        16
-        #endif
     }
 
     /// Vertical padding for row content.
     private var verticalPadding: CGFloat {
-        #if os(iOS)
         rowStyle == .compact ? 5 : 7
-        #else
-        12
-        #endif
     }
 
     /// Spacing between thumbnail/avatar and text.
@@ -80,11 +72,6 @@ struct VideoListRow<Content: View>: View {
                 .padding(.vertical, verticalPadding)
 
             // Covers line the rows up on their own on iOS.
-            #if !os(iOS)
-            if !isLast {
-                divider
-            }
-            #endif
         }
     }
 
@@ -92,20 +79,10 @@ struct VideoListRow<Content: View>: View {
 
     @ViewBuilder
     private var divider: some View {
-        #if os(iOS)
         Rectangle()
             .fill(Color(uiColor: .separator))
             .frame(height: 1 / displayScale)
             .padding(.leading, dividerLeadingPadding)
-        #elseif os(macOS)
-        Rectangle()
-            .fill(Color(nsColor: .separatorColor))
-            .frame(height: 1)
-            .padding(.leading, dividerLeadingPadding)
-        #elseif !os(tvOS)
-        Divider()
-            .padding(.leading, dividerLeadingPadding)
-        #endif
     }
 }
 

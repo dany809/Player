@@ -56,10 +56,8 @@ final class ConnectivityMonitor: @unchecked Sendable {
                 }
 
                 let route = path.availableInterfaces.first?.name
-                #if os(iOS)
                 if let self, let route, self.route != nil, self.route != route { LocalYouTubeKit.forgetAddresses() }
                 LocalYouTubeKit.isMetered = path.isExpensive || path.isConstrained
-                #endif
                 if let route { self?.route = route }
 
                 self?.isCellular = path.usesInterfaceType(.cellular)

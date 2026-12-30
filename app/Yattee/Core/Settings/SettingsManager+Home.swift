@@ -248,12 +248,8 @@ extension SettingsManager {
     }
 
     /// Number of items to show in each home section. Default is 5.
-    #if os(iOS)
     /// Shelves scroll sideways, so they hold more than a list would.
     static let defaultHomeSectionItemsLimit = 12
-    #else
-    static let defaultHomeSectionItemsLimit = 5
-    #endif
 
     var homeSectionItemsLimit: Int {
         get {
@@ -736,9 +732,7 @@ extension SettingsManager {
     func visibleTabBarItems() -> [TabBarItem] {
         let visibility = tabBarItemVisibility
         return tabBarItemOrder
-            #if os(iOS)
             .filter { $0 != .sources }
-            #endif
             .filter { visibility[$0] ?? false }
     }
 
@@ -805,9 +799,7 @@ extension SettingsManager {
     func visibleSidebarMainItems() -> [SidebarMainItem] {
         let visibility = sidebarMainItemVisibility
         return sidebarMainItemOrder
-            #if os(iOS)
             .filter { $0 != .sources }
-            #endif
             .filter { $0.isAvailableOnCurrentPlatform }
             .filter { $0.isRequired || (visibility[$0] ?? true) }
     }
@@ -817,12 +809,7 @@ extension SettingsManager {
     /// Whether to show the Sources section in the sidebar. Default is true.
     var sidebarSourcesEnabled: Bool {
         get {
-            #if os(iOS)
             return false
-            #else
-            if let cached = _sidebarSourcesEnabled { return cached }
-            return bool(for: .sidebarSourcesEnabled, default: true)
-            #endif
         }
         set {
             _sidebarSourcesEnabled = newValue
@@ -928,7 +915,6 @@ extension SettingsManager {
 
     // MARK: - Navigation Style
 
-    #if os(iOS)
     /// Whether screens that fit the sidebar (iPad, iPhone Duo inner screen)
     /// use it, or keep the tab bar. Default is automatic.
     var navigationStyle: NavigationStyle {
@@ -941,7 +927,6 @@ extension SettingsManager {
             set(newValue.rawValue, for: .navigationStyle)
         }
     }
-    #endif
 
     // MARK: - Startup Tab Settings
 

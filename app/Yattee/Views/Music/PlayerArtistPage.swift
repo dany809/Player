@@ -6,7 +6,6 @@
 //  videos and who else to listen to.
 //
 
-#if os(iOS)
 import NukeUI
 import SwiftUI
 
@@ -255,4 +254,3 @@ struct PlayerVideoTile: View {
         .accessibilityIdentifier("artist.video")
     }
 }
-#endif

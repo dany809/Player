@@ -8,8 +8,6 @@
 //  screen of the window hosting the controls.
 //
 
-#if os(iOS)
-
 import UIKit
 
 @MainActor
@@ -32,5 +30,3 @@ enum PlayerBrightness {
         screen(for: hostScreen).brightness = value
     }
 }
-
-#endif

@@ -157,11 +157,7 @@ enum HomeSectionLayout: String, CaseIterable, Sendable {
     }
 
     static var platformDefault: HomeSectionLayout {
-        #if os(tvOS) || os(iOS)
         return .grid
-        #else
-        return .list
-        #endif
     }
 }
 
@@ -231,20 +227,12 @@ enum HomeShortcutItem: Codable, Hashable, Identifiable, Sendable {
 
     /// Default order for shortcuts.
     static var defaultOrder: [HomeShortcutItem] {
-        #if os(tvOS)
-        [.openURL, .remoteControl, .playlists, .bookmarks, .continueWatching, .history, .mediaSources]
-        #else
         [.bookmarks, .playlists, .history, .continueWatching, .openURL, .remoteControl, .mediaSources]
-        #endif
     }
 
     /// Default visibility for all shortcuts.
     static var defaultVisibility: [HomeShortcutItem: Bool] {
-        #if os(tvOS)
-        [.openURL: true, .remoteControl: true, .playlists: true, .bookmarks: true, .continueWatching: false, .history: true, .mediaSources: false]
-        #else
         [.openURL: false, .remoteControl: false, .playlists: true, .bookmarks: true, .continueWatching: false, .history: true, .mediaSources: false]
-        #endif
     }
 
     /// SF Symbol icon name.

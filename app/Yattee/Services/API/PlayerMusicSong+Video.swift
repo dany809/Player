@@ -5,7 +5,6 @@
 //  Songs from YouTube Music as the songs that the app plays, saves and shows.
 //
 
-#if os(iOS)
 import Foundation
 
 extension PlayerMusicSong {
@@ -77,4 +76,3 @@ extension Video {
         return thumbnails.contains { $0.url.host()?.hasSuffix("googleusercontent.com") == true }
     }
 }
-#endif

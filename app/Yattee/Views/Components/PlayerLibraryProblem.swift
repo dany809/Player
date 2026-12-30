@@ -6,7 +6,6 @@
 //  can be done. Nothing is ever deleted here.
 //
 
-#if os(iOS)
 import SwiftUI
 import UIKit
 
@@ -102,4 +101,3 @@ struct PlayerLibraryCard: View {
         .padding(.top, 22)
     }
 }
-#endif

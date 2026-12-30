@@ -5,7 +5,6 @@
 //  Pages about an artist or an album on YouTube Music, and what they share.
 //
 
-#if os(iOS)
 import SwiftUI
 
 /// Something on YouTube Music that has a page of its own.
@@ -302,4 +301,3 @@ struct PlayerAllAlbumsPage: View {
         do { albums = try await PlayerMusic.albums(link) } catch { if !Task.isCancelled { problem = error.localizedDescription } }
     }
 }
-#endif

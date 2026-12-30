@@ -7,7 +7,6 @@
 //
 
 import SwiftUI
-#if os(iOS)
 import CoreGraphics
 import Nuke
 import NukeUI
@@ -403,4 +402,3 @@ struct PlayerMark: View {
         .accessibilityLabel(isPlaying ? "Playing" : "Paused")
     }
 }
-#endif

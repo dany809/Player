@@ -167,12 +167,8 @@ struct Video: Identifiable, Codable, Sendable {
     /// and 404. Consumers try these in order and drop to the next when one fails.
     var thumbnailURLsByQuality: [URL] {
         let own = thumbnails.sorted { $0.quality > $1.quality }.map(\.url)
-        #if os(iOS)
         guard case .global(let provider) = id.source, provider == ContentSource.youtubeProvider else { return own }
         return PlayerCoverURLs.youTube(own, videoID: id.videoID)
-        #else
-        return own
-        #endif
     }
 
     /// Best thumbnail URL rewritten to the always-available `hqdefault` variant.

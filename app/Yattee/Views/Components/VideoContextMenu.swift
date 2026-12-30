@@ -52,18 +52,6 @@ struct VideoContextMenuModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            #if os(tvOS)
-            .contextMenu {
-                VideoContextMenuContent(
-                    video: video,
-                    customActions: customActions,
-                    context: context,
-                    startTime: startTime,
-                    appEnvironment: appEnvironment
-                )
-                .id(menuRefreshID)
-            }
-            #else
             .contextMenu(menuItems: {
                 VideoContextMenuContent(
                     video: video,
@@ -84,7 +72,6 @@ struct VideoContextMenuModifier: ViewModifier {
                 .padding()
                 .environment(\.appEnvironment, appEnvironment)
             })
-            #endif
             .onReceive(NotificationCenter.default.publisher(for: .watchHistoryDidChange)) { _ in
                 menuRefreshID = UUID()
             }
@@ -178,41 +165,20 @@ struct VideoContextMenuContent: View {
         // Play (hidden in player context since video is already playing)
         if showPlayAction {
             Button {
-                #if os(iOS)
                 appEnvironment?.playerService.openVideo(video, startTime: 0)
-                #else
-                if let startTime {
-                    appEnvironment?.playerService.openVideo(video, startTime: startTime)
-                } else {
-                    appEnvironment?.playerService.openVideo(video)
-                }
-                #endif
             } label: {
                 Label(String(localized: "video.context.play"), systemImage: "play.fill")
             }
         }
 
-        #if os(iOS)
         favoriteButton
-        #endif
 
         // Share
-        #if !os(tvOS)
         PlayerShareLink(PlayerShared(video, in: appEnvironment)) {
             Label(String(localized: "video.context.share"), systemImage: "square.and.arrow.up")
         }
-        #endif
 
         // The macOS ShareLink menu has no Copy Link item (#972)
-        #if os(macOS)
-        Button {
-            let pasteboard = NSPasteboard.general
-            pasteboard.clearContents()
-            pasteboard.setString((appEnvironment?.shareURL(for: video) ?? video.shareURL).absoluteString, forType: .string)
-        } label: {
-            Label(String(localized: "video.context.copyLink"), systemImage: "link")
-        }
-        #endif
     }
 
     /// Add to bookmarks / Remove from bookmarks
@@ -226,16 +192,8 @@ struct VideoContextMenuContent: View {
                     appEnvironment?.dataManager.addBookmark(for: video)
                 }
             } label: {
-                #if os(iOS)
                 // Beside Play and Share there is room for one word.
                 Label(isBookmarked ? "Unfavorite" : "Favorite", systemImage: isBookmarked ? "heart.slash" : "heart")
-                #else
-                if isBookmarked {
-                    Label(String(localized: "video.context.removeFromBookmarks"), systemImage: "heart.slash")
-                } else {
-                    Label(String(localized: "video.context.addToBookmarks"), systemImage: "heart")
-                }
-                #endif
             }
         }
     }
@@ -256,24 +214,9 @@ struct VideoContextMenuContent: View {
             Divider()
         }
         
-        #if os(iOS)
         ControlGroup {
             playShareButtons
         }
-        #else
-        playShareButtons
-        #endif
-
-        #if !os(iOS)
-        // Play from Beginning (only shown when there's saved progress)
-        if showPlayAction, let startTime, startTime > 0 {
-            Button {
-                appEnvironment?.playerService.openVideo(video, startTime: 0)
-            } label: {
-                Label(String(localized: "video.context.playFromBeginning"), systemImage: "arrow.counterclockwise")
-            }
-        }
-        #endif
 
         // Mark as Watched / Unwatched
         if !video.isFromLocalFolder {
@@ -368,7 +311,6 @@ struct VideoContextMenuContent: View {
             }
         }
 
-        #if os(iOS)
         if video.isArtTrack {
             Button {
                 guard let appEnvironment else { return }
@@ -378,9 +320,6 @@ struct VideoContextMenuContent: View {
                 Label("Go to Album", systemImage: "square.stack")
             }
         }
-        #else
-        favoriteButton
-        #endif
 
         // Add to playlist
         if showAddToPlaylist {
@@ -494,7 +433,6 @@ extension View {
 
 // MARK: - Dropdown Menu View
 
-#if !os(tvOS)
 /// A dropdown menu view for videos, showing context menu actions.
 /// Used in player views where the video is already playing.
 struct VideoContextMenuView: View {
@@ -524,12 +462,6 @@ struct VideoContextMenuView: View {
         }
         .id(refreshID)
         .menuIndicator(.hidden)
-        #if os(macOS)
-        // The default macOS menu style renders as a bordered pull-down that
-        // stretches to fill available width on macOS 15 (Sequoia).
-        .menuStyle(.borderlessButton)
-        .fixedSize()
-        #endif
         .onReceive(NotificationCenter.default.publisher(for: .bookmarksDidChange)) { _ in
             refreshID = UUID()
         }
@@ -556,4 +488,3 @@ struct VideoContextMenuView: View {
         }
     }
 }
-#endif

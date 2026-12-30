@@ -8,8 +8,6 @@
 
 import SwiftUI
 
-#if os(iOS) || os(macOS)
-
 struct InfoPanelPage: View {
     let context: PanelPageContext
     var settings: InfoPageSettings = InfoPageSettings()
@@ -25,13 +23,7 @@ struct InfoPanelPage: View {
     /// are still loading, keep it collapsed to avoid an expand-then-clamp
     /// flash when sections arrive.
     private var usesCollapsedDescription: Bool {
-        #if os(iOS)
         return true
-        #else
-        guard !inlineSections.isEmpty else { return false }
-        return inlineSections.contains { sectionHasContent($0.pageType) }
-            || videoDetailsState == .loading
-        #endif
     }
 
     private func sectionHasContent(_ pageType: PanelPageType) -> Bool {
@@ -96,7 +88,6 @@ struct InfoPanelPage: View {
         PanelPageScrollView(config: scrollConfig) { proxy in
             videoInfo
 
-            #if os(iOS)
             if context.showsMusicDeck, let playerService {
                 PlayerMusicDeck(
                     player: playerService,
@@ -105,7 +96,6 @@ struct InfoPanelPage: View {
                 .panelHorizontalPadding()
                 .padding(.vertical, 8)
             }
-            #endif
 
             if showsDescriptionSection {
                 Divider()
@@ -139,11 +129,7 @@ struct InfoPanelPage: View {
     }
 
     private var showsSubscriberCount: Bool {
-        #if os(iOS)
         false
-        #else
-        !video.isFromMediaSource
-        #endif
     }
 
     // MARK: - Video Info
@@ -474,5 +460,3 @@ struct InfoPanelPage: View {
         }
     }
 }
-
-#endif

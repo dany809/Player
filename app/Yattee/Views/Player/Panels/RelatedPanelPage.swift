@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-#if os(iOS) || os(macOS)
-
 struct RelatedPanelPage: View {
     let context: PanelPageContext
     var settings: RelatedPageSettings = RelatedPageSettings()
@@ -80,5 +78,3 @@ struct RelatedPanelPage: View {
         .padding(.vertical, 32)
     }
 }
-
-#endif

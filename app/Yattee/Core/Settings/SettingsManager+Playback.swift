@@ -49,11 +49,7 @@ extension SettingsManager {
     }
 
     private var backgroundPlaybackDefault: Bool {
-        #if os(tvOS)
-        return false
-        #else
         return true
-        #endif
     }
 
     /// tvOS only: when enabled, the Siri remote Menu button closes the video
@@ -87,11 +83,7 @@ extension SettingsManager {
     var audioOnlyModeEnabled: Bool {
         get {
             if let cached = _audioOnlyModeEnabled { return cached }
-            #if os(iOS)
             return bool(for: .audioOnlyMode, default: true)
-            #else
-            return bool(for: .audioOnlyMode, default: false)
-            #endif
         }
         set {
             _audioOnlyModeEnabled = newValue
@@ -99,7 +91,6 @@ extension SettingsManager {
         }
     }
 
-    #if os(iOS)
     /// Once, for a player that was left on video by an earlier version. What is
     /// chosen after that stays.
     func startWithAudioOnce() {
@@ -108,7 +99,6 @@ extension SettingsManager {
         localDefaults.set(true, forKey: key)
         audioOnlyModeEnabled = true
     }
-    #endif
 
     /// Preferred audio language code (e.g., "en", "de", "ja").
     /// When set, audio streams in this language will be auto-selected and shown first.
@@ -162,13 +152,8 @@ extension SettingsManager {
     /// Default is `.continueWatching` to maintain existing behavior.
     var resumeAction: ResumeAction {
         get {
-            #if os(iOS)
             // Songs always start from the beginning. There is no question and no setting.
             return .startFromBeginning
-            #else
-            if let cached = _resumeAction { return cached }
-            return ResumeAction(rawValue: string(for: .resumeAction) ?? "") ?? .ask
-            #endif
         }
         set {
             _resumeAction = newValue

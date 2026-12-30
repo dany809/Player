@@ -20,9 +20,7 @@ struct TappableVideoModifier: ViewModifier {
     var context: VideoContextMenuContext = .default
     var includeContextMenu: Bool = true
     var favoritePlacement: PlayerFavoritePlacement = .hidden
-    #if os(iOS)
     @AppStorage("player.instantPlay") private var instantPlay = true
-    #endif
     var queueSource: QueueSource? = nil
     /// Display label for the queue source (e.g., playlist title, channel name)
     var sourceLabel: String? = nil
@@ -44,9 +42,7 @@ struct TappableVideoModifier: ViewModifier {
     /// so "Play Next" / "Add to Queue" are meaningful alternatives to replacing playback.
     private var shouldShowQueueSheet: Bool {
         guard let env = appEnvironment else { return false }
-        #if os(iOS)
         if instantPlay && !video.isFromMediaSource { return false }
-        #endif
         let queueEnabled = env.settingsManager.queueEnabled
         let state = env.playerService.state
         // A video that played to the end no longer counts: replacing it loses nothing.
@@ -57,7 +53,6 @@ struct TappableVideoModifier: ViewModifier {
 
     @ViewBuilder
     func body(content: Content) -> some View {
-        #if os(iOS)
         if favoritePlacement == .row && !video.isFromLocalFolder {
             HStack(spacing: 4) {
                 playbackButton(content: content)
@@ -73,26 +68,12 @@ struct TappableVideoModifier: ViewModifier {
         } else {
             playbackButton(content: content)
         }
-        #else
-        playbackButton(content: content)
-        #endif
     }
 
     private func playbackButton(content: Content) -> some View {
         Button {
             dismissKeyboard()
-            #if os(tvOS)
-            let tapAction = appEnvironment?.settingsManager.tvOSVideoTapAction ?? .openInfo
-            if tapAction == .openInfo {
-                appEnvironment?.navigationCoordinator.navigate(
-                    to: .video(.loaded(video), queueContext: queueContext)
-                )
-            } else {
-                checkPasswordAndPlay()
-            }
-            #else
             checkPasswordAndPlay()
-            #endif
         } label: {
             content
                 .contentShape(Rectangle())
@@ -140,9 +121,7 @@ struct TappableVideoModifier: ViewModifier {
     
     /// Dismisses the iOS software keyboard before playing video
     private func dismissKeyboard() {
-        #if os(iOS)
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-        #endif
     }
     
     // MARK: - Password Check & Playback
@@ -249,11 +228,7 @@ struct TappableVideoModifier: ViewModifier {
         } else if time > 0 {
             env.playerService.openVideo(video, startTime: time)
         } else {
-            #if os(iOS)
             env.playerService.openVideo(video, startTime: 0)
-            #else
-            env.playerService.openVideo(video)
-            #endif
         }
     }
 }

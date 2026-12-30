@@ -134,7 +134,6 @@ final class PlayerService {
     /// Service to prevent system sleep during playback.
     private let sleepPreventionService = SleepPreventionService()
 
-
     /// 5-second bucket of the last Now Playing elapsed-time update.
     private var lastNowPlayingTimeBucket: Int?
 
@@ -151,14 +150,12 @@ final class PlayerService {
     private var playbackGeneration = 0
 
     /// Current playback task - cancelled when video is closed or new video is opened.
-    #if os(iOS)
     /// Waits for the picture of a song that started with its sound.
     @ObservationIgnored private var pictureTask: Task<Void, Never>?
     /// Whether the song came from the queue, rather than from a tap on it.
     @ObservationIgnored private var cameFromQueue = false
     /// Songs in a row that could not be played.
     @ObservationIgnored private var failedInARow = 0
-    #endif
     private var currentPlayTask: Task<Void, Never>?
 
     /// Video ID that we're currently loading - used to ignore stale time updates from previous video.
@@ -205,7 +202,6 @@ final class PlayerService {
         }
 
         // Listen for memory warnings to drain backend pool
-        #if os(iOS) || os(tvOS)
         NotificationCenter.default.addObserver(
             forName: .memoryWarning,
             object: nil,
@@ -236,7 +232,6 @@ final class PlayerService {
                 self?.state.publishesTimeUpdates = true
             }
         }
-        #endif
     }
 
     deinit {
@@ -247,12 +242,10 @@ final class PlayerService {
 
     // MARK: - Public Methods
 
-    #if os(iOS)
     private func publishPendingNowPlaying(_ video: Video, startTime: TimeInterval = 0) {
         nowPlayingService.publishPendingTrack(video, startTime: startTime)
         nowPlayingService.requestArtwork(for: video)
     }
-    #endif
 
     /// Plays a video with optional starting time.
     /// - Parameters:
@@ -272,9 +265,7 @@ final class PlayerService {
             (stream, audioStream) = applyingAudioModeToLocalStreams(video: video, stream: provided, audioStream: audioStream)
         }
 
-        #if os(iOS)
         publishPendingNowPlaying(video, startTime: startTime ?? 0)
-        #endif
 
         // Set up audio session when playback actually starts (not at app launch)
         setupAudioSession()
@@ -300,9 +291,7 @@ final class PlayerService {
         playbackGeneration += 1
         let startupGeneration = playbackGeneration
         let startupStartedAt = Date()
-        #if os(iOS)
         queueManager?.cancelStreamPreload()
-        #endif
 
         // Reset flag for the new video
         videoEndedNaturally = false
@@ -313,10 +302,8 @@ final class PlayerService {
         // full stream list kept around for the picker survives the switch.
         if isNewVideo {
             availableStreams = []
-            #if os(iOS)
             pictureTask?.cancel()
             state.isAwaitingVideo = false
-            #endif
         }
 
         // Embedded-track state: the mpv-reported list always refreshes on load,
@@ -409,9 +396,7 @@ final class PlayerService {
                 CachedChannelData.cacheAuthor(fullVideo.author)
                 state.videoDetailsState = .loaded
                 lockDurationIfNeeded(for: fullVideo, stream: selectedStream)
-                #if os(iOS)
                 if selected.isAudioOnly { bringInVideo(for: fullVideo) }
-                #endif
 
                 // Notify observers that full video details are now available
                 NotificationCenter.default.post(name: .videoDetailsDidLoad, object: nil)
@@ -457,13 +442,9 @@ final class PlayerService {
             } else if let startTime {
                 // Explicit startTime provided - use it (0 means play from beginning, >0 means resume)
                 // For quality switching with startTime > 0, honor the time unless video was completed
-                #if os(iOS)
                 // Songs start at 0, and only go on from another place when they were
                 // there already: a change to video, or a new try. Near the end too.
                 let keepsPlace = true
-                #else
-                let keepsPlace = forceStartTime
-                #endif
                 if keepsPlace {
                     // User-requested timestamp (timed link, chapter tap) - always honor it,
                     // clamped so an out-of-range value can't seek past the end.
@@ -530,9 +511,6 @@ final class PlayerService {
             }
 
             // Music must not wait for a UI animation or optional network metadata.
-            #if !os(iOS)
-            await navigationCoordinator?.waitForPlayerSheetAnimation()
-            #endif
             try Task.checkCancellation()
             guard startupGeneration == playbackGeneration else { return }
 
@@ -540,12 +518,10 @@ final class PlayerService {
             resolveChapters(for: videoForChapters)
 
             // Ensure audio session is active before setting Now Playing (required for tvOS MPV)
-            #if os(iOS) || os(tvOS)
             if let mpvBackend = backend as? MPVBackend {
                 LoggingService.shared.logPlayer("Ensuring audio session active before Now Playing setup")
                 mpvBackend.ensureAudioSessionActive()
             }
-            #endif
 
             try Task.checkCancellation()
             guard startupGeneration == playbackGeneration else { return }
@@ -577,15 +553,11 @@ final class PlayerService {
             let isLocalFile = selectedStream.url.isFileURL
             if !isLocalFile, let mpvBackend = backend as? MPVBackend {
                 let bufferTime = settingsManager?.mpvBufferSeconds ?? SettingsManager.defaultMpvBufferSeconds
-                #if os(iOS)
                 // Honor a user's explicit larger buffer setting. Fast default caps
                 // the extra startup wait; MPV still buffers during playback.
                 // Playback can start as soon as the backend is ready.
                 // MPV continues its own cache handling while playing.
                 _ = bufferTime
-                #else
-                _ = await mpvBackend.waitForBuffer(minimumBuffer: bufferTime)
-                #endif
             }
 
             try Task.checkCancellation()
@@ -597,17 +569,12 @@ final class PlayerService {
             // Give SwiftUI time to process the isBufferReady state change and complete
             // the thumbnail fade-out animation (200ms) before audio starts playing.
             // Without this, audio may start while thumbnail is still visible.
-            #if !os(iOS)
-            try await Task.sleep(nanoseconds: 250_000_000)
-            #endif
             try Task.checkCancellation()
             guard startupGeneration == playbackGeneration else { return }
             firstAdvanceProbe = (startupGeneration, startupStartedAt, seekTime)
             lastNowPlayingTimeBucket = nil
             backend.play()
-            #if os(iOS)
             failedInARow = 0
-            #endif
             LoggingService.shared.logPlayer("Startup: play command after \(String(format: "%.2f", Date().timeIntervalSince(startupStartedAt)))s")
 
             // Update Handoff activity for cross-device continuation
@@ -615,14 +582,6 @@ final class PlayerService {
 
             // Fetch dislike counts for YouTube videos (only for online content)
             // Note: Captions are now fetched together with video details and streams
-            #if !os(iOS)
-            if stream == nil, case .global = video.id.source {
-                Task { [weak self] in
-                    guard let self, self.playbackGeneration == startupGeneration else { return }
-                    await self.fetchReturnYouTubeDislikeCounts(for: video.id.videoID)
-                }
-            }
-            #endif
 
             // Load preferred subtitle if one was selected earlier (for MPV backend)
             if let caption = currentCaption, let mpvBackend = backend as? MPVBackend {
@@ -636,7 +595,6 @@ final class PlayerService {
             // Notify queue manager that video started (for proactive continuation loading)
             notifyVideoStarted()
 
-            #if os(iOS)
             if settingsManager?.incognitoModeEnabled != true,
                let seed = state.currentVideo,
                case .global(let provider) = seed.id.source,
@@ -657,7 +615,6 @@ final class PlayerService {
                                                stream: self.state.currentStream, audioStream: self.state.currentAudioStream)
                 }
             }
-            #endif
 
             LoggingService.shared.logPlayer("Playback started: \(video.id.id)", details: "Stream: \(selectedStream.qualityLabel)")
             LoggingService.shared.logPlayer("Playback startup took \(String(format: "%.2f", Date().timeIntervalSince(startupStartedAt)))s")
@@ -696,15 +653,11 @@ final class PlayerService {
     /// which suspends the app, stops playback, and powers the TV off over CEC.
     /// Audio-only playback must keep the idle timer disabled as well.
     private func updateSleepPrevention() {
-        #if os(tvOS)
-        sleepPreventionService.preventSleep()
-        #else
         if state.currentStream?.isAudioOnly == true {
             sleepPreventionService.allowSleep()
         } else {
             sleepPreventionService.preventSleep()
         }
-        #endif
     }
 
     /// Pauses playback.
@@ -875,39 +828,16 @@ final class PlayerService {
             updateSleepPrevention()
         }
 
-        #if os(macOS)
-        // On macOS, don't treat main window closing as background when the player window is still visible
-        // The scenePhase changes to .background when the main window closes, but if the player window
-        // is still open, we should continue playing video normally
-        if phase == .background && ExpandedPlayerWindowManager.shared.isPresented {
-            LoggingService.shared.debug("PlayerService: Ignoring background phase - player window is still visible", category: .player)
-            return
-        }
-        #endif
-
-        #if os(iOS)
         let isPiPActive = (currentBackend as? MPVBackend)?.isPiPActive ?? false
-        #else
-        let isPiPActive = false
-        #endif
 
         // With background playback disabled, pause when the app leaves the
         // foreground — the audio background mode would otherwise keep mpv
         // playing. Not applicable on macOS, where apps are never suspended.
-        #if os(iOS)
         let backgroundEnabled = settingsManager?.backgroundPlaybackEnabled ?? true
         if phase == .background, !backgroundEnabled, !isPiPActive, state.playbackState == .playing {
             LoggingService.shared.debug("PlayerService: pausing playback (phase=\(phase), backgroundPlaybackEnabled=false)", category: .player)
             pause()
         }
-        #elseif os(tvOS)
-        let backgroundEnabled = settingsManager?.backgroundPlaybackEnabled ?? true
-        LoggingService.shared.debug("PlayerService[tvOS-bg]: phase=\(phase) bgEnabled=\(backgroundEnabled) playbackState=\(state.playbackState)", category: .player)
-        if (phase == .background || phase == .inactive), !backgroundEnabled, state.playbackState == .playing {
-            LoggingService.shared.debug("PlayerService[tvOS-bg]: pausing playback (phase=\(phase), backgroundPlaybackEnabled=false)", category: .player)
-            pause()
-        }
-        #endif
 
         currentBackend?.handleScenePhase(phase, isPiPActive: isPiPActive)
     }
@@ -916,9 +846,7 @@ final class PlayerService {
     func playNext() async {
         guard state.queueMode == .repeatOne || !state.queue.isEmpty
                 || (state.queueMode == .repeatAll && !state.history.isEmpty) else { return }
-        #if os(iOS)
         cameFromQueue = true
-        #endif
         if let mpv = currentBackend as? MPVBackend {
             mpv.silenceForTrackChange()
         }
@@ -941,14 +869,9 @@ final class PlayerService {
             // Fall through to normal advance behavior
 
         case .shuffle:
-            #if os(iOS)
             // The queue is already in shuffled order, so that it shows what really comes next.
             await queueManager?.shuffleArrives()
             guard let next = state.advanceQueue() else { return }
-            #else
-            // Pick random video from queue
-            guard let next = state.advanceQueueShuffle() else { return }
-            #endif
             pushCurrentToHistoryIfNeeded()
             await playQueuedVideo(next)
             return
@@ -1010,14 +933,12 @@ final class PlayerService {
         LoggingService.shared.debug("[SubtitleDebug] Using fallback path, queuedVideo has \(queuedVideo.captions.count) pre-loaded captions", category: .player)
         var stream = queuedVideo.stream
         var audioStream = queuedVideo.audioStream
-        #if os(iOS)
         if case .global(let provider) = queuedVideo.video.id.source,
            provider == ContentSource.youtubeProvider,
            stream?.url.isFileURL != true {
             stream = nil
             audioStream = nil
         }
-        #endif
         if let preResolved = stream, !preResolved.url.isFileURL,
            preResolved.isAudioOnly != (settingsManager?.audioOnlyModeEnabled == true) {
             // Pre-resolved before an audio-mode toggle - discard so selection re-runs
@@ -1114,17 +1035,11 @@ final class PlayerService {
         // Live streams have no meaningful resume position - drop any passed one
         // so callers with a stale watch entry cannot seek into the live window.
         let startTime = video.isLive ? nil : startTime
-        #if os(iOS)
         cameFromQueue = false
         failedInARow = 0
-        #endif
 
         // Check if MPV PiP is active - if so, don't expand the player
-        #if os(iOS) || os(macOS)
         let mpvPiPActive = (currentBackend as? MPVBackend)?.isPiPActive ?? false
-        #else
-        let mpvPiPActive = false
-        #endif
 
         // If this video is already loaded, optionally seek/resume instead of reloading.
         if isCurrentlyPlaying(video: video) {
@@ -1164,9 +1079,7 @@ final class PlayerService {
         // Set video info before expanding so the sheet animates with content visible
         state.setPlaybackState(.loading)
         state.setCurrentVideo(video, stream: nil)
-        #if os(iOS)
         publishPendingNowPlaying(video)
-        #endif
 
         // Expand player immediately so it opens while loading (unless PiP is active)
         if !mpvPiPActive, expands {
@@ -1182,9 +1095,7 @@ final class PlayerService {
     /// only after the page of the player was built, which keeps the main thread
     /// busy for a few tenths of a second, and the song was asked for that much later.
     static func startNow(_ work: @escaping @MainActor () async -> Void) -> Task<Void, Never> {
-        #if os(iOS)
         if #available(iOS 26.0, *) { return Task.immediate { @MainActor in await work() } }
-        #endif
         return Task { @MainActor in await work() }
     }
 
@@ -1196,23 +1107,16 @@ final class PlayerService {
     ///   - audioStream: Optional separate audio stream (for video-only streams)
     ///   - captions: Optional array of external captions (e.g., from WebDAV subtitle files)
     func openVideo(_ video: Video, stream: Stream, audioStream: Stream? = nil, captions: [Caption] = []) {
-        #if os(iOS)
         cameFromQueue = false
         failedInARow = 0
-        #endif
         // Check if MPV PiP is active - if so, don't expand the player
-        #if os(iOS) || os(macOS)
         let mpvPiPActive = (currentBackend as? MPVBackend)?.isPiPActive ?? false
-        #else
-        let mpvPiPActive = false
-        #endif
 
         // If this video is already loaded, optionally resume instead of reloading.
         if isCurrentlyPlaying(video: video) {
             if !mpvPiPActive {
                 navigationCoordinator?.expandPlayer()
             }
-            #if os(iOS)
             // A tapped song always starts over.
             let wasPaused = state.playbackState == .paused
             Task { @MainActor in
@@ -1221,11 +1125,6 @@ final class PlayerService {
                     resume()
                 }
             }
-            #else
-            if state.playbackState == .paused {
-                resume()
-            }
-            #endif
             return
         }
 
@@ -1247,9 +1146,7 @@ final class PlayerService {
         // Set video info before expanding so the sheet animates with content visible
         state.setPlaybackState(.loading)
         state.setCurrentVideo(video, stream: stream, audioStream: audioStream)
-        #if os(iOS)
         publishPendingNowPlaying(video)
-        #endif
 
         // Expand player immediately so it opens while loading (unless PiP is active)
         if !mpvPiPActive {
@@ -1300,14 +1197,12 @@ final class PlayerService {
 
             var stream = previous.stream
             var audioStream = previous.audioStream
-            #if os(iOS)
             if case .global(let provider) = previous.video.id.source,
                provider == ContentSource.youtubeProvider,
                stream?.url.isFileURL != true {
                 stream = nil
                 audioStream = nil
             }
-            #endif
             if let preResolved = stream, !preResolved.url.isFileURL,
                preResolved.isAudioOnly != (settingsManager?.audioOnlyModeEnabled == true) {
                 // Resolved before an audio-mode toggle - discard so selection re-runs
@@ -1315,16 +1210,10 @@ final class PlayerService {
                 audioStream = nil
             }
 
-            #if os(iOS)
             publishPendingNowPlaying(previous.video)
-            #endif
             // Play the previous video, resuming from saved position
-            #if os(iOS)
             // Songs always start from the beginning.
             let startTime: TimeInterval? = 0
-            #else
-            let startTime = previous.startTime
-            #endif
             await play(video: previous.video, stream: stream, audioStream: audioStream, startTime: startTime)
         } else {
             // No history, just restart current video
@@ -1385,11 +1274,9 @@ final class PlayerService {
 
         do {
             // Fetch fresh streams; don't hand the backend its failed cached URL.
-            #if os(iOS)
             if case .global(let provider) = video.id.source, provider == ContentSource.youtubeProvider {
                 await LocalYouTubeKit.invalidate(video)
             }
-            #endif
             let (_, streams, captions) = try await fetchVideoStreamsAndCaptions(for: video)
             try Task.checkCancellation()
             guard playbackGeneration == refreshGeneration, state.currentVideo?.id == video.id else { return }
@@ -1726,7 +1613,6 @@ final class PlayerService {
         return (stream, audioStream)
     }
 
-    #if os(iOS)
     /// Streams of a YouTube song that include a picture. YouTube often serves
     /// the sound first, so this waits until the picture can be asked for.
     private func streamsWithVideo(for video: Video) async -> [Stream]? {
@@ -1772,7 +1658,6 @@ final class PlayerService {
         !Task.isCancelled && state.currentVideo?.id == video.id && state.currentStream?.isAudioOnly == true
             && settingsManager?.audioOnlyModeEnabled != true
     }
-    #endif
 
     /// Toggles global audio-only ("music") mode. If an online video is playing,
     /// reloads it at the current position (same mechanism as a quality switch).
@@ -1780,13 +1665,11 @@ final class PlayerService {
         guard settingsManager?.audioOnlyModeEnabled != enabled else { return }
         settingsManager?.audioOnlyModeEnabled = enabled
         LoggingService.shared.logPlayer("Audio mode \(enabled ? "enabled" : "disabled")")
-        #if os(iOS)
         LocalYouTubeKit.wantsPicture = !enabled
         if enabled {
             pictureTask?.cancel()
             state.isAwaitingVideo = false
         }
-        #endif
 
         // Nothing playing: just persist the setting.
         guard state.currentVideo != nil else { return }
@@ -1806,7 +1689,6 @@ final class PlayerService {
             await play(video: video, stream: bestAudio, audioStream: nil, startTime: currentTime)
         } else {
             // Re-run normal selection with the mode now off
-            #if os(iOS)
             var selection = selectStreamAndBackend(from: availableStreams, sharp: true)
             if selection.stream?.isAudioOnly != false, state.currentStream?.isAudioOnly == true {
                 // Audio mode starts a song as soon as its sound is ready, which can
@@ -1828,9 +1710,6 @@ final class PlayerService {
                 selection = selectStreamAndBackend(from: streams, sharp: true)
             }
             let currentTime = state.currentTime
-            #else
-            let selection = selectStreamAndBackend(from: availableStreams)
-            #endif
             guard let stream = selection.stream else { return }
             // Audio-only content still selects audio - no reload needed
             if stream.isAudioOnly, state.currentStream?.isAudioOnly == true { return }
@@ -1846,9 +1725,7 @@ final class PlayerService {
 
         if !stream.isAudioOnly, settingsManager?.audioOnlyModeEnabled == true {
             settingsManager?.audioOnlyModeEnabled = false
-            #if os(iOS)
             LocalYouTubeKit.wantsPicture = true
-            #endif
             LoggingService.shared.logPlayer("Audio mode disabled by explicit quality selection")
         }
 
@@ -2046,10 +1923,8 @@ final class PlayerService {
     }
 
     private func setupAudioSession() {
-        #if os(iOS) || os(tvOS)
         do {
             let session = AVAudioSession.sharedInstance()
-            #if os(iOS)
             if session.category != .playback || session.mode != .default {
                 try session.setCategory(.playback, mode: .default)
             }
@@ -2063,14 +1938,6 @@ final class PlayerService {
             if !hasRegisteredInterruptionObserver {
                 UIApplication.shared.beginReceivingRemoteControlEvents()
             }
-            #else
-            try session.setCategory(.playback, mode: .moviePlayback)
-            try session.setActive(true)
-            #endif
-
-            #if os(tvOS)
-            nowPlayingService.refreshSystemControlsForCurrentAudioRoute(reason: "audio session activation")
-            #endif
 
             // Only register observer once
             guard !hasRegisteredInterruptionObserver else { return }
@@ -2098,7 +1965,6 @@ final class PlayerService {
                 }
             }
 
-            #if os(iOS)
             // Music doesn't go on out loud when headphones or a car disconnect.
             NotificationCenter.default.addObserver(
                 forName: AVAudioSession.routeChangeNotification,
@@ -2113,14 +1979,11 @@ final class PlayerService {
                     self.pause()
                 }
             }
-            #endif
         } catch {
             LoggingService.shared.logPlayerError("Audio session setup failed", error: error)
         }
-        #endif
     }
 
-    #if os(iOS) || os(tvOS)
     private func handleAudioSessionInterruption(type: AVAudioSession.InterruptionType, optionsValue: UInt?) {
         LoggingService.shared.debug("handleAudioSessionInterruption called, current playbackState: \(state.playbackState), wasInterrupted: \(wasInterrupted)", category: .player)
 
@@ -2164,9 +2027,7 @@ final class PlayerService {
             break
         }
     }
-    #endif
 
-    #if os(iOS)
     /// What YouTube has to play for a song, straight from there.
     private func localStreams(of video: Video) async throws -> [Stream] {
         let wantsVideo = settingsManager?.audioOnlyModeEnabled != true
@@ -2192,7 +2053,6 @@ final class PlayerService {
         let sound = isStill ? streams.filter(\.isAudioOnly) : []
         return sound.isEmpty ? streams : sound
     }
-    #endif
 
     private func fetchVideoStreamsAndCaptions(for video: Video) async throws -> (Video, [Stream], [Caption]) {
         let result = try await fetchVideoStreamsAndCaptionsAndStoryboards(for: video)
@@ -2221,7 +2081,6 @@ final class PlayerService {
             }
         }
 
-        #if os(iOS)
         // Local extraction only for regular YouTube videos. Existing servers remain
         // available for search, recommendations, other sources and technical fallback.
         if case .global(let provider) = video.id.source,
@@ -2252,7 +2111,6 @@ final class PlayerService {
            provider == ContentSource.youtubeProvider {
             throw APIError.notSupported
         }
-        #endif
 
         guard let instance = try await findInstance(for: video) else {
             throw APIError.noInstance
@@ -2583,7 +2441,6 @@ final class PlayerService {
         // because they typically offer better quality. HLS/DASH are only used as last resort.
         // Live streams are already handled above with HLS/DASH preference.
 
-        #if os(iOS)
         if userPreferredQuality == .auto, !isLiveStream, !sharp,
            let combined = muxedStreams.filter({
                $0.isMuxed && $0.format.lowercased() == "mp4"
@@ -2592,7 +2449,6 @@ final class PlayerService {
            }).max(by: { ($0.resolution?.height ?? 0) < ($1.resolution?.height ?? 0) }) {
             return (combined, nil)
         }
-        #endif
 
         // Try to find the best video-only stream + audio (for MPV which supports all formats)
         if backendType == .mpv && !videoOnlyStreams.isEmpty && !audioStreams.isEmpty {
@@ -2734,22 +2590,15 @@ final class PlayerService {
         currentBackend = backend
 
         // Configure MPV-specific settings
-        #if os(iOS) || os(macOS)
         if let mpvBackend = backend as? MPVBackend {
             // Configure PiP callbacks
             if let coordinator = navigationCoordinator {
                 mpvBackend.onRestoreFromPiP = { [weak coordinator] in
-                    #if os(macOS)
-                    // On macOS, always restore into the expanded player window —
-                    // the mini player is not a restore target there
-                    coordinator?.expandPlayer()
-                    #else
                     // If mini player video is disabled, expand player for restore
                     // Otherwise video continues in mini player
                     if MiniPlayerSettings.cached.showVideo == false {
                         coordinator?.expandPlayer()
                     }
-                    #endif
                 }
                 mpvBackend.onPiPDidStart = { [weak coordinator] in
                     guard let coordinator else {
@@ -2765,16 +2614,8 @@ final class PlayerService {
                         LoggingService.shared.debug("PlayerService: onPiPDidStart - set isPlayerExpanded to false", category: .player)
                     }
                 }
-                #if os(macOS)
-                // Clean up hidden window when PiP is closed via X button (not restore)
-                mpvBackend.onPiPDidStopWithoutRestore = {
-                    LoggingService.shared.debug("PlayerService: onPiPDidStopWithoutRestore - cleaning up hidden window", category: .player)
-                    ExpandedPlayerWindowManager.shared.cleanupAfterPiP()
-                }
-                #endif
             }
         }
-        #endif
 
         return backend
     }
@@ -2900,7 +2741,6 @@ final class PlayerService {
     func setNavigationCoordinator(_ coordinator: NavigationCoordinator) {
         self.navigationCoordinator = coordinator
 
-        #if os(iOS)
         // Configure PiP restore callback - don't expand player, just let PiP close
         // Video continues in mini player; user taps mini player to expand
         if let mpvBackend = currentBackend as? MPVBackend {
@@ -2912,7 +2752,6 @@ final class PlayerService {
                 }
             }
         }
-        #endif
     }
 
     /// Sets the handoff manager for activity updates.
@@ -2925,7 +2764,6 @@ final class PlayerService {
         self.watchHistorySyncService = service
     }
 
-    #if os(iOS)
     /// Called when the player sheet appears.
     func playerSheetDidAppear() {
         let backendType = currentBackend?.backendType.rawValue ?? "none"
@@ -2978,7 +2816,6 @@ final class PlayerService {
             mpvBackend.handlePlayerSheetVisibility(isVisible: false)
         }
     }
-    #endif
 
     private func findInstance(for video: Video) async throws -> Instance? {
         guard let instancesManager else { return nil }
@@ -3025,7 +2862,6 @@ final class PlayerService {
 
         // Save locally only during playback - no iCloud sync overhead.
         // Live streams still get a history entry, but no resume position.
-        #if os(iOS)
         // In the background (audio playback) the app can be suspended the
         // moment playback stops. Suspending mid-save holds the SQLite lock in
         // the shared app-group container and iOS kills the app with
@@ -3039,7 +2875,6 @@ final class PlayerService {
                 UIApplication.shared.endBackgroundTask(backgroundTask)
             }
         }
-        #endif
         dataManager.updateWatchProgressLocal(for: video, seconds: state.currentTime, duration: state.duration, isLive: state.isLive)
         watchHistorySyncService?.recordProgress(videoID: video.id.videoID)
 
@@ -3109,10 +2944,6 @@ final class PlayerService {
         lastNowPlayingTimeBucket = nil
 
         // Remove audio session interruption observer
-        #if os(tvOS)
-        NotificationCenter.default.removeObserver(self, name: AVAudioSession.interruptionNotification, object: nil)
-        hasRegisteredInterruptionObserver = false
-        #endif
         // On iOS the observers stay. Removing them by name doesn't reach observers
         // that are blocks, so every song after a stop added another one.
 
@@ -3352,13 +3183,7 @@ extension PlayerService: PlayerBackendDelegate {
         // Repeat one: restart immediately - no countdown, independent of queue contents
         // and the auto-play-next setting (that setting governs advancing to the next video)
         if state.queueMode == .repeatOne {
-            #if os(iOS)
             goOnToNextSong()
-            #else
-            Task {
-                await playNext()
-            }
-            #endif
             return
         }
 
@@ -3372,21 +3197,13 @@ extension PlayerService: PlayerBackendDelegate {
             let isInBackground = currentScenePhase == .background
             let isPiPActive = state.pipState == .active
 
-            #if os(iOS)
             // Songs follow each other right away, also while the player is open.
             if (settingsManager?.queueAutoPlayCountdown ?? 0) == 0 {
                 goOnToNextSong()
                 return
             }
-            #endif
             if isSheetCollapsed || isInBackground || isPiPActive {
-                #if os(iOS)
                 goOnToNextSong()
-                #else
-                Task {
-                    await playNext()
-                }
-                #endif
             } else {
                 // UI will handle countdown - allow sleep while waiting
                 // (preventSleep will be called again when next video starts)
@@ -3398,7 +3215,6 @@ extension PlayerService: PlayerBackendDelegate {
         }
     }
 
-    #if os(iOS)
     /// Plays the next song when one has ended. With the phone locked, iOS may put
     /// the app to sleep as soon as it is silent, so this asks for a moment first.
     private func goOnToNextSong() {
@@ -3417,7 +3233,6 @@ extension PlayerService: PlayerBackendDelegate {
             release()
         }
     }
-    #endif
 
     /// Called when a video starts playing to trigger proactive continuation loading.
     func notifyVideoStarted() {
@@ -3436,7 +3251,6 @@ extension PlayerService: PlayerBackendDelegate {
         let isInBackground = currentScenePhase == .background
         let isPiPActive = state.pipState == .active
 
-        #if os(iOS)
         // Without a connection every song would fail, and skipping would only
         // empty the queue. The same goes when several fail in a row.
         failedInARow += 1
@@ -3448,7 +3262,6 @@ extension PlayerService: PlayerBackendDelegate {
             await playNext()
             return
         }
-        #endif
 
         // Skip immediately if player is NOT visible to user (no point showing error screen)
         if isSheetCollapsed || isInBackground || isPiPActive {

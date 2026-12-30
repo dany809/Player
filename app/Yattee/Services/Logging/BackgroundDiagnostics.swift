@@ -33,7 +33,6 @@ final class RenderDiagnosticsCounters: @unchecked Sendable {
     }
 }
 
-#if os(iOS)
 import AVFoundation
 import UIKit
 
@@ -390,4 +389,3 @@ private final class ResponseFlag: @unchecked Sendable {
         lock.withLock { value = true }
     }
 }
-#endif

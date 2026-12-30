@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-#if os(iOS) || os(macOS) || os(tvOS)
-
 // MARK: - Scroll Offset Tracking Modifier
 
 /// Tracks scroll offset using onScrollGeometryChange.
@@ -66,5 +64,3 @@ struct ScrollGeometryData: Equatable {
     let contentHeight: CGFloat
     let containerHeight: CGFloat
 }
-
-#endif

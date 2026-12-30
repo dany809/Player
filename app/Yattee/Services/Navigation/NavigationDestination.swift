@@ -41,10 +41,8 @@ enum NavigationDestination: Hashable {
     case importPlaylists(instance: Instance)
     /// Several links opened at once, resolved into mixed results.
     case openedLinks([URL])
-    #if os(iOS)
     /// An artist or an album on YouTube Music.
     case music(PlayerMusicPlace)
-    #endif
 }
 
 extension NavigationDestination {
@@ -62,10 +60,8 @@ extension NavigationDestination {
             }
         case .playlist(let source):
             return source.transitionID
-        #if os(iOS)
         case .music(let place):
             return place.transitionID
-        #endif
         default:
             return nil
         }
@@ -115,10 +111,8 @@ extension NavigationDestination {
             ImportPlaylistsView(instance: instance)
         case .openedLinks(let urls):
             OpenedLinksView(urls: urls)
-        #if os(iOS)
         case .music(let place):
             place.page
-        #endif
         }
     }
 }
@@ -139,13 +133,6 @@ private struct MediaSourceByIDView: View {
             } description: {
                 Text(String(localized: "navigation.sourceNotFound.description"))
             } actions: {
-                #if os(tvOS)
-                // Nothing else here is focusable, and as a sidebar source this
-                // is a tab root that Menu cannot pop.
-                Button(String(localized: "navigation.sourceNotFound.openSources")) {
-                    appEnvironment?.navigationCoordinator.router.select(.sources)
-                }
-                #endif
             }
         }
     }
@@ -190,14 +177,10 @@ private struct MiniPlayerBottomClearanceModifier: ViewModifier {
     @Environment(\.miniPlayerBottomClearance) private var clearance
 
     func body(content: Content) -> some View {
-        #if os(iOS)
         content
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 Color.clear.frame(height: clearance)
             }
-        #else
-        content
-        #endif
     }
 }
 

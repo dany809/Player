@@ -6,7 +6,6 @@
 //  answers for a while.
 //
 
-#if os(iOS)
 import Foundation
 
 enum PlayerMusicError: LocalizedError {
@@ -309,4 +308,3 @@ enum PlayerMusic {
         return video?.id
     }
 }
-#endif

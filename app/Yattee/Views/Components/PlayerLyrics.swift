@@ -8,7 +8,6 @@
 //
 
 import SwiftUI
-#if os(iOS)
 import UIKit
 
 // MARK: - Loading
@@ -921,4 +920,3 @@ private extension View {
             .contentShape(Circle())
     }
 }
-#endif

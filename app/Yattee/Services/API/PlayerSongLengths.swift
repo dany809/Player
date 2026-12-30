@@ -6,7 +6,6 @@
 //  that were saved from an older search have no length.
 //
 
-#if os(iOS)
 import Foundation
 import SwiftData
 
@@ -81,4 +80,3 @@ extension DataManager {
         return true
     }
 }
-#endif

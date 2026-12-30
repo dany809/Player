@@ -13,11 +13,7 @@ struct TabBarSettingsView: View {
     private var settingsManager: SettingsManager? { appEnvironment?.settingsManager }
 
     private var itemOrder: [TabBarItem] {
-        #if os(iOS)
         (settingsManager?.tabBarItemOrder ?? TabBarItem.allCases).filter { $0 != .sources }
-        #else
-        settingsManager?.tabBarItemOrder ?? TabBarItem.allCases
-        #endif
     }
 
     private var itemVisibility: [TabBarItem: Bool] {
@@ -52,17 +48,10 @@ struct TabBarSettingsView: View {
                 startupSection
                 configurableTabsSection
             }
-            #if os(iOS) || os(tvOS)
             .environment(\.editMode, .constant(.active))
-            #endif
             .navigationTitle(String(localized: "settings.tabBar.title"))
-            #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
-            #endif
         }
-        #if os(macOS)
-        .frame(minWidth: 400, minHeight: 300)
-        #endif
     }
 
     // MARK: - Sections

@@ -5,21 +5,14 @@
 //  Native Picture-in-Picture support for MPV using AVSampleBufferDisplayLayer.
 //
 
-#if os(iOS) || os(macOS)
 import AVKit
 import CoreMedia
 import CoreVideo
 import os
 
-#if os(iOS)
 import UIKit
 typealias PlatformView = UIView
 typealias PlatformColor = UIColor
-#elseif os(macOS)
-import AppKit
-typealias PlatformView = NSView
-typealias PlatformColor = NSColor
-#endif
 
 /// Bridges MPV video output to AVPictureInPictureController using AVSampleBufferDisplayLayer.
 /// This enables native PiP for MPV-rendered content.
@@ -76,17 +69,6 @@ final class MPVPiPBridge: NSObject {
     /// Track whether restore was requested before PiP stopped
     private var restoreWasRequested = false
 
-    #if os(macOS)
-    /// Timer to periodically update layer frame to match superlayer
-    private var layerResizeTimer: Timer?
-    /// Track if we've logged the PiP window hierarchy already
-    private var hasLoggedPiPHierarchy = false
-    /// Views we've hidden that need to be restored before PiP cleanup.
-    /// Uses weak references to avoid retaining AVKit internal views that get deallocated
-    /// when the PiP window closes, which would cause crashes in objc_release.
-    private var hiddenPiPViews = NSHashTable<NSView>.weakObjects()
-    #endif
-
     // MARK: - Format Descriptions
 
     private var currentFormatDescription: CMVideoFormatDescription?
@@ -129,17 +111,8 @@ final class MPVPiPBridge: NSObject {
 
         // Configure sample buffer layer
         sampleBufferLayer.frame = containerView.bounds
-        #if os(macOS)
-        // On macOS, use resize to fill the entire area (ignoring aspect ratio)
-        // This works around AVKit's PiP window sizing that includes title bar height
-        sampleBufferLayer.videoGravity = .resize
-        sampleBufferLayer.contentsGravity = .resize
-        // Enable auto-resizing to fill superlayer
-        sampleBufferLayer.autoresizingMask = [.layerWidthSizable, .layerHeightSizable]
-        #else
         sampleBufferLayer.videoGravity = .resizeAspect
         sampleBufferLayer.contentsGravity = .resizeAspect
-        #endif
         sampleBufferLayer.backgroundColor = PlatformColor.clear.cgColor
 
         // Set up timebase for controlling playback timing
@@ -161,23 +134,10 @@ final class MPVPiPBridge: NSObject {
         sampleBufferLayer.isHidden = true
 
         // Layer must be in view hierarchy for PiP to work, but can be hidden
-        #if os(iOS)
         containerView.layer.addSublayer(sampleBufferLayer)
-        #elseif os(macOS)
-        // On macOS, add the layer to the container view's layer.
-        // The warning about NSHostingController is unavoidable with AVSampleBufferDisplayLayer PiP,
-        // but it doesn't affect functionality - the PiP window works correctly.
-        containerView.wantsLayer = true
-        if let layer = containerView.layer {
-            // Add on top - the layer is hidden during normal playback anyway
-            layer.addSublayer(sampleBufferLayer)
-        }
-        sampleBufferLayer.frame = containerView.bounds
-        #endif
 
         createPiPController()
 
-        #if os(iOS)
         // Observe app lifecycle to handle background transitions while PiP is active
         NotificationCenter.default.addObserver(
             self,
@@ -191,7 +151,6 @@ final class MPVPiPBridge: NSObject {
             name: UIApplication.didEnterBackgroundNotification,
             object: nil
         )
-        #endif
 
         LoggingService.shared.debug("MPVPiPBridge: Setup complete", category: .mpv)
     }
@@ -207,43 +166,8 @@ final class MPVPiPBridge: NSObject {
     /// - Parameter aspectRatio: Video width divided by height (e.g., 16/9 = 1.777...)
     func updateVideoAspectRatio(_ aspectRatio: CGFloat) {
         guard aspectRatio > 0 else { return }
-        #if os(macOS)
-        let previousAspectRatio = videoAspectRatio
-        #endif
         videoAspectRatio = aspectRatio
 
-        #if os(macOS)
-        if isPiPActive {
-            // Video changed while PiP is active. AVKit sizes the PiP window from
-            // the format of the initially enqueued frames and doesn't resize it
-            // when frames with new dimensions arrive, leaving empty space around
-            // the new video. Flush stale frames, force a fresh format description
-            // so AVKit re-reads the new dimensions, and resize the PiP window to
-            // the new aspect ratio ourselves.
-            let ratioChange = abs(aspectRatio - previousAspectRatio) / previousAspectRatio
-            if ratioChange > 0.01 {
-                sampleBufferLayer.sampleBufferRenderer.flush()
-                currentFormatDescription = nil
-                resizePiPWindow(toAspectRatio: aspectRatio)
-                LoggingService.shared.debug("MPVPiPBridge: Aspect ratio changed during PiP \(previousAspectRatio) -> \(aspectRatio), flushed buffer and resized PiP window", category: .mpv)
-            }
-        } else {
-            // On macOS, update layer bounds to match aspect ratio
-            // This helps AVKit size the PiP window correctly
-            let currentBounds = sampleBufferLayer.bounds
-            let newHeight = currentBounds.width / aspectRatio
-            let newBounds = CGRect(x: 0, y: 0, width: currentBounds.width, height: newHeight)
-
-            if let newBounds = sanitizedGeometry(newBounds, from: "updateVideoAspectRatio") {
-                CATransaction.begin()
-                CATransaction.setDisableActions(true)
-                sampleBufferLayer.bounds = newBounds
-                CATransaction.commit()
-
-                LoggingService.shared.debug("MPVPiPBridge: Updated aspect ratio to \(aspectRatio), layer bounds: \(newBounds)", category: .mpv)
-            }
-        }
-        #else
         // On iOS, don't modify bounds when PiP is inactive - this causes frame misalignment
         // (negative Y offset) which breaks the system's PiP restore UI positioning.
         // AVKit gets the aspect ratio from the enqueued video frames.
@@ -290,10 +214,8 @@ final class MPVPiPBridge: NSObject {
         } else {
             LoggingService.shared.debug("MPVPiPBridge: Updated aspect ratio to \(aspectRatio) (bounds unchanged on iOS)", category: .mpv)
         }
-        #endif
     }
 
-    #if os(iOS)
     @objc private func appWillResignActive() {
         guard isPiPActive, let timebase else { return }
 
@@ -360,7 +282,6 @@ final class MPVPiPBridge: NSObject {
 
         lastPresentationTime = currentPTS
     }
-    #endif
 
     /// Validate a rect before it reaches PiP geometry. AppKit traps the whole
     /// app when AVKit's PiP host view derives a non-finite frame from our
@@ -383,15 +304,6 @@ final class MPVPiPBridge: NSObject {
         guard let frame = sanitizedGeometry(frame, from: "updateLayerFrame(_:)") else { return }
         sampleBufferLayer.frame = frame
     }
-
-    #if os(macOS)
-    /// Update the layer frame based on container view's bounds.
-    /// Call this on macOS when the container view's size changes.
-    func updateLayerFrame(for containerView: NSView) {
-        guard let frame = sanitizedGeometry(containerView.bounds, from: "updateLayerFrame(for:)") else { return }
-        sampleBufferLayer.frame = frame
-    }
-    #endif
 
     /// Flush the sample buffer to clear any displayed frame.
     /// Call this when stopping playback to prevent stale frames when reusing backend.
@@ -534,7 +446,6 @@ final class MPVPiPBridge: NSObject {
             return
         }
 
-        #if os(iOS)
         // Update layer frame to match current superlayer bounds before starting PiP.
         // This ensures the frame is correct for the current video's player area.
         if let superlayer = sampleBufferLayer.superlayer {
@@ -545,7 +456,6 @@ final class MPVPiPBridge: NSObject {
             CATransaction.commit()
             LoggingService.shared.debug("MPVPiPBridge: Updated layer frame before PiP: \(superlayer.bounds)", category: .mpv)
         }
-        #endif
 
         // Show the layer before starting PiP - it needs to be visible for PiP to work
         sampleBufferLayer.isHidden = false
@@ -562,44 +472,8 @@ final class MPVPiPBridge: NSObject {
         // Layer will be hidden in didStopPictureInPicture delegate
         LoggingService.shared.debug("MPVPiPBridge: Stopping PiP", category: .mpv)
 
-        #if os(macOS)
-        // macOS 27 can ignore a programmatic stop entirely (no delegate calls,
-        // the PiP window stays on screen), e.g. when closing the video from the
-        // mini player. If AVKit hasn't begun stopping shortly after, drop the
-        // controller - releasing it closes the PiP window - and create a fresh one.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self, weak controller] in
-            guard let self, let controller, controller === self.pipController,
-                  !self.pipStopObserved, controller.isPictureInPictureActive else { return }
-            LoggingService.shared.warning("MPVPiPBridge: PiP stop ignored by AVKit, recreating controller", category: .mpv)
-            self.forceTearDownActivePiP()
-        }
-        #endif
     }
 
-    #if os(macOS)
-    /// Replace an active PiP controller that refuses to stop, running the
-    /// cleanup `didStopPictureInPicture` would have done.
-    private func forceTearDownActivePiP() {
-        pipPossibleObservation?.invalidate()
-        pipPossibleObservation = nil
-        pipController?.delegate = nil
-        pipController = nil
-
-        stopLayerResizeTimer()
-        restoreHiddenPiPViews()
-        if let superlayer = sampleBufferLayer.superlayer, let sublayers = superlayer.sublayers {
-            for layer in sublayers where layer !== sampleBufferLayer {
-                layer.isHidden = false
-            }
-        }
-        sampleBufferLayer.isHidden = true
-        lastPixelBuffer = nil
-
-        createPiPController()
-        onPiPStatusChanged?(false)
-        notifyPiPPossibleState()
-    }
-    #endif
 }
 
 // MARK: - AVPictureInPictureSampleBufferPlaybackDelegate
@@ -691,35 +565,6 @@ extension MPVPiPBridge: AVPictureInPictureControllerDelegate {
             // Show the sample buffer layer when PiP starts
             sampleBufferLayer.isHidden = false
 
-            #if os(macOS)
-            // Ensure our layer has no background that could cause black areas
-            sampleBufferLayer.backgroundColor = nil
-
-            // Hide other sublayers (like _NSOpenGLViewBackingLayer) that would cover our video
-            if let superlayer = sampleBufferLayer.superlayer,
-               let sublayers = superlayer.sublayers {
-                for layer in sublayers where layer !== sampleBufferLayer {
-                    layer.isHidden = true
-                    LoggingService.shared.debug("MPVPiPBridge: Hiding layer \(type(of: layer)) for PiP", category: .mpv)
-                }
-            }
-
-            // Clear backgrounds on parent layers that could cause black areas
-            // The container view's backing layer often has a black background
-            var currentLayer: CALayer? = sampleBufferLayer.superlayer
-            var depth = 0
-            while let layer = currentLayer {
-                let layerType = String(describing: type(of: layer))
-                if layer.backgroundColor != nil {
-                    LoggingService.shared.debug("MPVPiPBridge: Clearing background on \(layerType) at depth \(depth)", category: .mpv)
-                    layer.backgroundColor = nil
-                }
-                currentLayer = layer.superlayer
-                depth += 1
-                if depth > 5 { break } // Don't go too far up
-            }
-            #endif
-
             // Notify to clear main view immediately
             onPiPWillStart?()
             LoggingService.shared.debug("MPVPiPBridge: Will start PiP", category: .mpv)
@@ -734,10 +579,6 @@ extension MPVPiPBridge: AVPictureInPictureControllerDelegate {
             // Debug: Log layer frame and bounds
             LoggingService.shared.debug("MPVPiPBridge: Did start PiP - layer frame: \(sampleBufferLayer.frame), bounds: \(sampleBufferLayer.bounds), videoGravity: \(sampleBufferLayer.videoGravity.rawValue)", category: .mpv)
 
-            #if os(macOS)
-            // Start timer to update layer frame to match PiP window
-            startLayerResizeTimer()
-            #endif
         }
     }
 
@@ -749,16 +590,6 @@ extension MPVPiPBridge: AVPictureInPictureControllerDelegate {
             // Hide the layer again since PiP failed
             sampleBufferLayer.isHidden = true
 
-            #if os(macOS)
-            // Unhide other sublayers that we hid when trying to start PiP
-            if let superlayer = sampleBufferLayer.superlayer,
-               let sublayers = superlayer.sublayers {
-                for layer in sublayers where layer !== sampleBufferLayer {
-                    layer.isHidden = false
-                }
-            }
-            #endif
-
             onPiPStatusChanged?(false)
             LoggingService.shared.logMPVError("MPVPiPBridge: Failed to start PiP", error: error)
         }
@@ -769,10 +600,6 @@ extension MPVPiPBridge: AVPictureInPictureControllerDelegate {
     ) {
         Task { @MainActor in
             pipStopObserved = true
-            #if os(macOS)
-            // Restore hidden views BEFORE cleanup to prevent crashes
-            restoreHiddenPiPViews()
-            #endif
 
             // Pre-enqueue multiple copies of the last frame to ensure buffer has content
             // throughout the entire close animation (typically ~0.3-0.5 seconds)
@@ -794,18 +621,6 @@ extension MPVPiPBridge: AVPictureInPictureControllerDelegate {
     ) {
         Task { @MainActor in
             pipStopObserved = true
-            #if os(macOS)
-            // Stop layer resize timer
-            stopLayerResizeTimer()
-
-            // Unhide other sublayers that we hid when PiP started
-            if let superlayer = sampleBufferLayer.superlayer,
-               let sublayers = superlayer.sublayers {
-                for layer in sublayers where layer !== sampleBufferLayer {
-                    layer.isHidden = false
-                }
-            }
-            #endif
 
             // Hide the sample buffer layer when PiP stops
             sampleBufferLayer.isHidden = true
@@ -841,236 +656,3 @@ extension MPVPiPBridge: AVPictureInPictureControllerDelegate {
 }
 
 // MARK: - macOS Layer Resize Timer
-
-#if os(macOS)
-extension MPVPiPBridge {
-    /// Start a timer to periodically resize the layer to match the PiP window.
-    /// This is needed on macOS because AVKit doesn't automatically resize the layer.
-    func startLayerResizeTimer() {
-        stopLayerResizeTimer()
-
-        // Check immediately
-        updateLayerFrameToMatchPiPWindow()
-
-        // Then check periodically
-        layerResizeTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
-            Task { @MainActor [weak self] in
-                self?.updateLayerFrameToMatchPiPWindow()
-            }
-        }
-    }
-
-    /// Stop the layer resize timer.
-    func stopLayerResizeTimer() {
-        layerResizeTimer?.invalidate()
-        layerResizeTimer = nil
-    }
-
-    /// Find the PiP window by enumerating all windows.
-    private func findPiPWindow() -> NSWindow? {
-        // Get all windows in the app
-        let allWindows = NSApplication.shared.windows
-
-        for window in allWindows {
-            let className = String(describing: type(of: window))
-            // PiP windows on macOS are typically named PIPPanelWindow or similar
-            if className.contains("PIP") || className.contains("PiP") || className.contains("Picture") {
-                LoggingService.shared.debug("MPVPiPBridge: Found PiP window: \(className), frame: \(window.frame)", category: .mpv)
-                return window
-            }
-        }
-
-        // If no PiP window found in our app, it might be owned by AVKit framework
-        // Try to find it via CGWindowListCopyWindowInfo
-        let options = CGWindowListOption(arrayLiteral: .optionOnScreenOnly, .excludeDesktopElements)
-        if let windowList = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] {
-            for windowInfo in windowList {
-                if let ownerName = windowInfo[kCGWindowOwnerName as String] as? String,
-                   ownerName.contains("Picture") || ownerName.contains("PiP") {
-                    LoggingService.shared.debug("MPVPiPBridge: Found PiP via CGWindowList: \(ownerName)", category: .mpv)
-                }
-                if let windowName = windowInfo[kCGWindowName as String] as? String {
-                    if windowName.contains("Picture") || windowName.contains("PiP") {
-                        // Found it, but CGWindowInfo doesn't give us NSWindow
-                        if let bounds = windowInfo[kCGWindowBounds as String] as? [String: Any],
-                           let width = bounds["Width"] as? CGFloat,
-                           let height = bounds["Height"] as? CGFloat {
-                            LoggingService.shared.debug("MPVPiPBridge: PiP window bounds from CGWindowList: \(width)x\(height)", category: .mpv)
-                        }
-                    }
-                }
-            }
-        }
-
-        return nil
-    }
-
-    /// Resize the PiP window to match a new video aspect ratio, keeping the
-    /// current width and top edge. AVKit doesn't resize the window itself when
-    /// the enqueued frame dimensions change (e.g. switching videos during PiP).
-    func resizePiPWindow(toAspectRatio aspectRatio: CGFloat) {
-        guard aspectRatio > 0, let pipWindow = findPiPWindow() else {
-            LoggingService.shared.debug("MPVPiPBridge: resizePiPWindow - PiP window not found", category: .mpv)
-            return
-        }
-
-        let contentRect = pipWindow.contentRect(forFrameRect: pipWindow.frame)
-        guard contentRect.width > 0, contentRect.width.isFinite else { return }
-        let newContentHeight = contentRect.width / aspectRatio
-        guard newContentHeight.isFinite, newContentHeight > 0 else {
-            LoggingService.shared.debug("MPVPiPBridge: resizePiPWindow - rejected invalid content height \(newContentHeight) for aspect \(aspectRatio)", category: .mpv)
-            return
-        }
-        let heightDelta = newContentHeight - contentRect.height
-        guard abs(heightDelta) >= 1 else { return }
-
-        var frame = pipWindow.frame
-        frame.size.height += heightDelta
-        frame.origin.y -= heightDelta // keep the top edge in place
-        guard let frame = sanitizedGeometry(frame, from: "resizePiPWindow") else { return }
-        pipWindow.setFrame(frame, display: true, animate: false)
-
-        LoggingService.shared.debug("MPVPiPBridge: Resized PiP window for aspect \(aspectRatio): \(frame)", category: .mpv)
-    }
-
-    /// Recursively log view hierarchy for debugging
-    private func logViewHierarchy(_ view: NSView, depth: Int) {
-        let indent = String(repeating: "  ", count: depth)
-        let viewType = String(describing: type(of: view))
-        let layerInfo: String
-        if let layer = view.layer {
-            let bgColor = layer.backgroundColor != nil ? "has bg" : "no bg"
-            let clips = layer.masksToBounds ? "clips" : "no clip"
-            layerInfo = "layer: \(layer.frame), \(bgColor), \(clips)"
-        } else {
-            layerInfo = "no layer"
-        }
-        LoggingService.shared.debug("MPVPiPBridge: \(indent)[\(depth)] \(viewType) frame: \(view.frame), \(layerInfo)", category: .mpv)
-
-        // Check sublayers
-        if let layer = view.layer {
-            for sublayer in layer.sublayers ?? [] {
-                let sublayerType = String(describing: type(of: sublayer))
-                let subBg = sublayer.backgroundColor != nil ? "HAS BG" : "no bg"
-                let subClips = sublayer.masksToBounds ? "clips" : "no clip"
-                LoggingService.shared.debug("MPVPiPBridge: \(indent)  -> sublayer: \(sublayerType), frame: \(sublayer.frame), \(subBg), \(subClips)", category: .mpv)
-            }
-        }
-
-        // Recurse into subviews (limit depth to avoid spam)
-        if depth < 6 {
-            for subview in view.subviews {
-                logViewHierarchy(subview, depth: depth + 1)
-            }
-        }
-    }
-
-    /// Fix the mispositioned AVPictureInPictureCALayerHostView that causes the black bar
-    private func fixPiPLayerHostViewPosition(in pipWindow: NSWindow) {
-        guard let contentView = pipWindow.contentView else { return }
-
-        // Find the AVPictureInPictureCALayerHostView which is positioned incorrectly
-        findAndFixLayerHostView(in: contentView, windowBounds: contentView.bounds)
-    }
-
-    private func findAndFixLayerHostView(in view: NSView, windowBounds: CGRect) {
-        let viewType = String(describing: type(of: view))
-
-        // AVPictureInPictureCALayerHostView contains the SOURCE view content (our OpenGL view)
-        // It's positioned incorrectly and shows the black background from our app
-        // We want to HIDE this completely - we only need the AVSampleBufferDisplayLayerContentLayer
-        if viewType.contains("AVPictureInPictureCALayerHostView") {
-            if !view.isHidden {
-                LoggingService.shared.debug("MPVPiPBridge: Hiding \(viewType) - it contains source view with black bg", category: .mpv)
-                view.isHidden = true
-                view.layer?.isHidden = true
-                // Track this view so we can unhide it before cleanup
-                hiddenPiPViews.add(view)
-            }
-        }
-
-        // Disable clipping on content layers
-        if viewType.contains("AVPictureInPictureSampleBufferDisplayLayerHostView") {
-            // Disable clipping on this view and its sublayers
-            view.layer?.masksToBounds = false
-            for sublayer in view.layer?.sublayers ?? [] {
-                sublayer.masksToBounds = false
-            }
-        }
-
-        // Recurse
-        for subview in view.subviews {
-            findAndFixLayerHostView(in: subview, windowBounds: windowBounds)
-        }
-    }
-
-    /// Restore any views we hid to prevent crashes during cleanup
-    private func restoreHiddenPiPViews() {
-        let views = hiddenPiPViews.allObjects
-        let count = views.count
-        for view in views {
-            view.isHidden = false
-            view.layer?.isHidden = false
-        }
-        hiddenPiPViews.removeAllObjects()
-        LoggingService.shared.debug("MPVPiPBridge: Restored \(count) hidden PiP views", category: .mpv)
-    }
-
-    /// AVSampleBufferDisplayLayer lays out its internal video container
-    /// sublayer only during a layout pass of its host window. Once PiP starts
-    /// our container view collapses to zero and that pass stops reaching the
-    /// layer, so the video in the PiP window kept the size it had when PiP
-    /// started while the window around it was resized. Lay it out ourselves.
-    private func syncSampleBufferSublayers() {
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        sampleBufferLayer.setNeedsLayout()
-        sampleBufferLayer.layoutIfNeeded()
-        CATransaction.commit()
-    }
-
-    /// Update the sample buffer layer's frame to match the PiP window size.
-    private func updateLayerFrameToMatchPiPWindow() {
-        // Try to find the PiP window
-        if let pipWindow = findPiPWindow() {
-            // Get the content view bounds (excludes title bar)
-            let windowSize = pipWindow.contentView?.bounds.size ?? pipWindow.frame.size
-
-            // Log detailed PiP window view hierarchy once
-            if !hasLoggedPiPHierarchy, let contentView = pipWindow.contentView {
-                hasLoggedPiPHierarchy = true
-                LoggingService.shared.debug("MPVPiPBridge: ===== PiP Window View Hierarchy =====", category: .mpv)
-                LoggingService.shared.debug("MPVPiPBridge: Window frame: \(pipWindow.frame), contentView frame: \(contentView.frame)", category: .mpv)
-                logViewHierarchy(contentView, depth: 0)
-            }
-
-            // Fix mispositioned internal AVKit views that cause the black bar
-            fixPiPLayerHostViewPosition(in: pipWindow)
-
-            guard let newFrame = sanitizedGeometry(CGRect(origin: .zero, size: windowSize), from: "updateLayerFrameToMatchPiPWindow") else { return }
-
-            if sampleBufferLayer.frame.size != newFrame.size {
-                LoggingService.shared.debug("MPVPiPBridge: Resizing layer to match PiP window: \(sampleBufferLayer.frame) -> \(newFrame)", category: .mpv)
-                CATransaction.begin()
-                CATransaction.setDisableActions(true)
-                sampleBufferLayer.frame = newFrame
-                CATransaction.commit()
-            }
-            syncSampleBufferSublayers()
-        } else {
-            // Fallback: try to match superlayer
-            guard let superlayer = sampleBufferLayer.superlayer else { return }
-            guard let superBounds = sanitizedGeometry(superlayer.bounds, from: "updateLayerFrameToMatchPiPWindow(superlayer)") else { return }
-            if sampleBufferLayer.frame != superBounds {
-                LoggingService.shared.debug("MPVPiPBridge: Resizing layer to match superlayer: \(sampleBufferLayer.frame) -> \(superBounds)", category: .mpv)
-                CATransaction.begin()
-                CATransaction.setDisableActions(true)
-                sampleBufferLayer.frame = superBounds
-                CATransaction.commit()
-            }
-        }
-    }
-}
-#endif
-
-#endif

@@ -49,17 +49,6 @@ struct VideoListContainer<Header: View, Content: View, Footer: View>: View {
     private let cardBottomPadding: CGFloat = 16
 
     var body: some View {
-        #if os(tvOS)
-        // tvOS: Simple ScrollView without background overlay
-        ScrollView {
-            LazyVStack(spacing: 0) {
-                header()
-                content()
-                footer()
-            }
-        }
-        .scrollClipDisabled()
-        #else
         // iOS/macOS: Background overlay pattern
         pageBackground
             .overlay(
@@ -77,7 +66,6 @@ struct VideoListContainer<Header: View, Content: View, Footer: View>: View {
                     }
                 }
             )
-        #endif
     }
 
     // MARK: - Private
@@ -94,14 +82,9 @@ struct VideoListContainer<Header: View, Content: View, Footer: View>: View {
         LazyVStack(spacing: 0) {
             content()
         }
-        #if os(iOS)
         .padding(.vertical, 6)
         .background(Color.primary.opacity(0.06))
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        #else
-        .background(ListBackgroundStyle.card.color)
-        .clipShape(RoundedRectangle(cornerRadius: cardCornerRadius))
-        #endif
         .padding(.horizontal, cardHorizontalPadding)
         .padding(.bottom, cardBottomPadding)
     }
@@ -119,11 +102,7 @@ struct VideoListPageBackground: View {
     let style: ListBackgroundStyle
 
     var body: some View {
-        #if os(iOS)
         PlayerPageBackground()
-        #else
-        style.color.ignoresSafeArea()
-        #endif
     }
 }
 

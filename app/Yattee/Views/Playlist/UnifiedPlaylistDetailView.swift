@@ -130,10 +130,6 @@ struct UnifiedPlaylistDetailView: View {
     @State private var showingDeleteConfirmation = false
     @State private var isDescriptionExpanded = false
 
-    #if os(tvOS)
-    @State private var isDescriptionScrollLocked = false
-    #endif
-
     @State private var watchEntriesMap: [String: WatchEntry] = [:]
 
     private var dataManager: DataManager? { appEnvironment?.dataManager }
@@ -247,18 +243,9 @@ struct UnifiedPlaylistDetailView: View {
                 notFoundView
             }
         }
-        #if !os(tvOS)
         .navigationTitle(navigationTitleText)
         .toolbarTitleDisplayMode(.inlineLarge)
         .navigationSubtitleIfAvailable(playlistSummaryText)
-        #endif
-        #if os(macOS)
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                macOSNavigationTitle
-            }
-        }
-        #endif
         .sheet(isPresented: $showingEditSheet) {
             if let localPlaylist {
                 PlaylistFormSheet(mode: .edit(localPlaylist)) { newTitle, newDescription in
@@ -304,10 +291,8 @@ struct UnifiedPlaylistDetailView: View {
         .presentationCompactAdaptation(.sheet)
         .task {
             await loadPlaylist()
-            #if os(iOS)
             Task { await LocalYouTubeKit.prepare(Array(videos.prefix(2)), using: appEnvironment) }
             if case .local = source, let dataManager, await PlayerSongLengths.fillIn(dataManager) { loadLocalPlaylist() }
-            #endif
         }
         .onReceive(NotificationCenter.default.publisher(for: .watchHistoryDidChange)) { _ in
             loadWatchEntries()
@@ -327,43 +312,9 @@ struct UnifiedPlaylistDetailView: View {
 
     // MARK: - Content
 
-    #if os(macOS)
-    private var macOSNavigationTitle: some View {
-        HStack(spacing: 8) {
-            LazyImage(url: navigationThumbnailURL) { state in
-                if let image = state.image {
-                    image
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-                } else {
-                    RoundedRectangle(cornerRadius: 3)
-                        .fill(.quaternary)
-                        .overlay {
-                            Image(systemName: "list.bullet.rectangle")
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
-                        }
-                }
-            }
-            .frame(width: 26, height: 15)
-            .clipShape(RoundedRectangle(cornerRadius: 3))
-            .accessibilityHidden(true)
-
-            Text(navigationTitleText)
-                .font(.headline)
-                .lineLimit(1)
-        }
-        .padding(.horizontal, 10)
-    }
-    #endif
-
     @ViewBuilder
     private var playlistContent: some View {
-        #if os(tvOS)
-        tvOSTwoColumnContent
-        #else
         scrollablePlaylistContent()
-        #endif
     }
 
     @ViewBuilder
@@ -371,11 +322,6 @@ struct UnifiedPlaylistDetailView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 playlistHeader()
-
-                #if !os(iOS)
-                Divider()
-                    .padding(.horizontal)
-                #endif
 
                 playlistBody
             }
@@ -385,9 +331,7 @@ struct UnifiedPlaylistDetailView: View {
                 await loadPlaylist()
             }
         }
-        #if os(iOS)
         .background { PlayerPageBackground() }
-        #endif
     }
 
     @ViewBuilder
@@ -407,9 +351,7 @@ struct UnifiedPlaylistDetailView: View {
             }
         } else {
             videoList
-            #if os(iOS)
                 .padding(.bottom, 24)
-            #endif
         }
     }
 
@@ -418,12 +360,6 @@ struct UnifiedPlaylistDetailView: View {
     /// root that cannot be popped — so Cancel lands on the error and its Retry.
     private var loadingSpinner: some View {
         ProgressView()
-            #if os(tvOS)
-            .tvStalledLoadCancel {
-                isLoading = false
-                errorMessage = String(localized: "common.loadingStopped")
-            }
-            #endif
     }
 
     /// Shows cached header with a spinner below while loading full playlist data.
@@ -475,7 +411,6 @@ struct UnifiedPlaylistDetailView: View {
 
         return VStack(alignment: .leading, spacing: 12) {
             // Summary info (only shown on pre-iOS 26, or non-iOS platforms)
-            #if os(iOS)
             if #unavailable(iOS 26) {
                 if let summaryText {
                     Text(summaryText)
@@ -483,13 +418,6 @@ struct UnifiedPlaylistDetailView: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            #elseif os(macOS)
-            if let summaryText {
-                Text(summaryText)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-            #endif
 
             // Description (full width, expandable)
             if let descriptionText, !descriptionText.isEmpty {
@@ -503,7 +431,6 @@ struct UnifiedPlaylistDetailView: View {
             // An owned playlist keeps its row after the last video is removed:
             // renaming and deleting it are the only things left to do with it,
             // and the row is where both live.
-            #if os(iOS)
             HStack(spacing: 16) {
                 PlayerArtwork(urls: [thumbnailURL].compactMap { $0 }, cornerRadius: 14)
                     .frame(width: 148, height: 148)
@@ -512,21 +439,14 @@ struct UnifiedPlaylistDetailView: View {
                     playlistActionButtons
                 }
             }
-            #elseif !os(tvOS)
-            if !videos.isEmpty || localPlaylist != nil || canEditRemotePlaylist {
-                playlistActionButtons
-            }
-            #endif
         }
         .padding()
     }
 
     // MARK: - Action Buttons Row
 
-    #if !os(tvOS)
     @ViewBuilder
     private var playlistActionButtons: some View {
-        #if os(iOS)
         // Beside the cover: play on its own line, the rest under it.
         VStack(alignment: .leading, spacing: 14) {
             if !videos.isEmpty, isQueueEnabled {
@@ -540,9 +460,6 @@ struct UnifiedPlaylistDetailView: View {
             }
             playlistSecondaryButtons
         }
-        #else
-        playlistSecondaryButtons
-        #endif
     }
 
     private var playlistSecondaryButtons: some View {
@@ -551,16 +468,6 @@ struct UnifiedPlaylistDetailView: View {
             if !videos.isEmpty {
                 // Play button (only when queue is enabled)
                 if isQueueEnabled {
-                    #if !os(iOS)
-                    Button {
-                        playAll()
-                    } label: {
-                        Label(String(localized: "playlist.play"), systemImage: "play.fill")
-                            .fontWeight(.semibold)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    #endif
-                    #if os(iOS)
                     Button {
                         appEnvironment?.playerService.state.queueMode = .shuffle
                         playAll()
@@ -569,13 +476,8 @@ struct UnifiedPlaylistDetailView: View {
                     }
                     .buttonStyle(PlayerRoundStyle())
                     .accessibilityLabel("Shuffle playlist")
-                    #endif
                 }
             }
-
-            #if !os(iOS)
-            Spacer()
-            #endif
 
             // Menu button (circular with glass background)
             Menu {
@@ -621,195 +523,18 @@ struct UnifiedPlaylistDetailView: View {
                 }
             } label: {
                 Image(systemName: "ellipsis")
-                    #if os(iOS)
                     .font(.system(size: 18, weight: .semibold))
                     .frame(width: 50, height: 50)
                     .background(Color.primary.opacity(0.10), in: Circle())
                     .foregroundStyle(Color.primary)
                     .accessibilityLabel("More")
-                    #else
-                    .font(.body.weight(.medium))
-                    .frame(width: 44, height: 44)
-                    .background(.regularMaterial, in: Circle())
-                    #endif
             }
             .menuIndicator(.hidden)
-            #if os(macOS)
-            // The default macOS menu style renders as a bordered pull-down that
-            // stretches to fill available width on macOS 15 (Sequoia).
-            .menuStyle(.borderlessButton)
-            .fixedSize()
-            #endif
         }
         .padding(.top, 8)
     }
-    #endif
 
     // MARK: - tvOS Two-Column Layout
-
-    #if os(tvOS)
-    @ViewBuilder
-    private var tvOSTwoColumnContent: some View {
-        GeometryReader { geometry in
-            let leftWidth = geometry.size.width * 0.30
-            HStack(alignment: .top, spacing: 40) {
-                tvOSLeftColumn
-                    .frame(width: leftWidth, alignment: .leading)
-                    .focusSection()
-
-                tvOSRightColumn
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    .focusSection()
-            }
-            .padding(.horizontal, 60)
-            .padding(.vertical, 40)
-        }
-    }
-
-    @ViewBuilder
-    private var tvOSLeftColumn: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            tvOSPlaylistThumbnail
-                .frame(maxWidth: .infinity)
-
-            if !title.isEmpty {
-                Text(title)
-                    .font(.title2)
-                    .fontWeight(.bold)
-                    .foregroundStyle(.white)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-
-            if let summaryText = playlistSummaryText {
-                Text(summaryText)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-
-            // An owned playlist keeps its buttons after the last video is
-            // removed: editing and deleting are all that is left to do with it.
-            if !isDescriptionScrollLocked, !videos.isEmpty || localPlaylist != nil || canEditRemotePlaylist {
-                tvOSPlaylistActionButtons
-            }
-
-            if let descriptionText, !descriptionText.isEmpty {
-                TVScrollableDescription(
-                    description: descriptionText,
-                    isScrollLocked: $isDescriptionScrollLocked,
-                    showsHeader: false
-                )
-                .frame(maxHeight: .infinity)
-            } else {
-                Spacer(minLength: 0)
-            }
-        }
-        .padding(.vertical, 8)
-        .frame(maxHeight: .infinity, alignment: .top)
-        .animation(.easeInOut(duration: 0.25), value: isDescriptionScrollLocked)
-    }
-
-    @ViewBuilder
-    private var tvOSPlaylistThumbnail: some View {
-        let urls = (videos.first?.thumbnailURLsByQuality ?? [])
-            + [Thumbnail.reliableURL(for: thumbnailURL)].compactMap { $0 }
-        FallbackLazyImage(urls: urls) { state in
-            if let image = state.image {
-                image
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-            } else {
-                Rectangle()
-                    .fill(.ultraThinMaterial)
-                    .overlay {
-                        Image(systemName: "music.note.list")
-                            .font(.system(size: 56, weight: .semibold))
-                            .foregroundStyle(.secondary)
-                    }
-            }
-        }
-        .aspectRatio(16.0 / 9.0, contentMode: .fit)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .shadow(color: .black.opacity(0.4), radius: 10, y: 5)
-    }
-
-    @ViewBuilder
-    private var tvOSRightColumn: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0) {
-                playlistBody
-            }
-            .padding(.vertical, 20)
-        }
-        .scrollClipDisabled()
-    }
-
-    @ViewBuilder
-    private var tvOSPlaylistActionButtons: some View {
-        VStack(spacing: 12) {
-            // Play (only when queue is enabled, and only with something to play)
-            if isQueueEnabled, !videos.isEmpty {
-                Button {
-                    playAll()
-                } label: {
-                    Label(String(localized: "playlist.play"), systemImage: "play.fill")
-                        .frame(maxWidth: .infinity, minHeight: 50)
-                        .font(.headline)
-                }
-                .buttonStyle(.borderedProminent)
-            }
-
-            // Remote-only: Save to Library
-            if case .remote = source, let remotePlaylist, !remotePlaylist.isLocal, !videos.isEmpty {
-                Button {
-                    Task { await importToLocal() }
-                } label: {
-                    Group {
-                        if isImporting, let progress = importProgress {
-                            Label(String(localized: "playlist.savingToLibrary \(progress.current) \(progress.total)"), systemImage: "plus.rectangle.on.folder")
-                        } else {
-                            Label(String(localized: "playlist.saveToLibrary"), systemImage: "plus.rectangle.on.folder")
-                        }
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 50)
-                    .font(.headline)
-                }
-                .buttonStyle(.bordered)
-                .disabled(isImporting)
-            }
-
-            // Edit and Delete: local playlists, and server-side ones this
-            // account owns.
-            if (isLocal && localPlaylist != nil) || canEditRemotePlaylist {
-                Button {
-                    beginEdit()
-                } label: {
-                    Group {
-                        if isPreparingEdit {
-                            ProgressView()
-                        } else {
-                            Label(String(localized: "playlist.edit"), systemImage: "pencil")
-                        }
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 50)
-                    .font(.headline)
-                }
-                .buttonStyle(.bordered)
-                .disabled(isPreparingEdit)
-
-                Button {
-                    showingDeleteConfirmation = true
-                } label: {
-                    Label(String(localized: "playlist.delete"), systemImage: "trash")
-                        .frame(maxWidth: .infinity, minHeight: 50)
-                        .font(.headline)
-                        .foregroundStyle(.red)
-                }
-                .buttonStyle(.bordered)
-            }
-        }
-    }
-    #endif
 
     private var emptyPlaylistView: some View {
         ContentUnavailableView {
@@ -817,15 +542,6 @@ struct UnifiedPlaylistDetailView: View {
         } description: {
             Text(String(localized: "playlist.empty.description"))
         } actions: {
-            #if os(tvOS)
-            // The left column has no buttons for an empty remote playlist this
-            // account does not own; without one the remote has nowhere to go.
-            if case .remote = source {
-                Button(String(localized: "common.refresh")) {
-                    Task { await loadPlaylist() }
-                }
-            }
-            #endif
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.top, 40)
@@ -837,29 +553,12 @@ struct UnifiedPlaylistDetailView: View {
         } description: {
             Text(String(localized: "playlist.notFound.description"))
         } actions: {
-            #if os(tvOS)
-            // Nothing else on this screen is focusable, and as a sidebar
-            // playlist it is a tab root that Menu cannot pop.
-            if case .remote = source {
-                Button(String(localized: "common.retry")) {
-                    Task { await loadPlaylist() }
-                }
-            } else {
-                Button(String(localized: "playlist.notFound.openPlaylists")) {
-                    appEnvironment?.navigationCoordinator.router.select(.playlistsList)
-                }
-            }
-            #endif
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var videoList: some View {
-        #if os(tvOS)
-        let indexColumnWidth: CGFloat = 60
-        #else
         let indexColumnWidth: CGFloat = 32
-        #endif
         return LazyVStack(spacing: 0) {
             // Keyed by row rather than by video: a playlist may hold the same
             // video twice, and two rows sharing an identity leave SwiftUI free
@@ -884,9 +583,7 @@ struct UnifiedPlaylistDetailView: View {
                             )
                         }
                         .buttonStyle(.plain)
-                        #if os(iOS)
                         if !video.isFromLocalFolder { PlayerFavoriteButton(video: video, compact: true) }
-                        #endif
                     }
                 }
             }

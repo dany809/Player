@@ -6,7 +6,6 @@
 //  shape of the list with light passing over it.
 //
 
-#if os(iOS)
 import SwiftUI
 
 struct PlayerSearchLoading: View {
@@ -43,4 +42,3 @@ struct PlayerSearchLoading: View {
         .accessibilityIdentifier("search.loading")
     }
 }
-#endif

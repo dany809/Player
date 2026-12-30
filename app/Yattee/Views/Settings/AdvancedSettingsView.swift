@@ -19,26 +19,14 @@ struct AdvancedSettingsView: View {
 
     var body: some View {
         SettingsFormContainer {
-            #if SPARKLE && os(macOS)
-            updatesSection
-            #endif
             streamDetailsSection
             mpvSection
-            #if os(tvOS)
-            avSyncSection
-            #endif
             settingsSection
-            #if !os(tvOS)
             storageSection
-            #endif
             developerSection
         }
-        #if !os(tvOS)
         .navigationTitle(String(localized: "settings.advanced.title"))
-        #endif
-        #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
-        #endif
         .confirmationDialog(
             String(localized: "settings.advanced.data.clearCache.confirmation"),
             isPresented: $showingClearDataConfirmation,
@@ -84,9 +72,7 @@ struct AdvancedSettingsView: View {
                     text: $userAgentText,
                     axis: .vertical
                 )
-                #if os(iOS)
                 .textInputAutocapitalization(.never)
-                #endif
                 .autocorrectionDisabled()
                 .lineLimit(3...6)
                 .onChange(of: userAgentText) { _, newValue in
@@ -144,45 +130,12 @@ struct AdvancedSettingsView: View {
                     Label(String(localized: "settings.advanced.mpv.edl"), systemImage: "arrow.trianglehead.merge")
                 }
 
-                #if os(tvOS)
-                NavigationLink {
-                    TVSidebarDetailContainer(
-                        systemImage: "slider.horizontal.3",
-                        title: String(localized: "settings.advanced.mpv.options")
-                    ) {
-                        MPVOptionsSettingsView()
-                    }
-                } label: {
-                    Label(String(localized: "settings.advanced.mpv.options"), systemImage: "slider.horizontal.3")
-                }
-                #else
                 SettingsNavigationRow("settings.advanced.mpv.options", systemImage: "slider.horizontal.3") {
                     MPVOptionsSettingsView()
                 }
-                #endif
             }
         }
     }
-
-    #if os(tvOS)
-    @ViewBuilder
-    private var avSyncSection: some View {
-        if let settings = appEnvironment?.settingsManager {
-            SettingsFormSection {
-                NavigationLink {
-                    TVSidebarDetailContainer(
-                        systemImage: "wave.3.right",
-                        title: String(localized: "settings.playback.tvSyncDiagnostics.header")
-                    ) {
-                        AVSyncDiagnosticsView(settings: settings)
-                    }
-                } label: {
-                    Label(String(localized: "settings.playback.tvSyncDiagnostics.row"), systemImage: "wave.3.right")
-                }
-            }
-        }
-    }
-    #endif
 
     private static let mpvBufferOptions: [Double] = [1.0, 2.0, 3.0, 4.0, 5.0]
 
@@ -194,7 +147,6 @@ struct AdvancedSettingsView: View {
         }
     }
 
-    #if !os(tvOS)
     @ViewBuilder
     private var storageSection: some View {
         SettingsFormSection("settings.advanced.storage.title") {
@@ -247,7 +199,6 @@ struct AdvancedSettingsView: View {
             }
         }
     }
-    #endif
 
     @ViewBuilder
     private var deviceNameSection: some View {
@@ -263,84 +214,35 @@ struct AdvancedSettingsView: View {
                         }
                     )
                 )
-                #if os(iOS)
                 .textInputAutocapitalization(.words)
-                #endif
                 .autocorrectionDisabled()
 
-                #if os(iOS) || os(tvOS)
                 Toggle(isOn: Binding(
                     get: { settingsManager.remoteControlHideWhenBackgrounded },
                     set: { settingsManager.remoteControlHideWhenBackgrounded = $0 }
                 )) {
                     Label(String(localized: "remoteControl.hideWhenBackgrounded"), systemImage: "moon.fill")
                 }
-                #endif
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(String(localized: "settings.advanced.remoteControl.footer"))
-                    #if os(iOS) || os(tvOS)
                     Text(String(localized: "settings.advanced.remoteControl.hideWhenBackgrounded.footer"))
-                    #endif
                 }
             }
         }
     }
-
-
-
-    #if SPARKLE && os(macOS)
-    @ViewBuilder
-    private var updatesSection: some View {
-        SettingsFormSection("settings.updates.title", footer: "settings.updates.footer") {
-            Toggle(isOn: Binding(
-                get: { AppUpdater.shared.wantsBetaChannel },
-                set: { AppUpdater.shared.wantsBetaChannel = $0 }
-            )) {
-                Label(String(localized: "settings.updates.receiveBeta"), systemImage: "testtube.2")
-            }
-            Button {
-                AppUpdater.shared.checkForUpdates()
-            } label: {
-                Label(String(localized: "menu.app.checkForUpdates"), systemImage: "arrow.triangle.2.circlepath")
-            }
-            .disabled(!AppUpdater.shared.canCheckForUpdates)
-        }
-    }
-    #endif
 
     @ViewBuilder
     private var developerSection: some View {
         SettingsFormSection(footer: "settings.developer.footer") {
-            #if os(tvOS)
-            NavigationLink {
-                DeveloperSettingsView()
-            } label: {
-                Label(String(localized: "settings.developer.title"), systemImage: "hammer")
-            }
-            #else
             SettingsNavigationRow("settings.developer.title", systemImage: "hammer") {
                 DeveloperSettingsView()
             }
-            #endif
 
             if appEnvironment?.legacyMigrationService.hasLegacyDataToImport() == true {
-                #if os(tvOS)
-                NavigationLink {
-                    TVSidebarDetailContainer(
-                        systemImage: "person.badge.key",
-                        title: String(localized: "migration.accounts.title")
-                    ) {
-                        LegacyDataImportView()
-                    }
-                } label: {
-                    Label(String(localized: "migration.accounts.title"), systemImage: "person.badge.key")
-                }
-                #else
                 SettingsNavigationRow("migration.accounts.title", systemImage: "person.badge.key") {
                     LegacyDataImportView()
                 }
-                #endif
             }
         }
     }
@@ -393,8 +295,6 @@ struct AdvancedSettingsView: View {
         }
     }
 
-    #if !os(tvOS)
-
     private func runStorageDiagnostics() {
         isScanningStorage = true
         let diagnostics = scanAppStorage()
@@ -408,7 +308,6 @@ struct AdvancedSettingsView: View {
         formatter.countStyle = .file
         return formatter.string(fromByteCount: bytes)
     }
-    #endif
 }
 
 // MARK: - Preview

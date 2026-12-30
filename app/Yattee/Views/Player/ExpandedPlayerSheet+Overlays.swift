@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-#if os(iOS) || os(macOS) || os(tvOS)
-
 extension ExpandedPlayerSheet {
     // MARK: - Playback Actions
 
@@ -36,12 +34,8 @@ extension ExpandedPlayerSheet {
     /// Retries playback after a failure.
     func retryPlayback() {
         guard let playerService, let video = playerState?.currentVideo else { return }
-        #if os(iOS)
         // A song that failed halfway goes on from there.
         let position = playerState?.currentTime
-        #else
-        let position: TimeInterval? = nil
-        #endif
 
         Task {
             await playerService.play(video: video, startTime: position)
@@ -231,5 +225,3 @@ extension ExpandedPlayerSheet {
         }
     }
 }
-
-#endif

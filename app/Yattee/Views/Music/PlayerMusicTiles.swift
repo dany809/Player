@@ -5,7 +5,6 @@
 //  Artists and albums in lists, rows and grids.
 //
 
-#if os(iOS)
 import NukeUI
 import SwiftUI
 
@@ -115,4 +114,3 @@ extension PlayerMusicAlbum {
     /// The sharpest first.
     var coverURLs: [URL] { PlayerMusicPicture.covers(pictures).sorted { $0.quality > $1.quality }.map(\.url) }
 }
-#endif

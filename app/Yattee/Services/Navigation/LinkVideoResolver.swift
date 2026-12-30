@@ -75,11 +75,9 @@ struct LinkVideoResolver {
         if let instance = appEnvironment.instancesManager.instance(for: videoID.source) {
             return try await appEnvironment.contentService.video(id: videoID.videoID, instance: instance)
         }
-        #if os(iOS)
         if case .global(let provider) = videoID.source, provider == ContentSource.youtubeProvider {
             return await PlayerDirectCatalog.details(of: videoID.videoID)
         }
-        #endif
         throw LinkResolveError.noInstanceAvailable
     }
 

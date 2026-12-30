@@ -7,14 +7,11 @@
 //
 
 import SwiftUI
-#if !os(tvOS)
 import CoreTransferable
 import UniformTypeIdentifiers
-#if os(iOS)
 import LinkPresentation
 import Nuke
 import UIKit
-#endif
 
 /// A link, with what people should see of it.
 struct PlayerShared {
@@ -47,17 +44,14 @@ struct PlayerSharedCover: Transferable {
     }
 
     @concurrent func jpeg() async throws -> Data {
-        #if os(iOS)
         for url in PlayerCoverURLs.fitting(180, pictures) {
             guard let picture = try? await ImagePipeline.shared.image(for: ImageRequest(url: url)),
                   let data = Self.square(picture).jpegData(compressionQuality: 0.88) else { continue }
             return data
         }
-        #endif
         throw URLError(.resourceUnavailable)
     }
 
-    #if os(iOS)
     /// The middle of the picture, without the black bars that some have built in.
     private static func square(_ picture: UIImage) -> UIImage {
         let size = picture.size
@@ -76,7 +70,6 @@ struct PlayerSharedCover: Transferable {
             ))
         }
     }
-    #endif
 }
 
 /// A share button. Chats get the name together with the link.
@@ -99,7 +92,6 @@ struct PlayerShareLink<Label: View>: View {
     }
 }
 
-#if os(iOS)
 /// The same for where the share sheet is opened by hand.
 final class PlayerShareItem: NSObject, UIActivityItemSource {
     private let shared: PlayerShared
@@ -132,5 +124,3 @@ final class PlayerShareItem: NSObject, UIActivityItemSource {
         return metadata
     }
 }
-#endif
-#endif

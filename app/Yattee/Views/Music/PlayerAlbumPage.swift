@@ -5,7 +5,6 @@
 //  An album: its cover, which lights the page, and its songs in their order.
 //
 
-#if os(iOS)
 import SwiftUI
 
 struct PlayerAlbumPage: View {
@@ -190,4 +189,3 @@ private struct PlayerTrackRow: View {
         .accessibilityIdentifier("album.track")
     }
 }
-#endif

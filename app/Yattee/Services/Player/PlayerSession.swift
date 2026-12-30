@@ -6,7 +6,6 @@
 //  when the app leaves the screen, so that a queue never just disappears.
 //
 
-#if os(iOS)
 import Foundation
 
 struct PlayerSession: Codable, Sendable {
@@ -112,4 +111,3 @@ extension AppEnvironment {
         return last
     }
 }
-#endif

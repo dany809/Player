@@ -7,7 +7,6 @@
 //
 
 import SwiftUI
-#if os(iOS)
 import UIKit
 
 /// The playback time between the player's own updates, so words light up smoothly.
@@ -186,23 +185,25 @@ struct PlayerKaraokeText: View {
         let isPlaying = state.playbackState == .playing
         TimelineView(.animation(minimumInterval: 1 / 60, paused: !isActive || !isPlaying)) { timeline in
             let now = time(at: timeline.date, isPlaying: isPlaying)
+            // The quiet words, and over them the sung ones with their glow. Both are
+            // always there and never drawn twice: a copy that only came along when a
+            // line lit up was in another place than the line while that moved.
             words
-                .textRenderer(PlayerKaraokeRenderer(
-                    words: line.words, time: now, dim: dim, light: isActive ? 1 : 0,
-                    dotSize: reduceMotion ? 0 : dotSize, dotRim: dotRim
-                ))
-                .background {
-                    // The glow is the shadow of a second copy, so it can spill past the text.
-                    if let glow, isActive {
-                        words
-                            .textRenderer(PlayerKaraokeRenderer(words: line.words, time: now, dim: 0, light: 1))
-                            .shadow(color: glow, radius: glowRadius)
-                            .transition(.opacity)
-                    }
+                .textRenderer(PlayerKaraokeRenderer(words: line.words, time: now, dim: dim, light: 0))
+                .overlay {
+                    words
+                        .textRenderer(PlayerKaraokeRenderer(
+                            words: line.words, time: now, dim: 0, light: isActive ? 1 : 0,
+                            dotSize: reduceMotion ? 0 : dotSize, dotRim: dotRim
+                        ))
+                        // As a shadow, so that it can spill past the text.
+                        .shadow(color: isActive ? glow ?? .clear : .clear, radius: glowRadius)
                 }
                 .animation(.easeOut(duration: 0.35), value: isActive)
                 .animation(.easeOut(duration: 0.35), value: dim)
         }
+        // Moves as one piece.
+        .geometryGroup()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(line.text)
     }
@@ -226,4 +227,3 @@ struct PlayerKaraokeText: View {
         }
     }
 }
-#endif

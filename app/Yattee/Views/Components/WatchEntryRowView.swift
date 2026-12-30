@@ -30,11 +30,7 @@ struct WatchEntryRowView: View {
 
     /// How much is left to play. Songs always start over, so iOS leaves it out.
     private var remaining: String? {
-        #if os(iOS)
         nil
-        #else
-        entry.isFinished ? nil : String(localized: "home.history.remaining \(entry.remainingTime)")
-        #endif
     }
 
     var body: some View {

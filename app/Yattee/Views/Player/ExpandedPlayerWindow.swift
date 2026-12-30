@@ -6,7 +6,6 @@
 //  Uses a separate UIWindow above main content for reliable presentation/dismissal.
 //
 
-#if os(iOS)
 import SwiftUI
 import UIKit
 
@@ -1404,9 +1403,7 @@ final class ExpandedPlayerWindowManager {
         }
     }
 }
-#endif
 
-#if os(iOS)
 /// Runs a closure once per display frame until stopped.
 @MainActor
 private final class DisplayLinkTicker: NSObject {
@@ -1430,4 +1427,3 @@ private final class DisplayLinkTicker: NSObject {
         tick?()
     }
 }
-#endif

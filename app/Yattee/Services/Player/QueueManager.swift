@@ -53,9 +53,7 @@ final class QueueManager {
 
     func setPlayerState(_ state: PlayerState) {
         self.playerState = state
-        #if os(iOS)
         state.onQueueModeChange = { [weak self] in self?.queueModeChanged() }
-        #endif
     }
 
     func setPlayerService(_ service: PlayerService) {
@@ -116,9 +114,7 @@ final class QueueManager {
     }
 
     private func refreshPreloadAfterQueueEdit() {
-        #if os(iOS)
         if playerState?.playbackState == .playing { preloadNextQueueStream() }
-        #endif
     }
 
     /// Removes a video from the queue at the specified index.
@@ -146,13 +142,11 @@ final class QueueManager {
         currentQueueSource = nil
         currentQueueSourceLabel = nil
         mediaBrowserContext = nil
-        #if os(iOS)
         shuffleTask?.cancel()
         shuffleTask = nil
         fillers = []
         listOrder = []
         hasMatchingSongs = false
-        #endif
     }
 
     // MARK: - Play from List
@@ -192,10 +186,8 @@ final class QueueManager {
         }
 
         // 1. Clear queue
-        #if os(iOS)
         // Skipping ahead in Up Next keeps the songs that Shuffle has found.
         let keptLabel = sourceLabel == "Up Next" && hasMatchingSongs ? currentQueueSourceLabel : nil
-        #endif
         clearQueue()
 
         // 2. Populate history with preceding videos (skip if incognito or history disabled)
@@ -215,12 +207,8 @@ final class QueueManager {
         }
 
         // 3. Queue subsequent videos
-        #if os(iOS)
         isOwnList = Self.isPutTogether(queueSource, label: sourceLabel, count: videos.count)
         let subsequentVideos = videos.dropFirst(index + 1).filter { isOwnList || !$0.isLongMix }
-        #else
-        let subsequentVideos = Array(videos.dropFirst(index + 1))
-        #endif
         for video in subsequentVideos {
             if let provider = streamProvider, let result = provider(video) {
                 playerState?.addToQueue(video, stream: result.stream, audioStream: result.audioStream, captions: result.captions, queueSource: queueSource)
@@ -232,7 +220,6 @@ final class QueueManager {
         // 4. Set queue source for continuation
         currentQueueSource = queueSource
         currentQueueSourceLabel = sourceLabel
-        #if os(iOS)
         listOrder = playerState?.queue.map(\.id) ?? []
         fillers = Set(listOrder)
         if let keptLabel {
@@ -241,7 +228,6 @@ final class QueueManager {
         } else if playerState?.queueMode == .shuffle {
             shuffleUpcoming()
         }
-        #endif
 
         // 5. Play the video
         let videoToPlay = videos[index]
@@ -323,7 +309,6 @@ final class QueueManager {
         return source.supportsContinuation
     }
 
-    #if os(iOS)
     /// Called when a song starts, also while the app is in the background.
     @ObservationIgnored var onSongStarted: (() -> Void)?
 
@@ -476,7 +461,6 @@ final class QueueManager {
         heard.append(mark)
         if heard.count > 150 { heard.removeFirst(heard.count - 150) }
     }
-    #endif
 
     // MARK: - Proactive Continuation Loading
 
@@ -485,11 +469,9 @@ final class QueueManager {
     /// and preloads streams for the next video for seamless transitions.
     func onVideoStarted() {
         guard isQueueEnabled else { return }
-        #if os(iOS)
         onSongStarted?()
         rememberHeard()
         continueShuffle()
-        #endif
 
         let queueCount = playerState?.queue.count ?? 0
 
@@ -519,13 +501,9 @@ final class QueueManager {
 
         do {
             let result = try await loadVideosFromSource(source, instance: instance)
-            #if os(iOS)
             let before = Set(playerState?.queue.map(\.id) ?? [])
             playerState?.addToQueue(result.videos, queueSource: source)
             fillers = fillers.union(playerState?.queue.map(\.id).filter { !before.contains($0) } ?? [])
-            #else
-            playerState?.addToQueue(result.videos, queueSource: source)
-            #endif
 
             // Update continuation token for next load
             currentQueueSource = source.withContinuation(result.continuation)
@@ -550,7 +528,6 @@ final class QueueManager {
         guard isQueueEnabled else { return }
         guard let playerState, let nextItem = playerState.queue.first else { return }
 
-        #if os(iOS)
         if case .global(let provider) = nextItem.video.id.source,
            provider == ContentSource.youtubeProvider {
             let upcoming = Array(playerState.queue.prefix(3).map { $0.video })
@@ -568,7 +545,6 @@ final class QueueManager {
             }
             return
         }
-        #endif
 
         // Skip if already has stream loaded
         guard nextItem.stream == nil else { return }
@@ -580,18 +556,15 @@ final class QueueManager {
         preloadTask?.cancel()
 
         preloadTask = Task {
-            #if os(iOS)
             // Give the selected song priority over speculative network requests.
             try? await Task.sleep(for: .milliseconds(800))
             guard !Task.isCancelled, playerState.playbackState == .playing,
                   playerState.queue.first?.id == nextItem.id else { return }
-            #endif
             await performStreamPreload(for: nextItem, at: 0)
         }
     }
 
     private func performStreamPreload(for item: QueuedVideo, at index: Int) async {
-        #if os(iOS)
         if case .global(let provider) = item.video.id.source,
            provider == ContentSource.youtubeProvider,
            !item.video.isLive, !item.video.isUpcoming {
@@ -600,7 +573,6 @@ final class QueueManager {
             _ = try? await LocalYouTubeKit.resolve(videoID: item.video.id.videoID)
             return
         }
-        #endif
         guard let instance = instancesManager?.instance(for: item.video) else { return }
 
         do {

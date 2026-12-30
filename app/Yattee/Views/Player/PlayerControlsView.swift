@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-#if os(iOS)
-
 // MARK: - Controls Theme Modifier
 
 /// A view modifier that applies the controls theme color scheme.
@@ -1865,5 +1863,3 @@ private struct HostWindowReader: UIViewRepresentable {
         }
     }
 }
-
-#endif

@@ -16,27 +16,16 @@ struct MPVOptionsSettingsView: View {
     var body: some View {
         SettingsFormContainer {
             if let settings = appEnvironment?.settingsManager {
-                #if os(tvOS)
-                CustomOptionsSection(
-                    settings: settings,
-                    showingAddSheet: $showingAddSheet,
-                    editingOption: $editingOption
-                )
-                DefaultOptionsSection()
-                #else
                 DefaultOptionsSection()
                 CustomOptionsSection(
                     settings: settings,
                     showingAddSheet: $showingAddSheet,
                     editingOption: $editingOption
                 )
-                #endif
             }
         }
         .navigationTitle(String(localized: "settings.mpvOptions.title"))
-        #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
-        #endif
         .sheet(isPresented: $showingAddSheet) {
             if let settings = appEnvironment?.settingsManager {
                 AddMPVOptionSheet(settings: settings)
@@ -69,19 +58,6 @@ private struct EditableOption: Identifiable {
 
 private struct DefaultOptionsSection: View {
     var body: some View {
-        #if os(tvOS)
-        SettingsFormSection(footer: "settings.mpvOptions.defaultOptions.footer") {
-            Text(String(localized: "settings.mpvOptions.defaultOptions"))
-                .font(.headline)
-            ForEach(Self.defaultOptions, id: \.name) { option in
-                LabeledContent(option.name) {
-                    Text(option.value)
-                        .foregroundStyle(.secondary)
-                }
-                .focusable()
-            }
-        }
-        #else
         SettingsFormSection("settings.mpvOptions.defaultOptions", footer: "settings.mpvOptions.defaultOptions.footer") {
             ForEach(Self.defaultOptions, id: \.name) { option in
                 HStack(alignment: .firstTextBaseline) {
@@ -95,7 +71,6 @@ private struct DefaultOptionsSection: View {
                 }
             }
         }
-        #endif
     }
 
     /// Default MPV options from MPVClient.configureDefaultOptions()
@@ -120,11 +95,7 @@ private struct DefaultOptionsSection: View {
         options.append(("framedrop", "decoder+vo"))
         options.append(("audio-client-name", "Yattee"))
 
-        #if os(macOS)
-        options.append(("ao", "avfoundation,coreaudio"))
-        #else
         options.append(("ao", "avfoundation,audiounit"))
-        #endif
 
         options.append(("cache", "yes"))
         options.append(("demuxer-max-bytes", "50MiB"))
@@ -162,10 +133,6 @@ private struct CustomOptionsSection: View {
                         }
                         .contentShape(Rectangle())
                     }
-                    #if os(macOS)
-                    .buttonStyle(.plain)
-                    #endif
-                    #if os(iOS)
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                         Button(role: .destructive) {
                             removeOption(named: name)
@@ -173,7 +140,6 @@ private struct CustomOptionsSection: View {
                             Label(String(localized: "common.delete"), systemImage: "trash")
                         }
                     }
-                    #endif
                     .contextMenu {
                         Button(role: .destructive) {
                             removeOption(named: name)
@@ -231,87 +197,6 @@ private struct AddMPVOptionSheet: View {
     }
 
     var body: some View {
-        #if os(macOS)
-        VStack(alignment: .leading, spacing: 16) {
-            Text(String(localized: "settings.mpvOptions.addOption.title"))
-                .font(.headline)
-
-            Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 12, verticalSpacing: 10) {
-                GridRow {
-                    Text(String(localized: "settings.mpvOptions.optionName"))
-                        .gridColumnAlignment(.trailing)
-                    TextField("", text: $optionName)
-                        .textFieldStyle(.roundedBorder)
-                        .autocorrectionDisabled()
-                }
-                GridRow {
-                    Text(String(localized: "settings.mpvOptions.optionValue"))
-                        .gridColumnAlignment(.trailing)
-                    TextField("", text: $optionValue)
-                        .textFieldStyle(.roundedBorder)
-                        .autocorrectionDisabled()
-                }
-            }
-
-            Text(String(localized: "settings.mpvOptions.addOption.footer"))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            HStack {
-                Spacer()
-                Button(String(localized: "common.cancel")) {
-                    dismiss()
-                }
-                .keyboardShortcut(.cancelAction)
-                Button(String(localized: "common.add")) {
-                    save()
-                }
-                .keyboardShortcut(.defaultAction)
-                .disabled(!canSave)
-            }
-        }
-        .padding(20)
-        .frame(minWidth: 420)
-        #elseif os(tvOS)
-        VStack(spacing: 30) {
-            Text(String(localized: "settings.mpvOptions.addOption.title"))
-                .font(.title2)
-                .fontWeight(.semibold)
-
-            VStack(spacing: 20) {
-                TextField(
-                    String(localized: "settings.mpvOptions.optionName"),
-                    text: $optionName
-                )
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-
-                TextField(
-                    String(localized: "settings.mpvOptions.optionValue"),
-                    text: $optionValue
-                )
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-            }
-
-            Button {
-                save()
-            } label: {
-                Text(String(localized: "common.add"))
-                    .frame(maxWidth: .infinity)
-            }
-            .disabled(!canSave)
-
-            Text(String(localized: "settings.mpvOptions.addOption.footer"))
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(60)
-        .frame(maxWidth: 900)
-        #else
         NavigationStack {
             Form {
                 Section {
@@ -333,9 +218,7 @@ private struct AddMPVOptionSheet: View {
                 }
             }
             .navigationTitle(String(localized: "settings.mpvOptions.addOption.title"))
-            #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
-            #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(String(localized: "common.cancel")) {
@@ -350,7 +233,6 @@ private struct AddMPVOptionSheet: View {
                 }
             }
         }
-        #endif
     }
 }
 
@@ -389,119 +271,6 @@ private struct EditMPVOptionSheet: View {
     }
 
     var body: some View {
-        #if os(macOS)
-        VStack(alignment: .leading, spacing: 16) {
-            Text(String(localized: "settings.mpvOptions.editOption.title"))
-                .font(.headline)
-
-            Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 12, verticalSpacing: 10) {
-                GridRow {
-                    Text(String(localized: "settings.mpvOptions.optionName"))
-                        .gridColumnAlignment(.trailing)
-                    Text(originalName)
-                        .monospaced()
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                GridRow {
-                    Text(String(localized: "settings.mpvOptions.optionValue"))
-                        .gridColumnAlignment(.trailing)
-                    TextField("", text: $optionValue)
-                        .textFieldStyle(.roundedBorder)
-                        .autocorrectionDisabled()
-                }
-            }
-
-            HStack {
-                Button(role: .destructive) {
-                    showingDeleteConfirmation = true
-                } label: {
-                    Label(String(localized: "settings.mpvOptions.deleteOption"), systemImage: "trash")
-                }
-
-                Spacer()
-
-                Button(String(localized: "common.cancel")) {
-                    dismiss()
-                }
-                .keyboardShortcut(.cancelAction)
-
-                Button(String(localized: "common.save")) {
-                    save()
-                }
-                .keyboardShortcut(.defaultAction)
-                .disabled(!canSave)
-            }
-        }
-        .padding(20)
-        .frame(minWidth: 420)
-        .confirmationDialog(
-            String(localized: "settings.mpvOptions.deleteOption.confirmation"),
-            isPresented: $showingDeleteConfirmation,
-            titleVisibility: .visible
-        ) {
-            Button(String(localized: "common.delete"), role: .destructive) {
-                delete()
-            }
-            Button(String(localized: "common.cancel"), role: .cancel) {}
-        }
-        .onAppear {
-            optionValue = initialValue
-        }
-        #elseif os(tvOS)
-        VStack(spacing: 30) {
-            Text(String(localized: "settings.mpvOptions.editOption.title"))
-                .font(.title2)
-                .fontWeight(.semibold)
-
-            VStack(spacing: 20) {
-                HStack {
-                    Text(String(localized: "settings.mpvOptions.optionName"))
-                    Spacer()
-                    Text(originalName)
-                        .foregroundStyle(.secondary)
-                }
-                .padding(.horizontal, 24)
-
-                TextField(
-                    String(localized: "settings.mpvOptions.optionValue"),
-                    text: $optionValue
-                )
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-            }
-
-            Button {
-                save()
-            } label: {
-                Text(String(localized: "common.save"))
-                    .frame(maxWidth: .infinity)
-            }
-            .disabled(!canSave)
-
-            Button(role: .destructive) {
-                showingDeleteConfirmation = true
-            } label: {
-                Label(String(localized: "settings.mpvOptions.deleteOption"), systemImage: "trash")
-                    .frame(maxWidth: .infinity)
-            }
-        }
-        .padding(60)
-        .frame(maxWidth: 900)
-        .confirmationDialog(
-            String(localized: "settings.mpvOptions.deleteOption.confirmation"),
-            isPresented: $showingDeleteConfirmation,
-            titleVisibility: .visible
-        ) {
-            Button(String(localized: "common.delete"), role: .destructive) {
-                delete()
-            }
-            Button(String(localized: "common.cancel"), role: .cancel) {}
-        }
-        .onAppear {
-            optionValue = initialValue
-        }
-        #else
         NavigationStack {
             Form {
                 Section {
@@ -526,9 +295,7 @@ private struct EditMPVOptionSheet: View {
                 }
             }
             .navigationTitle(String(localized: "settings.mpvOptions.editOption.title"))
-            #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
-            #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(String(localized: "common.cancel")) {
@@ -557,7 +324,6 @@ private struct EditMPVOptionSheet: View {
         .onAppear {
             optionValue = initialValue
         }
-        #endif
     }
 }
 

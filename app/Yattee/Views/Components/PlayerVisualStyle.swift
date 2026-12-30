@@ -10,7 +10,6 @@
 //     "you are here": on the scrubber, in the lyrics, and on the playing song.
 //
 import SwiftUI
-#if os(iOS)
 import MediaPlayer
 import UIKit
 
@@ -832,5 +831,3 @@ private struct PlayerMusicVolume: UIViewRepresentable {
     }
     func updateUIView(_ uiView: MPVolumeView, context: Context) {}
 }
-
-#endif

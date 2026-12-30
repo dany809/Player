@@ -227,14 +227,10 @@ final class PlayerState {
             return storedCurrentTime
         }
         set {
-            #if os(iOS)
             // The player reports the time for every frame. Redrawing ten times a
             // second looks the same and leaves the phone cooler. Jumps show at once.
             let isNews = abs(newValue - publishedTime) >= 0.1 || newValue == 0
             if isNews { publishedTime = newValue }
-            #else
-            let isNews = true
-            #endif
             if publishesTimeUpdates, isNews {
                 PerfCounter.count("player.time.published")
                 withMutation(keyPath: \.currentTime) { storedCurrentTime = newValue }
@@ -247,10 +243,8 @@ final class PlayerState {
     }
 
     @ObservationIgnored private var storedCurrentTime: TimeInterval = 0
-    #if os(iOS)
     /// The time that views were last told about.
     @ObservationIgnored private var publishedTime: TimeInterval = 0
-    #endif
 
     /// `currentTime` without observing it, for views that are hidden: they
     /// show the latest value whenever they render for another reason but are

@@ -111,11 +111,7 @@ extension SettingsManager {
     /// Minimum buffer time in seconds before video playback starts.
     /// Higher values reduce initial stuttering but increase startup delay.
     /// Fast startup on iOS; retain the original default on other platforms.
-    #if os(iOS)
     static let defaultMpvBufferSeconds: Double = 1.0
-    #else
-    static let defaultMpvBufferSeconds: Double = 3.0
-    #endif
 
     var mpvBufferSeconds: Double {
         get {
@@ -351,9 +347,6 @@ extension SettingsManager {
     /// Default is plain. Synced per-platform via iCloud.
     var listStyle: VideoListStyle {
         get {
-            #if os(tvOS)
-            return .plain
-            #else
             if let cached = _listStyle { return cached }
             guard let rawValue = string(for: .listStyle),
                   let style = VideoListStyle(rawValue: rawValue) else {
@@ -361,7 +354,6 @@ extension SettingsManager {
             }
             _listStyle = style
             return style
-            #endif
         }
         set {
             _listStyle = newValue
@@ -371,7 +363,6 @@ extension SettingsManager {
 
     // MARK: - Video Swipe Actions
 
-    #if !os(tvOS)
     /// Order of video swipe actions. Actions appear in this order from left to right.
     /// New actions are merged in at their default positions if not already present.
     var videoSwipeActionOrder: [VideoSwipeAction] {
@@ -441,5 +432,4 @@ extension SettingsManager {
     func visibleVideoSwipeActions() -> [VideoSwipeAction] {
         videoSwipeActionOrder.filter { videoSwipeActionVisibility[$0] ?? false }
     }
-    #endif
 }

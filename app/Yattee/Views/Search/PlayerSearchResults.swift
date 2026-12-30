@@ -6,7 +6,6 @@
 //  and albums.
 //
 
-#if os(iOS)
 import SwiftUI
 
 struct PlayerSearchResults<Songs: View>: View {
@@ -152,4 +151,3 @@ extension View {
         }
     }
 }
-#endif

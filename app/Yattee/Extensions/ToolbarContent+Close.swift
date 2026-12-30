@@ -9,11 +9,7 @@ import SwiftUI
 
 /// On iOS a close button is not the sheet's main action, so it is not drawn as one.
 var sheetClosePlacement: ToolbarItemPlacement {
-    #if os(iOS)
     .topBarTrailing
-    #else
-    .confirmationAction
-    #endif
 }
 
 /// Standard sheet-dismiss toolbar item.
@@ -43,16 +39,10 @@ private func sheetCloseButton(
     action: @escaping () -> Void
 ) -> some View {
     let button = Button(role: .cancel, action: action) {
-        #if os(macOS)
-        Text(String(localized: titleKey))
-        #else
         Label(String(localized: titleKey), systemImage: "xmark")
             .labelStyle(.iconOnly)
-        #endif
     }
-    #if os(iOS)
     .tint(Color.primary)
-    #endif
 
     if let identifier {
         button.accessibilityIdentifier(identifier)

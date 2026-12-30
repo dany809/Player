@@ -8,14 +8,10 @@
 
 import Foundation
 import Libmpv
-#if os(iOS)
 import UIKit
-#elseif os(tvOS)
-import UIKit
-#endif
 import CoreMedia
 
-#if targetEnvironment(simulator) && (os(iOS) || os(tvOS))
+#if targetEnvironment(simulator)
 
 /// Software-based MPV render view for iOS/tvOS Simulator (where OpenGL ES is not available).
 /// Renders video frames to CPU memory buffer and displays via CALayer.

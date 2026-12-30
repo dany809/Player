@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-#if !os(tvOS)
 /// View modifier that applies user-configurable swipe actions plus fixed context-specific actions.
 struct VideoSwipeActionsModifier: ViewModifier {
     @Environment(\.appEnvironment) private var appEnvironment
@@ -24,7 +23,6 @@ struct VideoSwipeActionsModifier: ViewModifier {
     private var visibleActions: [VideoSwipeAction] {
         guard let appEnvironment else { return [] }
         let actions = appEnvironment.settingsManager.visibleVideoSwipeActions()
-        #if os(iOS)
         let hasQueue = appEnvironment.queueManager.isQueueEnabled
         return actions.filter { action in
             switch action {
@@ -32,9 +30,6 @@ struct VideoSwipeActionsModifier: ViewModifier {
             default: true
             }
         }
-        #else
-        return actions
-        #endif
     }
 
     /// Next is now when nothing plays yet.
@@ -172,7 +167,6 @@ struct VideoSwipeActionsModifier: ViewModifier {
     }
 
     private func shareVideo() {
-        #if os(iOS)
         let activityVC = UIActivityViewController(
             activityItems: PlayerShareItem.items(PlayerShared(video, in: appEnvironment)),
             applicationActivities: nil
@@ -197,11 +191,6 @@ struct VideoSwipeActionsModifier: ViewModifier {
             }
             topVC.present(activityVC, animated: true)
         }
-        #elseif os(macOS)
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-        pasteboard.setString((appEnvironment?.shareURL(for: video) ?? video.shareURL).absoluteString, forType: .string)
-        #endif
     }
 
 }
@@ -222,4 +211,3 @@ extension View {
         modifier(VideoSwipeActionsModifier(video: video, fixedActions: fixedActions))
     }
 }
-#endif

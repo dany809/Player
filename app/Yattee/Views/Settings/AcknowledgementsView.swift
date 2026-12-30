@@ -19,9 +19,7 @@ struct AcknowledgementsView: View {
             }
         }
         .navigationTitle(String(localized: "settings.acknowledgements.title"))
-        #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
-        #endif
     }
 
     @ViewBuilder
@@ -34,16 +32,11 @@ struct AcknowledgementsView: View {
             HStack {
                 Text(name)
                 Spacer()
-                #if !os(tvOS)
                 Image(systemName: "arrow.up.right")
                     .foregroundStyle(.secondary)
-                #endif
             }
             .contentShape(Rectangle())
         }
-        #if os(macOS)
-        .buttonStyle(.plain)
-        #endif
     }
 }
 

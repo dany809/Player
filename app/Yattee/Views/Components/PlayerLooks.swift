@@ -8,7 +8,6 @@
 //
 
 import SwiftUI
-#if os(iOS)
 import UIKit
 
 // MARK: - Choice
@@ -727,4 +726,3 @@ private struct PlayerTapeWindow: View {
         }
     }
 }
-#endif

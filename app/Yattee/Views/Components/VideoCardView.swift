@@ -25,33 +25,17 @@ struct VideoCardView: View {
     var customDuration: String? = nil
 
     // Platform-specific fonts
-    #if os(tvOS)
-    private var titleFont: Font { isCompact ? .subheadline : .body }
-    private var authorFont: Font { isCompact ? .caption : .subheadline }
-    private var metadataFont: Font { isCompact ? .caption : .caption }
-    #elseif os(macOS)
-    private var titleFont: Font { .body }
-    private var authorFont: Font { isCompact ? .caption : .subheadline }
-    private var metadataFont: Font { isCompact ? .caption2 : .caption }
-    #else
     private var titleFont: Font { isCompact ? .footnote : .subheadline }
     private var authorFont: Font { isCompact ? .caption : .footnote }
     private var metadataFont: Font { isCompact ? .caption2 : .caption }
-    #endif
     
-    #if !os(tvOS)
     private var thumbnailTapAction: VideoTapAction {
         appEnvironment?.settingsManager.thumbnailTapAction ?? .playVideo
     }
     
     private var textAreaTapAction: VideoTapAction {
-        #if os(iOS)
         appEnvironment?.settingsManager.textAreaTapAction ?? .playVideo
-        #else
-        appEnvironment?.settingsManager.textAreaTapAction ?? .openInfo
-        #endif
     }
-    #endif
 
     var body: some View {
         VStack(alignment: .leading, spacing: isCompact ? 4 : 8) {
@@ -66,20 +50,12 @@ struct VideoCardView: View {
     }
     
     private var artworkAspectRatio: CGFloat {
-        #if os(iOS)
         1
-        #else
-        16.0 / 9.0
-        #endif
     }
 
     @ViewBuilder
     private var thumbnailView: some View {
-        #if os(iOS)
         let radius: CGFloat = isCompact ? 9 : 12
-        #else
-        let radius: CGFloat = 14
-        #endif
         DeArrowVideoThumbnail(
             video: video,
             cornerRadius: radius,
@@ -87,14 +63,11 @@ struct VideoCardView: View {
             duration: customDuration ?? video.formattedDuration,
             artworkAspectRatio: artworkAspectRatio
         )
-        #if os(iOS)
         .overlay {
             if appEnvironment?.playerService.state.currentVideo?.id == video.id {
                 PlayerCurrentSongBadge(cornerRadius: radius)
             }
         }
-        #endif
-        #if !os(tvOS)
         .contentShape(Rectangle())
         .if(thumbnailTapAction != .playVideo) { view in
             view.highPriorityGesture(
@@ -103,13 +76,11 @@ struct VideoCardView: View {
                 }
             )
         }
-        #endif
     }
     
     @ViewBuilder
     private var metadataView: some View {
         VStack(alignment: .leading, spacing: isCompact ? 2 : 4) {
-            #if os(iOS)
             PlayerName(video.songTitle(using: appEnvironment?.deArrowBrandingProvider))
                 .font(titleFont)
                 .fontWeight(.semibold)
@@ -120,42 +91,15 @@ struct VideoCardView: View {
                 .lineLimit(1)
                 .font(authorFont)
                 .foregroundStyle(.secondary)
-            #else
-            Text(video.displayTitle(using: appEnvironment?.deArrowBrandingProvider))
-                .font(titleFont)
-                .fontWeight(.semibold)
-                .lineLimit(2)
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, minHeight: 36, alignment: .topLeading)
-
-            Text(video.author.name)
-                .lineLimit(1)
-                .font(authorFont)
-                .foregroundStyle(.secondary)
-            #endif
 
             if let custom = customMetadata {
                 Text(custom)
                     .font(metadataFont)
                     .foregroundStyle(.tertiary)
             } else {
-                #if !os(iOS)
-                if video.viewCount != nil || video.formattedPublishedDate != nil {
-                    if isCompact {
-                        CompactVideoMetadataLine(viewCount: video.formattedViewCount, publishedText: video.formattedPublishedDate)
-                            .font(metadataFont)
-                            .foregroundStyle(.tertiary)
-                    } else {
-                        VideoMetadataLine(viewCount: video.formattedViewCount, publishedText: video.formattedPublishedDate)
-                            .font(metadataFont)
-                            .foregroundStyle(.tertiary)
-                    }
-                }
-                #endif
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        #if !os(tvOS)
         .contentShape(Rectangle())
         .if(textAreaTapAction != .playVideo) { view in
             view.highPriorityGesture(
@@ -164,10 +108,8 @@ struct VideoCardView: View {
                 }
             )
         }
-        #endif
     }
     
-    #if !os(tvOS)
     private func handleTapAction(_ action: VideoTapAction) {
         guard let env = appEnvironment else { return }
         
@@ -182,7 +124,6 @@ struct VideoCardView: View {
             break
         }
     }
-    #endif
 }
 
 // MARK: - Preview

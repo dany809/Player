@@ -29,31 +29,13 @@ enum ListBackgroundStyle {
     var color: Color {
         switch self {
         case .grouped:
-            #if os(iOS)
             PlayerAmbience.shared.page
-            #elseif os(macOS)
-            Color(nsColor: .windowBackgroundColor)
-            #else
-            Color.black.opacity(0.9)
-            #endif
 
         case .plain:
-            #if os(iOS)
             PlayerAmbience.shared.page
-            #elseif os(macOS)
-            Color(nsColor: .windowBackgroundColor)
-            #else
-            Color.clear
-            #endif
 
         case .card:
-            #if os(iOS)
             Color.playerCard
-            #elseif os(macOS)
-            Color(nsColor: .controlBackgroundColor)
-            #else
-            Color.gray.opacity(0.2)
-            #endif
         }
     }
 }

@@ -10,13 +10,9 @@ import SwiftUI
 struct HomeView: View {
     @Environment(\.appEnvironment) private var appEnvironment
     @Environment(\.presentAppSheet) private var presentAppSheet
-    #if os(iOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    #endif
     @Environment(\.scenePhase) private var scenePhase
-    #if !os(tvOS) && !os(macOS)
     @Namespace private var sheetTransition
-    #endif
     /// The device's own playlists. In an account context the card reads the
     /// remote playlists cache instead — the same store the playlists screen
     /// this shortcut leads to shows.
@@ -27,7 +23,6 @@ struct HomeView: View {
     @State private var recentContinueWatching: [WatchEntry] = []
     @State private var historyCount: Int = 0
     @State private var recentHistory: [WatchEntry] = []
-    #if os(iOS)
     /// The same songs, ready to show. Making them takes a moment, and this page
     /// redraws whenever playback changes.
     @State private var savedSongs: [Video] = []
@@ -35,12 +30,9 @@ struct HomeView: View {
     /// History without hours-long mixes, which stay on the History page.
     @State private var singleSongs: [Video] = []
     @State private var historyReload: Task<Void, Never>?
-    #endif
-    #if os(iOS)
     @State private var suggestedSongs: [Video] = []
     @State private var suggestedSeedID: VideoID?
     @State private var suggestionsLoading = false
-    #endif
     /// The account's server-side history, when that is what the history screen
     /// would show. `nil` in local mode — and while the account's first fetch is
     /// still out, which is what keeps the local numbers off an account's card.
@@ -49,18 +41,10 @@ struct HomeView: View {
     /// enough on its own: a page that already came back races the switch, and
     /// its rows would land on a context nobody is looking at any more.
     @State private var serverHistoryGeneration = 0
-    #if !os(tvOS) && !os(macOS)
     @State private var showingSettings = false
-    #endif
     @State private var showingRemoteControl = false
     @State private var showingCustomizeHome = false
     @State private var discoveredDevicesCount: Int = 0
-    #if os(tvOS)
-    /// Whether the first pass over the Home data has finished. Every section
-    /// reads empty before it does, so the empty state waits for this rather than
-    /// flashing over content that is on its way.
-    @State private var hasLoadedHomeData = false
-    #endif
 
     /// What one probe of the account's server history brought back.
     private struct ServerHistorySnapshot {
@@ -125,15 +109,8 @@ struct HomeView: View {
         appEnvironment?.settingsManager.resolvedAccentColor ?? .accentColor
     }
 
-    #if !os(tvOS)
-    #endif
-
     private var columns: [GridItem] {
-        #if os(tvOS)
-        [GridItem(.adaptive(minimum: 280, maximum: 380), spacing: 16)]
-        #else
         [GridItem(.adaptive(minimum: 150), spacing: 8)]
-        #endif
     }
 
     private var sectionItemsLimit: Int {
@@ -161,7 +138,6 @@ struct HomeView: View {
         appEnvironment?.settingsManager.listStyle ?? .inset
     }
 
-
     var body: some View {
         // Split from `chrome` so the modifier chain stays within what the
         // type-checker will resolve in one expression.
@@ -170,31 +146,22 @@ struct HomeView: View {
 
     private var chrome: some View {
         mainContent
-        #if !os(tvOS)
-        #if os(iOS)
         .navigationTitle("Listen now")
-        #else
-        .navigationTitle(String(localized: "tabs.home"))
-        #endif
         .navigationSubtitleIfAvailable(
             settingsManager?.incognitoModeEnabled == true
                 ? String(localized: "home.incognitoMode.subtitle")
                 : nil
         )
         .toolbarTitleDisplayMode(.inlineLarge)
-        #endif
         .toolbar {
             // No switcher wherever a sidebar shows one: the macOS sidebar row
             // and the iPad sidebar's bottom bar are the persistent switcher
             // surfaces there, so the toolbar menu is compact-width-only.
-            #if !os(tvOS) && !os(macOS)
             if DataContextSwitcherVisibility.showsToolbarPickers(in: appEnvironment, horizontalSizeClass: horizontalSizeClass) {
                 ToolbarItem(placement: .primaryAction) {
                     DataContextSwitcherMenu()
                 }
             }
-            #endif
-            #if !os(tvOS) && !os(macOS)
             ToolbarItem(placement: .primaryAction) {
                 Button {
                     showingSettings = true
@@ -206,9 +173,7 @@ struct HomeView: View {
                 .accessibilityLabel(String(localized: "settings.title"))
                 .liquidGlassTransitionSource(id: "homeSettings", in: sheetTransition)
             }
-            #endif
         }
-        #if !os(tvOS) && !os(macOS)
         .sheet(isPresented: $showingSettings) {
             SettingsView()
                 .liquidGlassSheetContent(sourceID: "homeSettings", in: sheetTransition)
@@ -218,12 +183,10 @@ struct HomeView: View {
         .onChange(of: appEnvironment?.navigationCoordinator.router.pendingSettingsSheet) { _, _ in
             presentPendingSettingsSheet()
         }
-        #endif
         .sheet(isPresented: $showingRemoteControl) {
             RemoteDevicesSheet()
         }
         .dismissesOnExternalNavigation($showingRemoteControl)
-        #if !os(tvOS)
         .sheet(isPresented: $showingCustomizeHome) {
             NavigationStack {
                 HomeSettingsView()
@@ -235,12 +198,8 @@ struct HomeView: View {
                         }
                     }
             }
-            #if os(macOS)
-            .frame(minWidth: 500, minHeight: 450)
-            #endif
         }
         .dismissesOnExternalNavigation($showingCustomizeHome)
-        #endif
         .onAppear {
             loadData()
         }
@@ -250,26 +209,11 @@ struct HomeView: View {
             }
         }
         .task {
-            #if !os(iOS)
-            await appEnvironment?.homeInstanceCache.loadFromDiskIfNeeded()
-            #if os(tvOS)
-            // The disk caches are the last of the on-device data to land, so the
-            // empty state is honest from here on. A network refresh below can
-            // still add content later; it must not hold an empty Home behind a
-            // spinner for as long as a request can take.
-            hasLoadedHomeData = true
-            #endif
-            await refreshHomeInstanceContent()
-            #endif
         }
         .onChange(of: appEnvironment?.navigationCoordinator.isPlayerExpanded) { _, isExpanded in
             // Refresh when player is collapsed
             if isExpanded == false {
-                #if os(iOS)
                 reloadHistorySoon()
-                #else
-                loadData()
-                #endif
             }
         }
         .onChange(of: appEnvironment?.navigationCoordinator.router.selection) { _, newSelection in
@@ -293,12 +237,7 @@ struct HomeView: View {
         .onReceive(NotificationCenter.default.publisher(for: .watchHistoryDidChange)) { _ in
             // The device's own history changed; an account's server history is
             // told about below, and a local write is not news about it.
-            #if os(iOS)
             reloadHistorySoon()
-            #else
-            loadLocalHistoryData()
-            loadContinueWatchingData()
-            #endif
         }
         // A watch was posted to the account's server history — the count and
         // the section's front rows just moved.
@@ -308,9 +247,6 @@ struct HomeView: View {
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .playlistsDidChange)) { _ in
-            #if !os(iOS)
-            loadPlaylistsData()
-            #endif
         }
         // Selecting another account — or local — changes whose playlists and
         // history these are. AppEnvironment already cleared what was cached for
@@ -330,7 +266,6 @@ struct HomeView: View {
         }
     }
 
-    #if !os(tvOS) && !os(macOS)
     /// Presents Settings for a request the layout had no Settings section for.
     /// Deferred a turn: the same external navigation also dismisses sheets,
     /// and that reset must not land after this one.
@@ -342,119 +277,11 @@ struct HomeView: View {
             showingSettings = true
         }
     }
-    #endif
 
     // MARK: - Main Content
 
-    #if os(tvOS)
-    /// True on tvOS when no Home section would render content — prevents a focus trap
-    /// where the detail pane would otherwise be completely empty.
-    ///
-    /// Each case mirrors what `sectionView(for:)` actually renders: a section with
-    /// nothing to show renders nothing, so it must not count as content here.
-    private var isHomeEmpty: Bool {
-        let sections = settingsManager?.visibleSections() ?? HomeSectionItem.defaultOrder.filter { HomeSectionItem.defaultVisibility[$0] == true }
-        for section in sections {
-            switch section {
-            case .continueWatching:
-                if !recentContinueWatching.isEmpty { return false }
-            case .bookmarks:
-                if !recentBookmarks.isEmpty { return false }
-            case .history:
-                if case .server = historyDisplayMode {
-                    if !(serverHistory?.videos.isEmpty ?? true) { return false }
-                } else if !recentHistory.isEmpty {
-                    return false
-                }
-            case .remoteServers:
-                if !homeRemoteServers.isEmpty { return false }
-            case .fileSources:
-                if !homeFileSources.isEmpty { return false }
-            case .instanceContent(let instanceID, let contentType):
-                if hasInstanceContent(instanceID: instanceID, contentType: contentType) { return false }
-            case .mediaSource:
-                // Legacy, stripped on load and rendered as empty.
-                break
-            }
-        }
-        return true
-    }
-
-    /// Whether an instance content section has something to render, matching the
-    /// conditions in `instanceContentSection(instanceID:contentType:)`.
-    private func hasInstanceContent(instanceID: UUID, contentType: InstanceContentType) -> Bool {
-        guard let instance = appEnvironment?.instancesManager.instances.first(where: { $0.id == instanceID }),
-              instance.isEnabled,
-              let videos = appEnvironment?.homeInstanceCache.videos(for: instanceID, contentType: contentType) else {
-            return false
-        }
-        return !videos.isEmpty
-    }
-
-    /// Whether any source is configured, read from the same managers the Sources
-    /// screen builds its list from. An empty Home is not the same thing as a
-    /// fresh install: with sources already added, telling the user to add one is
-    /// simply wrong.
-    private var hasConfiguredSources: Bool {
-        let hasInstances = !(appEnvironment?.instancesManager.instances.isEmpty ?? true)
-        let hasMediaSources = !(appEnvironment?.mediaSourcesManager.sources.isEmpty ?? true)
-        return hasInstances || hasMediaSources
-    }
-
-    private var emptyHomeView: some View {
-        VStack(spacing: 32) {
-            VStack(spacing: 12) {
-                if hasConfiguredSources {
-                    // Sources are set up, Home simply has nothing to show yet.
-                    Text(String(localized: "common.noContent"))
-                        .font(.title2)
-                        .fontWeight(.semibold)
-                } else {
-                    Text(String(localized: "home.tvos.empty.title"))
-                        .font(.title2)
-                        .fontWeight(.semibold)
-                    Text(String(localized: "home.tvos.empty.message"))
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                }
-            }
-            Button {
-                appEnvironment?.navigationCoordinator.router.select(.sources)
-            } label: {
-                Label(String(localized: "home.tvos.empty.openSources"), systemImage: "externaldrive.connected.to.line.below")
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
-            }
-        }
-        .padding(60)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
-    private var loadingHomeView: some View {
-        ProgressView()
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-    #endif
-
     @ViewBuilder
     private var mainContent: some View {
-        #if os(tvOS)
-        if isHomeEmpty {
-            if hasLoadedHomeData {
-                emptyHomeView
-            } else {
-                loadingHomeView
-            }
-        } else {
-            ScrollView {
-                LazyVStack(spacing: 0) {
-                    homeContent
-                }
-            }
-            .scrollClipDisabled()
-        }
-        #else
-        #if os(iOS)
         ScrollView {
             LazyVStack(spacing: 0) {
                 homeContent
@@ -470,51 +297,20 @@ struct HomeView: View {
             guard !Task.isCancelled else { return }
             await LocalYouTubeKit.prepare(likelySongs, using: appEnvironment)
         }
-        #else
-        let backgroundStyle: ListBackgroundStyle = listStyle == .inset ? .grouped : .plain
-        backgroundStyle.color
-            .ignoresSafeArea()
-            .overlay(
-                ScrollView {
-                    LazyVStack(spacing: 0) {
-                        Spacer().frame(height: 12)
-                        homeContent
-                    }
-                }
-            )
-        #endif
-        #endif
     }
 
     // MARK: - Home Content
 
     @ViewBuilder
     private var homeContent: some View {
-        #if os(iOS)
         if dataManager?.storeProblem != nil { PlayerLibraryCard() }
         if isLibraryEmpty {
             PlayerHomeWelcome { appEnvironment?.navigationCoordinator.router.select(.search) }
         } else {
             librarySections
         }
-        #else
-        #if !os(tvOS)
-        if hasVisibleShortcuts {
-            shortcutsSection
-        }
-        #endif
-
-        ForEach(settingsManager?.visibleSections() ?? HomeSectionItem.defaultOrder.filter { HomeSectionItem.defaultVisibility[$0] == true }) { section in
-            sectionView(for: section)
-        }
-
-        #if !os(tvOS)
-        customizeButton
-        #endif
-        #endif
     }
 
-    #if os(iOS)
     /// Nothing saved, played or suggested yet.
     private var isLibraryEmpty: Bool {
         guard recentBookmarks.isEmpty, recommendationSeed == nil else { return false }
@@ -686,72 +482,32 @@ struct HomeView: View {
         suggestedSeedID = seed.id
         suggestedSongs = items
     }
-    #endif
 
     // MARK: - Section Header Helper
 
     private func sectionHeader(title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Group {
-            #if os(tvOS)
-            Text(title)
-                .fontWeight(.semibold)
-            #else
             Button(action: action) {
                 HStack(spacing: 6) {
                     Text(title)
-                        #if os(iOS)
                         .font(.playerDisplay(.headline))
-                        #else
-                        .font(.system(.title3, design: .rounded, weight: .heavy))
-                        #endif
                     Image(systemName: "chevron.right")
                         .font(.footnote.weight(.bold))
                         .foregroundStyle(.secondary)
                 }
-                #if !os(iOS)
-                .foregroundStyle(accentColor)
-                #endif
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            #endif
         }
-        #if os(iOS)
         .padding(.horizontal, PlayerLayout.margin)
         .padding(.top, 34)
-        #else
-        .padding(.horizontal, listStyle == .inset ? 32 : 16)
-        .padding(.top, 16)
-        #endif
-        #if os(tvOS)
-        .padding(.bottom, 24)
-        #elseif os(iOS)
         .padding(.bottom, 14)
-        #else
-        .padding(.bottom, 8)
-        #endif
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: - Customize Button
 
-    #if !os(tvOS)
     private var customizeButton: some View {
-        #if os(macOS)
-        HStack {
-            Spacer()
-            Button {
-                showingCustomizeHome = true
-            } label: {
-                Label(String(localized: "home.customize"), systemImage: "gear")
-            }
-            .buttonStyle(.bordered)
-            .controlSize(.regular)
-            Spacer()
-        }
-        .padding(.top, 16)
-        .padding(.bottom, 32)
-        #else
         Button {
             showingCustomizeHome = true
         } label: {
@@ -767,9 +523,7 @@ struct HomeView: View {
         .foregroundStyle(.secondary)
         .padding(.top, 16)
         .padding(.bottom, 32)
-        #endif
     }
-    #endif
 
     // MARK: - Shortcuts Section
 
@@ -805,11 +559,7 @@ struct HomeView: View {
     }
 
     private var shortcutsGrid: some View {
-        #if os(tvOS)
-        let gridSpacing: CGFloat = 16
-        #else
         let gridSpacing: CGFloat = 8
-        #endif
 
         let shortcuts = settingsManager?.visibleShortcuts() ?? HomeShortcutItem.defaultOrder
 
@@ -817,21 +567,17 @@ struct HomeView: View {
             ForEach(Array(shortcuts.enumerated()), id: \.element.id) { index, shortcut in
                 shortcutCardView(for: shortcut)
                     .environment(\.homeShortcutColorfulColor, colorfulColor(atPosition: index))
-                    #if !os(tvOS)
                     .contextMenu {
                         hideShortcutButton(for: shortcut)
                         editShortcutsButton
                     }
-                    #endif
             }
         }
-        #if os(iOS)
         // WORKAROUND: Prevent UICollectionView layout oscillation during iPad Stage Manager window resize.
         // The LazyVGrid inside a List section can cause 1pt height differences between layout passes,
         // triggering a feedback loop that crashes the app. Using geometryGroup() isolates the grid's
         // geometry calculations from the parent collection view's layout system.
         .geometryGroup()
-        #endif
     }
 
     /// Resolves the Regular-style fill color for a shortcut at the given grid
@@ -855,16 +601,13 @@ struct HomeView: View {
             ) {
                 shortcutRowView(for: shortcut)
             }
-            #if !os(tvOS)
             .contextMenu {
                 hideShortcutButton(for: shortcut)
                 editShortcutsButton
             }
-            #endif
         }
     }
 
-    #if !os(tvOS)
     /// Context menu action that hides the given shortcut from Home.
     private func hideShortcutButton(for shortcut: HomeShortcutItem) -> some View {
         Button {
@@ -885,7 +628,6 @@ struct HomeView: View {
             Label(String(localized: "home.editShortcuts"), systemImage: "gear")
         }
     }
-    #endif
 
     @ViewBuilder
     private func shortcutCardView(for shortcut: HomeShortcutItem) -> some View {
@@ -950,11 +692,7 @@ struct HomeView: View {
                 colorfulColor: HomeShortcutItem.openURL.cardColor
             )
         }
-        #if os(tvOS)
-        .buttonStyle(TVHomeCardButtonStyle())
-        #else
         .buttonStyle(.plain)
-        #endif
         .accessibilityIdentifier("home.shortcut.openURL")
     }
 
@@ -976,11 +714,7 @@ struct HomeView: View {
                     .frame(width: 8, height: 8)
             )
         }
-        #if os(tvOS)
-        .buttonStyle(TVHomeCardButtonStyle())
-        #else
         .buttonStyle(.plain)
-        #endif
         .accessibilityIdentifier("home.shortcut.remoteControl")
     }
 
@@ -996,11 +730,7 @@ struct HomeView: View {
                 colorfulColor: HomeShortcutItem.playlists.cardColor
             )
         }
-        #if os(tvOS)
-        .buttonStyle(TVHomeCardButtonStyle())
-        #else
         .buttonStyle(.plain)
-        #endif
         .accessibilityIdentifier("home.shortcut.playlists")
     }
 
@@ -1016,11 +746,7 @@ struct HomeView: View {
                 colorfulColor: HomeShortcutItem.bookmarks.cardColor
             )
         }
-        #if os(tvOS)
-        .buttonStyle(TVHomeCardButtonStyle())
-        #else
         .buttonStyle(.plain)
-        #endif
         .accessibilityIdentifier("home.shortcut.bookmarks")
     }
 
@@ -1036,11 +762,7 @@ struct HomeView: View {
                 colorfulColor: HomeShortcutItem.continueWatching.cardColor
             )
         }
-        #if os(tvOS)
-        .buttonStyle(TVHomeCardButtonStyle())
-        #else
         .buttonStyle(.plain)
-        #endif
         .accessibilityIdentifier("home.shortcut.continueWatching")
     }
 
@@ -1056,11 +778,7 @@ struct HomeView: View {
                 colorfulColor: HomeShortcutItem.history.cardColor
             )
         }
-        #if os(tvOS)
-        .buttonStyle(TVHomeCardButtonStyle())
-        #else
         .buttonStyle(.plain)
-        #endif
         .accessibilityIdentifier("home.shortcut.history")
     }
 
@@ -1079,11 +797,7 @@ struct HomeView: View {
                 colorfulColor: HomeShortcutItem.mediaSources.cardColor
             )
         }
-        #if os(tvOS)
-        .buttonStyle(TVHomeCardButtonStyle())
-        #else
         .buttonStyle(.plain)
-        #endif
         .accessibilityIdentifier("home.shortcut.mediaSources")
     }
 
@@ -1104,11 +818,7 @@ struct HomeView: View {
                     colorfulColor: HomeShortcutItem.instanceContent(instanceID: instanceID, contentType: contentType).cardColor
                 )
             }
-            #if os(tvOS)
-            .buttonStyle(TVHomeCardButtonStyle())
-            #else
             .buttonStyle(.plain)
-            #endif
         }
     }
 
@@ -1129,11 +839,7 @@ struct HomeView: View {
                     colorfulColor: HomeShortcutItem.mediaSource(sourceID: sourceID).cardColor
                 )
             }
-            #if os(tvOS)
-            .buttonStyle(TVHomeCardButtonStyle())
-            #else
             .buttonStyle(.plain)
-            #endif
         }
     }
 
@@ -1430,13 +1136,7 @@ struct HomeView: View {
                                 detail: "\(instance.type.displayName) - \(instance.url.host ?? instance.url.absoluteString)"
                             )
                         }
-                        #if os(macOS)
-                        .buttonStyle(.plain)
-                        #elseif os(tvOS)
-                        .buttonStyle(TVHomeRowButtonStyle())
-                        #else
                         .foregroundStyle(.primary)
-                        #endif
                     }
                 }
             }
@@ -1470,13 +1170,7 @@ struct HomeView: View {
                                 needsPassword: needsPassword
                             )
                         }
-                        #if os(macOS)
-                        .buttonStyle(.plain)
-                        #elseif os(tvOS)
-                        .buttonStyle(TVHomeRowButtonStyle())
-                        #else
                         .foregroundStyle(.primary)
-                        #endif
                     }
                 }
             }
@@ -1485,20 +1179,10 @@ struct HomeView: View {
 
     /// Row content matching the Sources screen's listing.
     private func homeSourceRow(systemImage: String, name: String, detail: String, needsPassword: Bool = false) -> some View {
-        #if os(tvOS)
-        let rowSpacing: CGFloat = 24
-        #else
         let rowSpacing: CGFloat = 12
-        #endif
-        #if os(macOS)
-        let iconFont: Font = .title3
-        let iconFrameWidth: CGFloat = 24
-        let titleFont: Font = .body
-        #else
         let iconFont: Font = .title2
         let iconFrameWidth: CGFloat = 32
         let titleFont: Font = .headline
-        #endif
         return HStack(spacing: rowSpacing) {
             Image(systemName: systemImage)
                 .font(iconFont)
@@ -1523,11 +1207,9 @@ struct HomeView: View {
 
             Spacer()
 
-            #if !os(macOS)
             Image(systemName: "chevron.right")
                 .font(.caption)
                 .foregroundStyle(.tertiary)
-            #endif
         }
         .contentShape(Rectangle())
     }
@@ -1569,7 +1251,6 @@ struct HomeView: View {
                             loadMoreVideos: loadMoreContinueWatchingCallback
                         )
                     }
-                    #if !os(tvOS)
                     .videoSwipeActions(
                         video: videoList[index],
                         fixedActions: [
@@ -1584,7 +1265,6 @@ struct HomeView: View {
                             }
                         ]
                     )
-                    #endif
                 }
             }
             }
@@ -1593,11 +1273,7 @@ struct HomeView: View {
 
     private var bookmarksSection: some View {
         let limitedBookmarks = Array(recentBookmarks.prefix(sectionItemsLimit))
-        #if os(iOS)
         let videoList = Array(savedSongs.prefix(sectionItemsLimit))
-        #else
-        let videoList = limitedBookmarks.map { $0.toVideo() }
-        #endif
 
         return VStack(alignment: .leading, spacing: 0) {
             sectionHeader(title: "Favorites") {
@@ -1605,7 +1281,6 @@ struct HomeView: View {
             }
 
             if sectionLayout == .grid {
-                #if os(iOS)
                 PlayerCoverShelf(
                     videos: videoList,
                     queueSource: recentBookmarksQueueSource,
@@ -1618,14 +1293,6 @@ struct HomeView: View {
                         loadData()
                     }]
                 }
-                #else
-                HomeHorizontalCards(
-                    videos: videoList,
-                    queueSource: recentBookmarksQueueSource,
-                    sourceLabel: String(localized: "queue.source.bookmarks"),
-                    loadMoreVideos: loadMoreRecentBookmarksCallback
-                )
-                #endif
             } else {
             VideoListContent(listStyle: listStyle) {
                 ForEach(Array(limitedBookmarks.enumerated()), id: \.element.videoID) { index, bookmark in
@@ -1647,7 +1314,6 @@ struct HomeView: View {
                             loadMoreVideos: loadMoreRecentBookmarksCallback
                         )
                     }
-                    #if !os(tvOS)
                     .videoSwipeActions(
                         video: videoList[index],
                         fixedActions: [
@@ -1662,7 +1328,6 @@ struct HomeView: View {
                             }
                         ]
                     )
-                    #endif
                 }
             }
             }
@@ -1670,14 +1335,9 @@ struct HomeView: View {
     }
 
     private var historySection: some View {
-        #if os(iOS)
         let videoList = Array(singleSongs.prefix(sectionItemsLimit))
         let shown = Set(videoList.map(\.id.videoID))
         let limitedHistory = recentHistory.filter { shown.contains($0.videoID) }
-        #else
-        let limitedHistory = Array(recentHistory.prefix(sectionItemsLimit))
-        let videoList = limitedHistory.map { $0.toVideo() }
-        #endif
 
         return VStack(alignment: .leading, spacing: 0) {
             sectionHeader(title: "History") {
@@ -1685,7 +1345,6 @@ struct HomeView: View {
             }
 
             if sectionLayout == .grid {
-                #if os(iOS)
                 PlayerSongTiles(
                     videos: videoList,
                     queueSource: recentHistoryQueueSource,
@@ -1698,14 +1357,6 @@ struct HomeView: View {
                         loadData()
                     }]
                 }
-                #else
-                HomeHorizontalCards(
-                    videos: videoList,
-                    queueSource: recentHistoryQueueSource,
-                    sourceLabel: String(localized: "queue.source.history"),
-                    loadMoreVideos: loadMoreRecentHistoryCallback
-                )
-                #endif
             } else {
             VideoListContent(listStyle: listStyle) {
                 ForEach(Array(limitedHistory.enumerated()), id: \.element.videoID) { index, entry in
@@ -1727,7 +1378,6 @@ struct HomeView: View {
                             loadMoreVideos: loadMoreRecentHistoryCallback
                         )
                     }
-                    #if !os(tvOS)
                     .videoSwipeActions(
                         video: videoList[index],
                         fixedActions: [
@@ -1742,7 +1392,6 @@ struct HomeView: View {
                             }
                         ]
                     )
-                    #endif
                 }
             }
             }
@@ -1760,21 +1409,12 @@ struct HomeView: View {
             }
 
             if sectionLayout == .grid {
-                #if os(iOS)
                 PlayerSongTiles(
                     videos: videos,
                     queueSource: recentHistoryQueueSource,
                     sourceLabel: String(localized: "queue.source.history"),
                     loadMoreVideos: loadMoreRecentHistoryCallback
                 )
-                #else
-                HomeHorizontalCards(
-                    videos: videos,
-                    queueSource: recentHistoryQueueSource,
-                    sourceLabel: String(localized: "queue.source.history"),
-                    loadMoreVideos: loadMoreRecentHistoryCallback
-                )
-                #endif
             } else {
                 VideoListContent(listStyle: listStyle) {
                     ForEach(Array(videos.enumerated()), id: \.element.id) { index, video in
@@ -1810,11 +1450,6 @@ struct HomeView: View {
 
             VStack(alignment: .leading, spacing: 0) {
                 Group {
-                    #if os(tvOS)
-                    Text(verbatim: "\(contentType.localizedTitle) - \(instance.displayName)")
-                        .fontWeight(.semibold)
-                        .foregroundStyle(accentColor)
-                    #else
                     Button {
                         appEnvironment?.navigationCoordinator.navigate(
                             to: .instanceBrowse(instance, initialTab: contentType.toBrowseTab())
@@ -1829,15 +1464,10 @@ struct HomeView: View {
                         .foregroundStyle(accentColor)
                     }
                     .buttonStyle(.plain)
-                    #endif
                 }
                 .padding(.horizontal, listStyle == .inset ? 32 : 16)
                 .padding(.top, 16)
-                #if os(tvOS)
-                .padding(.bottom, 24)
-                #else
                 .padding(.bottom, 8)
-                #endif
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 if sectionLayout == .grid {
@@ -1865,9 +1495,7 @@ struct HomeView: View {
                                         loadMoreVideos: loadMoreInstanceContentCallback
                                     )
                             }
-                            #if !os(tvOS)
                             .videoSwipeActions(video: video)
-                            #endif
                         }
                     }
                 }
@@ -1878,20 +1506,8 @@ struct HomeView: View {
     // MARK: - Data Loading
 
     private func loadData() {
-        #if os(iOS)
         loadBookmarksData()
         loadHistoryData()
-        #else
-        loadPlaylistsData()
-        loadBookmarksData()
-        loadContinueWatchingData()
-        loadHistoryData()
-        loadRemoteDevicesData()
-        cleanupOrphanedHomeInstanceItems()
-        cleanupOrphanedHomeMediaSourceItems()
-        // Media sources are shortcuts-only; drop any legacy media-source sections.
-        appEnvironment?.settingsManager.removeAllHomeMediaSourceSections()
-        #endif
     }
 
     private func cleanupOrphanedHomeInstanceItems() {
@@ -1935,9 +1551,7 @@ struct HomeView: View {
     private func loadBookmarksData() {
         bookmarksCount = dataManager?.bookmarksCount() ?? 0
         recentBookmarks = dataManager?.bookmarks(limit: 50) ?? []
-        #if os(iOS)
         savedSongs = recentBookmarks.map { $0.toVideo() }
-        #endif
     }
 
     private func loadContinueWatchingData() {
@@ -1957,13 +1571,10 @@ struct HomeView: View {
     private func loadLocalHistoryData() {
         historyCount = dataManager?.watchHistoryCount() ?? 0
         recentHistory = dataManager?.watchHistory(limit: 50) ?? []
-        #if os(iOS)
         historySongs = recentHistory.map { $0.toVideo() }
         singleSongs = historySongs.filter { !$0.isLongMix }
-        #endif
     }
 
-    #if os(iOS)
     /// A song change writes to the history more than once, and closing the player
     /// moves the whole screen. One reload after that is enough.
     private func reloadHistorySoon() {
@@ -1974,7 +1585,6 @@ struct HomeView: View {
             loadLocalHistoryData()
         }
     }
-    #endif
 
     /// One probe of the account's server history: the count for the card, the
     /// leading rows for the section.

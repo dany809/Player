@@ -8,7 +8,6 @@
 //
 
 import SwiftUI
-#if os(iOS)
 
 /// What a song's menu adds in the section it is shown in.
 typealias PlayerShelfActions = (Video) -> [VideoContextAction]
@@ -468,4 +467,3 @@ struct PlayerHomeWelcome: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
-#endif

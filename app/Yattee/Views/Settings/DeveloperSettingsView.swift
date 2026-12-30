@@ -30,9 +30,7 @@ struct DeveloperSettingsView: View {
             dataSection
         }
         .navigationTitle(String(localized: "settings.developer.title"))
-        #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
-        #endif
         .confirmationDialog(
             String(localized: "settings.advanced.data.removeDuplicates.title"),
             isPresented: $showingDeduplicateConfirmation,
@@ -96,18 +94,6 @@ struct DeveloperSettingsView: View {
             }
 
             if loggingEnabled {
-                #if os(tvOS)
-                NavigationLink {
-                    LogViewerView()
-                } label: {
-                    HStack {
-                        Label(String(localized: "settings.advanced.logging.viewLogs"), systemImage: "list.bullet.rectangle")
-                        Spacer()
-                        Text("\(loggingService.entries.count)")
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                #else
                 SettingsNavigationRow(
                     "settings.advanced.logging.viewLogs",
                     systemImage: "list.bullet.rectangle",
@@ -115,7 +101,6 @@ struct DeveloperSettingsView: View {
                 ) {
                     LogViewerView()
                 }
-                #endif
             }
         }
     }
@@ -159,23 +144,13 @@ struct DeveloperSettingsView: View {
                     Label(String(localized: "settings.advanced.debug.playerAreaDebug"), systemImage: "rectangle.dashed")
                 }
 
-                #if os(iOS)
                 Toggle(isOn: Binding(
                     get: { settingsManager.zoomTransitionsEnabled },
                     set: { settingsManager.zoomTransitionsEnabled = $0 }
                 )) {
                     Label(String(localized: "settings.advanced.debug.zoomTransitions"), systemImage: "arrow.up.left.and.arrow.down.right")
                 }
-                #endif
 
-                #if os(tvOS)
-                Toggle(isOn: Binding(
-                    get: { settingsManager.showTVDebugButton },
-                    set: { settingsManager.showTVDebugButton = $0 }
-                )) {
-                    Label(String(localized: "settings.advanced.debug.showTVDebugButton"), systemImage: "ant.circle")
-                }
-                #endif
             }
         }
     }

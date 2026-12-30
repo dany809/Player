@@ -7,15 +7,10 @@
 
 import SwiftUI
 import NukeUI
-#if os(iOS)
 import UIKit
-#endif
 
-#if os(iOS) || os(macOS)
 struct MiniPlayerView: View {
-    #if os(iOS)
     @Environment(\.colorScheme) private var colorScheme
-    #endif
     @Environment(\.appEnvironment) private var appEnvironment
     @Environment(\.presentAppSheet) private var presentAppSheet
 
@@ -126,15 +121,7 @@ struct MiniPlayerView: View {
     /// Closes the current video: stops playback, clears the queue, and dismisses
     /// the expanded player (so the separate macOS player window is hidden too).
     private func closeVideo() {
-        #if os(iOS)
         appEnvironment?.closePlayer()
-        #else
-        playerState?.isClosingVideo = true
-        queueManager?.clearQueue()
-        // Stop the player before dismissing the window so the backend is torn down first.
-        playerService?.stop()
-        navigationCoordinator?.isPlayerExpanded = false
-        #endif
     }
 
     /// Expand player, restoring from PiP first if needed
@@ -155,25 +142,19 @@ struct MiniPlayerView: View {
     var body: some View {
         let _ = PerfCounter.body("MiniPlayerView")
         Group {
-            #if os(macOS)
-            capsuleLayout
-            #else
             if isTabAccessory {
                 accessoryLayout
             } else {
                 capsuleLayout
             }
-            #endif
         }
         // Of its own, so that the buttons in it keep their names.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("player.miniPlayer")
         .accessibilityLabel("Mini player")
-        #if !os(macOS)
         // Hidden under the expanded player: stop the scrolling titles.
         // (macOS shows the expanded player in its own window.)
         .environment(\.isMarqueePaused, navigationCoordinator?.isPlayerExpanded == true)
-        #endif
         .modifier(MiniPlayerContextMenuModifier(video: currentVideo) {
             closeVideo()
         })
@@ -206,15 +187,11 @@ struct MiniPlayerView: View {
 
     @ViewBuilder
     private var accessoryLayout: some View {
-        #if os(iOS)
         if #available(iOS 26.0, *) {
             PlayerAccessoryPlacementReader { isInline in accessoryContent(isInline: isInline) }
         } else {
             accessoryContent(isInline: false)
         }
-        #else
-        accessoryContent(isInline: false)
-        #endif
     }
 
     /// The tab bar's accessory brings its own glass, so this draws none.
@@ -236,28 +213,16 @@ struct MiniPlayerView: View {
 
     /// Songs playing as audio show a square cover. Video keeps its shape.
     private var showsCover: Bool {
-        #if os(iOS)
         playerState?.currentStream?.isAudioOnly ?? (appEnvironment?.settingsManager.audioOnlyModeEnabled ?? false)
-        #else
-        false
-        #endif
     }
 
     private var songTitle: String {
-        #if os(iOS)
         guard let currentVideo else { return displayTitle }
         return PlayerSongText.title(displayTitle, channel: currentVideo.author.name)
-        #else
-        return displayTitle
-        #endif
     }
 
     private var songArtist: String {
-        #if os(iOS)
         currentVideo?.songArtist ?? ""
-        #else
-        currentVideo?.author.name ?? ""
-        #endif
     }
 
     /// Artwork and title. Opens Now Playing.
@@ -294,11 +259,7 @@ struct MiniPlayerView: View {
 
     /// Preview size for the capsule: slightly larger on iOS for touch.
     private var capsulePreviewSize: CGSize {
-        #if os(macOS)
-        CGSize(width: 44, height: 26)
-        #else
         showsCover ? CGSize(width: 38, height: 38) : CGSize(width: 56, height: 32)
-        #endif
     }
 
     /// Compact, centered capsule (Music.app style). On macOS it floats in the main
@@ -320,14 +281,7 @@ struct MiniPlayerView: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
         .frame(maxWidth: 420)
-        #if os(iOS)
         .glassBackground(.regular, in: .capsule, fallback: .regularMaterial)
-        #else
-        .glassBackground(.regular, in: .capsule, fallback: .regularMaterial)
-        .overlay(alignment: .bottom) {
-            progressLine.allowsHitTesting(false)
-        }
-        #endif
         .clipShape(Capsule())
         .shadow(color: .black.opacity(0.25), radius: 8, y: 4)
     }
@@ -391,13 +345,8 @@ struct MiniPlayerView: View {
             if let backend = playerService?.currentBackend as? MPVBackend,
                let playerState,
                shouldMountVideoView {
-                #if os(iOS)
                 MPVRenderViewRepresentable(backend: backend, playerState: playerState, fillsFrame: true)
                     .allowsHitTesting(false)
-                #else
-                MPVRenderViewRepresentable(backend: backend, playerState: playerState)
-                    .allowsHitTesting(false)
-                #endif
             }
 
             // Thumbnail layer - on top so it can cover the black MPV view during PiP
@@ -438,9 +387,7 @@ struct MiniPlayerView: View {
                 image
                     .resizable()
                     .aspectRatio(contentMode: .fill)
-                    #if os(iOS)
                     .scaleEffect(showsCover && state.isLetterboxed ? 4 / 3 : 1)
-                    #endif
             } else {
                 Rectangle()
                     .fill(.quaternary)
@@ -514,15 +461,10 @@ struct MiniPlayerView: View {
             playerService?.togglePlayPause()
         } label: {
             Image(systemName: playPauseIcon)
-                #if os(iOS)
                 .font(.system(size: 14, weight: .bold))
                 .foregroundStyle(PlayerAccent(PlayerAmbience.shared.palette, colorScheme).ink)
                 .frame(width: 36, height: 36)
                 .background { if let playerState { PlayerProgressRing(state: playerState) } }
-                #else
-                .font(isTabAccessory ? .title3 : .title2)
-                .frame(width: 32, height: 32)
-                #endif
                 .contentShape(Rectangle())
                 .contentTransition(.symbolEffect(.replace, options: .speed(2)))
         }
@@ -663,13 +605,8 @@ struct MiniPlayerView: View {
 
     @ViewBuilder
     private var airplayButton: some View {
-        #if os(iOS)
         AirPlayButton(tintColor: .label)
             .frame(width: 32, height: 32)
-        #elseif os(macOS)
-        AirPlayButton()
-            .frame(width: 32, height: 32)
-        #endif
     }
 
     private func pipButton(config: ControlButtonConfiguration) -> some View {
@@ -768,13 +705,10 @@ struct MiniPlayerView: View {
             dataManager?.addBookmark(for: currentVideo)
         }
         favoriteRefreshID += 1
-        #if os(iOS)
         UISelectionFeedbackGenerator().selectionChanged()
-        #endif
     }
 }
 
-#if os(iOS)
 /// The play button's face, with progress around it in the playhead's amber.
 private struct PlayerProgressRing: View {
     let state: PlayerState
@@ -803,7 +737,6 @@ private struct PlayerAccessoryPlacementReader<Content: View>: View {
 
     var body: some View { content(placement == .inline) }
 }
-#endif
 
 // MARK: - Video Frame Reporting
 
@@ -812,7 +745,6 @@ private extension View {
     /// morph target (iOS only; macOS's player is a separate window or overlay).
     @ViewBuilder
     func reportsMiniPlayerVideoFrame(cornerRadius: CGFloat, navigationCoordinator: NavigationCoordinator?) -> some View {
-        #if os(iOS)
         onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
             guard let navigationCoordinator, navigationCoordinator.miniPlayerVideoFrame != frame else { return }
             navigationCoordinator.miniPlayerVideoFrame = frame
@@ -821,9 +753,6 @@ private extension View {
         .onDisappear {
             navigationCoordinator?.miniPlayerVideoFrame = .zero
         }
-        #else
-        self
-        #endif
     }
 }
 
@@ -869,4 +798,3 @@ private struct MiniPlayerContextMenuModifier: ViewModifier {
     MiniPlayerView(isTabAccessory: true)
         .appEnvironment(.preview)
 }
-#endif

@@ -5,7 +5,6 @@
 //  Asks for a YouTube API key, which searches when YouTube Music doesn't answer.
 //
 
-#if os(iOS)
 import SwiftUI
 
 struct PlayerSearchKeyPrompt: ViewModifier {
@@ -42,4 +41,3 @@ struct PlayerSearchKeyPrompt: ViewModifier {
         if PlayerDirectCatalog.saveKey(value) { onChange() } else { failed = true }
     }
 }
-#endif

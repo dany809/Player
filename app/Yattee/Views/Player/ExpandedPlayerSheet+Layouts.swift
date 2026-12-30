@@ -8,8 +8,6 @@
 import SwiftUI
 import NukeUI
 
-#if os(iOS) || os(macOS) || os(tvOS)
-
 extension ExpandedPlayerSheet {
     // MARK: - Layout Constants
 
@@ -35,7 +33,6 @@ extension ExpandedPlayerSheet {
     /// the controls confined to the trailing half.
     static let bookFoldHingeGap: CGFloat = 16
 
-    #if os(iOS)
     /// Reflection strength at the hinge line; it fades to nothing at
     /// `tabletopReflectionFadeEnd` of the mirrored video height.
     static let tabletopReflectionOpacity: Double = 0.4
@@ -63,24 +60,15 @@ extension ExpandedPlayerSheet {
             )
             .allowsHitTesting(false)
     }
-    #endif
 
     // MARK: - Layout Detection
 
     /// Check if widescreen layout should be used based on available size.
     func isWideScreenLayout(size: CGSize) -> Bool {
-        #if os(iOS)
         let isLandscape = size.width > size.height
         return isLandscape // All landscape orientations use widescreen
-        #elseif os(macOS)
-        // macOS: Always use widescreen layout
-        return true
-        #else
-        return false // tvOS uses different layout
-        #endif
     }
 
-    #if os(iOS) || os(macOS)
     /// Whether the corner layout should be used for the given size: opted into
     /// via the preset's panel settings, large enough (iPad, macOS, iPhone Duo
     /// interior), and in a widescreen orientation. Evaluated per layout pass
@@ -95,13 +83,10 @@ extension ExpandedPlayerSheet {
     /// The size half of `isCornerLayout(size:)`, independent of the preset's
     /// layout mode.
     func cornerLayoutFits(size: CGSize) -> Bool {
-        #if os(iOS)
         guard size.height >= Self.minHeightForCornerLayout else { return false }
-        #endif
         return size.width >= Self.minWidthForCornerLayout
             && isWideScreenLayout(size: size)
     }
-    #endif
 
     // MARK: - Standard/Portrait Layout
 
@@ -109,13 +94,9 @@ extension ExpandedPlayerSheet {
     @ViewBuilder
     func standardPlayerContent(geometry: GeometryProxy) -> some View {
         // Ensure valid aspect ratio (avoid division by zero)
-        #if os(iOS)
         let rawAspectRatio = showsSleeve ? 1 : (playerState?.displayAspectRatio ?? (16.0 / 9.0))
         // The music deck and the artwork share one backdrop, drawn once behind both.
         let showsBackdrop = isPortraitPanelVisible && playerState?.currentVideo != nil
-        #else
-        let rawAspectRatio = playerState?.displayAspectRatio ?? (16.0 / 9.0)
-        #endif
         let aspectRatio = rawAspectRatio > 0 ? rawAspectRatio : (16.0 / 9.0)
         // Content area size (excludes safe areas)
         let contentHeight = max(1, geometry.size.height)
@@ -154,12 +135,8 @@ extension ExpandedPlayerSheet {
             !pillSettings.buttons.isEmpty &&
             !commentsPillMode.alwaysCollapsed
 
-        #if os(iOS)
         // A square cover may use the full width, so it lines up with the title.
         let minPanelHeight: CGFloat = showsSleeve ? min(300, max(180, screenHeight * 0.5)) : min(355, max(180, screenHeight * 0.55))
-        #else
-        let minPanelHeight: CGFloat = min(355, max(180, screenHeight * 0.55))
-        #endif
         // When compact panel but expanded comments pill visible, need taller panel (~250pt)
         let maxPanelHeight: CGFloat = .infinity
 
@@ -169,13 +146,8 @@ extension ExpandedPlayerSheet {
         // half of the screen is the video area, the lower half holds every
         // control. `layoutHeight` replaces the full screen height wherever the
         // fullscreen video is fitted and positioned.
-        #if os(iOS)
         let isHingeSplit = isTabletopHinge
         let isTabletop = isTabletopHinge && !isPortraitPanelVisible
-        #else
-        let isHingeSplit = false
-        let isTabletop = false
-        #endif
         let layoutHeight = isTabletop ? fullScreenHeight / 2 : fullScreenHeight
 
         // Calculate fit size (aspect-fit within screen bounds, but capped to show panel)
@@ -200,12 +172,8 @@ extension ExpandedPlayerSheet {
         let fillHeight: CGFloat = max(1, fitHeightFromWidth >= fillAreaHeight ? fitHeightFromWidth : fillAreaHeight)
         let fillWidth: CGFloat = max(1, fitHeightFromWidth >= fillAreaHeight ? screenWidth : fillAreaHeight * aspectRatio)
 
-        #if os(iOS)
         // Use UIKit pinch gesture panscan from NavigationCoordinator.
         let panscan = !isPortraitPanelVisible ? (navigationCoordinator?.pinchPanscan ?? 0.0) : 0.0
-        #else
-        let panscan = 0.0
-        #endif
 
         // Video layer uses panscan-interpolated size, controls stay at fit size
         let videoHeight = max(1, fitHeight + (fillHeight - fitHeight) * panscan)
@@ -254,11 +222,7 @@ extension ExpandedPlayerSheet {
         // towards this point, and using the full-screen center there moved
         // the video down during the drag, only to snap it back up once the
         // hidden state flipped to the half-height layout.
-        #if os(iOS)
         let hiddenLayoutHeight = isTabletopHinge ? fullScreenHeight / 2 : fullScreenHeight
-        #else
-        let hiddenLayoutHeight = fullScreenHeight
-        #endif
         let hiddenVideoY = hiddenLayoutHeight / 2 - safeAreaInsets.top
         // Video centered in video area (above panel). Hinge split: the same
         // spot as with the panel hidden, so toggling the panel never moves it.
@@ -293,19 +257,11 @@ extension ExpandedPlayerSheet {
             activeLayout: playerControlsLayout
         )
         .frame(width: screenWidth, height: playerHeight)
-        #if os(iOS)
         // Leave room for the sleeve's shadow.
         .clipShape(Rectangle().inset(by: showsSleeve && isPortraitPanelVisible ? -60 : 0))
-        #else
-        .clipped()
-        #endif
         // Black background hides during dismiss gesture
-        #if os(iOS)
         // The page's light continues behind the status bar.
         .background(playerBackgroundColor(isDismissing: isDismissing), ignoresSafeAreaEdges: [])
-        #else
-        .background(playerBackgroundColor(isDismissing: isDismissing))
-        #endif
         .geometryGroup()
         .id("player") // Stable identity for aspect ratio animations
 
@@ -356,7 +312,6 @@ extension ExpandedPlayerSheet {
 
         ZStack {
             // Black background - clear during dismiss to avoid black bar in safe area
-            #if os(iOS)
             if showsBackdrop {
                 // The whole card moves with the finger, so the backdrop stays.
                 PlayerNowPlayingBackdrop()
@@ -387,10 +342,6 @@ extension ExpandedPlayerSheet {
                 (isDismissing ? Color.clear : Color.black)
                     .ignoresSafeArea(.all)
             }
-            #else
-            (isDismissing ? Color.clear : Color.black)
-                .ignoresSafeArea(.all)
-            #endif
 
             // Player positioned based on panel state
             playerView
@@ -399,7 +350,6 @@ extension ExpandedPlayerSheet {
                 .animation(isPanelDragging ? nil : .spring(response: 0.3, dampingFraction: 1.0), value: videoYOffset)
                 .animation(panelRevealOffset != 0 ? nil : .spring(response: 0.3, dampingFraction: 1.0), value: isPortraitPanelVisible)
 
-            #if os(iOS)
             // Tabletop: mirror the video across the hinge line into the lower
             // half, like a screen standing on a glossy table. The mirrored
             // frames come from the render view; this only places and fades them.
@@ -416,7 +366,6 @@ extension ExpandedPlayerSheet {
                     .position(x: screenWidth / 2, y: hingeY + layoutHeight / 2)
                     .transition(.opacity)
             }
-            #endif
 
             // Controls layer - positioned based on panel state
             // When panel visible: positioned to cover from top down to panel
@@ -434,11 +383,8 @@ extension ExpandedPlayerSheet {
                         .position(x: screenWidth / 2 + fullscreenPlayerXOffset, y: fullScreenHeight / 2 + fullscreenPlayerOffset)
                 }
             }
-            #if os(iOS)
             .playerLookSwipe(isEnabled: showsSleeve && isPortraitPanelVisible)
-            #endif
             // Reveal gesture - swipe up to show panel when hidden (simultaneous so taps still work for controls)
-            #if !os(tvOS)
             .simultaneousGesture(
                     !isPortraitPanelVisible ?
                     DragGesture()
@@ -508,10 +454,8 @@ extension ExpandedPlayerSheet {
                         }
                     : nil
                 )
-            #endif
 
             // Pinned panel (fills space below video) - iOS only
-            #if os(iOS)
             // Always rendered; use offset to hide when not visible
             if isPortraitPanelVisible || panelRevealOffset != 0 {
                 if let video = playerState?.currentVideo {
@@ -685,7 +629,6 @@ extension ExpandedPlayerSheet {
                     .ignoresSafeArea(edges: .bottom)  // Only ignore bottom safe area, preserve top
                 }
             }
-            #endif
 
         }
         .frame(maxHeight: .infinity, alignment: .top)
@@ -745,18 +688,14 @@ extension ExpandedPlayerSheet {
         }
     }
 
-    #if os(iOS)
     /// Whether the song is shown as a square cover: it is playing as audio, or
     /// is about to. Asking the setting first avoids a jump when the stream loads.
     var showsSleeve: Bool {
         playerState?.currentStream?.isAudioOnly ?? (appEnvironment?.settingsManager.audioOnlyModeEnabled ?? false)
     }
-    #endif
 
     private func playerBackgroundColor(isDismissing: Bool) -> Color {
-        #if os(iOS)
         if showsSleeve { return .clear }
-        #endif
         return isDismissing || !isPortraitPanelVisible ? .clear : .black
     }
 
@@ -815,12 +754,8 @@ extension ExpandedPlayerSheet {
             // Hidden during PiP (so system placeholder is visible) UNLESS dismissing (to prevent content leak)
             let isPiPActive = playerState?.pipState == .active
             let isDismissing = appEnvironment?.navigationCoordinator.isPlayerDismissGestureActive == true
-            #if os(iOS)
             // The cover sits on the backdrop instead.
             let drawsBlack = (!isPiPActive || isDismissing) && !showsSleeve
-            #else
-            let drawsBlack = !isPiPActive || isDismissing
-            #endif
             if drawsBlack {
                 Color.black
                     .frame(width: safeScreenWidth, height: containerHeight)
@@ -843,17 +778,13 @@ extension ExpandedPlayerSheet {
                         Color.clear
                             .onChange(of: state.image) { _, newImage in
                                 if let newImage {
-                                    #if os(iOS)
                                     displayedArtworkIsLetterboxed = state.isLetterboxed
-                                    #endif
                                     displayedThumbnailImage = newImage
                                 }
                             }
                             .onAppear {
                                 if let image = state.image {
-                                    #if os(iOS)
                                     displayedArtworkIsLetterboxed = state.isLetterboxed
-                                    #endif
                                     displayedThumbnailImage = image
                                 }
                             }
@@ -863,7 +794,6 @@ extension ExpandedPlayerSheet {
 
                     // Stable display - @State image never flashes during re-renders
                     Group {
-                        #if os(iOS)
                         if showsSleeve, let playerService {
                             PlayerArtworkStage(
                                 image: displayedThumbnailImage,
@@ -877,13 +807,6 @@ extension ExpandedPlayerSheet {
                         } else {
                             Color.black
                         }
-                        #else
-                        if let thumbnailImage = displayedThumbnailImage {
-                            thumbnailImage.resizable().aspectRatio(contentMode: .fill)
-                        } else {
-                            Color.black
-                        }
-                        #endif
                     }
                     .frame(width: safeVideoWidth, height: safeVideoHeight)
                     .opacity(showThumbnail ? 1 : 0)
@@ -931,21 +854,16 @@ extension ExpandedPlayerSheet {
                     isFailed: info.isFailed,
                     isLoading: info.isLoading || isWaitingForBuffer
                 )
-                #if os(iOS)
                 .modifier(PlayerOverlayPlacement(
                     showsSleeve: showsSleeve,
                     isLoading: info.isLoading || isWaitingForBuffer,
                     side: min(safeVideoWidth, safeVideoHeight),
                     container: CGSize(width: safeScreenWidth, height: containerHeight)
                 ))
-                #else
-                .frame(width: safeScreenWidth, height: containerHeight)
-                #endif
             }
 
             // Controls layer - covers full screen in fullscreen mode, fit size otherwise
             // Only render here if showControls is true (controls will be rendered externally otherwise)
-            #if os(iOS)
             if showControls,
                let backend = playerService?.currentBackend,
                backend.backendType == .mpv,
@@ -1063,73 +981,8 @@ extension ExpandedPlayerSheet {
                 .frame(width: controlsWidth, height: controlsHeight)
                 .offset(y: controlsVerticalOffset)
             }
-            #elseif os(macOS)
-            // No backend gate: the backend is created only after the video
-            // details fetch, and controls should be visible while loading.
-            if let playerState,
-               let playerService,
-               playerState.pipState != .active && !playerState.showDebugOverlay {
-                MacOSPlayerControlsView(
-                    playerState: playerState,
-                    onPlayPause: {
-                        playerService.togglePlayPause()
-                    },
-                    onSeek: { time in
-                        await playerService.seek(to: time)
-                    },
-                    onSeekForward: { seconds in
-                        playerService.seekForward(by: seconds)
-                    },
-                    onSeekBackward: { seconds in
-                        playerService.seekBackward(by: seconds)
-                    },
-                    isFullscreen: !isPortraitPanelVisible,
-                    onClose: { [self] in
-                        closeVideo()
-                    },
-                    onTogglePiP: {
-                        if let mpvBackend = playerService.currentBackend as? MPVBackend {
-                            mpvBackend.togglePiP()
-                        }
-                    },
-                    onPlayNext: {
-                        await playerService.playNext()
-                    },
-                    onPlayPrevious: {
-                        await playerService.playPrevious()
-                    },
-                    onVolumeChanged: { [weak appEnvironment] volume in
-                        playerService.currentBackend?.volume = volume
-                        appEnvironment?.settingsManager.playerVolume = volume
-                        appEnvironment?.remoteControlCoordinator.broadcastStateUpdate()
-                    },
-                    onMuteToggled: { [weak appEnvironment] in
-                        let newMuted = !playerState.isMuted
-                        playerService.currentBackend?.isMuted = newMuted
-                        playerState.isMuted = newMuted
-                        appEnvironment?.remoteControlCoordinator.broadcastStateUpdate()
-                    },
-                    onShowSettings: { [self] in
-                        showingQualitySheet = true
-                    },
-                    onShowQueue: { [self] in
-                        presentSheet(.queue())
-                    },
-                    onShowPlaylistSelector: { [self] in
-                        presentAddToPlaylist()
-                    },
-                    onRateChanged: { rate in
-                        playerState.rate = rate
-                        playerService.currentBackend?.rate = Float(rate.rawValue)
-                    }
-                )
-                .frame(width: controlsWidth, height: controlsHeight)
-                .offset(y: controlsVerticalOffset)
-            }
-            #endif
 
             // Debug overlay
-            #if os(iOS)
             if let playerState {
                 Color.clear
                     .contentShape(Rectangle())
@@ -1158,40 +1011,8 @@ extension ExpandedPlayerSheet {
                 .opacity(playerState.showDebugOverlay ? 1 : 0)
                 .animation(.easeInOut(duration: 0.2), value: playerState.showDebugOverlay)
             }
-            #endif
 
             // Debug overlay (macOS)
-            #if os(macOS)
-            if let playerState, playerState.showDebugOverlay {
-                // Tap anywhere to dismiss
-                Color.black.opacity(0.3)
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        playerState.showDebugOverlay = false
-                    }
-
-                VStack {
-                    HStack {
-                        MPVDebugOverlay(
-                            stats: debugStats,
-                            isVisible: Binding(
-                                get: { playerState.showDebugOverlay },
-                                set: { playerState.showDebugOverlay = $0 }
-                            ),
-                            isLandscape: true  // macOS uses landscape layout
-                        )
-                        Spacer()
-                    }
-                    Spacer()
-                }
-                .padding(.leading, 80) // Avoid window traffic light buttons
-                .padding(.top, 16)
-                .padding(.trailing, 16)
-                .padding(.bottom, 16)
-                .allowsHitTesting(false)
-                .transition(.opacity)
-            }
-            #endif
         }
     }
 
@@ -1223,7 +1044,6 @@ extension ExpandedPlayerSheet {
         // and the pinch-to-fill is off
         let topBarOffset: CGFloat = isTabletop ? (videoAreaTop - Self.tabletopTopBarInset + 8) : 0
 
-        #if os(iOS)
         if let backend = playerService?.currentBackend,
            backend.backendType == .mpv,
            let playerState,
@@ -1353,75 +1173,10 @@ extension ExpandedPlayerSheet {
             )
             .frame(width: controlsWidth, height: controlsHeight)
         }
-        #elseif os(macOS)
-        // No backend gate: the backend is created only after the video
-        // details fetch, and controls should be visible while loading.
-        if let playerState,
-           let playerService,
-           playerState.pipState != .active && !playerState.showDebugOverlay {
-            MacOSPlayerControlsView(
-                playerState: playerState,
-                onPlayPause: {
-                    playerService.togglePlayPause()
-                },
-                onSeek: { time in
-                    await playerService.seek(to: time)
-                },
-                onSeekForward: { seconds in
-                    playerService.seekForward(by: seconds)
-                },
-                onSeekBackward: { seconds in
-                    playerService.seekBackward(by: seconds)
-                },
-                isFullscreen: !isPortraitPanelVisible,
-                onClose: { [self] in
-                    closeVideo()
-                },
-                onTogglePiP: {
-                    if let mpvBackend = playerService.currentBackend as? MPVBackend {
-                        mpvBackend.togglePiP()
-                    }
-                },
-                onPlayNext: {
-                    await playerService.playNext()
-                },
-                onPlayPrevious: {
-                    await playerService.playPrevious()
-                },
-                onVolumeChanged: { [weak appEnvironment] volume in
-                    playerService.currentBackend?.volume = volume
-                    appEnvironment?.settingsManager.playerVolume = volume
-                    appEnvironment?.remoteControlCoordinator.broadcastStateUpdate()
-                },
-                onMuteToggled: { [weak appEnvironment] in
-                    let newMuted = !playerState.isMuted
-                    playerService.currentBackend?.isMuted = newMuted
-                    playerState.isMuted = newMuted
-                    appEnvironment?.remoteControlCoordinator.broadcastStateUpdate()
-                },
-                onShowSettings: { [self] in
-                    showingQualitySheet = true
-                },
-                onShowQueue: { [self] in
-                    presentSheet(.queue())
-                },
-                onShowPlaylistSelector: { [self] in
-                    presentAddToPlaylist()
-                },
-                onRateChanged: { rate in
-                    playerState.rate = rate
-                    playerService.currentBackend?.rate = Float(rate.rawValue)
-                }
-            )
-            .frame(width: controlsWidth, height: controlsHeight)
-        }
-        #endif
     }
 }
 
 // MARK: - Widescreen Layout (iOS/macOS only)
-
-#if os(iOS) || os(macOS)
 
 extension ExpandedPlayerSheet {
     // MARK: - Widescreen Content
@@ -1448,9 +1203,7 @@ extension ExpandedPlayerSheet {
                 navigationCoordinator?.navigateToArtist(of: video, collapsePlayer: true)
             } : nil,
             onFullscreen: {
-                #if os(iOS)
                 self.toggleFullscreen()
-                #endif
             }
         )
     }
@@ -1488,7 +1241,6 @@ extension ExpandedPlayerSheet {
                     fullWidth: width,
                     fullHeight: height
                 )
-                #if os(iOS)
                 .background {
                     GeometryReader { proxy in
                         Color.clear
@@ -1500,15 +1252,12 @@ extension ExpandedPlayerSheet {
                             }
                     }
                 }
-                #endif
             },
             onChannelTap: video.author.hasRealChannelInfo ? {
                 navigationCoordinator?.navigateToArtist(of: video, collapsePlayer: true)
             } : nil,
             onFullscreen: {
-                #if os(iOS)
                 self.toggleFullscreen()
-                #endif
             },
             isHingeSplit: isHingeSplitActive
         )
@@ -1516,11 +1265,7 @@ extension ExpandedPlayerSheet {
 
     /// The corner layout splits on the hinge while it's partially open.
     private var isHingeSplitActive: Bool {
-        #if os(iOS)
         isTabletopHinge
-        #else
-        false
-        #endif
     }
 
     // MARK: - Widescreen Player Area
@@ -1557,7 +1302,6 @@ extension ExpandedPlayerSheet {
         // Calculate offset for controls positioning (used for animation)
         let controlsOffset = (leadingSafeArea - trailingSafeArea) / 2
 
-        #if os(iOS)
         // Foldable in book posture (hinge partially open, landscape, the
         // player spanning the fold): the buttons move to the trailing half so
         // nothing sits on the hinge; dimming and taps still cover the whole
@@ -1570,7 +1314,6 @@ extension ExpandedPlayerSheet {
             // Controls frame starts at the leading safe area
             return max(0, fullWidth / 2 + Self.bookFoldHingeGap - leadingSafeArea)
         }()
-        #endif
 
         // Calculate video frame size based on panscan
         // At panscan 0: aspect-fit (may have black bars)
@@ -1595,12 +1338,8 @@ extension ExpandedPlayerSheet {
             }
         }()
 
-        #if os(iOS)
         // Use UIKit pinch gesture panscan from NavigationCoordinator
         let panscan = navigationCoordinator?.pinchPanscan ?? 0.0
-        #else
-        let panscan = 0.0
-        #endif
 
         // Interpolate between fit and fill based on panscan
         let videoWidth = max(1, fitSize.width + (fillSize.width - fitSize.width) * panscan)
@@ -1608,11 +1347,7 @@ extension ExpandedPlayerSheet {
 
         ZStack {
             // Black background fills entire space (extends under safe areas)
-            #if os(iOS)
             if showsSleeve { PlayerNowPlayingBackdrop() } else { Color.black }
-            #else
-            Color.black
-            #endif
 
             // Content container - constrained by safe area padding
             // Both video and controls share the same constrained space
@@ -1638,17 +1373,13 @@ extension ExpandedPlayerSheet {
                             Color.clear
                                 .onChange(of: state.image) { _, newImage in
                                     if let newImage {
-                                        #if os(iOS)
                                         displayedArtworkIsLetterboxed = state.isLetterboxed
-                                        #endif
                                         displayedThumbnailImage = newImage
                                     }
                                 }
                                 .onAppear {
                                     if let image = state.image {
-                                        #if os(iOS)
                                         displayedArtworkIsLetterboxed = state.isLetterboxed
-                                        #endif
                                         displayedThumbnailImage = image
                                     }
                                 }
@@ -1658,7 +1389,6 @@ extension ExpandedPlayerSheet {
 
                         // Stable display - @State image never flashes during re-renders
                         Group {
-                            #if os(iOS)
                             if showsSleeve, let playerService {
                                 PlayerArtworkStage(
                                     image: displayedThumbnailImage,
@@ -1671,13 +1401,6 @@ extension ExpandedPlayerSheet {
                             } else {
                                 Color.black
                             }
-                            #else
-                            if let thumbnailImage = displayedThumbnailImage {
-                                thumbnailImage.resizable().aspectRatio(contentMode: .fill)
-                            } else {
-                                Color.black
-                            }
-                            #endif
                         }
                         .frame(width: videoWidth, height: videoHeight)
                         .opacity(showThumbnail ? 1 : 0)
@@ -1739,7 +1462,6 @@ extension ExpandedPlayerSheet {
 
             // Controls layer - positioned using offset for smooth animation
             // Hidden when floating panel is visible (unless paused)
-            #if os(iOS)
             if let backend = playerService?.currentBackend,
                backend.backendType == .mpv,
                let playerState,
@@ -1865,10 +1587,8 @@ extension ExpandedPlayerSheet {
                             Text(verbatim: "availW: \(Int(availableWidth)) fullW: \(Int(fullWidth))")
                             Text(verbatim: "fullH: \(Int(fullHeight)) offset: \(Int(controlsOffset))")
                             Text(verbatim: "pinned: \(isPanelPinned ? "Y" : "N") vis: \(isPanelVisible ? "Y" : "N") side: \(panelSide == .left ? "L" : "R")")
-                            #if os(iOS)
                             let orientation = UIApplication.shared.foregroundWindowScene?.interfaceOrientation
                             Text(verbatim: "orient: \(orientation == .landscapeLeft ? "LL" : orientation == .landscapeRight ? "LR" : "P")")
-                            #endif
                         }
                         .font(.system(size: 9, weight: .medium, design: .monospaced))
                         .foregroundStyle(.yellow)
@@ -1885,98 +1605,7 @@ extension ExpandedPlayerSheet {
                     }
                 }
             }
-            #elseif os(macOS)
-            // No backend gate: the backend is created only after the video
-            // details fetch, and controls should be visible while loading.
-            if let playerState,
-               let playerService,
-               playerState.pipState != .active && !playerState.showDebugOverlay {
-                MacOSPlayerControlsView(
-                    playerState: playerState,
-                    onPlayPause: {
-                        playerService.togglePlayPause()
-                    },
-                    onSeek: { time in
-                        await playerService.seek(to: time)
-                    },
-                    onSeekForward: { seconds in
-                        playerService.seekForward(by: seconds)
-                    },
-                    onSeekBackward: { seconds in
-                        playerService.seekBackward(by: seconds)
-                    },
-                    onToggleFullscreen: {
-                        // Toggle native macOS fullscreen (drops the floating
-                        // config first so a pinned window can enter fullscreen)
-                        ExpandedPlayerWindowManager.shared.toggleFullScreen()
-                    },
-                    // The coordinator flag covers the inline overlay (where the
-                    // main window is the fullscreen one) and, being @Observable,
-                    // refreshes the button icon on toggle; the keyWindow check
-                    // covers the separate-window presentation.
-                    isFullscreen: navigationCoordinator?.isMacInlinePlayerFullScreen == true
-                        || NSApp.keyWindow?.styleMask.contains(.fullScreen) == true,
-                    // Esc collapses the inline overlay to the mini bar; in
-                    // separate-window mode Esc keeps its default handling.
-                    onCollapse: appEnvironment?.settingsManager.macPlayerSeparateWindow == true
-                        ? nil
-                        : { [weak navigationCoordinator] in
-                            navigationCoordinator?.isPlayerExpanded = false
-                        },
-                    onClose: { [self] in
-                        closeVideo()
-                    },
-                    onTogglePiP: {
-                        if let mpvBackend = playerService.currentBackend as? MPVBackend {
-                            mpvBackend.togglePiP()
-                        }
-                    },
-                    onPlayNext: {
-                        await playerService.playNext()
-                    },
-                    onPlayPrevious: {
-                        await playerService.playPrevious()
-                    },
-                    onVolumeChanged: { [weak appEnvironment] volume in
-                        playerService.currentBackend?.volume = volume
-                        appEnvironment?.settingsManager.playerVolume = volume
-                        appEnvironment?.remoteControlCoordinator.broadcastStateUpdate()
-                    },
-                    onMuteToggled: { [weak appEnvironment] in
-                        let newMuted = !playerState.isMuted
-                        playerService.currentBackend?.isMuted = newMuted
-                        playerState.isMuted = newMuted
-                        appEnvironment?.remoteControlCoordinator.broadcastStateUpdate()
-                    },
-                    onShowSettings: { [self] in
-                        showingQualitySheet = true
-                    },
-                    onShowQueue: { [self] in
-                        presentSheet(.queue())
-                    },
-                    onShowPlaylistSelector: { [self] in
-                        presentAddToPlaylist()
-                    },
-                    onTitleTap: {
-                        onTogglePanel()
-                    },
-                    // Only a floating (unpinned) panel covers the video and
-                    // takes the controls with it. Pinned and corner layout
-                    // panels sit beside the video: showing them again (e.g.
-                    // the restore after native fullscreen) must not leave the
-                    // controls hidden with hover unable to bring them back.
-                    isDetailsPanelVisible: isPanelVisible && !isPanelPinned,
-                    onRateChanged: { rate in
-                        playerState.rate = rate
-                        playerService.currentBackend?.rate = Float(rate.rawValue)
-                    }
-                )
-                .frame(width: availableWidth, height: availableHeight)
-                .offset(x: controlsOffset)
-            }
-            #endif
 
-            #if os(iOS)
             // Debug overlay - tap to dismiss layer (widescreen)
             if let playerState, playerState.showDebugOverlay {
                 Color.clear
@@ -2009,40 +1638,6 @@ extension ExpandedPlayerSheet {
                 .allowsHitTesting(false)
                 .transition(.opacity)
             }
-            #endif
-
-            #if os(macOS)
-            // Debug overlay - tap to dismiss layer (widescreen macOS)
-            if let playerState, playerState.showDebugOverlay {
-                Color.black.opacity(0.3)
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        playerState.showDebugOverlay = false
-                    }
-
-                // Debug overlay content (widescreen macOS)
-                VStack {
-                    HStack {
-                        MPVDebugOverlay(
-                            stats: debugStats,
-                            isVisible: Binding(
-                                get: { playerState.showDebugOverlay },
-                                set: { playerState.showDebugOverlay = $0 }
-                            ),
-                            isLandscape: true
-                        )
-                        Spacer()
-                    }
-                    Spacer()
-                }
-                .padding(.leading, 80) // Avoid window traffic light buttons
-                .padding(.top, 16)
-                .padding(.trailing, 16)
-                .padding(.bottom, 16)
-                .allowsHitTesting(false)
-                .transition(.opacity)
-            }
-            #endif
 
             // Tap to hide panel overlay - only active when panel visible and not pinned
             if isPanelVisible && !isPanelPinned {
@@ -2057,7 +1652,3 @@ extension ExpandedPlayerSheet {
         .animation(.easeInOut(duration: 0.3), value: panelSide)
     }
 }
-
-#endif
-
-#endif

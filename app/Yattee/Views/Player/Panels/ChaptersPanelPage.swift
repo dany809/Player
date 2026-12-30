@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-#if os(iOS) || os(macOS)
-
 struct ChaptersPanelPage: View {
     let context: PanelPageContext
     var settings: ChaptersPageSettings = ChaptersPageSettings()
@@ -61,5 +59,3 @@ struct ChaptersPanelPage: View {
         }
     }
 }
-
-#endif

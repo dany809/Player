@@ -52,13 +52,8 @@ struct BookmarkRowView: View {
 
     /// Leading padding to align tags/notes with the text content (past thumbnail)
     private var metadataLeadingPadding: CGFloat {
-        #if os(iOS)
         let hstackSpacing: CGFloat = 14
         return style.coverSide + hstackSpacing
-        #else
-        let hstackSpacing: CGFloat = 12
-        return style.thumbnailWidth + hstackSpacing
-        #endif
     }
 
     var body: some View {

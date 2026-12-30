@@ -19,22 +19,14 @@ struct PlaylistCardView: View {
     private var authorFont: Font { isCompact ? .caption2 : .caption }
 
     private var metadataHeight: CGFloat {
-        #if os(tvOS)
-        isCompact ? 90 : 110
-        #else
         isCompact ? 50 : 58
-        #endif
     }
     
     var body: some View {
         VStack(alignment: .leading, spacing: isCompact ? 4 : 8) {
             // Thumbnail with video count badge - fixed 16:9 aspect ratio container
             Color.clear
-                #if os(iOS)
                 .aspectRatio(1, contentMode: .fit)
-                #else
-                .aspectRatio(16/9, contentMode: .fit)
-                #endif
                 .overlay {
                     LazyImage(url: playlist.thumbnailURL) { state in
                         if let image = state.image {
