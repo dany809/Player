@@ -40,32 +40,33 @@ def skeleton(v,depth=0,limit=7):
     elif isinstance(v,list):
         for x in v[:3]: skeleton(x,depth,limit)
 
-SONGS="EgWKAQIIAWoMEA4QChADEAQQCRAF"
-def lines(label,v,n=2600): show(label,v,n)
-# suggestions
-a=ask("music/get_search_suggestions",{"input":"daft p"}); show("suggest",a.get("contents"),3500)
-a=ask("music/get_search_suggestions",{"input":"עומר א"}); show("suggest he",[[ "".join(r["text"] for r in x["suggestion"]["runs"]) for x in find("searchSuggestionRenderer",a)], [x.get("navigationEndpoint") for x in find("searchSuggestionRenderer",a)][:1]],1500)
-# continuation
-a=ask("search",{"query":"daft punk","params":SONGS}); c=find("nextContinuationData",a)[0]["continuation"]
-b=ask("search",{}, "&ctoken="+urllib.parse.quote(c)+"&continuation="+urllib.parse.quote(c)+"&type=next"); print("continuation rows",len(find("musicResponsiveListItemRenderer",b))); skeleton(b,0,6); print([k for k in b]); 
-b2=ask("search",{"continuation":c}); print("body continuation rows",len(find("musicResponsiveListItemRenderer",b2)))
-print("cover url:",find("thumbnails",a)[0][-1]["url"])
-# album
-a=ask("browse",{"browseId":"MPREb_7ltM34kr0mH"}); print("==== album"); skeleton({k:v for k,v in a.items() if k in("contents","header")},0,12)
-for h in find("musicResponsiveHeaderRenderer",a)[:1]: show("album header",{k:v for k,v in h.items() if k not in("buttons",)},4000)
-r=find("musicResponsiveListItemRenderer",a); print("rows",len(r)); show("track",r[0] if r else None,3500)
-for x in find("musicCarouselShelfRenderer",a): show("carousel",x.get("header"),700)
-show("album microformat",a.get("microformat"),700)
-# artist
-a=ask("browse",{"browseId":"UCRr1xG_2WIDs18a6cIiCxeA"}); print("==== artist"); skeleton({k:v for k,v in a.items() if k in("contents","header")},0,12)
-show("artist header",{k:v for k,v in (find("musicImmersiveHeaderRenderer",a) or find("musicVisualHeaderRenderer",a) or [{}])[0].items() if k not in("subscriptionButton",)},4000)
-for s in find("musicShelfRenderer",a):
-    show("shelf title",[s.get("title"),s.get("bottomEndpoint"),s.get("bottomText")],900); rr=s.get("contents",[]); print("n",len(rr)); show("shelf row",rr[0],2600)
-for s in find("musicCarouselShelfRenderer",a):
-    show("carousel head",s.get("header"),1200); it=s.get("contents",[]); print("n",len(it)); show("item",it[0],2200)
-# lookup of several songs at once
-a=ask("music/get_queue",{"videoIds":["Smi8vAbm_8o","L93-7vRfxNs","dQw4w9WgXcQ"]}); print("==== queue"); show("queue",a.get("queueDatas",[])[:1],3500); print(len(a.get("queueDatas",[])))
-# a song with its video
-a=ask("next",{"videoId":"Smi8vAbm_8o","playlistId":"RDAMVMSmi8vAbm_8o","params":"wAEB","enablePersistentPlaylistPanel":True,"isAudioOnly":True,"tunerSettingValue":"AUTOMIX_SETTING_NORMAL"})
-w=find("playlistPanelVideoWrapperRenderer",a); print("==== wrappers",len(w)); show("counterpart",[x.get("counterpart") for x in w[:1]],3000)
-print("tabs",[t.get("tabRenderer",{}).get("title") for t in find("tabs",a)[0]] if find("tabs",a) else None)
+SONGS="EgWKAQIIAWoMEA4QChADEAQQCRAF"; VIDEOS="EgWKAQIQAWoMEA4QChADEAQQCRAF"; ARTISTS="EgWKAQIgAWoMEA4QChADEAQQCRAF"
+def txt(v): return "".join(r.get("text","") for r in (v or {}).get("runs",[]))
+def panel(a):
+    for q in a.get("queueDatas",[]) or [{"content":c} for c in (find("playlistPanelRenderer",a) or [{}])[0].get("contents",[])]:
+        c=q.get("content",{}); w=c.get("playlistPanelVideoWrapperRenderer"); r=c.get("playlistPanelVideoRenderer") or (w or {}).get("primaryRenderer",{}).get("playlistPanelVideoRenderer") or {}
+        kind=(find("musicVideoType",r.get("navigationEndpoint",{})) or [""])[0].replace("MUSIC_VIDEO_TYPE_","")
+        print("  ",r.get("videoId"),kind,txt(r.get("title")),"|",txt(r.get("longBylineText")),"|",txt(r.get("lengthText")),"| wrapped" if w else "", [ (x["counterpartRenderer"]["playlistPanelVideoRenderer"]["videoId"]) for x in (w or {}).get("counterpart",[])], [t["width"] for t in r.get("thumbnail",{}).get("thumbnails",[])], list(c.keys()))
+print("== album as a queue"); panel(ask("music/get_queue",{"playlistId":"OLAK5uy_mz6eafmqdRHSaR4IwG0ll6J6rgv0_ZpGw"}))
+print("== top songs as a queue"); a=ask("music/get_queue",{"playlistId":"OLAK5uy_lNVBcjNtiCwq-n95uoxJ-Gd4vsfMkyZNs"}); print(len(a.get("queueDatas",[]))); a["queueDatas"]=a.get("queueDatas",[])[:4]; panel(a)
+print("== next, not audio only"); a=ask("next",{"videoId":"khnokW3Mw24","enablePersistentPlaylistPanel":True,"isAudioOnly":False}); panel(a)
+print("== next, album list"); a=ask("next",{"playlistId":"OLAK5uy_mz6eafmqdRHSaR4IwG0ll6J6rgv0_ZpGw","enablePersistentPlaylistPanel":True,"isAudioOnly":True}); panel(a)
+print("== lookup of uploads"); panel(ask("music/get_queue",{"videoIds":["khnokW3Mw24","a5uQMwRMHcs","dQw4w9WgXcQ","XwxLwG2_Sxk","fXFLjct5agw","sTwmZksK8Ww","xxxxxxxxxxx"]}))
+def rows(a):
+    for r in find("musicResponsiveListItemRenderer",a):
+        cols=[txt(c.get("musicResponsiveListItemFlexColumnRenderer",{}).get("text")) for c in r.get("flexColumns",[])]
+        kind=(find("musicVideoType",r) or [""])[0].replace("MUSIC_VIDEO_TYPE_",""); pt=(find("pageType",r.get("navigationEndpoint",{})) or [""])[0]
+        print("  ",(r.get("playlistItemData") or {}).get("videoId"),kind,pt,cols, bool(r.get("badges")), r.get("musicItemRendererDisplayPolicy"))
+for q in ("daft punk instant crush","עומר אדם פרצופים","omer adam","travis scott fein","asdkjhqweoiuzxcmnb"):
+    print("== songs",q); rows(ask("search",{"query":q,"params":SONGS}))
+print("== videos"); rows(ask("search",{"query":"daft punk instant crush","params":VIDEOS}))
+for q in ("עומר אדם","omer adam","noa kirel"): print("== artists",q); rows(ask("search",{"query":q,"params":ARTISTS}))
+def page(id):
+    a=ask("browse",{"browseId":id}); print("  header",list((a.get("header") or {}).keys()), txt(((a.get("header") or {}).get("musicImmersiveHeaderRenderer") or (a.get("header") or {}).get("musicVisualHeaderRenderer") or {}).get("title")),[ (x.get("url") or "")[-60:] for x in (find("thumbnails",a.get("header") or {}) or [[]])[0]])
+    for s in find("musicShelfRenderer",a): print("   shelf",txt(s.get("title")),len(s.get("contents",[])))
+    for s in find("musicCarouselShelfRenderer",a): print("   row",txt((s["header"]["musicCarouselShelfBasicHeaderRenderer"]).get("title")),len(s["contents"]),[txt(x["musicTwoRowItemRenderer"]["title"]) for x in s["contents"][:3] if "musicTwoRowItemRenderer" in x],[txt(x["musicTwoRowItemRenderer"]["subtitle"]) for x in s["contents"][:3] if "musicTwoRowItemRenderer" in x])
+print("== a plain channel"); page("UCuAXFkgsw1L7xaCfnd5JJOw")
+print("== omer adam"); 
+a=ask("search",{"query":"עומר אדם","params":ARTISTS}); ids=[(find("browseId",r.get("navigationEndpoint",{})) or [""])[0] for r in find("musicResponsiveListItemRenderer",a)]; print(ids[:3]); page(ids[0]) if ids else None
+print("== discography"); a=ask("browse",{"browseId":"MPADUCRr1xG_2WIDs18a6cIiCxeA","params":"ggMIegYIARoCAQI%3D"}); print(len(find("musicTwoRowItemRenderer",a)),[txt(x["title"]) for x in find("musicTwoRowItemRenderer",a)[:20]])
+print("== message"); a=ask("search",{"query":"asdkjhqweoiuzxcmnb","params":SONGS}); show("nothing",a.get("contents"),900)
