@@ -29416,7 +29416,7 @@ index bd1c6b2..dd7c13c 100644
  
      /// Signal that an initial seek will be performed after load completes.
 diff --git a/Yattee/Services/Player/PlayerService.swift b/Yattee/Services/Player/PlayerService.swift
-index efa5f7c..f1e4724 100644
+index efa5f7c..c652d05 100644
 --- a/Yattee/Services/Player/PlayerService.swift
 +++ b/Yattee/Services/Player/PlayerService.swift
 @@ -16,7 +16,6 @@ protocol PlayerServiceDelegate: AnyObject {
@@ -29876,7 +29876,22 @@ index efa5f7c..f1e4724 100644
              guard let stream = selection.stream else { return }
              // Audio-only content still selects audio - no reload needed
              if stream.isAudioOnly, state.currentStream?.isAudioOnly == true { return }
-@@ -2184,6 +2308,23 @@ final class PlayerService {
+@@ -2146,7 +2270,13 @@ final class PlayerService {
+             if session.category != .playback || session.mode != .default {
+                 try session.setCategory(.playback, mode: .default)
+             }
+-            try session.setActive(true)
++            // Can take a while, for example when another app is playing. The tap on
++            // a song must not wait for it. mpv turns the sound on later than this.
++            DispatchQueue.global(qos: .userInitiated).async {
++                do { try AVAudioSession.sharedInstance().setActive(true) } catch {
++                    LoggingService.shared.error("Failed to activate the audio session: \(error.localizedDescription)", category: .player)
++                }
++            }
+             if !hasRegisteredInterruptionObserver {
+                 UIApplication.shared.beginReceivingRemoteControlEvents()
+             }
+@@ -2184,6 +2314,23 @@ final class PlayerService {
                      self?.handleAudioSessionInterruption(type: type, optionsValue: optionsValue)
                  }
              }
@@ -29900,7 +29915,7 @@ index efa5f7c..f1e4724 100644
          } catch {
              LoggingService.shared.logPlayerError("Audio session setup failed", error: error)
          }
-@@ -2272,9 +2413,10 @@ final class PlayerService {
+@@ -2272,9 +2419,10 @@ final class PlayerService {
              let generation = playbackGeneration
              let started = Date()
              do {
@@ -29913,7 +29928,7 @@ index efa5f7c..f1e4724 100644
                  try Task.checkCancellation()
                  guard generation == playbackGeneration else { throw CancellationError() }
                  guard selectStreamAndBackend(from: streams).stream != nil else {
-@@ -2514,15 +2656,17 @@ final class PlayerService {
+@@ -2514,15 +2662,17 @@ final class PlayerService {
          )
      }
  
@@ -29934,7 +29949,7 @@ index efa5f7c..f1e4724 100644
                  return (stream, audioStream, backendType)
              }
          }
-@@ -2536,7 +2680,7 @@ final class PlayerService {
+@@ -2536,7 +2686,7 @@ final class PlayerService {
          return (result.stream, result.audioStream)
      }
  
@@ -29943,7 +29958,7 @@ index efa5f7c..f1e4724 100644
          let supportedFormats = backendType.supportedFormats
  
          // Get user's original quality preference (before network adjustments)
-@@ -2604,7 +2748,7 @@ final class PlayerService {
+@@ -2604,7 +2754,7 @@ final class PlayerService {
          }
  
          // Get the maximum resolution based on effective quality preference
@@ -29952,7 +29967,7 @@ index efa5f7c..f1e4724 100644
  
          // For live streams, always prefer HLS/DASH (designed for live streaming)
          // Live streams with direct MP4 URLs (live=1&hang=1) don't work reliably
-@@ -2626,7 +2770,7 @@ final class PlayerService {
+@@ -2626,7 +2776,7 @@ final class PlayerService {
          // Live streams are already handled above with HLS/DASH preference.
  
          #if os(iOS)
@@ -29961,7 +29976,7 @@ index efa5f7c..f1e4724 100644
             let combined = muxedStreams.filter({
                 $0.isMuxed && $0.format.lowercased() == "mp4"
                     && ($0.resolution?.height ?? 0) > 0
-@@ -3032,22 +3176,6 @@ final class PlayerService {
+@@ -3032,22 +3182,6 @@ final class PlayerService {
          return instancesManager.instance(for: video)
      }
  
@@ -29984,7 +29999,7 @@ index efa5f7c..f1e4724 100644
      private func fetchReturnYouTubeDislikeCounts(for videoID: String) async {
          guard settingsManager?.returnYouTubeDislikeEnabled == true else { return }
  
-@@ -3182,55 +3310,6 @@ final class PlayerService {
+@@ -3182,55 +3316,6 @@ final class PlayerService {
          saveProgressAndSync()
      }
  
@@ -30040,7 +30055,7 @@ index efa5f7c..f1e4724 100644
      private func cleanup() {
          // Whatever was playing is gone from here on
          playbackGeneration += 1
-@@ -3245,10 +3324,12 @@ final class PlayerService {
+@@ -3245,10 +3330,12 @@ final class PlayerService {
          lastNowPlayingTimeBucket = nil
  
          // Remove audio session interruption observer
@@ -30054,7 +30069,7 @@ index efa5f7c..f1e4724 100644
  
          // Cancel any ongoing play task
          currentPlayTask?.cancel()
-@@ -3302,8 +3383,7 @@ final class PlayerService {
+@@ -3302,8 +3389,7 @@ final class PlayerService {
  
      // MARK: - Chapter Resolution
  
@@ -30064,7 +30079,7 @@ index efa5f7c..f1e4724 100644
      /// - Parameter video: The video to resolve chapters for.
      private func resolveChapters(for video: Video) {
          let videoDuration = video.duration > 0 ? video.duration : state.duration
-@@ -3312,18 +3392,6 @@ final class PlayerService {
+@@ -3312,18 +3398,6 @@ final class PlayerService {
              return
          }
  
@@ -30083,7 +30098,7 @@ index efa5f7c..f1e4724 100644
          if let description = video.description {
              let introTitle = String(localized: "player.chapters.intro")
              let chapters = ChapterParser.parse(
-@@ -3359,7 +3427,6 @@ extension PlayerService: PlayerBackendDelegate {
+@@ -3359,7 +3433,6 @@ extension PlayerService: PlayerBackendDelegate {
  
          state.currentTime = time
          delegate?.playerService(self, didUpdateTime: time)
@@ -30091,7 +30106,7 @@ index efa5f7c..f1e4724 100644
  
          // Update Now Playing time once per 5-second bucket. Time updates arrive
          // every frame, so a plain `Int(time) % 5 == 0` check would fire for every
-@@ -3452,6 +3519,11 @@ extension PlayerService: PlayerBackendDelegate {
+@@ -3452,6 +3525,11 @@ extension PlayerService: PlayerBackendDelegate {
          state.isFirstFrameReady = true
      }
  
@@ -30103,7 +30118,7 @@ index efa5f7c..f1e4724 100644
      func backendDidFallBackToSoftwareDecoding(_ backend: any PlayerBackend) {
          toastManager?.show(
              category: .playerStatus,
-@@ -3495,9 +3567,13 @@ extension PlayerService: PlayerBackendDelegate {
+@@ -3495,9 +3573,13 @@ extension PlayerService: PlayerBackendDelegate {
          // Repeat one: restart immediately - no countdown, independent of queue contents
          // and the auto-play-next setting (that setting governs advancing to the next video)
          if state.queueMode == .repeatOne {
@@ -30117,7 +30132,7 @@ index efa5f7c..f1e4724 100644
              return
          }
  
-@@ -3511,10 +3587,21 @@ extension PlayerService: PlayerBackendDelegate {
+@@ -3511,10 +3593,21 @@ extension PlayerService: PlayerBackendDelegate {
              let isInBackground = currentScenePhase == .background
              let isPiPActive = state.pipState == .active
  
@@ -30139,7 +30154,7 @@ index efa5f7c..f1e4724 100644
              } else {
                  // UI will handle countdown - allow sleep while waiting
                  // (preventSleep will be called again when next video starts)
-@@ -3526,6 +3613,27 @@ extension PlayerService: PlayerBackendDelegate {
+@@ -3526,6 +3619,27 @@ extension PlayerService: PlayerBackendDelegate {
          }
      }
  
@@ -30167,7 +30182,7 @@ index efa5f7c..f1e4724 100644
      /// Called when a video starts playing to trigger proactive continuation loading.
      func notifyVideoStarted() {
          queueManager?.onVideoStarted()
-@@ -3543,6 +3651,20 @@ extension PlayerService: PlayerBackendDelegate {
+@@ -3543,6 +3657,20 @@ extension PlayerService: PlayerBackendDelegate {
          let isInBackground = currentScenePhase == .background
          let isPiPActive = state.pipState == .active
  
