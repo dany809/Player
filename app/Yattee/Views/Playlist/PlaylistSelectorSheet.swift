@@ -55,7 +55,7 @@ struct PlaylistSelectorSheet: View {
         let isIn = addedTo == playlist.id || playlist.contains(videoID: video.id.videoID)
         return Button { add(to: playlist) } label: {
             HStack(spacing: 8) {
-                PlaylistRowView(playlist: playlist)
+                PlaylistRowView(playlist: playlist, opens: false)
                 Image(icon: isIn ? "checkmark" : "plus")
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(isIn ? .primary : .secondary)

@@ -368,7 +368,7 @@ struct YatteeShortcuts: AppShortcutsProvider {
                 "What's playing in \(.applicationName)",
             ],
             shortTitle: "Now Playing",
-            systemImageName: "play.rectangle"
+            systemImageName: "music.note"
         )
         AppShortcut(
             intent: OpenSectionIntent(),

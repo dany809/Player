@@ -38,9 +38,9 @@ struct PrivacySettingsView: View {
                     }
                 }
                 Section {
-                    sent("YouTube", "what you search for, and which songs you play. It works without an account.")
-                    sent("Lyrics services", "the name, artist and length of a song, to find its words: LRCLIB and Lastwave Lyrics.")
-                    sent("Backup server", "only a locked file, and only if you make a backup with a code.")
+                    sent("YouTube", "What you search for, and which songs you play. It works without an account.")
+                    sent("Lyrics services", "The name, artist and length of a song, to find its words: LRCLIB and Lastwave Lyrics.")
+                    sent("Backup server", "Only a locked file, and only if you make a backup with a code.")
                 } header: {
                     Text("What leaves your iPhone")
                 } footer: {
