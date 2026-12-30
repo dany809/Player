@@ -8,6 +8,7 @@ Test Case '-[TapTests.ScreenTests testAccessibility]' failed (313.204 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:1020: error: -[TapTests.ScreenTests testLandscape] : failed - the video has settings
 Test Case '-[TapTests.ScreenTests testLandscape]' failed (112.005 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:695: error: -[TapTests.ScreenTests testMixesAndRecap] : failed - one is New for You
+Test Case '-[TapTests.ScreenTests testMixesAndRecap]' failed (69.286 seconds).
 
         home-listener: 28 remarks
             clipped: Text clipped – 48 'Cassette Summer'  59x33 at 287,552
@@ -129,3 +130,5 @@ ok      Home has the recap
 ok      the recap opens
 ok      the recap has clean texts []
 ok      with songs and artists
+ok      it can be shared
+ok      there is a button for a new playlist
