@@ -93,7 +93,7 @@ struct SearchPlaylistRowView: View {
         RoundedRectangle(cornerRadius: 6)
             .fill(.quaternary)
             .overlay {
-                Image(systemName: "list.bullet.rectangle")
+                Image(icon: "list.bullet.rectangle")
                     .foregroundStyle(.secondary)
             }
     }

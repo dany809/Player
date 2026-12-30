@@ -203,7 +203,7 @@ struct SearchView: View {
                 Button {
                     showViewOptions = true
                 } label: {
-                    Label(String(localized: "viewOptions.title"), systemImage: "slider.horizontal.3")
+                    Label(String(localized: "viewOptions.title"), icon: "slider.horizontal.3")
                 }
                 .tint(Color.primary)
                 .liquidGlassTransitionSource(id: "searchViewOptions", in: sheetTransition)
@@ -357,7 +357,7 @@ struct SearchView: View {
                             switchToInstance(instance)
                         } label: {
                             if instance.id == searchInstance?.id {
-                                Label(instance.displayName, systemImage: "checkmark")
+                                Label(instance.displayName, icon: "checkmark")
                             } else {
                                 Text(instance.displayName)
                             }
@@ -428,7 +428,7 @@ struct SearchView: View {
                 VStack(spacing: 24) {
                     Spacer(minLength: 60)
 
-                    Image(systemName: "magnifyingglass")
+                    Image(icon: "magnifyingglass")
                         .font(.system(size: 48))
                         .foregroundStyle(.tertiary)
 
@@ -465,7 +465,7 @@ struct SearchView: View {
                                             .foregroundStyle(.primary)
                                         Spacer()
                                         if hasMoreSearchHistory {
-                                            Image(systemName: isSearchHistoryExpanded ? "chevron.up" : "chevron.down")
+                                            Image(icon: isSearchHistoryExpanded ? "chevron.up" : "chevron.down")
                                                 .font(.caption)
                                                 .foregroundStyle(.secondary)
                                         }
@@ -484,7 +484,7 @@ struct SearchView: View {
                                             executeSearch(history.query)
                                         } label: {
                                             HStack(spacing: 12) {
-                                                Image(systemName: "clock.arrow.circlepath")
+                                                Image(icon: "clock.arrow.circlepath")
                                                     .foregroundStyle(.secondary)
                                                 Text(history.query)
                                                     .foregroundStyle(.primary)
@@ -511,7 +511,7 @@ struct SearchView: View {
                                             Button(role: .destructive) {
                                                 deleteHistory(history)
                                             } label: {
-                                                Label(String(localized: "common.delete"), systemImage: "trash")
+                                                Label(String(localized: "common.delete"), icon: "trash")
                                             }
                                         }
 
@@ -555,7 +555,7 @@ struct SearchView: View {
                                                 Button(role: .destructive) {
                                                     deleteRecentPlaylist(recentPlaylist)
                                                 } label: {
-                                                    Label(String(localized: "common.delete"), systemImage: "trash")
+                                                    Label(String(localized: "common.delete"), icon: "trash")
                                                 }
                                             }
                                         }
@@ -570,7 +570,7 @@ struct SearchView: View {
                             showingClearAllRecentsConfirmation = true
                         } label: {
                             HStack(spacing: 6) {
-                                Image(systemName: "trash")
+                                Image(icon: "trash")
                                 Text(String(localized: "search.clearAllRecents"))
                                     .fontWeight(.semibold)
                             }
@@ -613,7 +613,7 @@ struct SearchView: View {
                         Button(role: .destructive) {
                             searchHistory.filter { $0.query == query }.forEach(deleteHistory)
                         } label: {
-                            Label(String(localized: "common.delete"), systemImage: "trash")
+                            Label(String(localized: "common.delete"), icon: "trash")
                         }
                     }
             }
@@ -645,7 +645,7 @@ struct SearchView: View {
             executeSearch(query)
         } label: {
             HStack(spacing: 14) {
-                Image(systemName: icon)
+                Image(icon: icon)
                     .foregroundStyle(.secondary)
                     .frame(width: 24)
                 PlayerName(query).lineLimit(2)

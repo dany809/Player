@@ -150,7 +150,7 @@ struct PlayerReorderHandle: View {
     @GestureState private var isDown = false
 
     var body: some View {
-        Image(systemName: "line.3.horizontal")
+        Image(icon: "line.3.horizontal")
             .font(.system(size: 17, weight: .semibold))
             .foregroundStyle(isHeld ? .primary : .tertiary)
             .frame(width: 44, height: 48)

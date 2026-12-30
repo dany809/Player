@@ -42,7 +42,7 @@ struct ViewOptionsSheet: View {
                 // Layout picker (segmented)
                 Picker(selection: $layout) {
                     ForEach(VideoListLayout.allCases, id: \.self) { option in
-                        Label(option.displayName, systemImage: option.systemImage)
+                        Label(option.displayName, icon: option.systemImage)
                             .tag(option)
                     }
                 } label: {

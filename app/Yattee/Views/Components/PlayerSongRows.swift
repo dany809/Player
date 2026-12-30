@@ -70,9 +70,9 @@ struct PlayerListButtons: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Button { play(false) } label: { Label("Play all", systemImage: "play.fill") }
+            Button { play(false) } label: { Label("Play all", icon: "play.fill") }
                 .buttonStyle(PlayerPillStyle(isProminent: true))
-            Button { play(true) } label: { Label("Shuffle", systemImage: "shuffle") }
+            Button { play(true) } label: { Label("Shuffle", icon: "shuffle") }
                 .buttonStyle(PlayerPillStyle())
         }
     }

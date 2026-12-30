@@ -12,6 +12,13 @@ struct URLRouter: Sendable {
 
     // MARK: - Main Routing
 
+    /// Links to the app say `player-music://` now, and said `yattee://` before.
+    static func ownScheme(_ url: URL) -> URL {
+        guard url.scheme?.lowercased() == "player-music", var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return url }
+        parts.scheme = "yattee"
+        return parts.url ?? url
+    }
+
     /// Route a URL to a navigation destination.
     func route(_ url: URL) -> NavigationDestination? {
         // Resolve yattee://open?url=… wrappers up front so every caller gets the

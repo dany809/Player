@@ -361,7 +361,7 @@ struct PlayerArtwork: View {
                             Image(uiImage: small).resizable().scaledToFill()
                                 .scaleEffect(Self.isLetterboxed(small.size) ? 4 / 3 : 1)
                         } else {
-                            Image(systemName: "music.note").font(.title3).foregroundStyle(.tertiary)
+                            Image(icon: "music.note").font(.title3).foregroundStyle(.tertiary)
                         }
                     }
                     .frame(width: geometry.size.width, height: geometry.size.height)

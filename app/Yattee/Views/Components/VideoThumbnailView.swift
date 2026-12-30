@@ -212,7 +212,7 @@ struct VideoThumbnailView: View {
                     .fill(Color.primary.opacity(0.07))
                     .overlay {
                         if artworkAspectRatio < 1.3 {
-                            Image(systemName: "music.note").font(.title3).foregroundStyle(.tertiary)
+                            Image(icon: "music.note").font(.title3).foregroundStyle(.tertiary)
                         }
                         if let title = placeholderTitle, artworkAspectRatio > 1.3 {
                             Text(title)
@@ -260,7 +260,7 @@ struct VideoThumbnailView: View {
     @ViewBuilder
     private var watchedCheckmark: some View {
         if isWatched && !isLive {
-            Image(systemName: "checkmark.circle.fill")
+            Image(icon: "checkmark.circle.fill")
                 .font(.system(size: cornerRadius > 6 && artworkAspectRatio > 1.3 ? 20 : 13))
                 .symbolRenderingMode(.palette)
                 .foregroundStyle(.background, .tint)

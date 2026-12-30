@@ -149,7 +149,7 @@ struct TagChip: View {
             Button {
                 onRemove()
             } label: {
-                Image(systemName: "xmark.circle.fill")
+                Image(icon: "xmark.circle.fill")
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.8))
             }

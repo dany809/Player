@@ -156,7 +156,7 @@ struct VideoContextMenuContent: View {
             Button {
                 appEnvironment?.playerService.openVideo(video, startTime: 0)
             } label: {
-                Label(String(localized: "video.context.play"), systemImage: "play.fill")
+                Label(String(localized: "video.context.play"), icon: "play.fill")
             }
         }
 
@@ -164,7 +164,7 @@ struct VideoContextMenuContent: View {
 
         // Share
         PlayerShareLink(PlayerShared(video, in: appEnvironment)) {
-            Label(String(localized: "video.context.share"), systemImage: "square.and.arrow.up")
+            Label(String(localized: "video.context.share"), icon: "square.and.arrow.up")
         }
     }
 
@@ -180,7 +180,7 @@ struct VideoContextMenuContent: View {
                 }
             } label: {
                 // Beside Play and Share there is room for one word.
-                Label(isBookmarked ? "Unfavorite" : "Favorite", systemImage: isBookmarked ? "heart.slash" : "heart")
+                Label(isBookmarked ? "Unfavorite" : "Favorite", icon: isBookmarked ? "heart.slash" : "heart")
             }
         }
     }
@@ -192,7 +192,7 @@ struct VideoContextMenuContent: View {
             Button(role: action.role) {
                 action.action()
             } label: {
-                Label(action.label, systemImage: action.systemImage)
+                Label(action.label, icon: action.systemImage)
             }
         }
 
@@ -210,13 +210,13 @@ struct VideoContextMenuContent: View {
             Button {
                 appEnvironment?.playNext(video)
             } label: {
-                Label(String(localized: "video.context.playNext"), systemImage: "text.line.first.and.arrowtriangle.forward")
+                Label(String(localized: "video.context.playNext"), icon: "text.line.first.and.arrowtriangle.forward")
             }
 
             Button {
                 appEnvironment?.addToQueue(video)
             } label: {
-                Label(String(localized: "video.context.addToQueue"), systemImage: "text.append")
+                Label(String(localized: "video.context.addToQueue"), icon: "text.append")
             }
         }
 
@@ -230,7 +230,7 @@ struct VideoContextMenuContent: View {
                     collapsePlayer: appEnvironment?.navigationCoordinator.isPlayerExpanded == true
                 )
             } label: {
-                Label(String(localized: "video.context.goToChannel"), systemImage: "person.circle")
+                Label(String(localized: "video.context.goToChannel"), icon: "person.circle")
             }
         }
 
@@ -240,7 +240,7 @@ struct VideoContextMenuContent: View {
                 let song = video
                 Task { await appEnvironment.showAlbum(of: song) }
             } label: {
-                Label("Go to Album", systemImage: "square.stack")
+                Label("Go to Album", icon: "square.stack")
             }
         }
 
@@ -249,7 +249,7 @@ struct VideoContextMenuContent: View {
             Button {
                 presentAppSheet(.addToPlaylist(video))
             } label: {
-                Label(String(localized: "video.context.addToPlaylist"), systemImage: "text.badge.plus")
+                Label(String(localized: "video.context.addToPlaylist"), icon: "text.badge.plus")
             }
         }
     }
@@ -325,14 +325,14 @@ struct VideoContextMenuView: View {
     @ViewBuilder
     private var contextMenuLabel: some View {
         if let glassStyle = buttonBackgroundStyle.glassStyle {
-            Image(systemName: "ellipsis")
+            Image(icon: "ellipsis")
                 .font(.title2)
                 .foregroundStyle(accentColor)
                 .frame(width: frameSize, height: frameSize)
                 .glassBackground(glassStyle, in: .circle, fallback: .ultraThinMaterial, colorScheme: theme.colorScheme)
                 .contentShape(Circle())
         } else {
-            Image(systemName: "ellipsis")
+            Image(icon: "ellipsis")
                 .font(.title3)
                 .foregroundStyle(accentColor)
                 .frame(width: buttonSize, height: buttonSize)

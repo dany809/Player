@@ -180,7 +180,7 @@ struct PlayerFavoriteButton: View {
             else { data.addBookmark(for: video) }
             UISelectionFeedbackGenerator().selectionChanged()
         } label: {
-            Image(systemName: saved ? "heart.fill" : "heart")
+            Image(icon: saved ? "heart.fill" : "heart")
                 .font(.system(size: compact ? 16 : 21, weight: .medium))
                 .foregroundStyle(saved ? AnyShapeStyle(Color.pink) : AnyShapeStyle(.secondary))
                 .contentTransition(.symbolEffect(.replace))
@@ -230,7 +230,7 @@ struct PlayerDiscoveryChips: View {
     private func tile(_ genre: Genre) -> some View {
         Color(red: Double((genre.color >> 16) & 0xFF) / 255, green: Double((genre.color >> 8) & 0xFF) / 255, blue: Double(genre.color & 0xFF) / 255)
             .overlay(alignment: .bottomTrailing) {
-                Image(systemName: genre.icon)
+                Image(icon: genre.icon)
                     .font(.system(size: 62, weight: .bold))
                     .foregroundStyle(.white.opacity(0.22))
                     .rotationEffect(.degrees(-14))
@@ -417,7 +417,7 @@ struct PlayerTransport: View {
                     if isBusy {
                         ProgressView().tint(accent.ink)
                     } else {
-                        Image(systemName: isPlaying ? "pause.fill" : "play.fill")
+                        Image(icon: isPlaying ? "pause.fill" : "play.fill")
                             .font(.system(size: 30, weight: .bold))
                             .foregroundStyle(accent.ink)
                             .contentTransition(.symbolEffect(.replace))
@@ -460,7 +460,7 @@ struct PlayerTransport: View {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
             action()
         } label: {
-            Image(systemName: icon).font(.system(size: 27, weight: .semibold))
+            Image(icon: icon).font(.system(size: 27, weight: .semibold))
                 .frame(width: 56, height: 56)
                 .contentShape(Rectangle())
         }
@@ -475,7 +475,7 @@ struct PlayerTransport: View {
             action()
             UISelectionFeedbackGenerator().selectionChanged()
         } label: {
-            Image(systemName: icon).font(.system(size: 17, weight: .semibold))
+            Image(icon: icon).font(.system(size: 17, weight: .semibold))
                 .frame(width: 40, height: 40)
                 .foregroundStyle(isOn ? AnyShapeStyle(accent.ink) : AnyShapeStyle(.secondary))
                 .background(isOn ? AnyShapeStyle(accent.fill) : AnyShapeStyle(.clear), in: Circle())
@@ -536,7 +536,7 @@ struct PlayerPinnedControls: View {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
             action()
         } label: {
-            Image(systemName: icon).font(.system(size: size, weight: .semibold))
+            Image(icon: icon).font(.system(size: size, weight: .semibold))
                 .contentTransition(.symbolEffect(.replace))
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
@@ -573,9 +573,9 @@ struct PlayerMusicDeck: View {
                 .padding(.top, 8)
                 .padding(.horizontal, -8)
             HStack(spacing: 10) {
-                Image(systemName: "speaker.fill").font(.caption2)
+                Image(icon: "speaker.fill").font(.caption2)
                 PlayerMusicVolume().frame(height: 30)
-                Image(systemName: "speaker.wave.3.fill").font(.caption2)
+                Image(icon: "speaker.wave.3.fill").font(.caption2)
             }
             .foregroundStyle(.secondary)
             .padding(.top, 10)
@@ -671,7 +671,7 @@ struct PlayerMusicDeck: View {
             tool("Sleep timer", icon: timer.deadline == nil ? "moon" : "moon.fill", width: nil) { showsTimer = true }
             if let currentVideo {
                 PlayerShareLink(PlayerShared(currentVideo, in: appEnvironment)) {
-                    Image(systemName: "square.and.arrow.up")
+                    Image(icon: "square.and.arrow.up")
                         .font(.system(size: 19, weight: .medium))
                         .foregroundStyle(.primary)
                         .frame(minWidth: Self.toolWidth, maxWidth: .infinity)
@@ -691,7 +691,7 @@ struct PlayerMusicDeck: View {
     /// finger that is a little off still gets the button it meant.
     private func tool(_ title: String, icon: String, width: CGFloat? = 44, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: icon).font(.system(size: 19, weight: .medium))
+            Image(icon: icon).font(.system(size: 19, weight: .medium))
                 .contentTransition(.symbolEffect(.replace))
                 .frame(minWidth: width ?? Self.toolWidth, maxWidth: width ?? .infinity)
                 .frame(height: 44)
@@ -798,7 +798,7 @@ private struct PlayerModeSwitch: View {
 
     private func side(_ name: LocalizedStringKey, icon: String, isOn: Bool, showsName: Bool, accent: PlayerAccent) -> some View {
         HStack(spacing: 5) {
-            Image(systemName: icon).font(.system(size: 14, weight: .semibold))
+            Image(icon: icon).font(.system(size: 14, weight: .semibold))
                 .opacity(isOn && isWaiting ? 0 : 1)
                 .overlay { if isOn, isWaiting { ProgressView().controlSize(.mini).tint(accent.ink) } }
             if isOn, showsName {

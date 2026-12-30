@@ -96,13 +96,13 @@ struct CommentView: View {
                 .foregroundStyle(comment.isCreatorComment ? accentColor : .primary)
 
             if comment.isCreatorComment {
-                Image(systemName: "checkmark.seal.fill")
+                Image(icon: "checkmark.seal.fill")
                     .font(.caption2)
                     .foregroundStyle(accentColor)
             }
 
             if comment.isPinned {
-                Image(systemName: "pin.fill")
+                Image(icon: "pin.fill")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -122,7 +122,7 @@ struct CommentView: View {
             // Like count
             if let likeCount = comment.formattedLikeCount {
                 HStack(spacing: 2) {
-                    Image(systemName: "hand.thumbsup")
+                    Image(icon: "hand.thumbsup")
                         .font(.caption2)
                     Text(likeCount)
                         .font(.caption)
@@ -132,7 +132,7 @@ struct CommentView: View {
 
             // Creator heart
             if comment.hasCreatorHeart {
-                Image(systemName: "heart.fill")
+                Image(icon: "heart.fill")
                     .font(.caption2)
                     .foregroundStyle(.red)
             }
@@ -171,7 +171,7 @@ struct CommentView: View {
                 }
             } label: {
                 HStack(spacing: 4) {
-                    Image(systemName: "chevron.down")
+                    Image(icon: "chevron.down")
                         .font(.caption2)
                         .rotationEffect(.degrees(showReplies ? -180 : 0))
                     Text(String(localized: "comments.showReplies \(comment.replyCount)"))

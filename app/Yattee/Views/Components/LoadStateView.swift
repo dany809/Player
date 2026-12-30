@@ -53,7 +53,7 @@ struct ErrorStateView: View {
 
     var body: some View {
         VStack(spacing: 20) {
-            Image(systemName: "exclamationmark.triangle.fill")
+            Image(icon: "exclamationmark.triangle.fill")
                 .font(.system(size: 50))
                 .foregroundStyle(.yellow)
 

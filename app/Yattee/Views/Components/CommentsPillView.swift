@@ -49,7 +49,7 @@ struct CommentsPillView: View {
 
     private var collapsedIconView: some View {
         let size: CGFloat = compact ? 28 : 32
-        return Image(systemName: "bubble.left.and.bubble.right")
+        return Image(icon: "bubble.left.and.bubble.right")
             .font(.system(size: compact ? 16 : 18, weight: .medium))
             .foregroundStyle(.primary)
             .frame(width: size, height: size)

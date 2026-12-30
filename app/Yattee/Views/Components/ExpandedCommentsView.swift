@@ -173,7 +173,7 @@ struct ExpandedCommentsView: View {
         Button {
             scrollToTopTrigger += 1
         } label: {
-            Image(systemName: "arrow.up")
+            Image(icon: "arrow.up")
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundStyle(.primary)
                 .frame(width: 32, height: 32)
@@ -196,7 +196,7 @@ struct ExpandedCommentsView: View {
     @ViewBuilder
     private var closeButton: some View {
         Button(action: onClose) {
-            Image(systemName: isDismissThresholdReached ? "chevron.down" : "xmark")
+            Image(icon: isDismissThresholdReached ? "chevron.down" : "xmark")
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundStyle(isDismissThresholdReached ? .white : .primary)
                 .frame(width: 32, height: 32)
@@ -243,7 +243,7 @@ struct CommentsListContent: View {
 
         case .disabled:
             VStack(spacing: 8) {
-                Image(systemName: "bubble.left.and.exclamationmark.bubble.right")
+                Image(icon: "bubble.left.and.exclamationmark.bubble.right")
                     .font(.title2)
                     .foregroundStyle(.secondary)
                 Text(String(localized: "comments.disabled"))
@@ -255,7 +255,7 @@ struct CommentsListContent: View {
 
         case .error:
             VStack(spacing: 8) {
-                Image(systemName: "exclamationmark.triangle")
+                Image(icon: "exclamationmark.triangle")
                     .font(.title2)
                     .foregroundStyle(.secondary)
                 Text(String(localized: "comments.error"))
@@ -273,7 +273,7 @@ struct CommentsListContent: View {
         case .loaded, .loadingMore:
             if comments.isEmpty {
                 VStack(spacing: 8) {
-                    Image(systemName: "bubble.left.and.bubble.right")
+                    Image(icon: "bubble.left.and.bubble.right")
                         .font(.title2)
                         .foregroundStyle(.secondary)
                     Text(String(localized: "comments.empty"))

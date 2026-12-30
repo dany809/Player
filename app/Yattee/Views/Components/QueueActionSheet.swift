@@ -60,7 +60,7 @@ struct QueueActionSheet: View {
                     dismiss()
                 } label: {
                     HStack {
-                        Label(String(localized: "queue.action.playNow"), systemImage: "play.fill")
+                        Label(String(localized: "queue.action.playNow"), icon: "play.fill")
                             .font(.body)
                         Spacer()
                     }
@@ -79,7 +79,7 @@ struct QueueActionSheet: View {
                     dismiss()
                 } label: {
                     HStack {
-                        Label(String(localized: "queue.action.playNext"), systemImage: "text.line.first.and.arrowtriangle.forward")
+                        Label(String(localized: "queue.action.playNext"), icon: "text.line.first.and.arrowtriangle.forward")
                             .font(.body)
                         Spacer()
                     }
@@ -98,7 +98,7 @@ struct QueueActionSheet: View {
                     dismiss()
                 } label: {
                     HStack {
-                        Label(String(localized: "queue.action.addToQueue"), systemImage: "text.append")
+                        Label(String(localized: "queue.action.addToQueue"), icon: "text.append")
                             .font(.body)
                         Spacer()
                     }

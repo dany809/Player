@@ -80,7 +80,7 @@ struct LinkActionConfirmationSheet: View {
                 .buttonStyle(.bordered)
 
                 Button { respond(true) } label: {
-                    Label(confirmation.confirmTitle, systemImage: confirmation.systemImage)
+                    Label(confirmation.confirmTitle, icon: confirmation.systemImage)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .frame(maxWidth: .infinity)

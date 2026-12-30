@@ -160,7 +160,7 @@ struct SwipeActionModifier: ViewModifier {
                             resetPositionTrigger.toggle()
                         }
                     } label: {
-                        Image(systemName: action.symbolImage)
+                        Image(icon: action.symbolImage)
                             .font(action.font)
                             .foregroundStyle(action.tint)
                             .frame(width: size.width, height: size.height)

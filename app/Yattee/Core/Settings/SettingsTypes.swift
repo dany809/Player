@@ -73,50 +73,19 @@ enum AccentColor: String, CaseIterable, Codable {
 }
 
 enum AppIcon: String, CaseIterable, Codable {
-    case `default`
-    case classic
-    case original
-    case nightwave
-    case sunset
-    case mascot
+    case `default`, night, paper, amber, dusk
 
-    var alternateIconName: String? {
-        switch self {
-        case .default: return nil
-        case .classic: return "YatteeClassic"
-        case .original: return "PlayerOriginal"
-        case .nightwave: return "YatteeNightwave"
-        case .sunset: return "YatteeSunset"
-        case .mascot: return "YatteeMascot"
-        }
-    }
-
-    var previewImageName: String {
-        switch self {
-        case .default: return "AppIconPreview"
-        case .classic: return "AppIconPreviewClassic"
-        case .original: return "AppIconPreviewOriginal"
-        case .nightwave: return "AppIconPreviewNightwave"
-        case .sunset: return "AppIconPreviewSunset"
-        case .mascot: return "AppIconPreviewMascot"
-        }
-    }
+    /// The name of the icon file, but for the first one, which the app comes with.
+    var alternateIconName: String? { self == .default ? nil : "Player" + displayName }
+    var previewImageName: String { "AppIconPreview" + (self == .default ? "" : displayName) }
 
     var displayName: String {
         switch self {
-        case .default: return "Glass"
-        case .classic: return "Classic"
-        case .original: return "Original Player"
-        case .nightwave: return "Nightwave"
-        case .sunset: return "Sunset"
-        case .mascot: return "Mascot"
-        }
-    }
-
-    var author: String? {
-        switch self {
-        case .mascot: return "by Carolus Vitalis"
-        default: return nil
+        case .default: "Blue"
+        case .night: "Night"
+        case .paper: "Paper"
+        case .amber: "Amber"
+        case .dusk: "Dusk"
         }
     }
 }

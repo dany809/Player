@@ -43,7 +43,7 @@ struct PlaylistCardView: View {
                 .overlay(alignment: .bottomTrailing) {
                     if playlist.videoCount > 0 {
                         HStack(spacing: 4) {
-                            Image(systemName: "play.square.stack")
+                            Image(icon: "play.square.stack")
                                 .font(.caption2)
                             Text("\(playlist.videoCount)")
                                 .font(.caption2)
@@ -85,7 +85,7 @@ struct PlaylistCardView: View {
             .fill(.quaternary)
             .aspectRatio(16/9, contentMode: .fill)
             .overlay {
-                Image(systemName: "play.square.stack")
+                Image(icon: "play.square.stack")
                     .font(.title2)
                     .foregroundStyle(.secondary)
             }
