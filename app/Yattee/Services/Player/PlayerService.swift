@@ -1732,8 +1732,9 @@ final class PlayerService {
         guard case .global(let provider) = video.id.source,
               provider == ContentSource.youtubeProvider, !video.isLive else { return nil }
         let id = await LocalYouTubeKit.source(of: video)
-        // The picture of a song under its cover is that cover, standing still.
-        guard !video.isArtTrack || id != video.id.videoID else { return nil }
+        // Without a music video there is only the cover, standing still. One that is
+        // over by now would end the song.
+        guard !video.isArtTrack || PlayerMusic.hasPicture(of: video, at: state.currentTime) else { return nil }
         return try? await LocalYouTubeKit.resolve(videoID: id, foreground: true, canPlay: { candidates in
             self.selectStreamAndBackend(from: candidates, sharp: true).stream?.isAudioOnly == false
         })
@@ -2181,12 +2182,13 @@ final class PlayerService {
             }
             try Task.checkCancellation()
         }
+        // The picture of a song under its cover is that cover, standing still. Some
+        // songs of an album are music videos themselves.
+        let isStill = video.isArtTrack && !(wantsVideo && id == video.id.videoID && PlayerMusic.hasPicture(of: video, at: 0))
         let streams = try await LocalYouTubeKit.resolve(
-            videoID: video.id.videoID, foreground: true, canPlay: canPlay,
-            prefers: wantsVideo && !video.isArtTrack ? withPicture : nil
+            videoID: video.id.videoID, foreground: true, canPlay: canPlay, prefers: wantsVideo && !isStill ? withPicture : nil
         )
-        // The picture of a song under its cover is that cover, standing still.
-        let sound = video.isArtTrack ? streams.filter(\.isAudioOnly) : []
+        let sound = isStill ? streams.filter(\.isAudioOnly) : []
         return sound.isEmpty ? streams : sound
     }
     #endif
