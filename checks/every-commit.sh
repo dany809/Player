@@ -10,9 +10,9 @@ mark() { # sha, state, words
   gh api -X POST "repos/$GITHUB_REPOSITORY/statuses/$1" -f state="$2" -f context="Builds" -f description="$3" \
     -f target_url="https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >/dev/null || echo "could not mark $1"
 }
-taken() { # whether a commit has a result, or another Mac of this run is at it
+taken() { # whether a commit is known to build, or a Mac of this run has it
   gh api "repos/$GITHUB_REPOSITORY/commits/$1/statuses" \
-    --jq '[.[]|select(.context=="Builds")][0]|select(.state!="pending" or (.description|contains(env.GITHUB_RUN_ID)))|.state' 2>/dev/null | grep -q .
+    --jq '[.[]|select(.context=="Builds")][0]|select(.state=="success" or (.target_url|endswith(env.GITHUB_RUN_ID)))|.state' 2>/dev/null | grep -q .
 }
 attempt() { # sha
   local tree="$work/tree"; rm -rf "$tree"; mkdir -p "$tree"
@@ -36,6 +36,9 @@ attempt() { # sha
   cd "$root"; return $result
 }
 
+# A run that is stopped says nothing about the commit it was at.
+stopped=""; trap 'stopped=yes' INT TERM
+
 commits=(); while read -r sha; do commits+=("$sha"); done < <(git rev-list --reverse "$from..HEAD")
 count=${#commits[@]}; bad=0
 echo "$count commits"
@@ -46,6 +49,8 @@ for ((n = 0; n < count; n++)); do
   title=$(git log -1 --format=%s "$sha"); start=$(date +%s)
   if attempt "$sha"; then
     mark "$sha" success "Compiles for iPhone"; echo "OK   ${sha::7} $title ($(($(date +%s) - start)) s)"
+  elif [ -n "$stopped" ]; then
+    mark "$sha" pending "Waiting for a Mac"; exit 1
   else
     mark "$sha" failure "Does not compile"; echo "FAIL ${sha::7} $title ($(($(date +%s) - start)) s)"; bad=1
   fi

@@ -8,5 +8,6 @@ swiftc -parse-as-library "$app/Services/Player/PlayerSongRadio.swift" "$app/View
   validation/SongRadioTests.swift -o "$out/songs" && "$out/songs"
 swiftc -parse-as-library "$app/Extensions/String+HTMLEntities.swift" "$app/Views/Search/PlayerRecentSearches.swift" \
   validation/TextTests.swift -o "$out/text" && "$out/text"
+swiftc -parse-as-library "$app/Core/Settings/SavedChoices.swift" validation/SavedChoicesTests.swift -o "$out/choices" && "$out/choices"
 # Song lookups, against a stand-in for YouTube
 swift run --package-path validation/lookup --scratch-path "$out/lookup"
