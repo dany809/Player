@@ -1,3 +1,5 @@
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:849: error: -[TapTests.ScreenTests testAccessibility] : failed: caught error: "Error Domain=com.apple.xcode.xctest.accessibilityAudit Code=-56 "Audit failed to complete in time" UserInfo={NSLocalizedDescription=Audit failed to complete in 
+Test Case '-[TapTests.ScreenTests testAccessibility]' failed (327.321 seconds).
 
         home-listener: 17 remarks
             clipped: Text clipped – 48 'Ama Bright'  60x13 at 287,434
@@ -80,3 +82,4 @@ ok      everything on settings has a name
             small: Hit area is too small – 1 'Player look'  64x6 at 183,473
             small: Hit area is too small – 9 'Close player'  36x5 at 197,65
 ok      everything on player has a name
+ok      the app falls over
