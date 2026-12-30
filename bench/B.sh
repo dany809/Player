@@ -1,1 +1,1 @@
-compile demo; bring
+compile plain; bring; compile demo; bring
