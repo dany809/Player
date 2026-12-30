@@ -13,6 +13,7 @@ Test Case '-[TapTests.ScreenTests testNewPlaylist]' passed (18.880 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:426: error: -[TapTests.ScreenTests testOffline] : failed - the search says that there is no connection
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:427: error: -[TapTests.ScreenTests testOffline] : failed - and offers to try again
 Test Case '-[TapTests.ScreenTests testOffline]' failed (43.559 seconds).
+Test Case '-[TapTests.ScreenTests testSongsStartFast]' passed (38.628 seconds).
 
         home-listener: 28 remarks
             clipped: Text clipped – 48 'Cassette Summer'  59x33 at 287,552
@@ -153,3 +154,7 @@ ok      songs are looked up ahead: 4
 ok      it plays
         the next song is heard after 0.57 s
         not looked up, which takes 1.2 s here:
+ok      History shows Slow Harbour
+ok      Slow Harbour from History plays
+        heard 2.07 s after the tap
+ok      it plays
