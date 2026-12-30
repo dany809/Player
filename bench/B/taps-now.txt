@@ -1,3 +1,4 @@
+Test Case '-[TapTests.ScreenTests testWidgetOnTheHomeScreen]' passed (110.165 seconds).
 
 ok      the Home Screen offers widgets
 ok      the widgets open
@@ -9,3 +10,13 @@ ok      which pauses: paused
 ok      and becomes play
 ok      next plays the next song: Slow Harbour
 ok      and the widget shows it
+ok      the widgets know the song: (
+    "Paper Moon",
+    true,
+    8
+)
+ok      and what was played before: (
+    "Paper Moon",
+    true,
+    8
+)
