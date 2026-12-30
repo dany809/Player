@@ -23,7 +23,7 @@ struct PlaybackSettingsView: View {
                 Section {
                     Picker("On Wi-Fi", selection: $settings.preferredQuality) { qualities }
                     Picker("On mobile data", selection: $settings.cellularQuality) { qualities }
-                    Toggle("Turn the screen for wide videos", isOn: $settings.rotateToMatchAspectRatio)
+                    Toggle("Full screen when the phone is turned", isOn: $settings.rotateToMatchAspectRatio)
                 } header: {
                     Text("Video")
                 } footer: {

@@ -306,6 +306,8 @@ extension ExpandedPlayerSheet {
                     // pull, so there it is a button.
                     Capsule().fill(.white.opacity(0.35))
                         .frame(width: 36, height: 5)
+                        // Large enough for a finger that looks for it
+                        .contentShape(.accessibility, Rectangle().inset(by: -16))
                         .accessibilityElement()
                         .accessibilityLabel("Close player")
                         .accessibilityAddTraits(.isButton)
@@ -839,10 +841,6 @@ extension ExpandedPlayerSheet {
                     onTogglePanel: nil,
                     isPanelVisible: true,
                     panelSide: .right,
-                    onToggleOrientationLock: { [weak appEnvironment] in
-                        appEnvironment?.settingsManager.inAppOrientationLock.toggle()
-                    },
-                    isOrientationLocked: inAppOrientationLock,
                     onToggleDetailsVisibility: { [self] in
                         scrollPosition.scrollTo(y: 0)
                         if !isPortraitPanelVisible {
@@ -855,7 +853,7 @@ extension ExpandedPlayerSheet {
                         appEnvironment?.settingsManager.portraitDetailsPanelLastVisible = isPortraitPanelVisible
                     },
                     onShowSettings: { [self] in
-                        showsVideoSettings = true
+                        presentSheet(.videoSettings)
                     },
                     onPlayNext: {
                         await playerService.playNext()
@@ -962,10 +960,6 @@ extension ExpandedPlayerSheet {
                 isPanelVisible: isPanelVisible,
                 panelSide: .right,
                 isPanelPinned: isPanelPinned,
-                onToggleOrientationLock: { [weak appEnvironment] in
-                    appEnvironment?.settingsManager.inAppOrientationLock.toggle()
-                },
-                isOrientationLocked: inAppOrientationLock,
                 onToggleDetailsVisibility: { [self] in
                     // Hide controls during transition to avoid animation glitch
                     hideControlsDuringTransition = true
@@ -984,7 +978,7 @@ extension ExpandedPlayerSheet {
                     }
                 },
                 onShowSettings: { [self] in
-                    showsVideoSettings = true
+                    presentSheet(.videoSettings)
                 },
                 onPlayNext: {
                     await playerService.playNext()
@@ -1344,12 +1338,8 @@ extension ExpandedPlayerSheet {
                     panelSide: panelSide,
                     isPanelPinned: isPanelPinned,
                     isCornerLayout: appEnvironment?.navigationCoordinator.isCornerLayoutActive == true,
-                    onToggleOrientationLock: { [weak appEnvironment] in
-                        appEnvironment?.settingsManager.inAppOrientationLock.toggle()
-                    },
-                    isOrientationLocked: inAppOrientationLock,
                     onShowSettings: { [self] in
-                        showsVideoSettings = true
+                        presentSheet(.videoSettings)
                     },
                     onPlayNext: {
                         await playerService.playNext()

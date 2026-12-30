@@ -1355,25 +1355,7 @@ final class ExpandedPlayerWindowManager {
                     }
                 }
 
-                // If device is in portrait OR preferPortraitBrowsing is enabled, request portrait rotation
-                let screenBounds = windowScene.screen.bounds
-                let isScreenLandscape = screenBounds.width > screenBounds.height
-                let isDevicePortrait = DeviceRotationManager.shared.isPortrait
-                let preferPortrait = self?.appEnvironment?.settingsManager.preferPortraitBrowsing ?? false
-
-                LoggingService.shared.logPlayer("[ExpandedPlayerWindowManager] Dismiss rotation check: isScreenLandscape=\(isScreenLandscape), isDevicePortrait=\(isDevicePortrait), preferPortrait=\(preferPortrait)")
-
-                if isScreenLandscape && (isDevicePortrait || preferPortrait) {
-                    LoggingService.shared.logPlayer("[ExpandedPlayerWindowManager] Requesting portrait rotation on dismiss")
-                    // Lock to portrait to force rotation, then unlock after a short delay
-                    OrientationManager.shared.lock(to: .portrait)
-                    windowScene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait))
-                    
-                    // Unlock after rotation completes so user can rotate freely again
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                        OrientationManager.shared.unlock()
-                    }
-                }
+                OrientationManager.shared.comeBackUpright()
             }
 
             completion?()
