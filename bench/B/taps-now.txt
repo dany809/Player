@@ -6,6 +6,7 @@ Test Case '-[TapTests.ScreenTests testCrashLog]' passed (92.989 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:1073: error: -[TapTests.ScreenTests testLandscape] : failed - and it stays, although the phone is upright
 Test Case '-[TapTests.ScreenTests testLandscape]' failed (142.836 seconds).
 Test Case '-[TapTests.ScreenTests testMixesAndRecap]' passed (61.943 seconds).
+Test Case '-[TapTests.ScreenTests testOffline]' passed (39.645 seconds).
 
         home-listener: 17 remarks
             clipped: Text clipped – 48 'Ama Bright'  60x13 at 287,434
@@ -130,3 +131,8 @@ ok      more songs come by themselves with the connection
 ok      an artist's page says it too
 ok      and loads by itself with the connection
 ok      favorites are there
+ok      the player says why nothing plays
+        failed(Error Domain=NSURLErrorDomain Code=-1009 "(null)") none  at 0 s, waits for picture: 0, Say It Plain
+ok      the song starts by itself with the connection: playing audio  at 0 s, waits for picture: 0, Say It Plain
+ok      the Home Screen offers widgets
+ok      the widgets open
