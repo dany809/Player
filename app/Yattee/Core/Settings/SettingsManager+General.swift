@@ -155,19 +155,6 @@ extension SettingsManager {
         }
     }
 
-    /// Whether to show a checkmark badge on fully watched video thumbnails.
-    /// Default is true (enabled).
-    var showWatchedCheckmark: Bool {
-        get {
-            if let cached = _showWatchedCheckmark { return cached }
-            return bool(for: .showWatchedCheckmark, default: true)
-        }
-        set {
-            _showWatchedCheckmark = newValue
-            set(newValue, for: .showWatchedCheckmark)
-        }
-    }
-
     /// Whether the account switcher is offered outside Settings — the toolbar
     /// menus, the tvOS buttons, the macOS sidebar row. The switcher on the
     /// accounts settings screen stays regardless: it is where this is turned

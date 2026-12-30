@@ -138,7 +138,6 @@ enum PlayerCoverURLs {
 /// A reusable video thumbnail view with 16:9 aspect ratio.
 ///
 /// Supports optional overlays for:
-/// - Watch progress bar
 /// - Duration badge
 /// - Live badge
 struct VideoThumbnailView: View {
@@ -153,12 +152,10 @@ struct VideoThumbnailView: View {
     var fallbackURLs: [URL] = []
 
     var cornerRadius: CGFloat = 8
-    var watchProgress: Double? = nil
     var duration: String? = nil
     var durationAlignment: Alignment = .bottomLeading
     var isLive: Bool = false
     var placeholderTitle: String? = nil
-    var isWatched: Bool = false
     var artworkAspectRatio: CGFloat = 16.0 / 9.0
 
     /// De-duplicated candidate URLs, best-quality first.
@@ -170,18 +167,12 @@ struct VideoThumbnailView: View {
     var body: some View {
         framedImage
         .clipped()
-        .overlay(alignment: .bottom) {
-            watchProgressBar
-        }
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         .overlay(alignment: durationAlignment) {
             durationBadge
         }
         .overlay(alignment: .topTrailing) {
             liveBadge
-        }
-        .overlay(alignment: .topLeading) {
-            watchedCheckmark
         }
     }
 
@@ -231,10 +222,6 @@ struct VideoThumbnailView: View {
     // MARK: - Overlays
 
     @ViewBuilder
-    private var watchProgressBar: some View {
-    }
-
-    @ViewBuilder
     private var durationBadge: some View {
         if let duration, !duration.isEmpty {
             DurationBadge(text: duration)
@@ -256,17 +243,6 @@ struct VideoThumbnailView: View {
                 .padding(6)
         }
     }
-
-    @ViewBuilder
-    private var watchedCheckmark: some View {
-        if isWatched && !isLive {
-            Image(icon: "checkmark.circle.fill")
-                .font(.system(size: cornerRadius > 6 && artworkAspectRatio > 1.3 ? 20 : 13))
-                .symbolRenderingMode(.palette)
-                .foregroundStyle(.background, .tint)
-                .padding(cornerRadius > 6 ? 3 : 2)
-        }
-    }
 }
 
 // MARK: - Preview
@@ -277,30 +253,10 @@ struct VideoThumbnailView: View {
         .padding()
 }
 
-#Preview("With Progress") {
-    VideoThumbnailView(
-        url: nil,
-        watchProgress: 0.6,
-        duration: "12:34"
-    )
-    .frame(width: 280)
-    .padding()
-}
-
 #Preview("Live") {
     VideoThumbnailView(
         url: nil,
         isLive: true
-    )
-    .frame(width: 280)
-    .padding()
-}
-
-#Preview("Watched") {
-    VideoThumbnailView(
-        url: nil,
-        duration: "12:34",
-        isWatched: true
     )
     .frame(width: 280)
     .padding()

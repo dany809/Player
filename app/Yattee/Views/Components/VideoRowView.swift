@@ -15,7 +15,6 @@ struct VideoRowView: View {
 
     let video: Video
     var style: VideoRowStyle = .regular
-    var watchProgress: Double? = nil
     /// Custom metadata text to show instead of views/date (e.g., remaining time).
     var customMetadata: String? = nil
     /// Optional index number to display before thumbnail (for playlists).
@@ -77,21 +76,10 @@ struct VideoRowView: View {
         .accessibilityLabel(accessibilityLabelText)
     }
     
-    private var artworkAspectRatio: CGFloat {
-        1
-    }
-
     @ViewBuilder
     private var thumbnailView: some View {
         let cornerRadius: CGFloat = style == .large ? 10 : style == .regular ? 8 : 7
-        let badgeDuration: String? = nil
-        DeArrowVideoThumbnail(
-            video: video,
-            cornerRadius: cornerRadius,
-            watchProgress: watchProgress,
-            duration: badgeDuration,
-            artworkAspectRatio: artworkAspectRatio
-        )
+        DeArrowVideoThumbnail(video: video, cornerRadius: cornerRadius, artworkAspectRatio: 1)
         .frame(width: style.coverSide, height: style.coverSide)
         .overlay {
             if appEnvironment?.playerService.state.currentVideo?.id == video.id {
@@ -125,13 +113,10 @@ struct VideoRowView: View {
                 }
             }
 
-            if style != .compact {
-                if let custom = customMetadata {
-                    Text(custom)
-                        .font(metadataFont)
-                        .foregroundStyle(.tertiary)
-                } else {
-                }
+            if style != .compact, let customMetadata {
+                Text(customMetadata)
+                    .font(metadataFont)
+                    .foregroundStyle(.tertiary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -142,9 +127,5 @@ struct VideoRowView: View {
 // MARK: - Preview
 
 #Preview("Row") {
-    VideoRowView(
-        video: .preview,
-        watchProgress: 0.6
-    )
-    .padding()
+    VideoRowView(video: .preview).padding()
 }

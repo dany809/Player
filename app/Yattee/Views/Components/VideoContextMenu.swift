@@ -46,7 +46,6 @@ struct VideoContextMenuModifier: ViewModifier {
     var customActions: [VideoContextAction] = []
     var context: VideoContextMenuContext = .default
     var startTime: Double? = nil
-    var watchProgress: Double? = nil
 
     @State private var menuRefreshID = UUID()
 
@@ -62,12 +61,7 @@ struct VideoContextMenuModifier: ViewModifier {
                 )
                 .id(menuRefreshID)
             }, preview: {
-                VideoRowView(
-                    video: video,
-                    style: .regular,
-                    watchProgress: watchProgress,
-                    disableInternalTapHandling: true
-                )
+                VideoRowView(video: video, disableInternalTapHandling: true)
                 .frame(width: 320)
                 .padding()
                 .environment(\.appEnvironment, appEnvironment)
@@ -265,20 +259,17 @@ extension View {
     ///   - customActions: Custom actions to display at the top of the menu.
     ///   - context: The view context, used to customize built-in menu items.
     ///   - startTime: Optional start time in seconds for the Play action.
-    ///   - watchProgress: Optional watch progress (0-1) for the preview thumbnail.
     func videoContextMenu(
         video: Video,
         customActions: [VideoContextAction] = [],
         context: VideoContextMenuContext = .default,
-        startTime: Double? = nil,
-        watchProgress: Double? = nil
+        startTime: Double? = nil
     ) -> some View {
         modifier(VideoContextMenuModifier(
             video: video,
             customActions: customActions,
             context: context,
-            startTime: startTime,
-            watchProgress: watchProgress
+            startTime: startTime
         ))
     }
 }
