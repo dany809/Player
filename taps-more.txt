@@ -1,169 +1,28 @@
-iOS 18.5 (18.5 - 22F77) - com.apple.CoreSimulator.SimRuntime.iOS-18-5
-iOS 18.6 (18.6 - 22G86) - com.apple.CoreSimulator.SimRuntime.iOS-18-6
-iOS 26.0 (26.0.1 - 23A8464) - com.apple.CoreSimulator.SimRuntime.iOS-26-0
-iOS 26.1 (26.1 - 23B86) - com.apple.CoreSimulator.SimRuntime.iOS-26-1
-iOS 26.2 (26.2 - 23C54) - com.apple.CoreSimulator.SimRuntime.iOS-26-2
+iOS 27.0 (27.0 - 24A434) - com.apple.CoreSimulator.SimRuntime.iOS-27-0
+iOS 27.1 (27.1 - 24A94425) - com.apple.CoreSimulator.SimRuntime.iOS-27-1
+iOS 27.2 (27.2 - 24B91016s) - com.apple.CoreSimulator.SimRuntime.iOS-27-2-iPhone19-4
+iOS 27.2 (27.2 - 24B8117) - com.apple.CoreSimulator.SimRuntime.iOS-27-2
 ** TEST FAILED **
-/Users/runner/work/Player/Player/preview/taps/Tests/PlayerTestCase.swift:134: error: -[TapTests.TapTests testMenuOfASong] : Failed to get matching snapshot: No matches found for first query match sequence: `Descendants matching type StaticText` -> `Elements matching predicate '"Slow Harbour" IN iden
-/Users/runner/work/Player/Player/preview/taps/Tests/TapTests.swift:191: error: -[TapTests.TapTests testVideoComesWhenAskedFor] : XCTAssertTrue failed - it says that the picture is on its way
-Test Case '-[TapTests.ScreenTests testArtistFromThePlayer]' passed (33.063 seconds).
-Test Case '-[TapTests.ScreenTests testComingBackToAVideo]' passed (65.331 seconds).
-Test Case '-[TapTests.ScreenTests testFavorites]' passed (58.858 seconds).
-Test Case '-[TapTests.ScreenTests testHebrewTitles]' passed (119.556 seconds).
-Test Case '-[TapTests.ScreenTests testHistory]' passed (25.506 seconds).
-Test Case '-[TapTests.ScreenTests testNewPlaylist]' passed (35.847 seconds).
-Test Case '-[TapTests.ScreenTests testPlayerGoesOn]' passed (47.449 seconds).
-Test Case '-[TapTests.ScreenTests testPlayerKeepsItsButtonsWhileScrolling]' passed (36.019 seconds).
-Test Case '-[TapTests.ScreenTests testPlaylists]' passed (36.284 seconds).
-Test Case '-[TapTests.ScreenTests testSettings]' passed (42.198 seconds).
-Test Case '-[TapTests.ScreenTests testSongInfo]' passed (27.275 seconds).
-Test Case '-[TapTests.ScreenTests testSongsStartFast]' passed (46.104 seconds).
-Test Case '-[TapTests.ScreenTests testSwipePlaysNext]' passed (32.053 seconds).
-Test Case '-[TapTests.ScreenTests testVideoModeFromAList]' passed (30.676 seconds).
-Test Case '-[TapTests.TapTests testLyricsAreCredited]' passed (31.185 seconds).
-Test Case '-[TapTests.TapTests testLyricsCardAndStyles]' passed (30.683 seconds).
-Test Case '-[TapTests.TapTests testMenuOfASong]' failed (21.494 seconds).
-Test Case '-[TapTests.TapTests testSongsFollowEachOther]' passed (26.281 seconds).
-Test Case '-[TapTests.TapTests testVideoComesWhenAskedFor]' failed (28.945 seconds).
-Test Case '-[TapTests.TapTests testVideoModeFromTheStart]' passed (23.474 seconds).
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:127: error: -[TapTests.ScreenTests testEndsOfPages] : failed - playlists ends above the bars at 164 ["Sunday kitchen, 3 songs • 9 min {{20, 397.66666666666663}, {390, 64}}", "Late drives, 4 songs • 14 min {{20, 319.66666666666663}
+Test Case '-[TapTests.ScreenTests testEndsOfPages]' failed (246.804 seconds).
 
 == iPhone 16 Plus
-[more] ok      the artist under the song is a button
-[more] ok      it opens their page
-[more] ok      with songs
-[more] ok      and the player steps aside
-[more] ok      the video plays
-[more] ok      the sound goes on while the app is away: from 9 to 25 s
-[more] ok      the app is in front again
-[more]         in front 0.9 s after the tap on its icon
-[more]         0.4 s after coming back: playing video 1280x720 at 31 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-[more]         1.0 s after coming back: playing video 1280x720 at 32 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-[more]         2.0 s after coming back: playing video 1280x720 at 32 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-[more]         4.0 s after coming back: playing video 1280x720 at 34 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-[more]         8.0 s after coming back: playing video 1280x720 at 38 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-[more] ok      it goes on from the same place: 25 to 38 s
-[more] ok      Favorites open
-[more] ok      with their number
-[more] ok      with the length of each song
-[more] ok      Favorites has clean texts []
-[more] ok      Favorites shows Violet Hour
-[more] ok      Violet Hour from Favorites plays
-[more]         heard 3.03 s after the tap, more than 3.0
-[more] ok      the other favorites follow: 6
-[more] ok      a pull closes the player
-[more] ok      a long press opens a song's menu
-[more] ok      the menu speaks of songs []
-[more] ok      Go to Artist opens their page
-[more] ok      with songs
-[more] ok      home-playing shows Hebrew names
-[more] ok      favorites shows Hebrew names
-[more] ok      search shows Hebrew names
-[more] ok      History opens
-[more] ok      with the last song
-[more] ok      a finished song doesn't say 0:00 remaining
-[more] ok      History has clean texts []
-[more] ok      History shows Cassette Summer
-[more] ok      Cassette Summer from History plays
-[more]         heard 2.99 s after the tap
-[more] ok      there is a button for a new playlist
-[more] ok      it asks for a name
-[more] ok      the form closes
-[more] ok      the new playlist is in the list
-[more] ok      it plays
-[more] ok      Pause pauses
-[more] ok      Play goes on
-[more] ok      the plus offers the playlists
-[more] ok      Next plays the next song
-[more] ok      the queue opens
-[more] ok      the queue has clean texts []
-[more]         now Rick Astley - Never Gonna Give You Up (Official Video), next Don't You Want Me
-[more] ok      at the top the buttons are in their place
-[more] ok      further down they stay in reach
-[more] ok      with the song's name
-[more] ok      in sight: {{34, 500}, {374, 44}}
-[more] ok      a tap on the name goes back up
-[more] ok      Playlists show Late drives
-[more] ok      Playlists show Sunday kitchen
-[more] ok      Playlists show Focus
-[more] ok      Playlists has clean texts []
-[more] ok      a playlist opens with its songs
-[more] ok      the playlist shows Low Winter Sun
-[more] ok      Low Winter Sun from the playlist plays
-[more]         heard 4.15 s after the tap, more than 3.0
-[more] ok      Settings open
-[more] ok      there is Player controls
-[more] ok      Player controls has clean texts []
-[more]         words of a video app on Player controls: ["Swipe sideways to move in the video", "Full-screen video", "Moving picture in Video mode"]
-[more] ok      it says what the lock screen buttons do
-[more] ok      and offers no seeking there
-[more] ok      there is Playback & audio
-[more] ok      Playback & audio has clean texts []
-[more]         words of a video app on Playback & audio: ["Video"]
-[more] ok      there is Appearance & app icons
-[more] ok      Appearance & app icons has clean texts []
-[more] ok      Favorites open
-[more] ok      the menu has Song Info
-[more] ok      it names the artist
-[more] ok      no comments, which it can't load
-[more] ok      Song Info has clean texts []
-[more] ok      Home opens
-[more] ok      songs are looked up ahead: 4
-[more]         looked up ahead:
-[more]         a prepared song is heard 2.34 s after the tap
-[more] ok      it plays
-[more]         the next song is heard after 0.48 s
-[more]         not looked up, which takes 1.2 s here:
-[more] ok      History shows Slow Harbour
-[more] ok      Slow Harbour from History plays
-[more]         heard 2.27 s after the tap
-[more] ok      Favorites open
-[more] ok      a row has no hidden buttons
-[more] ok      Favorites shows Say It Plain
-[more] ok      Say It Plain from Favorites plays
-[more]         heard 2.27 s after the tap
-[more] ok      a pull closes the player
-[more] ok      a swipe offers Play Next
-[more] ok      and no download
-[more] ok      it says so
-[more] ok      and the song is next: Marigold | Official Visualizer
-[more] ok      Favorites open
-[more] ok      Favorites in Video mode shows Violet Hour
-[more] ok      Violet Hour from Favorites in Video mode plays
-[more]         heard 1.94 s after the tap
-[more]         playing audio  at 1 s, waits for picture: 1, Violet Hour
-[more] ok      the picture joins: playing video 1280x720 at 3 s, waits for picture: 0, Violet Hour
-[more] ok      and the song goes on: playing video 1280x720 at 6 s, waits for picture: 0, Violet Hour
-[more] ok      a song from Next in Video mode plays
-[more]         heard 13.17 s after the tap, more than 3.0
-[more]         playing video 1280x720 at 1 s, waits for picture: 0, Half a World Away From the Place We Used to Call Home
-[more] credit at the end of the lyrics: shows
-[more] from 7.5 s into a 9 s song to the next one playing: 0.5 s
-[more] audio mode: playing audio  at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-[more] video mode, start: playing audio  at 2 s, waits for picture: 1, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-[more] video mode, later: playing video 1280x720 at 8 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-Test Suite 'ScreenTests' started at 2026-12-30 10:39:48.401.
-Test Case '-[TapTests.ScreenTests testArtistFromThePlayer]' started.
-Test Case '-[TapTests.ScreenTests testComingBackToAVideo]' started.
-Test Case '-[TapTests.ScreenTests testFavorites]' started.
-Test Case '-[TapTests.ScreenTests testHebrewTitles]' started.
-Test Case '-[TapTests.ScreenTests testHistory]' started.
-Test Case '-[TapTests.ScreenTests testNewPlaylist]' started.
-Test Case '-[TapTests.ScreenTests testPlayerGoesOn]' started.
-Test Case '-[TapTests.ScreenTests testPlayerKeepsItsButtonsWhileScrolling]' started.
-Test Case '-[TapTests.ScreenTests testPlaylists]' started.
-Test Case '-[TapTests.ScreenTests testSettings]' started.
-Test Case '-[TapTests.ScreenTests testSongInfo]' started.
-Test Case '-[TapTests.ScreenTests testSongsStartFast]' started.
-Test Case '-[TapTests.ScreenTests testSwipePlaysNext]' started.
-Test Case '-[TapTests.ScreenTests testVideoModeFromAList]' started.
-Test Suite 'ScreenTests' passed at 2026-12-30 10:50:24.669.
-Test Suite 'TapTests' started at 2026-12-30 10:50:24.679.
-Test Case '-[TapTests.TapTests testLyricsAreCredited]' started.
-Test Case '-[TapTests.TapTests testLyricsCardAndStyles]' started.
-Test Case '-[TapTests.TapTests testMenuOfASong]' started.
-Test Suite 'TapTests' started at 2026-12-30 10:51:55.548.
-Test Case '-[TapTests.TapTests testSongsFollowEachOther]' started.
-Test Case '-[TapTests.TapTests testVideoComesWhenAskedFor]' started.
-Test Suite 'TapTests' started at 2026-12-30 10:52:54.812.
-Test Case '-[TapTests.TapTests testVideoModeFromTheStart]' started.
-Test Suite 'TapTests' passed at 2026-12-30 10:53:18.288.
+[more] ok      home has the mini player
+[more] ok      home ends above the bars at 795 []
+[more] ok      favorites has the mini player
+[more] ok      favorites ends above the bars at 795 []
+[more] ok      playlists has the mini player
+[more] FAILED  playlists ends above the bars at 164 ["Sunday kitchen, 3 songs • 9 min {{20, 397.66666666666663}, {390, 64}}", "Late drives, 4 songs • 14 min {{20, 319.66666666666663}, {390, 64}}", "Focus, 5 songs • 17 min {{20, 241.66666666666663}, {390, 64}}"]
+[more] ok      playlist has the mini player
+[more] ok      playlist ends above the bars at 795 []
+[more] ok      history has the mini player
+[more] ok      history ends above the bars at 795 []
+[more] ok      search-results has the mini player
+[more] ok      search-results ends above the bars at 795 []
+[more] ok      artist has the mini player
+[more] ok      artist ends above the bars at 795 []
+[more] ok      album has the mini player
+[more] ok      album ends above the bars at 849 []
+Test Suite 'ScreenTests' started at 2026-12-30 12:40:54.453.
+Test Case '-[TapTests.ScreenTests testEndsOfPages]' started.
+Test Suite 'ScreenTests' failed at 2026-12-30 12:45:01.279.

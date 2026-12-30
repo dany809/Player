@@ -1,0 +1,79 @@
+12:41:56.824 Player Remote commands configured: mode=skipTrack, seekDuration=10s
+12:41:56.825 Player Remote commands configured: mode=skipTrack, seekDuration=10s
+12:42:01.119 MPV BackendFactory: pre-warming all backends
+12:42:01.263 Player Media activation: application did become active; bundle=stream.yattee.app
+12:42:01.268 MPV BackendFactory: pre-warming MPV
+12:42:01.441 Player Remote commands configured: mode=skipTrack, seekDuration=10s
+12:42:01.694 MPV Creating handle...
+12:42:01.694 MPV Handle created, configuring options...
+12:42:01.694 MPV Failed to set option sw-fast=yes | option not found
+12:42:01.694 MPV Failed to set option vf=scale=w=min(iw\,1280):h=min(ih\,720) | error setting option
+12:42:01.694 MPV Applying subtitle option | sub-back-color=#00000000
+12:42:01.695 MPV Applying subtitle option | sub-italic=no
+12:42:01.695 MPV Applying subtitle option | sub-border-color=#FF000000
+12:42:01.695 MPV Applying subtitle option | sub-font=sans-serif
+12:42:01.695 MPV Applying subtitle option | sub-border-size=2.5
+12:42:01.695 MPV Applying subtitle option | sub-border-style=outline-and-shadow
+12:42:01.695 MPV Applying subtitle option | sub-bold=no
+12:42:01.695 MPV Applying subtitle option | sub-color=#FFFFFFFF
+12:42:01.695 MPV Applying subtitle option | sub-margin-y=30
+12:42:01.695 MPV Applying subtitle option | sub-font-size=60
+12:42:01.695 MPV Options configured, initializing...
+12:42:01.695 MPV Initialized, setting up property observers...
+12:42:01.695 MPV Starting event loop...
+12:42:01.695 MPV Fully initialized
+12:42:01.695 MPV MPV version info | MPV: mpv v0.41.0-dirty
+FFmpeg: n8.1.2
+API: 2.5
+12:42:01.695 MPV Creating software render context...
+12:42:01.695 MPV Software render context created successfully
+12:42:01.695 MPV MPV backend initialized | setup=0.009s, sinceInit=0.280s, gl=0.002s
+12:42:01.695 MPV BackendFactory: MPV pre-warmed in 0.428s
+12:42:01.696 MPV BackendFactory: all backends pre-warmed in 0.576s
+12:42:01.730 MPV MPV: pause = true, isReady = false, hasReachedEOF = false
+12:42:01.850 Player Songs like demo0000013: no answer
+12:42:03.390 Player Kit stage: watch page 0.54s
+12:42:03.818 Player Kit stage: watch page 0.22s
+12:42:04.143 Player Kit stage: watch page 0.11s
+
+== stalls
+12:41:16.272 home 119 ms
+12:41:16.489 home 131 ms
+12:41:16.919 home 211 ms
+12:41:17.152 home 125 ms
+12:41:17.668 home 106 ms
+12:41:18.196 home 111 ms
+12:41:19.913 home 115 ms
+12:41:21.548 home 110 ms
+12:41:21.792 home 129 ms
+12:41:22.047 home 121 ms
+12:41:22.253 home 101 ms
+12:41:23.157 home 147 ms
+12:41:24.252 home 101 ms
+12:41:24.849 home 108 ms
+12:41:25.049 home 108 ms
+12:41:25.463 home 138 ms
+12:41:25.674 home 179 ms
+12:41:26.128 home 127 ms
+12:41:26.327 home 128 ms
+12:41:26.599 home 118 ms
+12:41:27.014 home 134 ms
+12:41:27.574 home 156 ms
+12:41:27.747 home 249 ms
+12:41:34.569 favorites 1346 ms
+12:41:35.934 favorites 310 ms
+12:41:36.262 favorites 286 ms
+12:41:36.818 favorites 103 ms
+12:41:36.954 favorites 111 ms
+12:41:37.165 favorites 2146 ms
+12:41:39.332 favorites 146 ms
+12:41:39.497 favorites 199 ms
+12:41:39.823 favorites 191 ms
+12:42:00.258 playlists 979 ms
+12:42:01.337 playlists 105 ms
+12:42:01.461 playlists 217 ms
+12:42:02.071 playlists 1290 ms
+12:42:03.449 playlists 110 ms
+12:42:03.708 playlists 107 ms
+12:42:03.834 playlists 185 ms
+12:42:05.836 playlists 140 ms
