@@ -2,3 +2,63 @@ Ready for Xcode 26.
 4 files changed
 15:04:54 phone iPhone 15 Pro Max C2C441FF-D766-4987-A874-DAB7C3921474
 15:04:57 unit tests
+15:14:35 xcodebuild test: 65
+2026-12-30 15:13:08.001100+0000 Yattee[79646:196841] [error] CoreData: error: addPersistentStoreWithType:configuration:URL:options:error: returned error NSCocoaErrorDomain (259)
+2026-12-30 15:13:08.085899+0000 Yattee[79646:196841] [error] CoreData: error: userInfo:
+2026-12-30 15:13:08.086270+0000 Yattee[79646:196841] [error] CoreData: error: 	NSFilePath : /Users/runner/Library/Developer/CoreSimulator/Devices/C2C441FF-D766-4987-A874-DAB7C3921474/data/Containers/Data/Application/B002DDFC-344B-4572-8AD1-B5272E62387D/tmp/library-27F5798B-3AEE-4141-B633-EB2175F42459/own/library.store
+2026-12-30 15:13:08.086517+0000 Yattee[79646:196841] [error] CoreData: error: 	NSSQLiteErrorDomain : 26
+2026-12-30 15:13:08.086765+0000 Yattee[79646:196841] [error] CoreData: error: storeType: SQLite
+2026-12-30 15:13:08.118775+0000 Yattee[79646:196841] [error] CoreData: error: configuration: default
+2026-12-30 15:13:08.119077+0000 Yattee[79646:196841] [error] CoreData: error: URL: file:///Users/runner/Library/Developer/CoreSimulator/Devices/C2C441FF-D766-4987-A874-DAB7C3921474/data/Containers/Data/Application/B002DDFC-344B-4572-8AD1-B5272E62387D/tmp/library-27F5798B-3AEE-4141-B633-EB2175F42459/own/library.store
+2026-12-30 15:13:08.128646+0000 Yattee[79646:196841] [error] CoreData: error: <NSPersistentStoreCoordinator: 0x1217c9980>: Attempting recovery from error encountered during addPersistentStore: 0x12163bf60 Error Domain=NSCocoaErrorDomain Code=259 "The file “library.store” couldn’t be opened because it isn’t in the correct format." UserInfo={NSFilePath=/Users/runner/Library/Developer/CoreSimulator/Devices/C2C441FF-D766-4987-A874-DAB7C3921474/data/Containers/Data/Application/B002DDFC-344B-4572-8AD1-B5272E62387D/tmp/library-27F5798B-3AEE-4141-B633-EB2175F42459/own/library.store, NSSQLiteErrorDomain=26}
+2026-12-30 15:13:08.131819+0000 Yattee[79646:196841] [error] CoreData: error: Store failed to load.  <NSPersistentStoreDescription: 0x121639920> (type: SQLite, url: file:///Users/runner/Library/Developer/CoreSimulator/Devices/C2C441FF-D766-4987-A874-DAB7C3921474/data/Containers/Data/Application/B002DDFC-344B-4572-8AD1-B5272E62387D/tmp/library-27F5798B-3AEE-4141-B633-EB2175F42459/own/library.store) with error = Error Domain=NSCocoaErrorDomain Code=259 "The file “library.store” couldn’t be opened because it isn’t in the correct format." UserInfo={NSFilePath=/Users/runner/Library/Developer/CoreSimulator/Devices/C2C441FF-D766-4987-A874-DAB7C3921474/data/Containers/Data/Application/B002DDFC-344B-4572-8AD1-B5272E62387D/tmp/library-27F5798B-3AEE-4141-B633-EB2175F42459/own/library.store, NSSQLiteErrorDomain=26} with userInfo {
+CoreData: error: 	NSFilePath : /Users/runner/Library/Developer/CoreSimulator/Devices/C2C441FF-D766-4987-A874-DAB7C3921474/data/Containers/Data/Application/B002DDFC-344B-4572-8AD1-B5272E62387D/tmp/library-27F5798B-3AEE-4141-B633-EB2175F42459/own/library.store
+CoreData: error: 	NSSQLiteErrorDomain : 26
+CoreData: error: <NSPersistentStoreCoordinator: 0x1217c9980>: Attempting recovery from error encountered during addPersistentStore: 0x12163bf60 Error Domain=NSCocoaErrorDomain Code=259 "The file “library.store” couldn’t be opened because it isn’t in the correct format." UserInfo={NSFilePath=/Users/runner/Library/Developer/CoreSimulator/Devices/C2C441FF-D766-4987-A874-DAB7C3921474/data/Containers/Data/Application/B002DDFC-344B-4572-8AD1-B5272E62387D/tmp/library-27F5798B-3AEE-4141-B633-EB2175F42459/own/library.store, NSSQLiteErrorDomain=26}
+CoreData: error: addPersistentStoreWithType:configuration:URL:options:error: returned error NSCocoaErrorDomain (259)
+CoreData: error: configuration: default
+CoreData: error: Store failed to load.  <NSPersistentStoreDescription: 0x121639920> (type: SQLite, url: file:///Users/runner/Library/Developer/CoreSimulator/Devices/C2C441FF-D766-4987-A874-DAB7C3921474/data/Containers/Data/Application/B002DDFC-344B-4572-8AD1-B5272E62387D/tmp/library-27F5798B-3AEE-4141-B633-EB2175F42459/own/library.store) with error = Error Domain=NSCocoaErrorDomain Code=259 "The file “library.store” couldn’t be opened because it isn’t in the correct format." UserInfo={NSFilePath=/Users/runner/Library/Developer/CoreSimulator/Devices/C2C441FF-D766-4987-A874-DAB7C3921474/data/Containers/Data/Application/B002DDFC-344B-4572-8AD1-B5272E62387D/tmp/library-27F5798B-3AEE-4141-B633-EB2175F42459/own/library.store, NSSQLiteErrorDomain=26} with userInfo {
+CoreData: error: storeType: SQLite
+CoreData: error: URL: file:///Users/runner/Library/Developer/CoreSimulator/Devices/C2C441FF-D766-4987-A874-DAB7C3921474/data/Containers/Data/Application/B002DDFC-344B-4572-8AD1-B5272E62387D/tmp/library-27F5798B-3AEE-4141-B633-EB2175F42459/own/library.store
+CoreData: error: userInfo:
+15:14:35 855 passed, 38 failed
+✘ Suite "Credential identity scope resolution" failed after 0.405 seconds with 22 issues.
+✘ Suite "Widgets" failed after 2.222 seconds with 1 issue.
+✘ Test "A known Apple account resolves synchronously on relaunch" failed after 0.001 seconds with 2 issues.
+✘ Test "A known Apple account resolves synchronously on relaunch" recorded an issue at AccountCredentialsTests.swift:1153:9: Expectation failed: (first.current → "local") == "_recordA"
+✘ Test "A known Apple account resolves synchronously on relaunch" recorded an issue at AccountCredentialsTests.swift:1163:9: Expectation failed: (second.current → "local") == "_recordA"
+✘ Test "A missing ubiquity token alone never scopes to local" failed after 0.106 seconds with 3 issues.
+✘ Test "A missing ubiquity token alone never scopes to local" recorded an issue at AccountCredentialsTests.swift:931:9: Expectation failed: (scope.current → "local") == nil
+✘ Test "A missing ubiquity token alone never scopes to local" recorded an issue at AccountCredentialsTests.swift:933:9: Expectation failed: (scope.current → "local") == "_recordA"
+✘ Test "A missing ubiquity token alone never scopes to local" recorded an issue at AccountCredentialsTests.swift:934:9: Expectation failed: (scope.current → "local") != (CredentialIdentityScope.localScope → "local")
+✘ Test "A stale tokenless lookup is refused after an account change" failed after 0.001 seconds with 1 issue.
+✘ Test "A stale tokenless lookup is refused after an account change" recorded an issue at AccountCredentialsTests.swift:1089:9: Expectation failed: (scope.current → "local") == "_recordB"
+✘ Test "A token-derived scope is not re-checked on every activation" failed after 0.001 seconds with 2 issues.
+✘ Test "A token-derived scope is not re-checked on every activation" recorded an issue at AccountCredentialsTests.swift:1020:9: Expectation failed: (scope.current → "local") == "_recordA"
+✘ Test "A token-derived scope is not re-checked on every activation" recorded an issue at AccountCredentialsTests.swift:1026:9: Expectation failed: (scope.current → "local") == "_recordA"
+✘ Test "A tokenless scope falls back to local once the account is gone" failed after 0.001 seconds with 1 issue.
+✘ Test "A tokenless scope falls back to local once the account is gone" recorded an issue at AccountCredentialsTests.swift:999:9: Expectation failed: (scope.current → "local") == "_recordA"
+✘ Test "A tokenless scope is dropped, not served, while it is unconfirmed" failed after 0.004 seconds with 2 issues.
+✘ Test "A tokenless scope is dropped, not served, while it is unconfirmed" recorded an issue at AccountCredentialsTests.swift:1045:9: Expectation failed: (scope.current → "local") == "_recordA"
+✘ Test "A tokenless scope is dropped, not served, while it is unconfirmed" recorded an issue at AccountCredentialsTests.swift:1051:9: Expectation failed: (scope.current → "local") == nil
+✘ Test "A tokenless scope is re-pointed when the account changes silently" failed after 0.001 seconds with 2 issues.
+✘ Test "A tokenless scope is re-pointed when the account changes silently" recorded an issue at AccountCredentialsTests.swift:976:9: Expectation failed: (scope.current → "local") == "_recordA"
+✘ Test "A tokenless scope is re-pointed when the account changes silently" recorded an issue at AccountCredentialsTests.swift:981:9: Expectation failed: (scope.current → "local") == "_recordB"
+✘ Test "A transient failure is retried rather than disabling credentials forever" failed after 0.005 seconds with 2 issues.
+✘ Test "A transient failure is retried rather than disabling credentials forever" recorded an issue at AccountCredentialsTests.swift:853:9: Expectation failed: (scope.isResolved → true) == false
+✘ Test "A transient failure is retried rather than disabling credentials forever" recorded an issue at AccountCredentialsTests.swift:855:9: Expectation failed: (scope.current → "local") == "_recordA"
+✘ Test "An account change restores the retry budget" failed after 0.015 seconds with 2 issues.
+✘ Test "An account change restores the retry budget" recorded an issue at AccountCredentialsTests.swift:1109:9: Expectation failed: (scope.current → "local") == nil
+✘ Test "An account change restores the retry budget" recorded an issue at AccountCredentialsTests.swift:1118:9: Expectation failed: (scope.current → "local") == "_recordB"
+✘ Test "An identity switch mid-resolution resolves the new identity" failed after 0.011 seconds with 1 issue.
+✘ Test "An identity switch mid-resolution resolves the new identity" recorded an issue at AccountCredentialsTests.swift:910:9: Expectation failed: (scope.current → "local") == "_recordB"
+✘ Test "An undeterminable account status leaves the scope unresolved" failed after 0.001 seconds with 1 issue.
+✘ Test "An undeterminable account status leaves the scope unresolved" recorded an issue at AccountCredentialsTests.swift:1136:9: Expectation failed: (scope.current → "local") == nil
+✘ Test "Exhausted attempts are retried on foreground activation" failed after 0.238 seconds with 2 issues.
+✘ Test "Exhausted attempts are retried on foreground activation" recorded an issue at AccountCredentialsTests.swift:873:9: Expectation failed: (scope.isResolved → true) == false
+✘ Test "Exhausted attempts are retried on foreground activation" recorded an issue at AccountCredentialsTests.swift:878:9: Expectation failed: (scope.current → "local") == "_recordA"
+✘ Test "Signing out scopes to local, confirmed by CloudKit" failed after 0.001 seconds with 1 issue.
+✘ Test "Signing out scopes to local, confirmed by CloudKit" recorded an issue at AccountCredentialsTests.swift:953:9: Expectation failed: (scope.current → "local") == nil
+✘ Test "The app hands the shelf over when nothing is shared" failed after 2.219 seconds with 1 issue.
+✘ Test "The app hands the shelf over when nothing is shared" recorded an issue at PlayerFeatureTests.swift:309:9: Expectation failed: (next → nil) == (Data([1, 2, 3]) → 3 bytes)
+✘ Test run with 882 tests in 128 suites failed after 41.429 seconds with 23 issues.
