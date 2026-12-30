@@ -12,23 +12,47 @@ concurrency:
 permissions:
   contents: read
   statuses: write
+  actions: read
 jobs:
-  logic:
-    # The logic tests of the newest commit. They need no simulator.
-    runs-on: macos-26
-    timeout-minutes: 30
+  tests:
+    # The logic tests and the app's own tests, for the newest commit. Asks for
+    # several kinds of Mac, and the first one that is free does the work.
+    strategy:
+      fail-fast: false
+      matrix:
+        label: [macos-26, macos-latest, macos-15, xcode-27]
+    runs-on: ${{ matrix.label }}
+    timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v7
-      - name: Choose the newest Xcode
+      - name: Take the job unless another Mac has it
+        id: claim
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          first=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" \
+            --jq '[.jobs[]|select(.name|startswith("tests ("))|select(.status=="in_progress" or .conclusion=="success" or .conclusion=="failure")]|sort_by(.started_at,.name)|.[0].name')
+          case "$first" in "tests (${{ matrix.label }})"|""|null) mine=yes;; *) mine=no;; esac
+          echo "first=$first"; echo "mine=$mine" | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        if: steps.claim.outputs.mine == 'yes'
+      - name: Choose the newest Xcode
+        if: steps.claim.outputs.mine == 'yes'
+        run: |
+          newest=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)
+          [ "${{ matrix.label }}" = xcode-27 ] || sudo xcode-select -s "$newest"
           xcodebuild -version
       - name: Put the source together
+        if: steps.claim.outputs.mine == 'yes'
         run: |
           unzip -q -o Player-Ultimate-Undefeated-2-source.zip
           bash redesign/assemble.sh
+          [ "${{ matrix.label }}" = xcode-27 ] || python3 redesign/xcode26.py
       - name: Run the logic tests
+        if: steps.claim.outputs.mine == 'yes'
         run: bash validation/run.sh
+      - name: Run the app's own tests
+        if: steps.claim.outputs.mine == 'yes' && !cancelled()
+        run: bash checks/unit.sh Player-Yattee
   build:
     # Whichever Macs are free share the commits.
     strategy:
