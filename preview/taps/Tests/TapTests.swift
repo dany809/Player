@@ -103,7 +103,9 @@ final class TapTests: PlayerTestCase {
 
     func testMenuOfASong() {
         start("player-video")
-        hold(app.staticTexts["Slow Harbour"].firstMatch)
+        // The one in the player, and not on the page behind it.
+        let player = app.descendants(matching: .any)["player.expandedSheet"].firstMatch
+        hold(player.staticTexts["Slow Harbour"].firstMatch)
         let opens = app.buttons["Play Next"].waitForExistence(timeout: 10)
         note("menu of a song: \(opens ? "opens" : "DOES NOT OPEN")")
         picture("menu-song")
