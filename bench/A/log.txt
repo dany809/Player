@@ -81,3 +81,36 @@ thread com.apple.main-thread
 2026-12-30 15:04:56.976 Df SpringBoard[32246:3ceea] [com.apple.FrontBoard:Common] Got response for <FBSceneSnapshotAction: 0x600002ca0580; sceneID:stream.yattee.app-3AFC48F7-F7FC-437C-8751-CFE3E96AA885>: <NSError: 0x600000e4e820; domain: BSActionErrorDomain; code: 6 ("anulled")>
 2026-12-30 15:04:57.020 E  SpringBoard[32246:1455a] [com.apple.FrontBoard:Scene] [(FBSceneManager):sceneID:stream.yattee.app-3AFC48F7-F7FC-437C-8751-CFE3E96AA885] Update failed: <NSError: 0x600000e4a730; domain: FBSceneErrorDomain; code: 1 ("operation-failed"); "Scene update failed."> {
     NSUnderlyingError = <NSError: 0x600000c7eac0; domain: FBWorkspace; code: 1; "Scene client is invalid.">;
+15:05:28 FALLS OVER: player
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+stream.yattee.app: 3136
+Yattee-2026-12-30-150138.ips
+Yattee-2026-12-30-144538.000.ips
+Yattee-2026-12-30-144538.ips
+xcodebuild-2026-12-30-142622.ips
+Retired
+3 crash reports
+== Yattee-2026-12-30-150138.ips 2026-12-30 15:01:32.6877 +0000
+exception: {'codes': '0x0000000000000001, 0x00000001882a7334', 'rawCodes': [1, 6579450676], 'type': 'EXC_BREAKPOINT', 'signal': 'SIGTRAP'} | termination: {'flags': 0, 'code': 5, 'namespace': 'SIGNAL', 'indicator': 'Trace/BPT trap: 5', 'byProc': 'exc handler'}
+says: null
+thread com.apple.main-thread
+   CloudKit                     0xe2334  
+   CloudKit                     0xf33f8  
+   CloudKit                     0xf3324  
+   CloudKit                     0xf3214  
+   Yattee.debug.dylib           @nonobjc CKContainer.__allocating_init(identifier:) /<compiler-generated> 
+   Yattee.debug.dylib           CloudKitSyncEngine.init(dataManager:settingsManager:instancesManager:) CloudKitSyncEngine.swift 309
+   Yattee.debug.dylib           CloudKitSyncEngine.__allocating_init(dataManager:settingsManager:instancesManager:) CloudKitSyncEngine.swift 
+   Yattee.debug.dylib           AppEnvironment.init(httpClient:settingsManager:instancesManager:dataManager:navigationCoordinator:) AppEnvironment.swift 308
+   Yattee.debug.dylib           AppEnvironment.__allocating_init(httpClient:settingsManager:instancesManager:dataManager:navigationCoordinator:) AppEnvironment.swift 
+   Yattee.debug.dylib           one-time initialization function for shared AppEnvironment.swift 127
+   libdispatch.dylib            _dispatch_client_callout  
+   libdispatch.dylib            _dispatch_once_callout  
+   Yattee.debug.dylib           AppEnvironment.shared.unsafeMutableAddressor AppEnvironment.swift 127
+   Yattee.debug.dylib           YatteeApp.init() YatteeApp.swift 
+   Yattee.debug.dylib           protocol witness for App.init() in conformance YatteeApp /<compiler-generated> 
+   SwiftUI                      $static App.main()  
+   Yattee.debug.dylib           $static YatteeApp.$main() /<compiler-generated> 
+   Yattee.debug.dylib           _debug_main_executable_dylib_entry_point YatteeApp.swift 
+   ?                            0x104b4d3d0  
+   dyld                         $start  
