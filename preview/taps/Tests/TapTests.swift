@@ -105,13 +105,19 @@ final class TapTests: PlayerTestCase {
         start("player-video")
         // The one in the player, and not on the page behind it.
         let player = app.descendants(matching: .any)["player.expandedSheet"].firstMatch
-        // The first of Up Next, or of the related songs once they are there.
-        let songs = ["Slow Harbour", "Paper Moon"].map { player.staticTexts[$0].firstMatch }
-        guard wait(10, until: { songs.contains(where: \.exists) }), let song = songs.first(where: \.exists) else { return XCTFail("the player shows no other songs") }
-        hold(song)
+        // The first of Up Next, or of the related songs once they are there. A row is
+        // one button that says the song, the artist and the length.
+        let rows = player.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", "Slow Harbour, ", "Paper Moon, "))
+        guard rows.firstMatch.waitForExistence(timeout: 10) else {
+            writeTree("menu-song")
+            picture("menu-song-missing")
+            return XCTFail("the player shows no other songs")
+        }
+        hold(rows.firstMatch)
         let opens = app.buttons["Play Next"].waitForExistence(timeout: 10)
         note("menu of a song: \(opens ? "opens" : "DOES NOT OPEN")")
         picture("menu-song")
+        XCTAssertTrue(opens, "a long press on a song in the player opens its menu")
     }
 
     // MARK: Smoothness
