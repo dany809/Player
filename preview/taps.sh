@@ -10,19 +10,21 @@ kind="${3:-usual}"; prefix=""; name=taps
 [ "$kind" = more ] && ONLY="${MORE:-}"
 folder="$HOME/Library/Caches/player-taps"; rm -rf "$folder"; mkdir -p "$folder"
 cd "$here/taps"
+# Writes down where every thread of an app is. Usage: look PID SECONDS FILE
+look() { limit 50 sample "$1" "$2" -mayDie -file "$3" > "$3.said" 2>&1 || echo "sample ended with $?" >> "$3.said"; [ -s "$3" ] || cp "$3.said" "$3"; }
 # Looks at what the app is doing now and then, to explain a freeze.
 ( while sleep 7; do
     pid=$(pgrep -f 'Yattee.app/Yattee' | tail -1); [ -n "$pid" ] || continue
     [ "$(ps -o %cpu= -p "$pid" | cut -d. -f1)" -gt 85 ] 2>/dev/null || continue
     count=$(ls "$folder"/busy-*.txt 2>/dev/null | wc -l); [ "$count" -lt 14 ] || continue
-    sample "$pid" 2 -mayDie -file "$folder/busy-$(date +%H%M%S).txt" >/dev/null 2>&1
+    look "$pid" 2 "$folder/busy-$(date +%H%M%S).txt"
   done ) & looker=$!
 # Looks at it too when it stopped answering, also when it only waits.
 ( while sleep 2; do
     [ -f "$folder/state.json" ] && [ $(($(date +%s) - $(stat -f %m "$folder/state.json"))) -ge 5 ] || continue
     pid=$(pgrep -f 'Yattee.app/Yattee' | tail -1); [ -n "$pid" ] || continue
     count=$(ls "$folder"/stuck-*.txt 2>/dev/null | wc -l); [ "$count" -lt 16 ] || continue
-    sample "$pid" 1 -mayDie -file "$folder/stuck-$(date +%H%M%S).txt" >/dev/null 2>&1
+    look "$pid" 1 "$folder/stuck-$(date +%H%M%S).txt"
     sleep 3
   done ) & watcher=$!
 # For the smoothness tests: what the app does all the time, in pieces of three seconds.
@@ -51,6 +53,9 @@ for file in "$folder"/*.png; do
   [ -f "$file" ] && sips --resampleWidth 480 -s format jpeg -s formatOptions 80 "$file" --out "$out/$(basename "${file%.png}").jpg" >/dev/null
 done
 cp "$folder"/tree-*.txt "$folder"/log-*.txt "$out/" 2>/dev/null
+# The first freezes as they were seen, and the longest ones
+rm -f "$out"/freeze-*.txt; for file in $(ls "$folder"/stuck-*.txt 2>/dev/null | grep -v said | head -3); do head -c 60000 "$file" > "$out/freeze-$prefix$(basename "$file")"; done
+sort -t' ' -k3 -rn "$folder/stalls.txt" 2>/dev/null | head -12 > "$out/freeze-${prefix}longest.txt"
 {
   xcrun simctl list runtimes | grep iOS
   grep -E "^Test Case.*(passed|failed|skipped)|error:|Testing failed|TEST (SUCCEEDED|FAILED|EXECUTE)" "$log" | cut -c1-300 | sort -u

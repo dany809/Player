@@ -323,6 +323,18 @@ final class ScreenTests: PlayerTestCase {
         picture("shared-link")
     }
 
+    /// The song credits "נועה לב". The lyrics database knows her as "Noa Lev",
+    /// which is also what her page on YouTube Music says.
+    func testLyricsByTheOtherName() {
+        start("search-results", opensPlayer: false, plays: true)
+        play("כל הדרכים מובילות", from: "Search")
+        tap("Lyrics")
+        expect(shows("ירח מלא מעל העיר", within: 12), "its lyrics are found by the artist's other name")
+        rest(1)
+        picture("lyrics-other-name")
+        keepLog("lyrics-other-name")
+    }
+
     // MARK: Library
 
     func testFavorites() {

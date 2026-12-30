@@ -54,10 +54,12 @@ enum PlayerLyricsService {
             fallback = found
         }
         for name in names {
-            let records: [PlayerLyricsRecord] = try await get(lrclib + "search", [
-                "track_name": PlayerLyricsMatcher.searchTitle(name.song), "artist_name": name.artist
-            ]) ?? []
-            if let found = PlayerLyricsMatcher.best(in: records, for: names, duration: duration, isVariant: variant) { return found }
+            for artist in PlayerLyricsMatcher.searchArtists(name.artist) {
+                let records: [PlayerLyricsRecord] = try await get(lrclib + "search", [
+                    "track_name": PlayerLyricsMatcher.searchTitle(name.song), "artist_name": artist
+                ]) ?? []
+                if let found = PlayerLyricsMatcher.best(in: records, for: names, duration: duration, isVariant: variant) { return found }
+            }
         }
         return fallback ?? .missing
     }
@@ -67,9 +69,9 @@ enum PlayerLyricsService {
     @concurrent static func timedLines(title: String, channel: String, duration: Double) async -> (lines: [PlayerLyricLine], hasWords: Bool)? {
         guard duration > 0, await lastwaveRestsUntil < Date() else { return nil }
         let names = Array(PlayerLyricsMatcher.names(title: title, channel: channel).prefix(2))
-        for name in names {
+        for (name, artist) in names.flatMap({ name in PlayerLyricsMatcher.searchArtists(name.artist).map { (name.song, $0) } }).prefix(3) {
             guard let song: PlayerTimedSong = try? await get(lastwave + "lyrics", [
-                "title": name.song, "artist": name.artist, "duration": String(Int(duration.rounded()))
+                "title": name, "artist": artist, "duration": String(Int(duration.rounded()))
             ]) else { continue }
             if let lines = PlayerLyricsMatcher.lines(in: song, for: names, duration: duration, isVariant: PlayerLyricsMatcher.isVariant(title)) {
                 return (lines, PlayerLyricsMatcher.hasTimedWords(song))

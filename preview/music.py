@@ -21,6 +21,8 @@ ARTISTS = {
     "UCidris": ("Idris Vale", "17K monthly audience", 11),
     "UCmarlowe": ("Marlowe", "3.1M monthly audience", 12),
 }
+# Songs can credit an artist by another name than their own page has
+OTHER_NAMES = {"UCnoa": "Noa Lev"}
 # id: title, kind, year, artist, cover
 ALBUMS = {
     "MPREbharbour": ("Harbour Lights", "Album", "2024", "UClanterns", 1),
@@ -146,7 +148,7 @@ def place(id, picture, *parts):
 
 def found_artist(id):
     name, audience, n = ARTISTS[id]
-    return place(id, cover(n), [name], ["Artist", DOT, audience])
+    return place(id, cover(n), [OTHER_NAMES.get(id, name)], ["Artist", DOT, audience])
 
 
 def found_album(id):
@@ -249,7 +251,7 @@ def artist_page(id):
     others = [a for a in ARTISTS if a != id][:7]
     sections.append(shelf("Fans might also like", [
         tile(ARTISTS[a][0], [ARTISTS[a][1]], cover(ARTISTS[a][2], (226, 544)), {"browseEndpoint": {"browseId": a}}) for a in others]))
-    header = {"title": words(name), "monthlyListenerCount": words(audience), "thumbnail": {"musicThumbnailRenderer": {"thumbnail": {"thumbnails": [
+    header = {"title": words(OTHER_NAMES.get(id, name)), "monthlyListenerCount": words(audience), "thumbnail": {"musicThumbnailRenderer": {"thumbnail": {"thumbnails": [
         {"url": f"{HOST}wide{n}=w{w}-h{h}-p-l90-rj", "width": w, "height": h} for w, h in ((540, 225), (1440, 600), (1920, 800))]}}}}
     return {"header": {"musicImmersiveHeaderRenderer": header}, "contents": {"singleColumnBrowseResultsRenderer": {"tabs": [
         {"tabRenderer": {"content": {"sectionListRenderer": {"contents": sections}}}}]}}}
