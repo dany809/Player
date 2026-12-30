@@ -25,6 +25,8 @@ Test Case '-[TapTests.ScreenTests testTips]' passed (34.980 seconds).
 Test Case '-[TapTests.ScreenTests testVideoModeFromAList]' passed (28.718 seconds).
 Test Case '-[TapTests.ScreenTests testWidgets]' passed (20.890 seconds).
 Test Case '-[TapTests.TapTests testLyricsAreCredited]' passed (29.936 seconds).
+Test Case '-[TapTests.TapTests testLyricsCardAndStyles]' passed (27.615 seconds).
+Test Case '-[TapTests.TapTests testMenuOfASong]' passed (21.563 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -203,3 +205,4 @@ ok      and what was played before: (
     8
 )
 credit at the end of the lyrics: shows
+menu of a song: opens
