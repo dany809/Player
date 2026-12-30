@@ -4,6 +4,7 @@ Test Case '-[TapTests.ScreenTests testCrashLog]' passed (92.989 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:1061: error: -[TapTests.ScreenTests testLandscape] : failed - the video has settings
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:1071: error: -[TapTests.ScreenTests testLandscape] : failed - the button fills the screen with the video
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:1073: error: -[TapTests.ScreenTests testLandscape] : failed - and it stays, although the phone is upright
+Test Case '-[TapTests.ScreenTests testLandscape]' failed (142.836 seconds).
 
         home-listener: 17 remarks
             clipped: Text clipped – 48 'Ama Bright'  60x13 at 287,434
@@ -102,3 +103,17 @@ FAILED  the button fills the screen with the video
 FAILED  and it stays, although the phone is upright
 ok      turning the phone brings it back
 ok      a song stays upright
+ok      Home stays upright
+ok      Home opens
+ok      Home has mixes
+ok      one is On Repeat
+ok      one is New for You
+ok      one is Back Again
+ok      Home with mixes has clean texts []
+ok      a mix opens
+ok      with the song that is played most
+ok      a song from a mix plays
+        heard 1.76 s after the tap
+ok      the others follow: 6
+ok      a pull closes the player
+ok      a mix can be kept
