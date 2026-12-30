@@ -1,0 +1,17 @@
+*** Terminating app due to uncaught exception 'NSFileHandleOperationException', reason: '*** -[_NSStdIOFileHandle writeData:]: Broken pipe'
+*** First throw call stack:
+(
+	0   CoreFoundation                      0x00000001954d83b0 __exceptionPreprocess + 176
+	1   libobjc.A.dylib                     0x0000000194f9ab90 objc_exception_throw + 88
+	2   Foundation                          0x00000001972517b4 -[NSConcreteFileHandle readDataUpToLength:error:] + 0
+	3   Foundation                          0x0000000196a28428 -[NSConcreteFileHandle writeData:] + 300
+	4   xcodebuild                          0x0000000100315aac -[XcodebuildPreIDEHandler handleVersionWithArguments:] + 612
+	5   xcodebuild                          0x0000000100315560 -[XcodebuildPreIDEHandler runWithArguments:] + 116
+	6   xcodebuild                          0x0000000100315120 main + 512
+	7   dyld                                0x0000000194fdab98 start + 6076
+)
+libc++abi: terminating due to uncaught exception of type NSException
+14:26:05 compile demo
+Ready for Xcode 26.
+Preview build prepared.
+29 files changed
