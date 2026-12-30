@@ -198,14 +198,7 @@ private struct CustomizationSection: View {
 // MARK: - Link Action Section
 
 private struct LinkActionSection: View {
-    @Environment(\.appEnvironment) private var appEnvironment
     @Bindable var settings: SettingsManager
-
-    /// Without a server there is nothing to download from.
-    private var actions: [DefaultLinkAction] {
-        let canDownload = appEnvironment?.instancesManager.hasYouTubeInstances == true
-        return DefaultLinkAction.allCases.filter { $0 != .download || canDownload || settings.defaultLinkAction == .download }
-    }
 
     var body: some View {
         SettingsFormSection("settings.behavior.linkAction.header", footer: "settings.behavior.linkAction.footer") {
@@ -213,7 +206,7 @@ private struct LinkActionSection: View {
                 String(localized: "settings.behavior.linkAction"),
                 selection: $settings.defaultLinkAction
             ) {
-                ForEach(actions, id: \.self) { action in
+                ForEach(DefaultLinkAction.allCases, id: \.self) { action in
                     Text(action.displayName).tag(action)
                 }
             }

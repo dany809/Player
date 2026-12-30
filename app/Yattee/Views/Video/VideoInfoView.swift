@@ -77,7 +77,6 @@ struct VideoInfoView: View {
     @State private var isCommentsExpanded = true
     @State private var isWatchHistoryExpanded = false
     @State private var isBookmarkExpanded = true
-    @State private var isDownloadExpanded = false
     @State private var isOriginalTitleExpanded = true
 
     // MARK: - Initializers
@@ -104,11 +103,6 @@ struct VideoInfoView: View {
 
     // Watch history state
     @State private var watchEntry: WatchEntry?
-
-    // Download state
-    @State private var download: Download?
-    @State private var isEnqueuingDownload = false
-    @State private var showingRemoveDownloadConfirmation = false
     
     // Resume action sheet state
     
@@ -159,9 +153,6 @@ struct VideoInfoView: View {
     private var navigationCoordinator: NavigationCoordinator? { appEnvironment?.navigationCoordinator }
     private var playerService: PlayerService? { appEnvironment?.playerService }
     private var queueManager: QueueManager? { appEnvironment?.queueManager }
-    #if !os(tvOS)
-    private var downloadManager: DownloadManager? { appEnvironment?.downloadManager }
-    #endif
 
     /// Returns the first enabled Yattee Server instance URL, if any.
     private var yatteeServerURL: URL? {
@@ -318,16 +309,13 @@ struct VideoInfoView: View {
                 #if os(macOS)
                 // macOS has room for every action, so show them all as toolbar items.
                 // Explicit items rather than ForEach: a ForEach inside the toolbar builder
-                // is evaluated once and never picks up state changes (bookmark/download icons).
+                // is evaluated once and never picks up state changes (bookmark icon).
                 ToolbarItem(placement: .primaryAction) {
                     toolbarActionView(.play, inMenu: false)
                 }
                 // Separate Play from the secondary actions so it gets its own glass pill.
                 if #available(macOS 26, *) {
                     ToolbarSpacer(.fixed, placement: .primaryAction)
-                }
-                ToolbarItem(placement: .primaryAction) {
-                    toolbarActionView(.download, inMenu: false)
                 }
                 ToolbarItem(placement: .primaryAction) {
                     toolbarActionView(.share, inMenu: false)
@@ -464,20 +452,6 @@ struct VideoInfoView: View {
             commentsSheetContent
         }
         #endif
-        #if !os(tvOS)
-        .onChange(of: downloadManager?.completedDownloads) { _, newValue in
-            // Update download state when completedDownloads changes
-            if let video = displayedVideo {
-                download = downloadManager?.download(for: video.id)
-            }
-        }
-        .onChange(of: downloadManager?.activeDownloads) { _, newValue in
-            // Update download state when activeDownloads changes (download started)
-            if download == nil, let video = displayedVideo {
-                download = downloadManager?.download(for: video.id)
-            }
-        }
-        #endif
         .alert(String(localized: "bookmark.remove.title"), isPresented: $showingRemoveBookmarkAlert) {
             Button(String(localized: "common.cancel"), role: .cancel) {}
             Button(String(localized: "bookmark.remove.confirm"), role: .destructive) {
@@ -486,20 +460,6 @@ struct VideoInfoView: View {
         } message: {
             Text(String(localized: "bookmark.remove.message"))
         }
-        #if !os(tvOS)
-        .alert(String(localized: "videoInfo.download.remove.title"), isPresented: $showingRemoveDownloadConfirmation) {
-            Button(String(localized: "common.cancel"), role: .cancel) {}
-            Button(String(localized: "videoInfo.download.remove.confirm"), role: .destructive) {
-                if let download = download {
-                    Task {
-                        await downloadManager?.delete(download)
-                    }
-                }
-            }
-        } message: {
-            Text(String(localized: "videoInfo.download.remove.message"))
-        }
-        #endif
     }
     
     // MARK: - Video Content
@@ -622,16 +582,6 @@ struct VideoInfoView: View {
 
                                 watchHistorySection(entry)
                             }
-
-                            #if !os(tvOS)
-                            // Download section (only show if downloaded)
-                            if let download = download, download.status == .completed {
-                                Divider()
-                                    .padding(.horizontal)
-
-                                downloadSection(download)
-                            }
-                            #endif
                         }
                         .id(currentVideoIndex) // Force re-render when video changes
                     }
@@ -1320,7 +1270,7 @@ struct VideoInfoView: View {
     private var actionButtons: some View {
         VStack(spacing: 12) {
             #if !os(tvOS)
-            // Play, Download and Share (vertical layout)
+            // Play and Share (vertical layout)
             HStack(spacing: 12) {
                 // Play button
                 verticalActionButton(
@@ -1331,9 +1281,6 @@ struct VideoInfoView: View {
                 #if os(macOS)
                 .tint(accentColor)
                 #endif
-
-                // Download button
-                verticalDownloadActionButton
 
                 // Share button
                 if let video = displayedVideo {
@@ -1439,8 +1386,6 @@ struct VideoInfoView: View {
             Button(action: playVideo) {
                 Label(inMenu ? playButtonLabel : String(localized: "video.context.play"), systemImage: "play.fill")
             }
-        case .download:
-            toolbarDownloadAction
         case .share:
             if let video = displayedVideo {
                 ShareLink(item: appEnvironment?.shareURL(for: video) ?? video.shareURL) {
@@ -1462,301 +1407,8 @@ struct VideoInfoView: View {
             }
         }
     }
-
-    /// Download action for the toolbar/menu, mirroring `verticalDownloadActionButton` states.
-    @ViewBuilder
-    private var toolbarDownloadAction: some View {
-        let isDownloaded = download?.status == .completed
-        let isDownloading = displayedVideo.flatMap { downloadManager?.isDownloading($0.id) } ?? false
-
-        if isDownloaded {
-            Button(role: .destructive) {
-                showingRemoveDownloadConfirmation = true
-            } label: {
-                Label(String(localized: "video.downloaded"), systemImage: "checkmark.circle.fill")
-            }
-        } else if isDownloading || isEnqueuingDownload {
-            Button {} label: {
-                Label(String(localized: "video.downloading"), systemImage: "arrow.down.circle.dotted")
-            }
-            .disabled(true)
-        } else if let video = displayedVideo {
-            Button {
-                startDownload(for: video)
-            } label: {
-                Label(String(localized: "video.download"), systemImage: "arrow.down.circle")
-            }
-        }
-    }
-
-    /// Vertical download action button with four states: default, enqueueing, downloading, downloaded
-    @ViewBuilder
-    private var verticalDownloadActionButton: some View {
-        let isDownloaded = download?.status == .completed
-        let isDownloading = displayedVideo.flatMap { downloadManager?.isDownloading($0.id) } ?? false
-
-        if isDownloaded {
-            // Downloaded state - tap to show delete confirmation
-            Button(role: .destructive) {
-                showingRemoveDownloadConfirmation = true
-            } label: {
-                #if os(macOS)
-                Label(String(localized: "video.downloaded"), systemImage: "checkmark.circle.fill")
-                    .font(.body)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 4)
-                #else
-                VStack(spacing: 6) {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 18))
-                    Text(String(localized: "video.downloaded"))
-                        .font(.caption)
-                }
-                .frame(maxWidth: .infinity, minHeight: 50)
-                #endif
-            }
-            #if os(macOS)
-            .buttonStyle(.bordered)
-            #else
-            .buttonStyle(.borderedProminent)
-            #endif
-        } else if isDownloading || isEnqueuingDownload {
-            // Downloading/enqueueing state - shows progress
-            Button {
-                // No action while downloading
-            } label: {
-                #if os(macOS)
-                HStack(spacing: 6) {
-                    ProgressView()
-                        .controlSize(.small)
-                    if isEnqueuingDownload {
-                        Text(String(localized: "video.downloading"))
-                            .allowsTightening(true)
-                    } else if let video = displayedVideo,
-                              let progress = downloadManager?.downloadProgressByVideo[video.id],
-                              !progress.isIndeterminate {
-                        Text("\(Int(progress.progress * 100))%")
-                            .monospacedDigit()
-                    } else {
-                        Text(String(localized: "video.downloading"))
-                            .allowsTightening(true)
-                    }
-                }
-                .font(.body)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 4)
-                #else
-                VStack(spacing: 6) {
-                    ProgressView()
-                        .controlSize(.regular)
-                    if isEnqueuingDownload {
-                        Text(String(localized: "video.downloading"))
-                            .allowsTightening(true)
-                            .font(.caption)
-                    } else if let video = displayedVideo,
-                              let progress = downloadManager?.downloadProgressByVideo[video.id],
-                              !progress.isIndeterminate {
-                        Text("\(Int(progress.progress * 100))%")
-                            .font(.caption)
-                            .monospacedDigit()
-                    } else {
-                        Text(String(localized: "video.downloading"))
-                            .allowsTightening(true)
-                            .font(.caption)
-                    }
-                }
-                .frame(maxWidth: .infinity, minHeight: 50)
-                #endif
-            }
-            #if os(macOS)
-            .buttonStyle(.bordered)
-            #else
-            .buttonStyle(.borderedProminent)
-            #endif
-            .disabled(true)
-        } else if let video = displayedVideo {
-            // Default state - download button
-            Button {
-                startDownload(for: video)
-            } label: {
-                #if os(macOS)
-                Label(String(localized: "video.download"), systemImage: "arrow.down.circle")
-                    .font(.body)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 4)
-                #else
-                VStack(spacing: 6) {
-                    Image(systemName: "arrow.down.circle")
-                        .font(.system(size: 18))
-                    Text(String(localized: "video.download"))
-                        .font(.caption)
-                }
-                .frame(maxWidth: .infinity, minHeight: 50)
-                #endif
-            }
-            #if os(macOS)
-            .buttonStyle(.bordered)
-            #else
-            .buttonStyle(.borderedProminent)
-            #endif
-        }
-    }
-
-    /// Starts a download either automatically or by showing the quality sheet.
-    private func startDownload(for video: Video) {
-        guard let appEnvironment else {
-            presentAppSheet(.downloadOptions(video))
-            return
-        }
-
-        // Media source videos (SMB/WebDAV/local) use direct file URLs - no API call needed
-        if video.isFromMediaSource {
-            isEnqueuingDownload = true
-            Task {
-                do {
-                    try await appEnvironment.downloadManager.autoEnqueueMediaSource(
-                        video,
-                        mediaSourcesManager: appEnvironment.mediaSourcesManager,
-                        webDAVClient: appEnvironment.webDAVClient,
-                        smbClient: appEnvironment.smbClient
-                    )
-                } catch {
-                    appEnvironment.toastManager.show(
-                        category: .error,
-                        title: String(localized: "download.error.title"),
-                        subtitle: error.localizedDescription,
-                        icon: "exclamationmark.triangle",
-                        iconColor: .red
-                    )
-                }
-                await MainActor.run {
-                    isEnqueuingDownload = false
-                }
-            }
-            return
-        }
-
-        let downloadSettings = appEnvironment.downloadSettings
-
-        // Check if auto-download mode
-        if downloadSettings.preferredDownloadQuality != .ask,
-           let instance = appEnvironment.instancesManager.instance(for: video) {
-            isEnqueuingDownload = true
-            Task {
-                do {
-                    try await appEnvironment.downloadManager.autoEnqueue(
-                        video,
-                        preferredQuality: downloadSettings.preferredDownloadQuality,
-                        preferredAudioLanguage: appEnvironment.settingsManager.preferredAudioLanguage,
-                        preferredSubtitlesLanguage: appEnvironment.settingsManager.preferredSubtitlesLanguage,
-                        includeSubtitles: downloadSettings.includeSubtitlesInAutoDownload,
-                        contentService: appEnvironment.contentService,
-                        instance: instance
-                    )
-                } catch {
-                    appEnvironment.toastManager.show(
-                        category: .error,
-                        title: String(localized: "download.error.title"),
-                        subtitle: error.localizedDescription,
-                        icon: "exclamationmark.triangle",
-                        iconColor: .red
-                    )
-                }
-                await MainActor.run {
-                    isEnqueuingDownload = false
-                }
-            }
-        } else {
-            presentAppSheet(.downloadOptions(video))
-        }
-    }
-
-    private func downloadSection(_ download: Download) -> some View {
-        CollapsibleSection(title: String(localized: "videoInfo.section.download"), isExpanded: $isDownloadExpanded) {
-            VStack(alignment: .leading, spacing: 12) {
-                LazyVGrid(columns: [
-                    GridItem(.flexible()),
-                    GridItem(.flexible())
-                ], spacing: 12) {
-                    // Quality
-                    infoRow(
-                        label: String(localized: "videoInfo.download.quality"),
-                        value: download.quality
-                    )
-
-                    // File size
-                    infoRow(
-                        label: String(localized: "videoInfo.download.fileSize"),
-                        value: formatBytes(download.totalBytes)
-                    )
-
-                    // Video codec
-                    if let codec = download.videoCodec {
-                        infoRow(
-                            label: String(localized: "videoInfo.download.videoCodec"),
-                            value: codec.uppercased()
-                        )
-                    }
-
-                    // Audio codec
-                    if let codec = download.audioCodec {
-                        infoRow(
-                            label: String(localized: "videoInfo.download.audioCodec"),
-                            value: codec.uppercased()
-                        )
-                    }
-
-                    // Downloaded at
-                    if let completedAt = download.completedAt {
-                        infoRow(
-                            label: String(localized: "videoInfo.download.downloadedAt"),
-                            value: completedAt.formatted(date: .abbreviated, time: .shortened)
-                        )
-                    }
-
-                    // Bitrates
-                    if let videoBitrate = download.videoBitrate {
-                        infoRow(
-                            label: String(localized: "videoInfo.download.videoBitrate"),
-                            value: formatBitrate(videoBitrate)
-                        )
-                    }
-
-                    if let audioBitrate = download.audioBitrate {
-                        infoRow(
-                            label: String(localized: "videoInfo.download.audioBitrate"),
-                            value: formatBitrate(audioBitrate)
-                        )
-                    }
-                }
-
-                Button(role: .destructive) {
-                    showingRemoveDownloadConfirmation = true
-                } label: {
-                    Label(String(localized: "videoInfo.download.remove"), systemImage: "trash")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                .tint(.red)
-                .padding(.top, 8)
-            }
-        }
-    }
-
-    private func formatBytes(_ bytes: Int64) -> String {
-        let formatter = ByteCountFormatter()
-        formatter.countStyle = .file
-        return formatter.string(fromByteCount: bytes)
-    }
-
-    private func formatBitrate(_ bitrate: Int) -> String {
-        if bitrate >= 1_000_000 {
-            return String(format: "%.1f Mbps", Double(bitrate) / 1_000_000)
-        } else {
-            return String(format: "%d kbps", bitrate / 1000)
-        }
-    }
     #endif
+
     // MARK: - Stats Section
 
     @ViewBuilder
@@ -2530,7 +2182,7 @@ struct VideoInfoView: View {
     /// Warms the Nuke cache for the freshly fetched thumbnail *before* we
     /// swap it into the view. Without this, the view observes a URL change,
     /// flips `LazyImage` to the new URL, and briefly shows a placeholder
-    /// while the download happens — the "thumbnail flash". By the time the
+    /// while the picture loads — the "thumbnail flash". By the time the
     /// swap lands, the image is already cached.
     @MainActor
     private func prefetchNewThumbnailIfNeeded(old: Video, new: Video) async {
@@ -2811,9 +2463,6 @@ struct VideoInfoView: View {
         }
         
         watchEntry = dataManager?.watchEntry(for: video.id.videoID)
-        #if !os(tvOS)
-        download = downloadManager?.download(for: video.id)
-        #endif
         loadComments()
     }
     #endif

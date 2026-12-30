@@ -9,6 +9,44 @@ import Testing
 import Foundation
 @testable import Yattee
 
+// MARK: - Sort Direction Tests
+
+@Suite("SortDirection Tests")
+struct SortDirectionTests {
+
+    @Test("All cases exist")
+    func allCases() {
+        let cases = SortDirection.allCases
+        #expect(cases.contains(.ascending))
+        #expect(cases.contains(.descending))
+        #expect(cases.count == 2)
+    }
+
+    @Test("System images are valid")
+    func systemImages() {
+        #expect(SortDirection.ascending.systemImage == "arrow.up")
+        #expect(SortDirection.descending.systemImage == "arrow.down")
+    }
+
+    @Test("Toggle switches direction")
+    func toggle() {
+        var direction = SortDirection.ascending
+        direction.toggle()
+        #expect(direction == .descending)
+        direction.toggle()
+        #expect(direction == .ascending)
+    }
+
+    @Test("Is Codable")
+    func codable() throws {
+        for direction in SortDirection.allCases {
+            let encoded = try JSONEncoder().encode(direction)
+            let decoded = try JSONDecoder().decode(SortDirection.self, from: encoded)
+            #expect(direction == decoded)
+        }
+    }
+}
+
 // MARK: - Storage Diagnostics Tests
 
 @Suite("StorageDiagnostics Tests")
@@ -89,68 +127,6 @@ struct StorageDiagnosticsTests {
         #expect(diagnostics.documentsSize >= 0)
         #expect(diagnostics.cachesSize >= 0)
         #expect(!diagnostics.formattedTotal.isEmpty)
-    }
-}
-
-// MARK: - LockedStorage Tests
-
-@Suite("LockedStorage Tests")
-struct LockedStorageTests {
-
-    @Test("LockedStorage read returns value")
-    func readReturnsValue() {
-        let storage = LockedStorage(42)
-        let value = storage.read { $0 }
-        #expect(value == 42)
-    }
-
-    @Test("LockedStorage write modifies value")
-    func writeModifiesValue() {
-        let storage = LockedStorage(0)
-        storage.write { $0 += 10 }
-        let value = storage.read { $0 }
-        #expect(value == 10)
-    }
-
-    @Test("LockedStorage with string")
-    func withString() {
-        let storage = LockedStorage("hello")
-        storage.write { $0 += " world" }
-        let value = storage.read { $0 }
-        #expect(value == "hello world")
-    }
-
-    @Test("LockedStorage with array")
-    func withArray() {
-        let storage = LockedStorage<[Int]>([])
-        storage.write { $0.append(1) }
-        storage.write { $0.append(2) }
-        storage.write { $0.append(3) }
-        let value = storage.read { $0 }
-        #expect(value == [1, 2, 3])
-    }
-
-    @Test("LockedStorage read with transformation")
-    func readWithTransformation() {
-        let storage = LockedStorage([1, 2, 3, 4, 5])
-        let sum = storage.read { $0.reduce(0, +) }
-        #expect(sum == 15)
-    }
-
-    @Test("LockedStorage concurrent access")
-    func concurrentAccess() async {
-        let storage = LockedStorage(0)
-
-        await withTaskGroup(of: Void.self) { group in
-            for _ in 0..<100 {
-                group.addTask {
-                    storage.write { $0 += 1 }
-                }
-            }
-        }
-
-        let finalValue = storage.read { $0 }
-        #expect(finalValue == 100)
     }
 }
 

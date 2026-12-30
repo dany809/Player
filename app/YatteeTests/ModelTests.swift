@@ -569,8 +569,7 @@ struct HomeTabTests {
         let cases = HomeTab.allCases
         #expect(cases.contains(.playlists))
         #expect(cases.contains(.history))
-        #expect(cases.contains(.downloads))
-        #expect(cases.count == 3)
+        #expect(cases.count == 2)
     }
 
     @Test("Titles are not empty")
@@ -584,7 +583,6 @@ struct HomeTabTests {
     func icons() {
         #expect(HomeTab.playlists.icon == "list.bullet.rectangle")
         #expect(HomeTab.history.icon == "clock")
-        #expect(HomeTab.downloads.icon == "arrow.down.circle")
     }
 
     @Test("Identifiable id uses rawValue")

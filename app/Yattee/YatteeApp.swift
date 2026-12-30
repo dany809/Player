@@ -658,19 +658,6 @@ struct YatteeApp: App {
                 await playVideoFromDeepLink(videoID: videoID, url: originalURL, startTime: startTime)
             }
 
-        case .download:
-            #if !os(tvOS)
-            // Fetch video and show download sheet
-            Task {
-                await downloadVideoFromDeepLink(videoID: videoID)
-            }
-            #else
-            // tvOS doesn't support downloads, fall back to open
-            Task {
-                await playVideoFromDeepLink(videoID: videoID, url: originalURL, startTime: startTime)
-            }
-            #endif
-
         case .ask:
             // Show the video's details page, carrying the link's timestamp
             Task {
@@ -685,17 +672,6 @@ struct YatteeApp: App {
         case .open:
             // Navigate to ExternalVideoView (existing behavior)
             appEnvironment.navigationCoordinator.navigate(to: .externalVideo(externalURL))
-
-        case .download:
-            #if !os(tvOS)
-            // Extract and show download sheet
-            Task {
-                await downloadExternalVideoFromDeepLink(url: externalURL)
-            }
-            #else
-            // tvOS doesn't support downloads, fall back to open
-            appEnvironment.navigationCoordinator.navigate(to: .externalVideo(externalURL))
-            #endif
 
         case .ask:
             // Extract, then show the video's details page
@@ -794,59 +770,6 @@ struct YatteeApp: App {
             appEnvironment.navigationCoordinator.navigate(to: .video(.id(videoID)))
         }
     }
-
-    #if !os(tvOS)
-    /// Download a video from a deep link.
-    private func downloadVideoFromDeepLink(videoID: VideoID) async {
-        guard let instance = appEnvironment.instancesManager.instance(for: videoID.source) else { return }
-
-        do {
-            let (video, streams, captions, _) = try await appEnvironment.contentService
-                .videoWithProxyStreamsAndCaptionsAndStoryboards(
-                    id: videoID.videoID,
-                    instance: instance
-                )
-
-            await MainActor.run {
-                appEnvironment.navigationCoordinator.presenter.present(.downloadOptions(video, streams: streams, captions: captions))
-            }
-        } catch {
-            // Fall back to open on error
-            await playVideoFromDeepLink(videoID: videoID)
-        }
-    }
-
-    /// Download an external video from a deep link.
-    private func downloadExternalVideoFromDeepLink(url: URL) async {
-        // A file mpv plays as-is can be downloaded straight from its URL
-        if let probe = await DirectMediaProbe.probe(url) {
-            let video = DirectMediaHelper.createVideo(from: url, probe: probe)
-            let stream = DirectMediaHelper.createStream(from: url, probe: probe)
-            await MainActor.run {
-                appEnvironment.navigationCoordinator.presenter.present(.downloadOptions(video, streams: [stream], captions: []))
-            }
-            return
-        }
-
-        guard let instance = appEnvironment.instancesManager.yatteeServerInstance else {
-            // No Yattee Server - fall back to open
-            appEnvironment.navigationCoordinator.navigate(to: .externalVideo(url))
-            return
-        }
-
-        do {
-            let (video, streams, captions) = try await appEnvironment.contentService
-                .extractURL(url, instance: instance)
-
-            await MainActor.run {
-                appEnvironment.navigationCoordinator.presenter.present(.downloadOptions(video, streams: streams, captions: captions))
-            }
-        } catch {
-            // Fall back to open on error
-            appEnvironment.navigationCoordinator.navigate(to: .externalVideo(url))
-        }
-    }
-    #endif
 
     // MARK: - Handoff
 

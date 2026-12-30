@@ -41,11 +41,11 @@ shoot() { # pro|small|max, theme, file prefix, screens...
 }
 
 echo "Usual: $(phone pro). Large: $(phone max). Small: $(phone small)."
-shoot pro dark "" ${SCREENS-empty home home-playing search search-results favorites playlists playlist history downloads settings player player-vinyl player-orbit player-poster player-tape player-vinyl-red player-gray player-paused player-related player-video player-nolyrics queue lyrics lyrics-stage lyrics-booklet lyrics-plain lyrics-hebrew lyrics-none}
+shoot pro dark "" ${SCREENS-empty home home-playing search search-results favorites playlists playlist history settings player player-vinyl player-orbit player-poster player-tape player-vinyl-red player-gray player-paused player-related player-video player-nolyrics queue lyrics lyrics-stage lyrics-booklet lyrics-plain lyrics-hebrew lyrics-none}
 shoot pro light "light-" ${LIGHT_SCREENS-home-playing search player playlist}
 LANGUAGE=he TITLES=hebrew shoot pro dark "hebrew-" ${HEBREW_SCREENS-home-playing search-results favorites history playlist player queue settings}
 TEXT_SIZE=accessibility-large shoot pro dark "bigtext-" ${BIG_SCREENS-home search search-results favorites history settings player queue lyrics}
 TEXT_SIZE=accessibility-large TITLES=hebrew shoot small dark "small-bigtext-" ${SMALL_BIG_SCREENS-home player favorites search-nokey}
-shoot small dark "small-" ${SMALL_SCREENS-home search search-nokey search-results favorites playlist history downloads settings player player-video player-vinyl queue lyrics lyrics-stage}
+shoot small dark "small-" ${SMALL_SCREENS-home search search-nokey search-results favorites playlist history settings player player-video player-vinyl queue lyrics lyrics-stage}
 shoot max dark "max-" ${MAX_SCREENS-home search search-results favorites playlist settings player player-video queue lyrics}
 ls -la "$out"

@@ -29,10 +29,6 @@ enum AppIdentifiers {
         "\(bundleIdentifier).activity"
     }
 
-    // MARK: - URL Sessions
-
-    static let downloadSession = "stream.yattee.downloads"
-
     // MARK: - Logging
 
     static var logSubsystem: String {

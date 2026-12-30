@@ -116,8 +116,6 @@ struct CompactTabView: View {
             PlaylistsListView()
         case .history:
             HistoryListView()
-        case .downloads:
-            DownloadsView()
         case .sources:
             MediaSourcesView()
         case .settings:

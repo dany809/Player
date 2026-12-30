@@ -13,11 +13,6 @@ import SwiftUI
 /// - Fetches DeArrow branding when the view appears
 /// - Displays the DeArrow thumbnail if available and enabled
 /// - Falls back to the original thumbnail otherwise
-/// - Shows live download progress from the download manager
-///
-/// Note: Download progress uses per-video dictionary observation. SwiftUI's @Observable
-/// tracks dictionary access per-key, so this view only re-renders when THIS video's
-/// progress changes - not when any other download progresses.
 struct DeArrowVideoThumbnail: View {
     @Environment(\.appEnvironment) private var appEnvironment
 
@@ -45,35 +40,6 @@ struct DeArrowVideoThumbnail: View {
         }
         return (videoURLs.first, Array(videoURLs.dropFirst()))
     }
-
-    #if !os(tvOS)
-    private var downloadManager: DownloadManager? {
-        appEnvironment?.downloadManager
-    }
-
-    /// Per-video download progress. Only triggers re-render when THIS video's progress changes.
-    /// SwiftUI's @Observable tracks dictionary subscript access per-key.
-    private var downloadProgressInfo: DownloadProgressInfo? {
-        downloadManager?.downloadProgressByVideo[video.id]
-    }
-
-    /// Whether this video is fully downloaded (uses cached Set for O(1) lookup).
-    private var isDownloaded: Bool {
-        downloadManager?.isDownloaded(video.id) ?? false
-    }
-
-    private var downloadProgress: Double? {
-        downloadProgressInfo?.progress
-    }
-
-    private var downloadProgressIndeterminate: Bool {
-        downloadProgressInfo?.isIndeterminate ?? false
-    }
-    #else
-    private var isDownloaded: Bool { false }
-    private var downloadProgress: Double? { nil }
-    private var downloadProgressIndeterminate: Bool { false }
-    #endif
 
     /// Title to show on placeholder while the thumbnail is loading or absent.
     private var placeholderTitle: String? {
@@ -107,9 +73,6 @@ struct DeArrowVideoThumbnail: View {
             watchProgress: watchProgress,
             duration: duration,
             durationAlignment: durationAlignment,
-            isDownloaded: isDownloaded,
-            downloadProgress: downloadProgress,
-            downloadProgressIndeterminate: downloadProgressIndeterminate,
             isLive: video.isLive,
             placeholderTitle: placeholderTitle,
             isWatched: isFinishedWatching,

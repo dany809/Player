@@ -38,8 +38,6 @@ struct LinkActionPerformer {
             } else {
                 result = await queue(url, next: false)
             }
-        case .download(let url):
-            result = await download(url)
         case .bookmark(let url):
             if let source = playlistSource(url) {
                 result = await savePlaylist(source)
@@ -101,49 +99,6 @@ struct LinkActionPerformer {
             subtitle: video.title
         )
         return .success(values(for: video))
-    }
-
-    private func download(_ url: URL) async -> LinkActionResult {
-        #if os(tvOS)
-        return .failure(code: "unsupported", message: String(localized: "linkAction.error.downloadUnsupported", defaultValue: "Downloads aren't available on this device."))
-        #else
-        let video: Video, streams: [Stream], captions: [Caption], storyboards: [Storyboard]
-        switch await resolve(url) {
-        case .success(let resolved): (video, streams, captions, storyboards) = resolved
-        case .failure(let failure): return failure.result
-        }
-
-        let downloadSettings = appEnvironment.downloadSettings
-        // The quality picker is already a confirmation: nothing is saved until
-        // the user picks
-        guard downloadSettings.preferredDownloadQuality != .ask else {
-            appEnvironment.navigationCoordinator.presenter.present(.downloadOptions(video, streams: streams, captions: captions))
-            return .success(values(for: video).merging(["status": "picking"]) { $1 })
-        }
-
-        let confirmed = await confirm(
-            title: String(localized: "linkAction.confirm.download.title", defaultValue: "Download Video?"),
-            subject: video.title,
-            detail: video.author.name,
-            confirmTitle: String(localized: "linkAction.confirm.download.button", defaultValue: "Download"),
-            systemImage: "arrow.down.circle"
-        )
-        guard confirmed else { return .cancelled }
-
-        do {
-            try await LinkVideoResolver(appEnvironment: appEnvironment).enqueueDownload(
-                video: video,
-                streams: streams,
-                captions: captions,
-                storyboards: storyboards,
-                quality: downloadSettings.preferredDownloadQuality,
-                includeSubtitles: downloadSettings.includeSubtitlesInAutoDownload
-            )
-        } catch {
-            return .failure(code: "downloadFailed", message: error.localizedDescription)
-        }
-        return .success(values(for: video).merging(["status": "queued"]) { $1 })
-        #endif
     }
 
     private func bookmark(_ url: URL) async -> LinkActionResult {

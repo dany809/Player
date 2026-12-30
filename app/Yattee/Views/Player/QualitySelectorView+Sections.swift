@@ -34,25 +34,6 @@ extension QualitySelectorView {
     }
 
     @ViewBuilder
-    var downloadedContent: some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                if !hasOnlineStreams {
-                    downloadInfoSection
-                    loadOnlineStreamsButton
-                } else {
-                    onlineStreamsAfterDownload
-                }
-
-                if showTabPicker {
-                    generalSectionContent
-                }
-            }
-            .padding()
-        }
-    }
-
-    @ViewBuilder
     var streamsContent: some View {
         ScrollView {
             VStack(spacing: 16) {
@@ -317,28 +298,6 @@ extension QualitySelectorView {
         }
     }
 
-    @ViewBuilder
-    private var onlineStreamsAfterDownload: some View {
-        if availableTabs.count > 1 {
-            mediaSelectionRows
-        } else {
-            if selectedTab == .video && !adaptiveStreams.isEmpty {
-                adaptiveSectionContent
-            }
-
-            switch selectedTab {
-            case .video:
-                if !videoStreams.isEmpty {
-                    videoSectionContent
-                }
-            case .audio:
-                audioSectionContent
-            case .subtitles:
-                subtitlesSectionContent
-            }
-        }
-    }
-
     // MARK: - General Section
 
     @ViewBuilder
@@ -498,100 +457,6 @@ extension QualitySelectorView {
     }
     #endif
 
-    // MARK: - Download Info Section
-
-    @ViewBuilder
-    var downloadInfoSection: some View {
-        if let download = currentDownload {
-            // Video section
-            VStack(alignment: .leading, spacing: 8) {
-                Label(String(localized: "player.quality.video"), systemImage: "film")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
-
-                VStack(spacing: 0) {
-                    DownloadedVideoRowView(download: download, showAdvancedDetails: showAdvancedStreamDetails)
-                        .padding(.vertical, 8)
-                        .padding(.horizontal, 12)
-                }
-                .cardBackground()
-            }
-
-            // Audio section (if separate audio track)
-            if download.localAudioPath != nil {
-                VStack(alignment: .leading, spacing: 8) {
-                    Label(String(localized: "stream.audio"), systemImage: "speaker.wave.2")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.secondary)
-
-                    VStack(spacing: 0) {
-                        DownloadedAudioRowView(download: download, showAdvancedDetails: showAdvancedStreamDetails)
-                            .padding(.vertical, 8)
-                            .padding(.horizontal, 12)
-                    }
-                    .cardBackground()
-                }
-            }
-
-            // Subtitles section (if downloaded)
-            if download.localCaptionPath != nil {
-                VStack(alignment: .leading, spacing: 8) {
-                    Label(String(localized: "stream.subtitles"), systemImage: "captions.bubble")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.secondary)
-
-                    VStack(spacing: 0) {
-                        CaptionRowView(
-                            caption: nil,
-                            isSelected: currentCaption == nil,
-                            isPreferred: false,
-                            onTap: {
-                                onCaptionSelected(nil)
-                                performDismiss()
-                            }
-                        )
-                        .padding(.vertical, 8)
-                        .padding(.horizontal, 12)
-
-                        Divider()
-
-                        DownloadedCaptionRowView(
-                            download: download,
-                            localCaptionURL: localCaptionURL,
-                            currentCaption: currentCaption,
-                            onCaptionSelected: onCaptionSelected,
-                            onDismiss: { performDismiss() }
-                        )
-                        .padding(.vertical, 8)
-                        .padding(.horizontal, 12)
-                    }
-                    .cardBackground()
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    var loadOnlineStreamsButton: some View {
-        Button {
-            onLoadOnlineStreams()
-        } label: {
-            HStack {
-                if isLoadingOnlineStreams {
-                    ProgressView()
-                        .controlSize(.small)
-                } else {
-                    Image(systemName: "arrow.clockwise")
-                }
-                Text(String(localized: "player.quality.loadOnline"))
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 12)
-        }
-        .buttonStyle(.bordered)
-        .disabled(isLoadingOnlineStreams)
-    }
-
     // MARK: - Adaptive Section
 
     @ViewBuilder
@@ -636,11 +501,7 @@ extension QualitySelectorView {
     }
 
     private func handleAdaptiveStreamTap(_ stream: Stream) {
-        if isPlayingDownloadedContent {
-            onSwitchToOnlineStream(stream, nil)
-        } else {
-            onStreamSelected(stream, nil)
-        }
+        onStreamSelected(stream, nil)
         performDismiss()
     }
 
@@ -742,7 +603,6 @@ extension QualitySelectorView {
 
     @ViewBuilder
     private func videoStreamRow(_ stream: Stream) -> some View {
-        let isDownloadedStream: Bool = stream.url.isFileURL
         let isSelected: Bool = stream.isMuxed
             ? stream.url == currentStream?.url
             : stream.url == selectedVideoStream?.url
@@ -756,41 +616,23 @@ extension QualitySelectorView {
             stream: display,
             isSelected: isSelected,
             isPreferredQuality: isPreferredQuality,
-            isDownloaded: isDownloadedStream,
             showAdvancedDetails: showAdvancedStreamDetails,
             requiresSoftwareDecode: !display.isMuxed && display.videoCodec != nil && requiresSoftwareDecode(display.videoCodec),
             onTap: {
-                handleVideoStreamTap(stream, isDownloaded: isDownloadedStream)
+                handleVideoStreamTap(stream)
             }
         )
     }
 
-    private func handleVideoStreamTap(_ stream: Stream, isDownloaded: Bool) {
-        if isDownloaded {
-            if stream.isMuxed {
-                onStreamSelected(stream, nil)
-                performDismiss()
-            } else {
-                selectedVideoStream = stream
-                if let audio = selectedAudioStream {
-                    onStreamSelected(stream, audio)
-                    performDismiss()
-                }
-            }
-        } else if isPlayingDownloadedContent {
-            let audioStream: Stream? = stream.isVideoOnly ? (selectedAudioStream ?? defaultAudioStream) : nil
-            onSwitchToOnlineStream(stream, audioStream)
+    private func handleVideoStreamTap(_ stream: Stream) {
+        if stream.isMuxed {
+            onStreamSelected(stream, nil)
             performDismiss()
         } else {
-            if stream.isMuxed {
-                onStreamSelected(stream, nil)
+            selectedVideoStream = stream
+            if let audio = selectedAudioStream {
+                onStreamSelected(stream, audio)
                 performDismiss()
-            } else {
-                selectedVideoStream = stream
-                if let audio = selectedAudioStream {
-                    onStreamSelected(stream, audio)
-                    performDismiss()
-                }
             }
         }
     }

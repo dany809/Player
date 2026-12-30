@@ -8,6 +8,25 @@
 
 import Foundation
 
+/// Sort direction.
+enum SortDirection: String, CaseIterable, Codable {
+    case ascending
+    case descending
+
+    var systemImage: String {
+        switch self {
+        case .ascending:
+            return "arrow.up"
+        case .descending:
+            return "arrow.down"
+        }
+    }
+
+    mutating func toggle() {
+        self = self == .ascending ? .descending : .ascending
+    }
+}
+
 /// Sort options for sources.
 enum SourcesSortOption: String, CaseIterable, Codable {
     case name

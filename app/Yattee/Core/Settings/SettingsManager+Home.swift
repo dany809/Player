@@ -10,7 +10,7 @@ import Foundation
 extension SettingsManager {
     // MARK: - Home Shortcut Settings
 
-    /// Ordered list of home shortcuts. Default order is playlists, history, downloads.
+    /// Ordered list of home shortcuts. Default order is playlists, history.
     var homeShortcutOrder: [HomeShortcutItem] {
         get {
             if let cached = _homeShortcutOrder { return cached }
@@ -177,7 +177,7 @@ extension SettingsManager {
 
     // MARK: - Home Section Settings
 
-    /// Ordered list of home sections. Default order is bookmarks, history, downloads.
+    /// Ordered list of home sections. Default order is bookmarks, history.
     var homeSectionOrder: [HomeSectionItem] {
         get {
             if let cached = _homeSectionOrder { return cached }
@@ -215,7 +215,7 @@ extension SettingsManager {
         }
     }
 
-    /// Visibility map for home sections. Default is bookmarks and history visible, downloads hidden.
+    /// Visibility map for home sections. Default is bookmarks and history visible.
     var homeSectionVisibility: [HomeSectionItem: Bool] {
         get {
             if let cached = _homeSectionVisibility { return cached }

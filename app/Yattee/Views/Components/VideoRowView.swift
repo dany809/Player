@@ -10,7 +10,6 @@ import SwiftUI
 /// A video row for list layouts.
 ///
 /// Automatically handles DeArrow integration for titles and thumbnails.
-/// Download status is automatically shown from the download manager.
 /// On iOS/macOS, supports configurable tap zones for thumbnail and text area.
 struct VideoRowView: View {
     @Environment(\.appEnvironment) private var appEnvironment

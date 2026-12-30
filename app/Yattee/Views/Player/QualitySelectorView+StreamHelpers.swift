@@ -31,16 +31,16 @@ extension QualitySelectorView {
 
     /// Video streams (both muxed and video-only), sorted with preferred quality first.
     /// When showAdvancedStreamDetails is false, filters to best stream per resolution.
-    /// Downloaded streams (local files) are always included and shown first.
+    /// Local files are always included and shown first.
     var videoStreams: [Stream] {
         let maxRes: StreamResolution? = preferredQuality.maxResolution
 
-        // Separate downloaded/media-source streams (always include them, shown
+        // Separate local/media-source streams (always include them, shown
         // first). Local files are file URLs; WebDAV/SMB media-source streams
         // are remote URLs that carry no resolution metadata — nothing else
         // produces a non-adaptive remote stream without resolution, so that
         // combination identifies them.
-        let downloadedStreams: [Stream] = streams.filter { (stream: Stream) -> Bool in
+        let localStreams: [Stream] = streams.filter { (stream: Stream) -> Bool in
             guard !stream.isAudioOnly else { return false }
             if stream.url.isFileURL { return true }
             let format = StreamFormat.detect(from: stream)
@@ -94,10 +94,10 @@ extension QualitySelectorView {
                 }
                 return (s1.resolution ?? .p360) > (s2.resolution ?? .p360)
             }
-            return downloadedStreams + sortedOnlineStreams
+            return localStreams + sortedOnlineStreams
         }
 
-        return downloadedStreams + onlineVideoStreams
+        return localStreams + onlineVideoStreams
     }
 
     var recommendedVideoStreams: [Stream] {

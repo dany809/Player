@@ -84,8 +84,6 @@ struct SettingsView: View {
                             PlaybackSettingsView()
                         case .playerControls:
                             PlayerControlsSettingsView()
-                        case .downloads:
-                            DownloadSettingsView()
                         case .privacy:
                             PrivacySettingsView()
                         case .youtubeEnhancements:
@@ -287,7 +285,6 @@ struct SettingsView: View {
                         .accessibilityIdentifier("settings.row.searchKey")
                         NavigationLink { AppearanceSettingsView() } label: { Label("Appearance & app icons", systemImage: "paintbrush") }
                         NavigationLink { PlaybackSettingsView() } label: { Label("Playback & audio", systemImage: "headphones") }
-                        NavigationLink { DownloadSettingsView() } label: { Label("Downloads & mobile data", systemImage: "arrow.down.circle") }
                         NavigationLink { PlayerControlsSettingsView() } label: { Label("Player controls", systemImage: "slider.horizontal.below.rectangle") }
                     }
                     Section("More preferences") {
@@ -393,7 +390,6 @@ enum SettingsSection: String, CaseIterable, Identifiable {
     case layoutNavigation
     case playback
     case playerControls
-    case downloads
     case privacy
     case youtubeEnhancements
     case advanced
@@ -410,7 +406,6 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .layoutNavigation: return String(localized: "settings.layoutNavigation.title")
         case .playback: return String(localized: "settings.playback.sectionTitle")
         case .playerControls: return String(localized: "settings.playerControls.title")
-        case .downloads: return String(localized: "settings.downloads.title")
         case .privacy: return String(localized: "settings.privacy.title")
         case .youtubeEnhancements: return String(localized: "settings.youtubeEnhancements.title")
         case .advanced: return String(localized: "settings.advanced.title")
@@ -427,7 +422,6 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .layoutNavigation: return "hand.tap"
         case .playback: return "play.circle"
         case .playerControls: return "slider.horizontal.below.rectangle"
-        case .downloads: return "arrow.down.circle"
         case .privacy: return "hand.raised"
         case .youtubeEnhancements: return "puzzlepiece.extension"
         case .advanced: return "gearshape.2"

@@ -146,7 +146,6 @@ enum PlayerCoverURLs {
 /// Supports optional overlays for:
 /// - Watch progress bar
 /// - Duration badge
-/// - Download status (completed checkmark or progress indicator)
 /// - Live badge
 struct VideoThumbnailView: View {
     let url: URL?
@@ -163,10 +162,6 @@ struct VideoThumbnailView: View {
     var watchProgress: Double? = nil
     var duration: String? = nil
     var durationAlignment: Alignment = .bottomLeading
-    var isDownloaded: Bool = false
-    var downloadProgress: Double? = nil
-    /// When true, shows a spinner instead of progress arc (for unknown file sizes)
-    var downloadProgressIndeterminate: Bool = false
     var isLive: Bool = false
     var placeholderTitle: String? = nil
     var isWatched: Bool = false
@@ -187,9 +182,6 @@ struct VideoThumbnailView: View {
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         .overlay(alignment: durationAlignment) {
             durationBadge
-        }
-        .overlay(alignment: .bottomTrailing) {
-            downloadIndicator
         }
         .overlay(alignment: .topTrailing) {
             liveBadge
@@ -280,26 +272,6 @@ struct VideoThumbnailView: View {
     }
 
     @ViewBuilder
-    private var downloadIndicator: some View {
-        if isDownloaded {
-            Image(systemName: "arrow.down.circle")
-                .font(.caption)
-                .foregroundStyle(.white)
-                .padding(4)
-                .background(.black.opacity(0.8))
-                .clipShape(Circle())
-                .padding(4)
-        } else if let progress = downloadProgress, progress < 1 || downloadProgressIndeterminate {
-            DownloadProgressIndicator(
-                progress: progress,
-                size: cornerRadius > 6 ? 28 : 22,
-                isIndeterminate: downloadProgressIndeterminate
-            )
-            .padding(4)
-        }
-    }
-
-    @ViewBuilder
     private var liveBadge: some View {
         if isLive {
             Text(String(localized: "video.badge.live"))
@@ -348,16 +320,6 @@ struct VideoThumbnailView: View {
         url: nil,
         watchProgress: 0.6,
         duration: "12:34"
-    )
-    .frame(width: 280)
-    .padding()
-}
-
-#Preview("Downloaded") {
-    VideoThumbnailView(
-        url: nil,
-        duration: "1:23:45",
-        isDownloaded: true
     )
     .frame(width: 280)
     .padding()

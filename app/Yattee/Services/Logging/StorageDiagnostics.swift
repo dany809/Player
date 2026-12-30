@@ -2,7 +2,7 @@
 //  StorageDiagnostics.swift
 //  Yattee
 //
-//  Storage diagnostics and utilities for downloads.
+//  What the app keeps on the phone, and how much room it takes.
 //
 
 import Foundation
@@ -42,7 +42,7 @@ struct StorageDiagnostics {
 
     @MainActor
     func logDiagnostics() {
-        LoggingService.shared.logDownload(
+        LoggingService.shared.info(
             "=== COMPREHENSIVE STORAGE DIAGNOSTICS ===",
             details: """
             Total app storage: \(formattedTotal)
@@ -53,10 +53,10 @@ struct StorageDiagnostics {
             """
         )
 
-        LoggingService.shared.logDownload("=== STORAGE BREAKDOWN ===")
+        LoggingService.shared.info("=== STORAGE BREAKDOWN ===")
         for item in items.sorted(by: { $0.size > $1.size }) {
             let formatted = formatBytes(item.size)
-            LoggingService.shared.logDownload(
+            LoggingService.shared.info(
                 "\(item.name): \(formatted)",
                 details: "Files: \(item.fileCount), Path: \(item.path)"
             )
@@ -108,17 +108,8 @@ func scanAppStorage() -> StorageDiagnostics {
     // Documents directory
     var documentsTotal: Int64 = 0
     if let documentsURL = fileManager.urls(for: .documentDirectory, in: .userDomainMask).first {
-        // Downloads subfolder
-        let downloadsURL = documentsURL.appendingPathComponent("Downloads")
-        if fileManager.fileExists(atPath: downloadsURL.path) {
-            let (size, count) = directorySize(at: downloadsURL)
-            items.append(StorageUsageItem(name: "Downloads", path: downloadsURL.path, size: size, fileCount: count))
-            documentsTotal += size
-        }
-
-        // Check for other items in Documents
         if let contents = try? fileManager.contentsOfDirectory(at: documentsURL, includingPropertiesForKeys: nil) {
-            for item in contents where item.lastPathComponent != "Downloads" {
+            for item in contents {
                 let (size, count) = directorySize(at: item)
                 if size > 0 {
                     items.append(StorageUsageItem(name: "Documents/\(item.lastPathComponent)", path: item.path, size: size, fileCount: count))
@@ -229,21 +220,21 @@ func scanAppStorage() -> StorageDiagnostics {
         }
 
         // Log the container path for reference
-        LoggingService.shared.logDownload("App Container", details: containerURL.path)
+        LoggingService.shared.info("App Container", details: containerURL.path)
 
         // Scan ENTIRE container recursively to find all storage
         let (totalContainerSize, totalContainerFiles) = directorySize(at: containerURL, includeHidden: true)
-        LoggingService.shared.logDownload(
+        LoggingService.shared.info(
             "TOTAL Data Container: \(formatBytesStatic(totalContainerSize))",
             details: "\(totalContainerFiles) files at \(containerURL.path)"
         )
 
         // Scan ALL top-level directories in container to find where storage is hiding
-        LoggingService.shared.logDownload("=== CONTAINER BREAKDOWN ===")
+        LoggingService.shared.info("=== CONTAINER BREAKDOWN ===")
         if let allContents = try? fileManager.contentsOfDirectory(at: containerURL, includingPropertiesForKeys: nil, options: []) {
             for item in allContents {
                 let (itemSize, itemCount) = directorySize(at: item, includeHidden: true)
-                LoggingService.shared.logDownload(
+                LoggingService.shared.info(
                     "  \(item.lastPathComponent): \(formatBytesStatic(itemSize))",
                     details: "\(itemCount) files"
                 )
@@ -254,7 +245,7 @@ func scanAppStorage() -> StorageDiagnostics {
                         for subItem in subContents {
                             let (subSize, subCount) = directorySize(at: subItem, includeHidden: true)
                             if subSize > 10 * 1024 * 1024 { // > 10 MB
-                                LoggingService.shared.logDownload(
+                                LoggingService.shared.info(
                                     "    \(subItem.lastPathComponent): \(formatBytesStatic(subSize))",
                                     details: "\(subCount) files"
                                 )
@@ -272,14 +263,14 @@ func scanAppStorage() -> StorageDiagnostics {
         let (size, count) = directorySize(at: bundleURL, includeHidden: true)
         bundleSize = size
         items.append(StorageUsageItem(name: "App Bundle (read-only)", path: bundleURL.path, size: size, fileCount: count))
-        LoggingService.shared.logDownload("App Bundle", details: bundleURL.path)
+        LoggingService.shared.info("App Bundle", details: bundleURL.path)
 
         // Log contents of bundle for debugging
         if let contents = try? fileManager.contentsOfDirectory(at: bundleURL, includingPropertiesForKeys: nil, options: []) {
             for item in contents {
                 let (itemSize, itemCount) = directorySize(at: item, includeHidden: true)
                 if itemSize > 1024 * 1024 { // Only log items > 1MB
-                    LoggingService.shared.logDownload("  Bundle/\(item.lastPathComponent): \(formatBytesStatic(itemSize))", details: "\(itemCount) files")
+                    LoggingService.shared.info("  Bundle/\(item.lastPathComponent): \(formatBytesStatic(itemSize))", details: "\(itemCount) files")
                 }
             }
         }
@@ -292,11 +283,11 @@ func scanAppStorage() -> StorageDiagnostics {
                 if itemSize > 1024 * 1024 { // Only log items > 1MB
                     items.append(StorageUsageItem(name: "BundleContainer/\(item.lastPathComponent)", path: item.path, size: itemSize, fileCount: itemCount))
                     bundleSize += itemSize
-                    LoggingService.shared.logDownload("BundleContainer/\(item.lastPathComponent): \(formatBytesStatic(itemSize))", details: "\(itemCount) files")
+                    LoggingService.shared.info("BundleContainer/\(item.lastPathComponent): \(formatBytesStatic(itemSize))", details: "\(itemCount) files")
                 }
             }
         }
-        LoggingService.shared.logDownload("Bundle container", details: bundleParent.path)
+        LoggingService.shared.info("Bundle container", details: bundleParent.path)
     }
 
     let totalSize = documentsTotal + cachesTotal + appSupportTotal + tempTotal + otherTotal + bundleSize
@@ -310,29 +301,4 @@ func scanAppStorage() -> StorageDiagnostics {
         tempSize: tempTotal,
         otherSize: otherTotal
     )
-}
-
-// MARK: - Thread-Safe Storage
-
-/// A thread-safe wrapper for mutable values using NSLock.
-/// Conforms to Sendable since all access is synchronized.
-final class LockedStorage<Value>: @unchecked Sendable {
-    private var value: Value
-    private let lock = NSLock()
-
-    init(_ value: Value) {
-        self.value = value
-    }
-
-    func read<T>(_ block: (Value) -> T) -> T {
-        lock.lock()
-        defer { lock.unlock() }
-        return block(value)
-    }
-
-    func write(_ block: (inout Value) -> Void) {
-        lock.lock()
-        defer { lock.unlock() }
-        block(&value)
-    }
 }

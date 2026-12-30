@@ -25,12 +25,9 @@ struct VideoSwipeActionsModifier: ViewModifier {
         guard let appEnvironment else { return [] }
         let actions = appEnvironment.settingsManager.visibleVideoSwipeActions()
         #if os(iOS)
-        // Without a server there is nothing to download a song from.
-        let canDownload = video.isFromMediaSource || appEnvironment.instancesManager.hasYouTubeInstances
         let hasQueue = appEnvironment.queueManager.isQueueEnabled
         return actions.filter { action in
             switch action {
-            case .download: canDownload
             case .playNext, .addToQueue: hasQueue
             default: true
             }
@@ -86,9 +83,6 @@ struct VideoSwipeActionsModifier: ViewModifier {
                 reset()
             }
 
-        case .download:
-            return downloadSwipeAction(action: action)
-
         case .share:
             return SwipeAction(
                 symbolImage: action.symbolImage,
@@ -138,49 +132,6 @@ struct VideoSwipeActionsModifier: ViewModifier {
 
         case .markWatched:
             return watchedSwipeAction(action: action)
-        }
-    }
-
-    private func downloadSwipeAction(action: VideoSwipeAction) -> SwipeAction {
-        let isDownloading = appEnvironment?.downloadManager.isDownloading(video.id) ?? false
-        let isDownloaded = appEnvironment?.downloadManager.isDownloaded(video.id) ?? false
-
-        if isDownloading {
-            // Cancel download
-            return SwipeAction(
-                symbolImage: "xmark.circle",
-                tint: action.tint,
-                background: .red
-            ) { reset in
-                if let download = appEnvironment?.downloadManager.download(for: video.id) {
-                    Task {
-                        await appEnvironment?.downloadManager.cancel(download)
-                    }
-                }
-                reset()
-            }
-        } else if isDownloaded {
-            // Already downloaded - show checkmark
-            return SwipeAction(
-                symbolImage: "checkmark.circle.fill",
-                tint: action.tint,
-                background: action.backgroundColor,
-                name: action.displayName
-            ) { reset in
-                // No action - already downloaded
-                reset()
-            }
-        } else {
-            // Start download
-            return SwipeAction(
-                symbolImage: action.symbolImage,
-                tint: action.tint,
-                background: action.backgroundColor,
-                name: action.displayName
-            ) { reset in
-                startDownload()
-                reset()
-            }
         }
     }
 
@@ -253,65 +204,6 @@ struct VideoSwipeActionsModifier: ViewModifier {
         #endif
     }
 
-    private func startDownload() {
-        guard let appEnvironment else {
-            presentAppSheet(.downloadOptions(video))
-            return
-        }
-
-        // Media source videos use direct file URLs
-        if video.isFromMediaSource {
-            Task {
-                do {
-                    try await appEnvironment.downloadManager.autoEnqueueMediaSource(
-                        video,
-                        mediaSourcesManager: appEnvironment.mediaSourcesManager,
-                        webDAVClient: appEnvironment.webDAVClient,
-                        smbClient: appEnvironment.smbClient
-                    )
-                } catch {
-                    appEnvironment.toastManager.show(
-                        category: .error,
-                        title: String(localized: "download.error.title"),
-                        subtitle: error.localizedDescription,
-                        icon: "exclamationmark.triangle",
-                        iconColor: .red
-                    )
-                }
-            }
-            return
-        }
-
-        let downloadSettings = appEnvironment.downloadSettings
-
-        // Check if auto-download mode
-        if downloadSettings.preferredDownloadQuality != .ask,
-           let instance = appEnvironment.instancesManager.instance(for: video) {
-            Task {
-                do {
-                    try await appEnvironment.downloadManager.autoEnqueue(
-                        video,
-                        preferredQuality: downloadSettings.preferredDownloadQuality,
-                        preferredAudioLanguage: appEnvironment.settingsManager.preferredAudioLanguage,
-                        preferredSubtitlesLanguage: appEnvironment.settingsManager.preferredSubtitlesLanguage,
-                        includeSubtitles: downloadSettings.includeSubtitlesInAutoDownload,
-                        contentService: appEnvironment.contentService,
-                        instance: instance
-                    )
-                } catch {
-                    appEnvironment.toastManager.show(
-                        category: .error,
-                        title: String(localized: "download.error.title"),
-                        subtitle: error.localizedDescription,
-                        icon: "exclamationmark.triangle",
-                        iconColor: .red
-                    )
-                }
-            }
-        } else {
-            presentAppSheet(.downloadOptions(video))
-        }
-    }
 }
 
 // MARK: - View Extension

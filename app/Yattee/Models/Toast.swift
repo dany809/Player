@@ -25,7 +25,6 @@ enum ToastCategory: Hashable, Sendable {
     case retry          // "Retrying stream..."
     case remoteControl  // "Receiving remote commands..."
     case playerStatus   // Generic player status messages
-    case download       // Download-related messages
     case error          // Error messages
     case success        // Success messages
     case info           // General info messages
@@ -38,7 +37,6 @@ enum ToastCategory: Hashable, Sendable {
         case .loading: return 70
         case .remoteControl: return 60
         case .playerStatus: return 50
-        case .download: return 40
         case .success: return 30
         case .info: return 20
         }

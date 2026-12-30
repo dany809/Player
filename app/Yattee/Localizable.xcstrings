@@ -689,204 +689,6 @@
     "Back By" : {
 
     },
-    "batchDownload.complete.allSkipped.subtitle" : {
-      "comment" : "Toast subtitle when all videos were already downloaded",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All already downloaded"
-          }
-        }
-      }
-    },
-    "batchDownload.complete.partial.subtitle %lld %lld" : {
-      "comment" : "Toast subtitle for partial success: success count, failed count",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld enqueued, %2$lld failed"
-          }
-        }
-      }
-    },
-    "batchDownload.complete.partial.title" : {
-      "comment" : "Toast title for partial download completion",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Batch Enqueue Partial"
-          }
-        }
-      }
-    },
-    "batchDownload.complete.skipped.title" : {
-      "comment" : "Toast title when all downloads were skipped",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Downloads Skipped"
-          }
-        }
-      }
-    },
-    "batchDownload.complete.success.subtitle %lld" : {
-      "comment" : "Toast subtitle with download count",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld songs enqueued"
-          }
-        }
-      }
-    },
-    "batchDownload.complete.title" : {
-      "comment" : "Toast title for successful batch download",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Batch Download Enqueued"
-          }
-        }
-      }
-    },
-    "batchDownload.complete.withSkipped.subtitle %lld %lld" : {
-      "comment" : "Toast subtitle for success with skipped: success count, skipped count",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld enqueued, %2$lld skipped"
-          }
-        }
-      }
-    },
-    "batchDownload.error.continue" : {
-      "comment" : "Continue button in error alert",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continue"
-          }
-        }
-      }
-    },
-    "batchDownload.error.message %@ %@" : {
-      "comment" : "Error message with video title and error description",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Failed to download \"%1$@\":\n%2$@\n\nContinue with the other songs?"
-          }
-        }
-      }
-    },
-    "batchDownload.error.stop" : {
-      "comment" : "Stop button in error alert",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stop"
-          }
-        }
-      }
-    },
-    "batchDownload.error.title" : {
-      "comment" : "Toast title for download error",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Download Error"
-          }
-        }
-      }
-    },
-    "batchDownload.includeSubtitles" : {
-      "comment" : "Include subtitles toggle",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Include subtitles"
-          }
-        }
-      }
-    },
-    "batchDownload.quality" : {
-      "comment" : "Quality picker label",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quality"
-          }
-        }
-      }
-    },
-    "batchDownload.start" : {
-      "comment" : "Start downloads button",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start Downloads"
-          }
-        }
-      }
-    },
-    "batchDownload.starting.subtitle %lld" : {
-      "comment" : "Toast subtitle for batch download starting with video count",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld songs"
-          }
-        }
-      }
-    },
-    "batchDownload.starting.title" : {
-      "comment" : "Toast title for batch download starting",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Starting batch download"
-          }
-        }
-      }
-    },
-    "batchDownload.subtitle %lld" : {
-      "comment" : "Section header with video count",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Download %lld songs"
-          }
-        }
-      }
-    },
-    "batchDownload.title" : {
-      "comment" : "Batch download sheet title",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Download Quality"
-          }
-        }
-      }
-    },
     "bookmark.remove.confirm" : {
       "localizations" : {
         "en" : {
@@ -2397,382 +2199,6 @@
         }
       }
     },
-    "Download ${link}" : {
-
-    },
-    "download.error.audioRequired" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Audio track is required for video playback"
-          }
-        }
-      }
-    },
-    "download.error.title" : {
-      "comment" : "Toast title for download error",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Download Error"
-          }
-        }
-      }
-    },
-    "download.noAudio.title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No Audio Track"
-          }
-        }
-      }
-    },
-    "download.noStreams.description" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This song can't be downloaded."
-          }
-        }
-      }
-    },
-    "download.noStreams.title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No Streams Available"
-          }
-        }
-      }
-    },
-    "download.selectQuality" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Select Quality"
-          }
-        }
-      }
-    },
-    "download.selectQuality.loading" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Loading streams…"
-          }
-        }
-      }
-    },
-    "download.start" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Download"
-          }
-        }
-      }
-    },
-    "download.summary" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Download Summary"
-          }
-        }
-      }
-    },
-    "download.summary.audio" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Audio"
-          }
-        }
-      }
-    },
-    "download.summary.subtitles" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subtitles"
-          }
-        }
-      }
-    },
-    "download.summary.video" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Video"
-          }
-        }
-      }
-    },
-    "download.videoOnly.hint" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Video without audio cannot be played directly"
-          }
-        }
-      }
-    },
-    "Downloads" : {
-
-    },
-    "downloads.cancel" : {
-      "comment" : "Cancel in-progress download context menu item",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cancel Download"
-          }
-        }
-      }
-    },
-    "downloads.delete" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete Download"
-          }
-        }
-      }
-    },
-    "downloads.empty.description" : {
-      "comment" : "Empty downloads description",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Songs you download appear here and play offline."
-          }
-        }
-      }
-    },
-    "downloads.empty.title" : {
-      "comment" : "Empty downloads title",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No Downloads"
-          }
-        }
-      }
-    },
-    "downloads.error.unknown" : {
-      "comment" : "Unknown download error message",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unknown error"
-          }
-        }
-      }
-    },
-    "downloads.groupByChannel" : {
-      "comment" : "Group by channel toggle",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Group by Artist"
-          }
-        }
-      }
-    },
-    "downloads.pause" : {
-      "comment" : "Pause download context menu item",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pause"
-          }
-        }
-      }
-    },
-    "downloads.resume" : {
-      "comment" : "Resume paused download context menu item",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resume"
-          }
-        }
-      }
-    },
-    "downloads.retry" : {
-      "comment" : "Retry failed download button",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retry"
-          }
-        }
-      }
-    },
-    "downloads.search.placeholder" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Search downloads"
-          }
-        }
-      }
-    },
-    "downloads.sort.ascending" : {
-      "comment" : "Ascending sort direction",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ascending"
-          }
-        }
-      }
-    },
-    "downloads.sort.descending" : {
-      "comment" : "Descending sort direction",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Descending"
-          }
-        }
-      }
-    },
-    "downloads.sort.downloadDate" : {
-      "comment" : "Sort by download date option",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Download Date"
-          }
-        }
-      }
-    },
-    "downloads.sort.fileSize" : {
-      "comment" : "Sort by file size option",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "File Size"
-          }
-        }
-      }
-    },
-    "downloads.sort.name" : {
-      "comment" : "Sort by name option",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Name"
-          }
-        }
-      }
-    },
-    "downloads.sort.title" : {
-      "comment" : "Sort by label",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sort By"
-          }
-        }
-      }
-    },
-    "downloads.sortAndGroup" : {
-      "comment" : "Sort and group menu label",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sort & Group"
-          }
-        }
-      }
-    },
-    "downloads.status.failed" : {
-      "comment" : "Failed download status",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Failed"
-          }
-        }
-      }
-    },
-    "downloads.status.paused" : {
-      "comment" : "Paused download status",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paused"
-          }
-        }
-      }
-    },
-    "downloads.status.queued" : {
-      "comment" : "Queued download status",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Queued"
-          }
-        }
-      }
-    },
-    "downloads.status.waitingForWiFi" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Waiting for Wi-Fi"
-          }
-        }
-      }
-    },
-    "downloads.title" : {
-      "comment" : "Downloads screen title",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Downloads"
-          }
-        }
-      }
-    },
     "End of Queue" : {
 
     },
@@ -3952,28 +3378,6 @@
         }
       }
     },
-    "home.downloads.notAvailable" : {
-      "comment" : "Downloads not available on tvOS",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Downloads are not available on Apple TV."
-          }
-        }
-      }
-    },
-    "home.downloads.title" : {
-      "comment" : "Downloads tab title",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Downloads"
-          }
-        }
-      }
-    },
     "home.editShortcuts" : {
       "comment" : "Context menu action on Home shortcuts to open Home settings",
       "localizations" : {
@@ -4232,17 +3636,6 @@
         }
       }
     },
-    "home.recentDownloads.title" : {
-      "comment" : "Recent downloads section title in library",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recent Downloads"
-          }
-        }
-      }
-    },
     "home.recentHistory.title" : {
       "comment" : "Recent history section title in library",
       "localizations" : {
@@ -4282,17 +3675,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continue Listening"
-          }
-        }
-      }
-    },
-    "home.section.downloads" : {
-      "comment" : "Downloads section label in library settings",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recent Downloads"
           }
         }
       }
@@ -4568,17 +3950,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continue Listening"
-          }
-        }
-      }
-    },
-    "home.shortcut.downloads" : {
-      "comment" : "Downloads card label in library settings",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Downloads"
           }
         }
       }
@@ -5237,28 +4608,6 @@
         }
       }
     },
-    "linkAction.confirm.download.button" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Download"
-          }
-        }
-      }
-    },
-    "linkAction.confirm.download.title" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Download Song?"
-          }
-        }
-      }
-    },
     "linkAction.confirm.playlistPlayNext.title" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -5387,17 +4736,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Added to queue"
-          }
-        }
-      }
-    },
-    "linkAction.error.downloadUnsupported" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Downloads aren't available on this device."
           }
         }
       }
@@ -5870,16 +5208,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Go to Favorites"
-          }
-        }
-      }
-    },
-    "menu.navigation.downloads" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Go to Downloads"
           }
         }
       }
@@ -6498,16 +5826,6 @@
         }
       }
     },
-    "openedLinks.downloadAll" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Download All"
-          }
-        }
-      }
-    },
     "openedLinks.playAll" : {
       "localizations" : {
         "en" : {
@@ -6547,72 +5865,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Queue Failed"
-          }
-        }
-      }
-    },
-    "openLink.download" : {
-      "comment" : "Button label",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Download"
-          }
-        }
-      }
-    },
-    "openLink.downloadAll" : {
-      "comment" : "Button label for downloading multiple URLs",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Download All"
-          }
-        }
-      }
-    },
-    "openLink.downloadPartial.subtitle %lld %lld" : {
-      "comment" : "Toast subtitle when some downloads failed",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld started, %2$lld failed"
-          }
-        }
-      }
-    },
-    "openLink.downloadPartial.title" : {
-      "comment" : "Toast title when some downloads failed",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Downloads Partial"
-          }
-        }
-      }
-    },
-    "openLink.downloadQueued.subtitle %lld" : {
-      "comment" : "Toast subtitle when downloads queued successfully",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld songs"
-          }
-        }
-      }
-    },
-    "openLink.downloadQueued.title" : {
-      "comment" : "Toast title when downloads queued successfully",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Downloads Queued"
           }
         }
       }
@@ -6722,7 +5974,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yattee Server not configured. Add a Yattee Server instance in Settings to download from external sites."
+            "value" : "Yattee Server not configured. Add a Yattee Server instance in Settings to play from external sites."
           }
         }
       }
@@ -6887,7 +6139,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add a Yattee Server instance in Settings to play or download from external sites."
+            "value" : "Add a Yattee Server instance in Settings to play from external sites."
           }
         }
       }
@@ -7766,50 +7018,6 @@
         }
       }
     },
-    "player.deleteDownload.cancel" : {
-      "comment" : "Cancel button in delete download dialog",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cancel"
-          }
-        }
-      }
-    },
-    "player.deleteDownload.delete" : {
-      "comment" : "Delete button in delete download dialog",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete"
-          }
-        }
-      }
-    },
-    "player.deleteDownload.message" : {
-      "comment" : "Message in delete download confirmation dialog",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This will remove the downloaded song from your device."
-          }
-        }
-      }
-    },
-    "player.deleteDownload.title" : {
-      "comment" : "Title for delete download confirmation dialog",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete Download?"
-          }
-        }
-      }
-    },
     "player.description" : {
       "comment" : "Description section header in player",
       "localizations" : {
@@ -8054,17 +7262,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Loading streams…"
-          }
-        }
-      }
-    },
-    "player.quality.loadOnline" : {
-      "comment" : "Button to load online streams when playing downloaded content",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Load Online Streams"
           }
         }
       }
@@ -8332,27 +7529,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add a description"
-          }
-        }
-      }
-    },
-    "playlist.downloadAll" : {
-      "comment" : "Download all videos button",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Download All"
-          }
-        }
-      }
-    },
-    "playlist.downloaded" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Downloaded"
           }
         }
       }
@@ -9041,17 +8217,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continue Listening"
-          }
-        }
-      }
-    },
-    "queue.source.downloads" : {
-      "comment" : "Queue source label for downloads",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Downloads"
           }
         }
       }
@@ -10624,91 +9789,6 @@
         }
       }
     },
-    "settings.advanced.storage.cleanupComplete" : {
-      "comment" : "Alert title",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cleanup Complete"
-          }
-        }
-      }
-    },
-    "settings.advanced.storage.cleanupResult %lld %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deleted %1$lld files, freed %2$@"
-          }
-        }
-      }
-    },
-    "settings.advanced.storage.deleteOrphaned" : {
-      "comment" : "Button label",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete Orphaned Files"
-          }
-        }
-      }
-    },
-    "settings.advanced.storage.deleteOrphaned.action %lld" : {
-      "comment" : "Confirmation action with count",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete %lld Files"
-          }
-        }
-      }
-    },
-    "settings.advanced.storage.deleteOrphaned.message %lld %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld orphaned files found (%2$@). Delete them?"
-          }
-        }
-      }
-    },
-    "settings.advanced.storage.deleteOrphaned.title" : {
-      "comment" : "Confirmation title",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete Orphaned Files"
-          }
-        }
-      }
-    },
-    "settings.advanced.storage.foundOrphaned %lld %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Found %1$lld orphaned files (%2$@)"
-          }
-        }
-      }
-    },
-    "settings.advanced.storage.noOrphaned" : {
-      "comment" : "Footer when no orphaned",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No orphaned files. Use 'Clear Cache' in Data section to remove temp files and caches."
-          }
-        }
-      }
-    },
     "settings.advanced.storage.scan" : {
       "comment" : "Button label",
       "localizations" : {
@@ -10716,17 +9796,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scan App Storage"
-          }
-        }
-      }
-    },
-    "settings.advanced.storage.scanning" : {
-      "comment" : "Footer while scanning",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scanning for orphaned files..."
           }
         }
       }
@@ -11297,16 +10366,6 @@
         }
       }
     },
-    "settings.behavior.linkAction.download" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Download"
-          }
-        }
-      }
-    },
     "settings.behavior.linkAction.footer" : {
       "localizations" : {
         "en" : {
@@ -11352,7 +10411,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "yattee:// links can queue, favorite and download songs. Leave this off to confirm each one, since any website or app can open these links."
+            "value" : "yattee:\/\/ links can queue and favorite songs. Leave this off to confirm each one, since any website or app can open these links."
           }
         }
       }
@@ -12013,196 +11072,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Device Capabilities"
-          }
-        }
-      }
-    },
-    "settings.downloads.allowCellular" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allow Downloads on Cellular"
-          }
-        }
-      }
-    },
-    "settings.downloads.allowCellular.footer" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When disabled, downloads will only start on Wi-Fi."
-          }
-        }
-      }
-    },
-    "settings.downloads.includeSubtitles" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Include Subtitles"
-          }
-        }
-      }
-    },
-    "settings.downloads.maxConcurrent" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Concurrent Downloads"
-          }
-        }
-      }
-    },
-    "settings.downloads.preferredQuality" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preferred Quality"
-          }
-        }
-      }
-    },
-    "settings.downloads.quality.ask" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ask"
-          }
-        }
-      }
-    },
-    "settings.downloads.quality.ask.footer" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You will be asked to select quality, audio, and subtitles for each download."
-          }
-        }
-      }
-    },
-    "settings.downloads.quality.auto.footer" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Downloads will start automatically using the selected quality limit. Audio and subtitle preferences from Playback settings will be used."
-          }
-        }
-      }
-    },
-    "settings.downloads.quality.best" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Best"
-          }
-        }
-      }
-    },
-    "settings.downloads.quality.header" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quality"
-          }
-        }
-      }
-    },
-    "settings.downloads.storage.deleteAll" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete All"
-          }
-        }
-      }
-    },
-    "settings.downloads.storage.deleteAll.message %lld %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete all %1$lld songs (%2$@)?"
-          }
-        }
-      }
-    },
-    "settings.downloads.storage.deleteWatched" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete Played"
-          }
-        }
-      }
-    },
-    "settings.downloads.storage.deleteWatched.message %lld %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete %1$lld played songs (%2$@)?"
-          }
-        }
-      }
-    },
-    "settings.downloads.storage.empty" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No Downloads"
-          }
-        }
-      }
-    },
-    "settings.downloads.storage.empty.description" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Downloaded songs will appear here"
-          }
-        }
-      }
-    },
-    "settings.downloads.storage.title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Downloads Storage"
-          }
-        }
-      }
-    },
-    "settings.downloads.title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Downloads"
-          }
-        }
-      }
-    },
-    "settings.downloads.usedStorage" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Used Storage"
           }
         }
       }
@@ -15511,17 +14380,6 @@
         }
       }
     },
-    "sidebar.mainItem.downloads" : {
-      "comment" : "Sidebar main navigation item for downloads",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Downloads"
-          }
-        }
-      }
-    },
     "sidebar.mainItem.history" : {
       "comment" : "Sidebar main navigation item for history",
       "localizations" : {
@@ -17013,26 +15871,6 @@
         }
       }
     },
-    "stream.audio.original" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ORIGINAL"
-          }
-        }
-      }
-    },
-    "stream.badge.muxed" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MUXED"
-          }
-        }
-      }
-    },
     "stream.badge.stream" : {
       "localizations" : {
         "en" : {
@@ -17292,16 +16130,6 @@
         }
       }
     },
-    "swipeAction.download" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Download"
-          }
-        }
-      }
-    },
     "swipeAction.goToChannel" : {
       "localizations" : {
         "en" : {
@@ -17370,17 +16198,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continue"
-          }
-        }
-      }
-    },
-    "tabBar.item.downloads" : {
-      "comment" : "Tab bar item title for downloads",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Downloads"
           }
         }
       }
@@ -17474,46 +16291,6 @@
     },
     "To" : {
 
-    },
-    "toast.download.completed.title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Download Completed"
-          }
-        }
-      }
-    },
-    "toast.download.completedWithWarnings.title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Download Completed (Some Assets Failed)"
-          }
-        }
-      }
-    },
-    "toast.download.fileMissing.title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Download file missing — streaming instead"
-          }
-        }
-      }
-    },
-    "toast.download.started.title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Download Started"
-          }
-        }
-      }
     },
     "toast.player.hwdecFallback.subtitle" : {
       "comment" : "Toast subtitle shown (only with Enable Logging on) when hardware video decoding stopped mid-playback",
@@ -17680,42 +16457,12 @@
         }
       }
     },
-    "video.context.cancelDownload" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cancel Download"
-          }
-        }
-      }
-    },
     "video.context.copyLink" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copy Link"
-          }
-        }
-      }
-    },
-    "video.context.download" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Download"
-          }
-        }
-      }
-    },
-    "video.context.downloaded" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Downloaded"
           }
         }
       }
@@ -17842,37 +16589,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Description"
-          }
-        }
-      }
-    },
-    "video.download" : {
-      "comment" : "Download button label",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Download"
-          }
-        }
-      }
-    },
-    "video.downloaded" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Downloaded"
-          }
-        }
-      }
-    },
-    "video.downloading" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preparing..."
           }
         }
       }
@@ -18055,123 +16771,6 @@
         }
       }
     },
-    "videoInfo.download.audioBitrate" : {
-      "comment" : "Download audio bitrate label",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Audio Bitrate"
-          }
-        }
-      }
-    },
-    "videoInfo.download.audioCodec" : {
-      "comment" : "Download audio codec label",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Audio Codec"
-          }
-        }
-      }
-    },
-    "videoInfo.download.downloadedAt" : {
-      "comment" : "Download completion date label",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Downloaded"
-          }
-        }
-      }
-    },
-    "videoInfo.download.fileSize" : {
-      "comment" : "Download file size label",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "File Size"
-          }
-        }
-      }
-    },
-    "videoInfo.download.quality" : {
-      "comment" : "Download quality label",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quality"
-          }
-        }
-      }
-    },
-    "videoInfo.download.remove" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove Download"
-          }
-        }
-      }
-    },
-    "videoInfo.download.remove.confirm" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove"
-          }
-        }
-      }
-    },
-    "videoInfo.download.remove.message" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This will delete the downloaded song from your device."
-          }
-        }
-      }
-    },
-    "videoInfo.download.remove.title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove Download?"
-          }
-        }
-      }
-    },
-    "videoInfo.download.videoBitrate" : {
-      "comment" : "Download video bitrate label",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Video Bitrate"
-          }
-        }
-      }
-    },
-    "videoInfo.download.videoCodec" : {
-      "comment" : "Download video codec label",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Video Codec"
-          }
-        }
-      }
-    },
     "videoInfo.duration" : {
       "comment" : "Duration label in video info",
       "localizations" : {
@@ -18297,17 +16896,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comments"
-          }
-        }
-      }
-    },
-    "videoInfo.section.download" : {
-      "comment" : "Download information section header",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Download"
           }
         }
       }

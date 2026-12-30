@@ -36,9 +36,6 @@ struct NavigationCommands: Commands {
             if visibleItems.contains(.history) {
                 historyButton
             }
-            if visibleItems.contains(.downloads) {
-                downloadsButton
-            }
             Divider()
             if visibleItems.contains(.sources) {
                 sourcesButton
@@ -86,15 +83,6 @@ struct NavigationCommands: Commands {
             Text(String(localized: "menu.navigation.history"))
         }
         .keyboardShortcut("4", modifiers: [.command])
-    }
-
-    private var downloadsButton: some View {
-        Button {
-            navigationCoordinator.router.select(.downloads)
-        } label: {
-            Text(String(localized: "menu.navigation.downloads"))
-        }
-        .keyboardShortcut("5", modifiers: [.command])
     }
 
     private var sourcesButton: some View {

@@ -204,53 +204,6 @@ enum VideoQuality: String, CaseIterable, Codable {
     }
 }
 
-// MARK: - Download Quality
-
-/// Download quality preference.
-enum DownloadQuality: String, CaseIterable, Codable, Sendable {
-    case ask           // Show stream selection sheet (current behavior)
-    case best          // Best available quality
-    case hd4k = "4k"
-    case hd1440p = "1440p"
-    case hd1080p = "1080p"
-    case hd720p = "720p"
-    case sd480p = "480p"
-    case sd360p = "360p"
-
-    var displayName: String {
-        switch self {
-        case .ask: return String(localized: "settings.downloads.quality.ask")
-        case .best: return String(localized: "settings.downloads.quality.best")
-        case .hd4k: return "4K"
-        case .hd1440p: return "1440p"
-        case .hd1080p: return "1080p"
-        case .hd720p: return "720p"
-        case .sd480p: return "480p"
-        case .sd360p: return "360p"
-        }
-    }
-
-    /// Returns the maximum resolution for this quality setting.
-    var maxResolution: StreamResolution? {
-        switch self {
-        case .ask, .best:
-            return nil
-        case .hd4k:
-            return .p2160
-        case .hd1440p:
-            return .p1440
-        case .hd1080p:
-            return .p1080
-        case .hd720p:
-            return .p720
-        case .sd480p:
-            return .p480
-        case .sd360p:
-            return .p360
-        }
-    }
-}
-
 // MARK: - Haptic Feedback
 
 /// Intensity levels for haptic feedback.
@@ -317,13 +270,11 @@ enum FloatingPanelSide: String, CaseIterable, Codable {
 /// Default action when opening links from share extension or URL schemes.
 enum DefaultLinkAction: String, CaseIterable, Codable {
     case open
-    case download
     case ask
 
     var displayName: String {
         switch self {
         case .open: return String(localized: "settings.behavior.linkAction.open")
-        case .download: return String(localized: "settings.behavior.linkAction.download")
         case .ask: return String(localized: "settings.behavior.linkAction.ask")
         }
     }
@@ -409,7 +360,7 @@ enum VideoTapAction: String, CaseIterable, Codable {
 
 // MARK: - Video Info Actions
 
-/// Where the video info view shows its actions (Play, Download, Share, Add to Playlist, Bookmark).
+/// Where the video info view shows its actions (Play, Share, Add to Playlist, Bookmark).
 enum VideoInfoActionsLayout: String, CaseIterable, Codable {
     /// Inline button rows below the header.
     case buttons
@@ -429,7 +380,6 @@ enum VideoInfoActionsLayout: String, CaseIterable, Codable {
 /// The action pinned to the video info toolbar when `VideoInfoActionsLayout.toolbar` is active.
 enum VideoInfoPrimaryAction: String, CaseIterable, Codable {
     case play
-    case download
     case share
     case addToPlaylist
     case bookmark
@@ -438,8 +388,6 @@ enum VideoInfoPrimaryAction: String, CaseIterable, Codable {
         switch self {
         case .play:
             return String(localized: "video.context.play")
-        case .download:
-            return String(localized: "video.download")
         case .share:
             return String(localized: "video.share")
         case .addToPlaylist:
@@ -526,7 +474,6 @@ enum SystemControlsSeekDuration: Int, CaseIterable, Codable {
 enum VideoSwipeAction: String, CaseIterable, Codable, Identifiable {
     case playNext
     case addToQueue
-    case download
     case share
     case videoInfo
     case goToChannel
@@ -541,7 +488,6 @@ enum VideoSwipeAction: String, CaseIterable, Codable, Identifiable {
         switch self {
         case .playNext: return "text.line.first.and.arrowtriangle.forward"
         case .addToQueue: return "text.append"
-        case .download: return "arrow.down.circle"
         case .share: return "square.and.arrow.up"
         case .videoInfo: return "info.circle"
         case .goToChannel: return "person.circle"
@@ -559,7 +505,6 @@ enum VideoSwipeAction: String, CaseIterable, Codable, Identifiable {
         switch self {
         case .playNext: return .blue
         case .addToQueue: return .indigo
-        case .download: return .green
         case .share: return .orange
         case .videoInfo: return .gray
         case .goToChannel: return .purple
@@ -574,7 +519,6 @@ enum VideoSwipeAction: String, CaseIterable, Codable, Identifiable {
         switch self {
         case .playNext: return String(localized: "swipeAction.playNext")
         case .addToQueue: return String(localized: "swipeAction.addToQueue")
-        case .download: return String(localized: "swipeAction.download")
         case .share: return String(localized: "swipeAction.share")
         case .videoInfo: return String(localized: "swipeAction.videoInfo")
         case .goToChannel: return String(localized: "swipeAction.goToChannel")
@@ -584,14 +528,10 @@ enum VideoSwipeAction: String, CaseIterable, Codable, Identifiable {
         }
     }
 
-    /// Default visibility: two actions. On iPhone the first one is Play Next,
-    /// which is what a list of songs is swiped for.
+    /// Default visibility: two actions. The first one is Play Next, which is
+    /// what a list of songs is swiped for.
     static var defaultVisibility: [VideoSwipeAction: Bool] {
-        #if os(iOS)
         let shown: Set<VideoSwipeAction> = [.playNext, .share]
-        #else
-        let shown: Set<VideoSwipeAction> = [.download, .share]
-        #endif
         var visibility = [VideoSwipeAction: Bool]()
         for action in allCases {
             visibility[action] = shown.contains(action)

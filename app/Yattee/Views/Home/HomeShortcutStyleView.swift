@@ -298,7 +298,6 @@ struct HomeShortcutStyleView: View {
         case .bookmarks: return 12
         case .continueWatching: return 3
         case .history: return 42
-        case .downloads: return 5
         case .mediaSources: return 2
         default: return 0
         }
@@ -315,8 +314,6 @@ struct HomeShortcutStyleView: View {
         case .bookmarks:
             return formatCount(sampleCount(for: item), singular: "home.count.bookmark", plural: "home.count.bookmarks")
         case .continueWatching, .history:
-            return formatCount(sampleCount(for: item), singular: "home.count.video", plural: "home.count.videos")
-        case .downloads:
             return formatCount(sampleCount(for: item), singular: "home.count.video", plural: "home.count.videos")
         case .mediaSources:
             return sampleCount(for: item) == 1 ? "1 source" : "\(sampleCount(for: item)) sources"

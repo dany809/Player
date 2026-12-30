@@ -17,7 +17,7 @@ extension ExpandedPlayerSheet {
         guard let playerService, let video = playerState?.currentVideo else { return }
 
         Task {
-            await playerService.playPreferringDownloaded(video: video)
+            await playerService.playFromSource(video: video)
         }
     }
 
@@ -53,7 +53,7 @@ extension ExpandedPlayerSheet {
         guard let playerService else { return }
 
         Task {
-            await playerService.switchToOnlineStream(stream, audioStream: nil)
+            await playerService.selectStreamManually(stream, audioStream: nil)
         }
     }
 
@@ -109,11 +109,7 @@ extension ExpandedPlayerSheet {
     /// Overlay shown while video is loading.
     @ViewBuilder
     var loadingOverlay: some View {
-        // Don't show buffer progress for downloaded videos - local files load quickly
-        let showBufferProgress = playerService?.currentDownload == nil
-        LoadingOverlayView(
-            bufferProgress: showBufferProgress ? playerState?.bufferProgress : nil
-        )
+        LoadingOverlayView(bufferProgress: playerState?.bufferProgress)
     }
 
     /// Overlay shown when video fails to load.

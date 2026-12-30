@@ -134,14 +134,6 @@ struct UnifiedPlaylistDetailView: View {
     @State private var isDescriptionScrollLocked = false
     #endif
 
-    #if !os(tvOS)
-    @State private var downloadCoordinator = BatchDownloadCoordinator()
-    // Cache download state to avoid triggering @Observable tracking on every render.
-    // Prevents entire playlist view re-rendering when download progress updates.
-    @State private var cachedAllVideosDownloaded = false
-    @State private var hasLoadedDownloadState = false
-    #endif
-
     @State private var watchEntriesMap: [String: WatchEntry] = [:]
 
     private var dataManager: DataManager? { appEnvironment?.dataManager }
@@ -331,17 +323,6 @@ struct UnifiedPlaylistDetailView: View {
         .onReceive(NotificationCenter.default.publisher(for: .credentialIdentityScopeDidChange)) { _ in
             discardAccountLoadedContentAndReload()
         }
-        #if !os(tvOS)
-        .batchDownload(coordinator: downloadCoordinator)
-        .onAppear {
-            downloadCoordinator.setEnvironment(appEnvironment)
-            loadDownloadStateIfNeeded()
-        }
-        .onChange(of: videos) { _, _ in
-            // Update cache when videos change (e.g., after loading)
-            updateAllVideosDownloadedCache()
-        }
-        #endif
     }
 
     // MARK: - Content
@@ -566,7 +547,7 @@ struct UnifiedPlaylistDetailView: View {
 
     private var playlistSecondaryButtons: some View {
         HStack(spacing: 12) {
-            // Playing and downloading need videos to act on; the menu does not.
+            // Playing needs videos to act on; the menu does not.
             if !videos.isEmpty {
                 // Play button (only when queue is enabled)
                 if isQueueEnabled {
@@ -588,55 +569,6 @@ struct UnifiedPlaylistDetailView: View {
                     }
                     .buttonStyle(PlayerRoundStyle())
                     .accessibilityLabel("Shuffle playlist")
-                    #endif
-                }
-
-                // Download button with three states
-                if downloadCoordinator.isDownloading {
-                    Button {
-                        // No action while downloading
-                    } label: {
-                        HStack(spacing: 6) {
-                            ProgressView()
-                                .controlSize(.small)
-                            if let progress = downloadCoordinator.progress {
-                                Text("\(progress.current)/\(progress.total)")
-                                    .monospacedDigit()
-                            }
-                        }
-                    }
-                    .fontWeight(.semibold)
-                    #if os(iOS)
-                    .buttonStyle(PlayerPillStyle())
-                    .frame(width: 104)
-                    #else
-                    .buttonStyle(.bordered)
-                    #endif
-                    .disabled(true)
-                } else if cachedAllVideosDownloaded {
-                    Button {
-                        // No action - already downloaded
-                    } label: {
-                        Label(String(localized: "playlist.downloaded"), systemImage: "checkmark.circle.fill")
-                    }
-                    .fontWeight(.semibold)
-                    #if os(iOS)
-                    .buttonStyle(PlayerRoundStyle())
-                    #else
-                    .buttonStyle(.bordered)
-                    #endif
-                    .disabled(true)
-                } else {
-                    Button {
-                        downloadCoordinator.startDownload(videos: videos)
-                    } label: {
-                        Label(String(localized: "playlist.downloadAll"), systemImage: "arrow.down.circle")
-                    }
-                    .fontWeight(.semibold)
-                    #if os(iOS)
-                    .buttonStyle(PlayerRoundStyle())
-                    #else
-                    .buttonStyle(.bordered)
                     #endif
                 }
             }
@@ -872,28 +804,6 @@ struct UnifiedPlaylistDetailView: View {
                 }
                 .buttonStyle(.bordered)
             }
-        }
-    }
-    #endif
-
-    #if !os(tvOS)
-    /// Loads download state once on appear to avoid continuous re-renders from @Observable.
-    private func loadDownloadStateIfNeeded() {
-        guard !hasLoadedDownloadState else { return }
-        hasLoadedDownloadState = true
-        updateAllVideosDownloadedCache()
-    }
-
-    /// Updates the cached allVideosDownloaded state.
-    /// Called on appear and when videos array changes.
-    private func updateAllVideosDownloadedCache() {
-        guard let downloadManager = appEnvironment?.downloadManager else {
-            cachedAllVideosDownloaded = false
-            return
-        }
-        cachedAllVideosDownloaded = videos.allSatisfy { video in
-            downloadManager.downloadedVideoIDs.contains(video.id) ||
-            downloadManager.downloadingVideoIDs.contains(video.id)
         }
     }
     #endif

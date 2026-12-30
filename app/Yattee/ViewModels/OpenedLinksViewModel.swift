@@ -63,14 +63,6 @@ final class OpenedLinksViewModel {
         }
     }
 
-    /// Links of the videos in `videos`, for re-resolving their streams.
-    var videoLinks: [URL] {
-        links.compactMap { link in
-            if case .video = link.state { return link.url }
-            return nil
-        }
-    }
-
     /// Starts resolving once. Owned by the model rather than the view's
     /// `.task`, which is cancelled when a result's screen is pushed and would
     /// fail the links still loading.

@@ -498,18 +498,6 @@ actor ContentService: ContentServiceProtocol {
         }
     }
 
-    /// Fetches video details + streams for downloads. For Yattee Server this routes
-    /// through `/proxy/fast/`, which caches the file on disk on the server.
-    func videoWithProxyStreamsAndCaptionsAndStoryboards(id: String, instance: Instance) async throws -> (video: Video, streams: [Stream], captions: [Caption], storyboards: [Storyboard]) {
-        if instance.type == .yatteeServer {
-            return try await yatteeServerAPI(for: instance)
-                .videoWithProxyStreamsAndCaptionsAndStoryboards(id: id, instance: instance, mode: .download)
-        }
-        var result = try await videoWithStreamsAndCaptionsAndStoryboards(id: id, instance: instance)
-        result.streams = await InvidiousAPI.proxyStreamsIfNeeded(result.streams, instance: instance)
-        return result
-    }
-
     /// Fetches video details, streams, and captions in a single API call (Invidious and Yattee Server).
     /// For other backends, falls back to separate calls.
     func videoWithStreamsAndCaptions(id: String, instance: Instance) async throws -> (video: Video, streams: [Stream], captions: [Caption]) {
@@ -531,7 +519,7 @@ actor ContentService: ContentServiceProtocol {
             // but the client doesn't force it on top.
             if instance.proxiesVideos {
                 return try await yatteeServerAPI(for: instance)
-                    .videoWithProxyStreamsAndCaptionsAndStoryboards(id: id, instance: instance, mode: .relay)
+                    .videoWithProxyStreamsAndCaptionsAndStoryboards(id: id, instance: instance)
             }
             return try await yatteeServerAPI(for: instance).videoWithStreamsAndCaptionsAndStoryboards(id: id, instance: instance)
         case .piped:

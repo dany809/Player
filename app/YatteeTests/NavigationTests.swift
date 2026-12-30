@@ -473,15 +473,8 @@ struct URLRouterTests {
         #expect(destination == .history)
     }
 
-    @Test("Parse yattee:// downloads URL")
-    func customSchemeDownloadsURL() {
-        let url = URL(string: "yattee://downloads")!
-        let destination = router.route(url)
-        #expect(destination == .downloads)
-    }
-
-    @Test("Links to the pages for channels and subscriptions go nowhere", arguments: [
-        "yattee://channel/UCtest123", "yattee://channels", "yattee://subscriptions",
+    @Test("Links to the pages for channels, subscriptions and downloads go nowhere", arguments: [
+        "yattee://channel/UCtest123", "yattee://channels", "yattee://subscriptions", "yattee://downloads",
     ])
     func removedPages(_ string: String) {
         #expect(router.route(URL(string: string)!) == nil)
@@ -537,14 +530,6 @@ struct NavigationDestinationTests {
         let settings2 = NavigationDestination.settings
 
         #expect(settings1 == settings2)
-    }
-
-    @Test("Downloads destination")
-    func downloadsDestination() {
-        let downloads1 = NavigationDestination.downloads
-        let downloads2 = NavigationDestination.downloads
-
-        #expect(downloads1 == downloads2)
     }
 
     @Test("Search destination with query")
@@ -770,7 +755,7 @@ struct LinkActionParserTests {
 
     @Test("Every target verb parses", arguments: [
         ("play-next", LinkAction.playNext(URL(string: "https://youtu.be/abc")!)),
-        ("download", .download(URL(string: "https://youtu.be/abc")!)),
+        ("queue", .addToQueue(URL(string: "https://youtu.be/abc")!)),
     ])
     func targetVerbs(_ verb: String, _ expected: LinkAction) {
         #expect(parse("yattee://\(verb)?url=https://youtu.be/abc") == expected)

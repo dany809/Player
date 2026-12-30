@@ -3,8 +3,8 @@
 //  Yattee
 //
 //  Asks before a URL scheme action changes saved state. Any web page can open
-//  a yattee:// link, so queueing, bookmarking and downloading
-//  wait for the user unless Settings allows them to run on their own.
+//  a yattee:// link, so queueing and bookmarking wait for the user unless
+//  Settings allows them to run on their own.
 //
 
 import SwiftUI

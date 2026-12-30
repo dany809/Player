@@ -18,10 +18,6 @@ struct OpenedLinksView: View {
 
     @State private var viewModel: OpenedLinksViewModel
 
-    #if !os(tvOS)
-    @State private var showingDownloadSheet = false
-    #endif
-
     init(urls: [URL]) {
         _viewModel = State(initialValue: OpenedLinksViewModel(urls: urls))
     }
@@ -50,11 +46,6 @@ struct OpenedLinksView: View {
                     } label: {
                         Label(String(localized: "openedLinks.actions"), systemImage: "ellipsis.circle")
                     }
-                }
-            }
-            .sheet(isPresented: $showingDownloadSheet) {
-                BatchDownloadQualitySheet(videoCount: viewModel.videoLinks.count) { quality, includeSubtitles in
-                    Task { await download(quality: quality, includeSubtitles: includeSubtitles) }
                 }
             }
             #endif
@@ -183,15 +174,6 @@ struct OpenedLinksView: View {
             Label(String(localized: "openedLinks.bookmarkAll"), systemImage: "heart")
         }
         .disabled(noVideos)
-
-        #if !os(tvOS)
-        Button {
-            startDownload()
-        } label: {
-            Label(String(localized: "openedLinks.downloadAll"), systemImage: "arrow.down.circle")
-        }
-        .disabled(noVideos)
-        #endif
     }
 
     private func playAll() {
@@ -226,42 +208,6 @@ struct OpenedLinksView: View {
             subtitle: String(localized: "openedLinks.bookmarked.subtitle \(videos.count)")
         )
     }
-
-    #if !os(tvOS)
-    private func startDownload() {
-        guard let appEnvironment, !viewModel.videoLinks.isEmpty else { return }
-        let settings = appEnvironment.downloadSettings
-        if settings.preferredDownloadQuality == .ask {
-            showingDownloadSheet = true
-        } else {
-            Task {
-                await download(
-                    quality: settings.preferredDownloadQuality,
-                    includeSubtitles: settings.includeSubtitlesInAutoDownload
-                )
-            }
-        }
-    }
-
-    private func download(quality: DownloadQuality, includeSubtitles: Bool) async {
-        guard let appEnvironment else { return }
-        let (succeeded, failed) = await LinkVideoResolver(appEnvironment: appEnvironment)
-            .downloadLinks(viewModel.videoLinks, quality: quality, includeSubtitles: includeSubtitles)
-
-        if failed == 0 {
-            appEnvironment.toastManager.showSuccess(
-                String(localized: "openLink.downloadQueued.title"),
-                subtitle: String(localized: "openLink.downloadQueued.subtitle \(succeeded)")
-            )
-        } else {
-            appEnvironment.toastManager.show(
-                category: .error,
-                title: String(localized: "openLink.downloadPartial.title"),
-                subtitle: String(localized: "openLink.downloadPartial.subtitle \(succeeded) \(failed)")
-            )
-        }
-    }
-    #endif
 }
 
 // MARK: - Link Status Row

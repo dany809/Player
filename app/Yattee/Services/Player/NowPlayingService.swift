@@ -281,24 +281,20 @@ final class NowPlayingService {
         infoCenter.nowPlayingInfo = info
     }
 
-    /// Loads artwork from local path (for offline playback) or URL and updates Now Playing info.
-    /// - Parameters:
-    ///   - url: Remote URL to fetch artwork from (used as fallback if localPath fails)
-    ///   - localPath: Local file path for offline artwork (tried first if provided)
-    func requestArtwork(for video: Video, localPath: URL? = nil) {
+    /// Loads the artwork of a video and updates Now Playing info.
+    func requestArtwork(for video: Video) {
         guard currentVideo?.id == video.id, artworkRequestVideoID != video.id else { return }
         artworkTask?.cancel()
         artworkRequestVideoID = video.id
         let generation = artworkGeneration
         artworkTask = Task { [weak self] in
             #if os(iOS)
-            let cover = await Self.squareCover(for: video, localPath: localPath)
+            let cover = await Self.squareCover(for: video)
             guard let self, let cover, generation == self.artworkGeneration, !Task.isCancelled else { return }
             self.artworkImage = cover
             self.updateNowPlayingWithCurrentArtwork()
             #else
-            await self?.loadArtwork(from: video.reliableThumbnailURL, localPath: localPath,
-                                    generation: generation)
+            await self?.loadArtwork(from: video.reliableThumbnailURL, generation: generation)
             #endif
         }
     }
@@ -306,8 +302,8 @@ final class NowPlayingService {
     #if os(iOS)
     /// The cover as the app shows it: the sharpest picture there is, square and
     /// without the black bars that some stills have built in.
-    private static func squareCover(for video: Video, localPath: URL?) async -> UIImage? {
-        for url in [localPath].compactMap({ $0 }) + video.thumbnailURLsByQuality {
+    private static func squareCover(for video: Video) async -> UIImage? {
+        for url in video.thumbnailURLsByQuality {
             guard !Task.isCancelled else { return nil }
             if let picture = try? await ImagePipeline.shared.image(for: url) { return await square(picture) }
         }
@@ -324,42 +320,8 @@ final class NowPlayingService {
     }
     #endif
 
-    private func loadArtwork(from url: URL?, localPath: URL?, generation: UUID) async {
+    private func loadArtwork(from url: URL?, generation: UUID) async {
         guard generation == artworkGeneration, !Task.isCancelled else { return }
-        // 1. Try local path first (for offline playback of downloaded videos)
-        if let localPath {
-            do {
-                let data = try Data(contentsOf: localPath)
-                #if os(iOS) || os(tvOS)
-                if let image = UIImage(data: data) {
-                    artworkImage = image
-                    updateNowPlayingWithCurrentArtwork()
-                    LoggingService.shared.debug(
-                        "Loaded artwork from local path: \(localPath.lastPathComponent)",
-                        category: .player
-                    )
-                    return
-                }
-                #elseif os(macOS)
-                if let image = NSImage(data: data) {
-                    artworkImage = image
-                    updateNowPlayingWithCurrentArtwork()
-                    LoggingService.shared.debug(
-                        "Loaded artwork from local path: \(localPath.lastPathComponent)",
-                        category: .player
-                    )
-                    return
-                }
-                #endif
-            } catch {
-                LoggingService.shared.debug(
-                    "Local artwork not available, falling back to network: \(error.localizedDescription)",
-                    category: .player
-                )
-            }
-        }
-
-        // 2. Fall back to network fetch
         guard let url else {
             artworkImage = nil
             return

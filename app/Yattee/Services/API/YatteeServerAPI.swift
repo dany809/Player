@@ -244,23 +244,13 @@ actor YatteeServerAPI: InstanceAPI {
 
     // MARK: - Proxy Streams
 
-    /// Selects which yattee-server proxy endpoint stream URLs point at.
-    ///
-    /// - `relay`: signed `/proxy/relay` byte-relay — fast TTFB, supports HTTP
-    ///   Range, no on-disk caching. Right shape for playback.
-    /// - `download`: legacy `/proxy/fast/{video_id}` — runs yt-dlp on the
-    ///   server, writes a file to `/downloads`, then tails it. Right shape
-    ///   for downloads since the cached file accelerates repeated requests.
-    enum ProxyMode: String {
-        case relay
-        case download
-    }
-
     /// Fetches video details, proxy streams, captions, and storyboards in a single API call.
-    func videoWithProxyStreamsAndCaptionsAndStoryboards(id: String, instance: Instance, mode: ProxyMode) async throws -> (video: Video, streams: [Stream], captions: [Caption], storyboards: [Storyboard]) {
+    /// The streams go through the server's signed `/proxy/relay` byte-relay: fast
+    /// TTFB, supports HTTP Range, no on-disk caching.
+    func videoWithProxyStreamsAndCaptionsAndStoryboards(id: String, instance: Instance) async throws -> (video: Video, streams: [Stream], captions: [Caption], storyboards: [Storyboard]) {
         let endpoint = GenericEndpoint.get(
             "/api/v1/videos/\(id)",
-            query: ["proxy": "true", "proxy_mode": mode.rawValue]
+            query: ["proxy": "true", "proxy_mode": "relay"]
         )
         let response: YatteeVideoDetails = try await httpClient.fetch(endpoint, baseURL: instance.url)
         return (

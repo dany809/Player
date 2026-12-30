@@ -109,6 +109,7 @@ final class ScreenTests: PlayerTestCase {
         start("home", opensPlayer: false, plays: true)
         expect(shows("Listen now", within: 20), "Home opens")
         expect(shows("Last played"), "the card shows the last song")
+        expect(app.buttons["Playlists"].exists && !app.buttons["Downloads"].exists, "the tabs are there, without Downloads")
         for section in ["History", "Favorites", "You May Like"] { expect(scroll(to: section), "Home has \(section)") }
         expectCleanTexts(on: "Home")
         picture("home-scrolled")
@@ -273,7 +274,7 @@ final class ScreenTests: PlayerTestCase {
         scroll(to: "Marigold")
         swipeOpen(find("Marigold"))
         guard expect(app.buttons["Play Next"].waitForExistence(timeout: 4), "a swipe offers Play Next") else { return }
-        expect(!app.buttons["Download"].exists, "and no download, which can't work")
+        expect(!app.buttons["Download"].exists, "and no download")
         rest(0.6)
         picture("row-swiped")
         app.buttons["Play Next"].firstMatch.tap()
@@ -331,20 +332,13 @@ final class ScreenTests: PlayerTestCase {
         play("Cassette Summer", from: "History")
     }
 
-    func testDownloads() {
-        start("downloads", opensPlayer: false)
-        expect(shows("No Downloads", within: 20), "Downloads say that there are none")
-        expectCleanTexts(on: "Downloads")
-        picture("downloads")
-    }
-
     // MARK: Settings
 
     func testSettings() {
         start("settings", opensPlayer: false)
         expect(shows("Quick settings", within: 20), "Settings open")
         picture("settings")
-        for page in ["Player controls", "Playback & audio", "Appearance & app icons", "Downloads & mobile data"] {
+        for page in ["Player controls", "Playback & audio", "Appearance & app icons"] {
             guard expect(button(page).waitForExistence(timeout: 8), "there is \(page)") else { continue }
             button(page).tap()
             rest(1.5)

@@ -2,7 +2,7 @@
 //  HomeView.swift
 //  Yattee
 //
-//  Home tab with shortcuts dashboard for Playlists, History, and Downloads.
+//  Home tab with shortcuts dashboard for Playlists and History.
 //
 
 import SwiftUI
@@ -126,7 +126,6 @@ struct HomeView: View {
     }
 
     #if !os(tvOS)
-    private var downloadManager: DownloadManager? { appEnvironment?.downloadManager }
     #endif
 
     private var columns: [GridItem] {
@@ -367,8 +366,6 @@ struct HomeView: View {
                 } else if !recentHistory.isEmpty {
                     return false
                 }
-            case .downloads:
-                break
             case .remoteServers:
                 if !homeRemoteServers.isEmpty { return false }
             case .fileSources:
@@ -904,12 +901,6 @@ struct HomeView: View {
             continueWatchingShortcutCard
         case .history:
             historyShortcutCard
-        case .downloads:
-            #if !os(tvOS)
-            downloadsShortcutCard
-            #else
-            EmptyView()
-            #endif
         case .mediaSources:
             mediaSourcesShortcutCard
         case .instanceContent(let instanceID, let contentType):
@@ -934,12 +925,6 @@ struct HomeView: View {
             continueWatchingShortcutRow
         case .history:
             historyShortcutRow
-        case .downloads:
-            #if !os(tvOS)
-            downloadsShortcutRow
-            #else
-            EmptyView()
-            #endif
         case .mediaSources:
             mediaSourcesShortcutRow
         case .instanceContent(let instanceID, let contentType):
@@ -1077,25 +1062,6 @@ struct HomeView: View {
         #endif
         .accessibilityIdentifier("home.shortcut.history")
     }
-
-    #if !os(tvOS)
-    private var downloadsShortcutCard: some View {
-        let count = downloadManager?.completedDownloads.count ?? 0
-        return Button {
-            appEnvironment?.navigationCoordinator.navigate(to: .downloads)
-        } label: {
-            HomeShortcutCardView(
-                icon: "arrow.down.circle",
-                title: String(localized: "home.downloads.title"),
-                count: count,
-                subtitle: formatCount(count, singular: "home.count.video", plural: "home.count.videos"),
-                colorfulColor: HomeShortcutItem.downloads.cardColor
-            )
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("home.shortcut.downloads")
-    }
-    #endif
 
     private var mediaSourcesShortcutCard: some View {
         let mediaSourcesCount = appEnvironment?.mediaSourcesManager.enabledSources.count ?? 0
@@ -1255,22 +1221,6 @@ struct HomeView: View {
         .buttonStyle(.plain)
     }
 
-    #if !os(tvOS)
-    private var downloadsShortcutRow: some View {
-        let count = downloadManager?.completedDownloads.count ?? 0
-        return Button {
-            appEnvironment?.navigationCoordinator.navigate(to: .downloads)
-        } label: {
-            HomeShortcutRowView(
-                icon: "arrow.down.circle",
-                title: String(localized: "home.downloads.title"),
-                subtitle: formatCount(count, singular: "home.count.video", plural: "home.count.videos")
-            )
-        }
-        .buttonStyle(.plain)
-    }
-    #endif
-
     private var mediaSourcesShortcutRow: some View {
         let mediaSourcesCount = appEnvironment?.mediaSourcesManager.enabledSources.count ?? 0
         let instancesCount = appEnvironment?.instancesManager.enabledInstances.count ?? 0
@@ -1407,14 +1357,6 @@ struct HomeView: View {
         return ([], nil)  // No pagination for Home sections
     }
     
-    #if !os(tvOS)
-    /// Stub callback for recent downloads queue continuation
-    @Sendable
-    private func loadMoreRecentDownloadsCallback() async throws -> ([Video], String?) {
-        return ([], nil)  // No pagination for Home sections
-    }
-    #endif
-
     // MARK: - Sections
 
     @ViewBuilder
@@ -1436,14 +1378,6 @@ struct HomeView: View {
             } else if !recentHistory.isEmpty {
                 historySection
             }
-        case .downloads:
-            #if !os(tvOS)
-            if let downloads = downloadManager?.completedDownloads, !downloads.isEmpty {
-                downloadsSection(downloads: downloads)
-            }
-            #else
-            EmptyView()
-            #endif
         case .remoteServers:
             if !homeRemoteServers.isEmpty {
                 remoteServersSection
@@ -1863,66 +1797,6 @@ struct HomeView: View {
             }
         }
     }
-
-    #if !os(tvOS)
-    private func downloadsSection(downloads: [Download]) -> some View {
-        let limitedDownloads = Array(downloads.prefix(sectionItemsLimit))
-        // Use toVideo() instead of videoAndStream() to avoid O(n²) file I/O on main thread
-        // Downloads are looked up by video.id at playback time in PlayerService.playPreferringDownloaded()
-        let downloadsDir = downloadManager?.downloadsDirectory()
-        let videoList = limitedDownloads.map { $0.toVideo(downloadsDirectory: downloadsDir) }
-
-        return VStack(alignment: .leading, spacing: 0) {
-            sectionHeader(title: "home.recentDownloads.title") {
-                appEnvironment?.navigationCoordinator.navigate(to: .downloads)
-            }
-
-            if sectionLayout == .grid {
-                HomeHorizontalCards(
-                    videos: videoList,
-                    queueSource: .manual,
-                    sourceLabel: String(localized: "queue.source.downloads"),
-                    loadMoreVideos: loadMoreRecentDownloadsCallback
-                )
-            } else {
-            VideoListContent(listStyle: listStyle) {
-                ForEach(Array(limitedDownloads.enumerated()), id: \.element.id) { index, download in
-                    VideoListRow(
-                        isLast: index == limitedDownloads.count - 1,
-                        rowStyle: .regular,
-                        listStyle: listStyle
-                    ) {
-                        DownloadRowView(
-                            download: download,
-                            isActive: false,
-                            queueSource: .manual,
-                            sourceLabel: String(localized: "queue.source.downloads"),
-                            videoList: videoList,
-                            videoIndex: index,
-                            loadMoreVideos: loadMoreRecentDownloadsCallback
-                        )
-                    }
-                    .videoSwipeActions(
-                        video: videoList[index],
-                        fixedActions: [
-                            SwipeAction(
-                                symbolImage: "trash.fill",
-                                tint: .white,
-                                background: .red
-                            ) { reset in
-                                Task {
-                                    await downloadManager?.delete(download)
-                                }
-                                reset()
-                            }
-                        ]
-                    )
-                }
-            }
-            }
-        }
-    }
-    #endif
 
     @ViewBuilder
     private func instanceContentSection(instanceID: UUID, contentType: InstanceContentType) -> some View {

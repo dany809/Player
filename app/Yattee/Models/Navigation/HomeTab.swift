@@ -11,7 +11,6 @@ import Foundation
 enum HomeTab: String, CaseIterable, Identifiable {
     case playlists
     case history
-    case downloads
 
     var id: String { rawValue }
 
@@ -19,7 +18,6 @@ enum HomeTab: String, CaseIterable, Identifiable {
         switch self {
         case .playlists: return String(localized: "home.playlists.title")
         case .history: return String(localized: "home.history.title")
-        case .downloads: return String(localized: "home.downloads.title")
         }
     }
 
@@ -27,7 +25,6 @@ enum HomeTab: String, CaseIterable, Identifiable {
         switch self {
         case .playlists: return "list.bullet.rectangle"
         case .history: return "clock"
-        case .downloads: return "arrow.down.circle"
         }
     }
 }

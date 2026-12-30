@@ -26,7 +26,6 @@ final class QueueManager {
     private weak var playerService: PlayerService?
     private weak var settingsManager: SettingsManager?
     private weak var instancesManager: InstancesManager?
-    private weak var downloadManager: DownloadManager?
 
     // MARK: - State
 
@@ -69,10 +68,6 @@ final class QueueManager {
 
     func setInstancesManager(_ manager: InstancesManager) {
         self.instancesManager = manager
-    }
-
-    func setDownloadManager(_ manager: DownloadManager) {
-        self.downloadManager = manager
     }
 
     // MARK: - Queue Feature Toggle
@@ -162,7 +157,7 @@ final class QueueManager {
 
     // MARK: - Play from List
 
-    /// Stream info provider for downloaded content or pre-resolved streams.
+    /// Stream info provider for pre-resolved streams.
     typealias StreamProvider = (Video) -> (stream: Stream?, audioStream: Stream?, captions: [Caption])?
 
     /// Plays a video from a list, setting up queue and history appropriately.
@@ -172,7 +167,7 @@ final class QueueManager {
     ///   - queueSource: Source for continuation loading
     ///   - sourceLabel: Display label for the queue source (e.g., playlist title, channel name)
     ///   - startTime: Optional start time for the video
-    ///   - streamProvider: Optional closure to get stream info (for downloaded content)
+    ///   - streamProvider: Optional closure to get stream info (for media files)
     func playFromList(
         videos: [Video],
         index: Int,
@@ -554,13 +549,6 @@ final class QueueManager {
 
         // Skip preloading for media source videos (SMB, etc.) - streams are resolved locally
         guard !nextItem.video.isFromMediaSource else { return }
-
-        // Skip preloading if video is downloaded - will use local file
-        if let downloadManager,
-           let download = downloadManager.download(for: nextItem.video.id),
-           download.status == .completed {
-            return
-        }
 
         // Cancel any existing preload
         preloadTask?.cancel()

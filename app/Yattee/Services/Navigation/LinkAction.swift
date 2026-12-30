@@ -7,7 +7,6 @@
 //    yattee://play?url={link}&t={seconds}
 //    yattee://play-next?url={link}
 //    yattee://queue?url={link}
-//    yattee://download?url={link}
 //    yattee://bookmark?url={link}
 //    yattee://player/play | pause | toggle | next | previous | close
 //    yattee://player/seek?t={seconds} | seek?by={±seconds}
@@ -28,7 +27,6 @@ enum LinkAction: Equatable {
     case play(URL, startTime: TimeInterval?)
     case playNext(URL)
     case addToQueue(URL)
-    case download(URL)
     case bookmark(URL)
     case player(PlayerCommand)
 
@@ -74,7 +72,7 @@ struct LinkActionParser {
 
     /// Hosts claimed by actions, so `URLRouter` never reads them as 1.x links.
     static let hosts: Set<String> = [
-        "play", "play-next", "queue", "download", "bookmark", "player",
+        "play", "play-next", "queue", "bookmark", "player",
         XCallback.host
     ]
 
@@ -104,8 +102,6 @@ struct LinkActionParser {
             return .playNext(target)
         case "queue":
             return .addToQueue(target)
-        case "download":
-            return .download(target)
         case "bookmark":
             return .bookmark(target)
         default:

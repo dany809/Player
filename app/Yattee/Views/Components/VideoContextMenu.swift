@@ -32,8 +32,7 @@ enum VideoContextMenuContext {
     case bookmarks        // Viewing bookmarks (hide bookmark toggle)
     case playlist         // Viewing a playlist
     case continueWatching // Continue watching section
-    case downloads        // Viewing downloads (hide download option, bookmark toggle)
-    case mediaBrowser     // Browsing media source files (hide bookmark toggle, playlist, download)
+    case mediaBrowser     // Browsing media source files (hide bookmark toggle, playlist)
     case player           // In player view (hide play action - video already playing)
 }
 
@@ -49,8 +48,6 @@ struct VideoContextMenuModifier: ViewModifier {
     var startTime: Double? = nil
     var watchProgress: Double? = nil
 
-    @State private var showingDeleteDownloadConfirmation = false
-    @State private var downloadToDelete: Download?
     @State private var menuRefreshID = UUID()
 
     func body(content: Content) -> some View {
@@ -62,8 +59,6 @@ struct VideoContextMenuModifier: ViewModifier {
                     customActions: customActions,
                     context: context,
                     startTime: startTime,
-                    showingDeleteDownloadConfirmation: $showingDeleteDownloadConfirmation,
-                    downloadToDelete: $downloadToDelete,
                     appEnvironment: appEnvironment
                 )
                 .id(menuRefreshID)
@@ -75,8 +70,6 @@ struct VideoContextMenuModifier: ViewModifier {
                     customActions: customActions,
                     context: context,
                     startTime: startTime,
-                    showingDeleteDownloadConfirmation: $showingDeleteDownloadConfirmation,
-                    downloadToDelete: $downloadToDelete,
                     appEnvironment: appEnvironment
                 )
                 .id(menuRefreshID)
@@ -92,20 +85,6 @@ struct VideoContextMenuModifier: ViewModifier {
                 .environment(\.appEnvironment, appEnvironment)
             })
             #endif
-            #if !os(tvOS)
-            .alert(String(localized: "videoInfo.download.remove.title"), isPresented: $showingDeleteDownloadConfirmation) {
-                Button(String(localized: "common.cancel"), role: .cancel) {}
-                Button(String(localized: "videoInfo.download.remove.confirm"), role: .destructive) {
-                    if let download = downloadToDelete {
-                        Task {
-                            await appEnvironment?.downloadManager.delete(download)
-                        }
-                    }
-                }
-            } message: {
-                Text(String(localized: "videoInfo.download.remove.message"))
-            }
-            #endif
             .onReceive(NotificationCenter.default.publisher(for: .watchHistoryDidChange)) { _ in
                 menuRefreshID = UUID()
             }
@@ -114,7 +93,7 @@ struct VideoContextMenuModifier: ViewModifier {
 
 // MARK: - Menu Content
 
-/// The actual menu content (uses bindings from parent for sheet presentation).
+/// The actual menu content.
 /// All observable values are snapshotted at init time to prevent redraws during playback.
 struct VideoContextMenuContent: View {
     @Environment(\.appEnvironment) private var appEnvironment
@@ -124,8 +103,6 @@ struct VideoContextMenuContent: View {
     var customActions: [VideoContextAction] = []
     var context: VideoContextMenuContext = .default
     var startTime: Double? = nil
-    @Binding var showingDeleteDownloadConfirmation: Bool
-    @Binding var downloadToDelete: Download?
 
     // MARK: - Snapshotted Values (captured at init to prevent observation)
 
@@ -137,14 +114,6 @@ struct VideoContextMenuContent: View {
     private let queueEnabled: Bool
     /// Snapshotted bookmark state.
     private let isBookmarked: Bool
-    /// Snapshotted downloading state.
-    private let isDownloading: Bool
-    /// Snapshotted active download.
-    private let activeDownload: Download?
-    /// Snapshotted downloaded state.
-    private let isDownloaded: Bool
-    /// Snapshotted download object for deletion.
-    private let snapshotDownload: Download?
     /// Snapshotted state indicating if queue has items (video playing or queued).
     private let hasQueueItems: Bool
 
@@ -155,27 +124,18 @@ struct VideoContextMenuContent: View {
         customActions: [VideoContextAction] = [],
         context: VideoContextMenuContext = .default,
         startTime: Double? = nil,
-        showingDeleteDownloadConfirmation: Binding<Bool> = .constant(false),
-        downloadToDelete: Binding<Download?> = .constant(nil),
         appEnvironment: AppEnvironment? = nil
     ) {
         self.video = video
         self.customActions = customActions
         self.context = context
         self.startTime = startTime
-        self._showingDeleteDownloadConfirmation = showingDeleteDownloadConfirmation
-        self._downloadToDelete = downloadToDelete
 
         // Snapshot observable values to prevent view updates during playback
         self.remoteControlEnabled = appEnvironment?.remoteControlCoordinator.isEnabled ?? false
         self.snapshotDevices = appEnvironment?.remoteControlCoordinator.discoveredDevices ?? []
         self.queueEnabled = appEnvironment?.settingsManager.queueEnabled ?? true
         self.isBookmarked = appEnvironment?.dataManager.isBookmarked(videoID: video.id.videoID) ?? false
-        self.isDownloading = appEnvironment?.downloadManager.isDownloading(video.id) ?? false
-        self.activeDownload = appEnvironment?.downloadManager.download(for: video.id)
-        self.isDownloaded = appEnvironment?.downloadManager.isDownloaded(video.id) ?? false
-        // Snapshot download for potential deletion
-        self.snapshotDownload = appEnvironment?.downloadManager.download(for: video.id)
         // Queue actions only make sense when there's already a video playing or queued
         let playerState = appEnvironment?.playerService.state
         self.hasQueueItems = playerState?.currentVideo != nil || playerState?.hasNext == true
@@ -185,17 +145,12 @@ struct VideoContextMenuContent: View {
 
     /// Whether to show the bookmark toggle based on context
     private var showBookmarkToggle: Bool {
-        !video.isFromLocalFolder && context != .bookmarks && context != .downloads && context != .mediaBrowser
+        !video.isFromLocalFolder && context != .bookmarks && context != .mediaBrowser
     }
 
     /// Whether to show add to playlist based on context
     private var showAddToPlaylist: Bool {
         !video.isFromLocalFolder && context != .mediaBrowser
-    }
-
-    /// Whether to show the download option based on context
-    private var showDownloadOption: Bool {
-        context != .downloads
     }
 
     /// Whether to show Go to channel based on context
@@ -219,7 +174,7 @@ struct VideoContextMenuContent: View {
     }
 
     @ViewBuilder
-    private var playDownloadShareButtons: some View {
+    private var playShareButtons: some View {
         // Play (hidden in player context since video is already playing)
         if showPlayAction {
             Button {
@@ -237,32 +192,8 @@ struct VideoContextMenuContent: View {
             }
         }
 
-        #if !os(tvOS)
-        // Download / Cancel download / Downloaded
-        if showDownloadOption {
-            if isDownloading, let download = activeDownload {
-                Button(role: .destructive) {
-                    Task {
-                        await appEnvironment?.downloadManager.cancel(download)
-                    }
-                } label: {
-                    Label(String(localized: "video.context.cancelDownload"), systemImage: "xmark.circle")
-                }
-            } else if isDownloaded, let download = snapshotDownload {
-                Button {
-                    downloadToDelete = download
-                    showingDeleteDownloadConfirmation = true
-                } label: {
-                    Label(String(localized: "video.context.downloaded"), systemImage: "checkmark.circle.fill")
-                }
-            } else {
-                Button {
-                    startDownload(for: video)
-                } label: {
-                    Label(String(localized: "video.context.download"), systemImage: "arrow.down.circle")
-                }
-            }
-        }
+        #if os(iOS)
+        favoriteButton
         #endif
 
         // Share
@@ -284,6 +215,31 @@ struct VideoContextMenuContent: View {
         #endif
     }
 
+    /// Add to bookmarks / Remove from bookmarks
+    @ViewBuilder
+    private var favoriteButton: some View {
+        if showBookmarkToggle {
+            Button {
+                if isBookmarked {
+                    appEnvironment?.dataManager.removeBookmark(for: video.id.videoID)
+                } else {
+                    appEnvironment?.dataManager.addBookmark(for: video)
+                }
+            } label: {
+                #if os(iOS)
+                // Beside Play and Share there is room for one word.
+                Label(isBookmarked ? "Unfavorite" : "Favorite", systemImage: isBookmarked ? "heart.slash" : "heart")
+                #else
+                if isBookmarked {
+                    Label(String(localized: "video.context.removeFromBookmarks"), systemImage: "heart.slash")
+                } else {
+                    Label(String(localized: "video.context.addToBookmarks"), systemImage: "heart")
+                }
+                #endif
+            }
+        }
+    }
+
     var body: some View {
         // Custom actions at the top
         ForEach(customActions.indices, id: \.self) { index in
@@ -302,10 +258,10 @@ struct VideoContextMenuContent: View {
         
         #if os(iOS)
         ControlGroup {
-            playDownloadShareButtons
+            playShareButtons
         }
         #else
-        playDownloadShareButtons
+        playShareButtons
         #endif
 
         #if !os(iOS)
@@ -412,22 +368,9 @@ struct VideoContextMenuContent: View {
             }
         }
 
-        // Add to bookmarks / Remove from bookmarks
-        if showBookmarkToggle {
-            Button {
-                if isBookmarked {
-                    appEnvironment?.dataManager.removeBookmark(for: video.id.videoID)
-                } else {
-                    appEnvironment?.dataManager.addBookmark(for: video)
-                }
-            } label: {
-                if isBookmarked {
-                    Label(String(localized: "video.context.removeFromBookmarks"), systemImage: "heart.slash")
-                } else {
-                    Label(String(localized: "video.context.addToBookmarks"), systemImage: "heart")
-                }
-            }
-        }
+        #if !os(iOS)
+        favoriteButton
+        #endif
 
         // Add to playlist
         if showAddToPlaylist {
@@ -438,71 +381,6 @@ struct VideoContextMenuContent: View {
             }
         }
     }
-
-    // MARK: - Download
-
-    #if !os(tvOS)
-    /// Starts a download either automatically or by showing the quality sheet.
-    private func startDownload(for video: Video) {
-        guard let appEnvironment else {
-            presentAppSheet(.downloadOptions(video))
-            return
-        }
-
-        // Media source videos (SMB/WebDAV/local) use direct file URLs - no API call needed
-        if video.isFromMediaSource {
-            Task {
-                do {
-                    try await appEnvironment.downloadManager.autoEnqueueMediaSource(
-                        video,
-                        mediaSourcesManager: appEnvironment.mediaSourcesManager,
-                        webDAVClient: appEnvironment.webDAVClient,
-                        smbClient: appEnvironment.smbClient
-                    )
-                } catch {
-                    appEnvironment.toastManager.show(
-                        category: .error,
-                        title: String(localized: "download.error.title"),
-                        subtitle: error.localizedDescription,
-                        icon: "exclamationmark.triangle",
-                        iconColor: .red
-                    )
-                }
-            }
-            return
-        }
-
-        let downloadSettings = appEnvironment.downloadSettings
-
-        // Check if auto-download mode
-        if downloadSettings.preferredDownloadQuality != .ask,
-           let instance = appEnvironment.instancesManager.instance(for: video) {
-            Task {
-                do {
-                    try await appEnvironment.downloadManager.autoEnqueue(
-                        video,
-                        preferredQuality: downloadSettings.preferredDownloadQuality,
-                        preferredAudioLanguage: appEnvironment.settingsManager.preferredAudioLanguage,
-                        preferredSubtitlesLanguage: appEnvironment.settingsManager.preferredSubtitlesLanguage,
-                        includeSubtitles: downloadSettings.includeSubtitlesInAutoDownload,
-                        contentService: appEnvironment.contentService,
-                        instance: instance
-                    )
-                } catch {
-                    appEnvironment.toastManager.show(
-                        category: .error,
-                        title: String(localized: "download.error.title"),
-                        subtitle: error.localizedDescription,
-                        icon: "exclamationmark.triangle",
-                        iconColor: .red
-                    )
-                }
-            }
-        } else {
-            presentAppSheet(.downloadOptions(video))
-        }
-    }
-    #endif
 
     // MARK: - Remote Control
 
@@ -618,8 +496,6 @@ struct VideoContextMenuView: View {
     var buttonBackgroundStyle: ButtonBackgroundStyle = .none
     var theme: ControlsTheme = .dark
 
-    @State private var showingDeleteDownloadConfirmation = false
-    @State private var downloadToDelete: Download?
     @State private var refreshID = UUID()
 
     private var frameSize: CGFloat {
@@ -631,8 +507,6 @@ struct VideoContextMenuView: View {
             VideoContextMenuContent(
                 video: video,
                 context: .player,
-                showingDeleteDownloadConfirmation: $showingDeleteDownloadConfirmation,
-                downloadToDelete: $downloadToDelete,
                 appEnvironment: appEnvironment
             )
         } label: {
@@ -646,18 +520,6 @@ struct VideoContextMenuView: View {
         .menuStyle(.borderlessButton)
         .fixedSize()
         #endif
-        .alert(String(localized: "videoInfo.download.remove.title"), isPresented: $showingDeleteDownloadConfirmation) {
-            Button(String(localized: "common.cancel"), role: .cancel) {}
-            Button(String(localized: "videoInfo.download.remove.confirm"), role: .destructive) {
-                if let download = downloadToDelete {
-                    Task {
-                        await appEnvironment?.downloadManager.delete(download)
-                    }
-                }
-            }
-        } message: {
-            Text(String(localized: "videoInfo.download.remove.message"))
-        }
         .onReceive(NotificationCenter.default.publisher(for: .bookmarksDidChange)) { _ in
             refreshID = UUID()
         }

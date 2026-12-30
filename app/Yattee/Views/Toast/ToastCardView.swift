@@ -208,8 +208,8 @@ struct ToastCardView: View {
         ToastCardView(
             toast: Toast(
                 category: .success,
-                title: "Download Completed",
-                subtitle: "My Awesome Video Title",
+                title: "Added to Favorites",
+                subtitle: "My Awesome Song",
                 icon: "checkmark.circle.fill",
                 iconColor: .green
             ),

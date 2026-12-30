@@ -101,12 +101,6 @@ final class PlayerService {
     /// Whether preferred-language auto-selection already ran for this load.
     private var didAutoSelectEmbeddedTracks = false
 
-    /// The current download being played, if any.
-    private(set) var currentDownload: Download?
-
-    /// Whether online streams are currently being loaded.
-    private(set) var isLoadingOnlineStreams: Bool = false
-
     // MARK: - Dependencies
 
     private let contentService: ContentService
@@ -115,7 +109,6 @@ final class PlayerService {
     private let backendFactory: BackendFactory
     private let backendSwitcher: BackendSwitcher
     private weak var settingsManager: SettingsManager?
-    private weak var downloadManager: DownloadManager?
     private weak var navigationCoordinator: NavigationCoordinator?
     private weak var connectivityMonitor: ConnectivityMonitor?
     private weak var toastManager: ToastManager?
@@ -257,19 +250,9 @@ final class PlayerService {
     #if os(iOS)
     private func publishPendingNowPlaying(_ video: Video, startTime: TimeInterval = 0) {
         nowPlayingService.publishPendingTrack(video, startTime: startTime)
-        requestNowPlayingArtwork(for: video)
+        nowPlayingService.requestArtwork(for: video)
     }
     #endif
-
-    private func requestNowPlayingArtwork(for video: Video) {
-        var localThumbnailURL: URL?
-        if let downloadManager,
-           let download = downloadManager.download(for: video.id),
-           let path = download.localThumbnailPath {
-            localThumbnailURL = downloadManager.downloadsDirectory().appendingPathComponent(path)
-        }
-        nowPlayingService.requestArtwork(for: video, localPath: localThumbnailURL)
-    }
 
     /// Plays a video with optional starting time.
     /// - Parameters:
@@ -280,7 +263,7 @@ final class PlayerService {
     ///   - forceStartTime: When true, startTime is an explicit user request (timed link,
     ///     chapter tap) and is honored even past the completion threshold
     func play(video: Video, stream: Stream? = nil, audioStream: Stream? = nil, startTime: TimeInterval? = nil, forceStartTime: Bool = false) async {
-        // Downloaded/local files bypass stream selection (they arrive here as
+        // Local files bypass stream selection (they arrive here as
         // ready-made file:// streams), so audio mode is applied at this choke
         // point instead of in selectStreams.
         var stream = stream
@@ -376,7 +359,7 @@ final class PlayerService {
             let selectedAudioStream: Stream?
             let backendType: PlayerBackendType
 
-            // If a stream is provided (e.g., local/downloaded file or quality switch), use it directly
+            // If a stream is provided (e.g., local file or quality switch), use it directly
             if let providedStream = stream {
                 selectedStream = providedStream
                 selectedAudioStream = audioStream
@@ -389,18 +372,6 @@ final class PlayerService {
                 // Mark details as loaded since we're using the video as-is
                 state.videoDetailsState = .loaded
                 lockDurationIfNeeded(for: video, stream: providedStream)
-
-                // Load local storyboard if this is a downloaded video
-                if let downloadManager,
-                   let download = downloadManager.download(for: video.id),
-                   let storyboard = download.storyboard,
-                   let storyboardPath = download.localStoryboardPath {
-                    let storyboardDir = downloadManager.downloadsDirectory().appendingPathComponent(storyboardPath)
-                    let localStoryboard = Storyboard.localStoryboard(from: storyboard, localDirectory: storyboardDir)
-                    Task { await StoryboardService.shared.clearCache() }
-                    state.storyboards = [localStoryboard]
-                    LoggingService.shared.logPlayer("Loaded local storyboard for \(video.id.id)")
-                }
             } else {
                 // Mark that we're loading video details from API
                 state.videoDetailsState = .loading
@@ -592,7 +563,7 @@ final class PlayerService {
 
             // Artwork has already been requested on iOS at selection time.
             // Other platforms use the same guarded request here.
-            requestNowPlayingArtwork(for: videoForNowPlaying)
+            nowPlayingService.requestArtwork(for: videoForNowPlaying)
 
             // Start playback
             LoggingService.shared.logPlayer("Calling backend.play(), playbackState: \(state.playbackState)")
@@ -1008,7 +979,6 @@ final class PlayerService {
 
     /// Plays a queued video with its stream and caption info.
     /// Always starts from the beginning (0) since queue items should play fresh.
-    /// Always prefers local downloaded content over pre-loaded network streams.
     /// For media browser videos, resolves stream and captions on-demand.
     private func playQueuedVideo(_ queuedVideo: QueuedVideo) async {
         // Check if this is a media source video needing on-demand resolution
@@ -1020,7 +990,6 @@ final class PlayerService {
             do {
                 let (stream, captions) = try await resolveMediaSourceStream(for: queuedVideo.video)
                 LoggingService.shared.debug("[SubtitleDebug] resolveMediaSourceStream succeeded with \(captions.count) captions", category: .player)
-                currentDownload = nil
                 await play(video: queuedVideo.video, stream: stream, audioStream: nil, startTime: 0)
 
                 // Set available captions and auto-select preferred
@@ -1039,100 +1008,56 @@ final class PlayerService {
         }
 
         LoggingService.shared.debug("[SubtitleDebug] Using fallback path, queuedVideo has \(queuedVideo.captions.count) pre-loaded captions", category: .player)
-        // Always check for downloads first - prefer local files over pre-loaded network streams
-        var playedFromDownload = false
-        let videoID = queuedVideo.video.id
-
-        if let downloadManager {
-            if let download = downloadManager.download(for: videoID) {
-                if download.status == .completed {
-                    if let (downloadedVideo, localStream, audioStream, captionURL, dislikeCount) = downloadManager.videoAndStream(for: download) {
-                        currentDownload = download
-                        playedFromDownload = true
-                        LoggingService.shared.debug("[Player] Playing queued video \(videoID.videoID) from local download", category: .player)
-                        await play(video: downloadedVideo, stream: localStream, audioStream: audioStream, startTime: 0)
-                        if let dislikeCount {
-                            state.dislikeCount = dislikeCount
-                        }
-                        if let captionURL {
-                            loadLocalCaption(url: captionURL)
-                        }
-                    } else {
-                        LoggingService.shared.warning("[Player] Download for \(videoID.videoID) is completed but videoAndStream returned nil (local file missing?)", category: .player)
-                        toastManager?.show(
-                            category: .download,
-                            title: String(localized: "toast.download.fileMissing.title"),
-                            icon: "exclamationmark.triangle",
-                            iconColor: .orange,
-                            autoDismissDelay: 4.0
-                        )
-                    }
-                } else {
-                    LoggingService.shared.warning("[Player] Download found for \(videoID.videoID) but status is \(download.status) (not completed)", category: .player)
-                }
-            } else {
-                let completed = downloadManager.completedDownloads.count
-                let active = downloadManager.activeDownloads.count
-                LoggingService.shared.warning("[Player] No download record found for \(videoID.videoID) (completed: \(completed), active: \(active))", category: .player)
-            }
-        } else {
-            LoggingService.shared.warning("[Player] downloadManager is nil when trying to play \(videoID.videoID)", category: .player)
+        var stream = queuedVideo.stream
+        var audioStream = queuedVideo.audioStream
+        #if os(iOS)
+        if case .global(let provider) = queuedVideo.video.id.source,
+           provider == ContentSource.youtubeProvider,
+           stream?.url.isFileURL != true {
+            stream = nil
+            audioStream = nil
         }
-
-        if !playedFromDownload {
-            currentDownload = nil
-            var stream = queuedVideo.stream
-            var audioStream = queuedVideo.audioStream
-            #if os(iOS)
-            if case .global(let provider) = queuedVideo.video.id.source,
-               provider == ContentSource.youtubeProvider,
-               stream?.url.isFileURL != true {
-                stream = nil
-                audioStream = nil
+        #endif
+        if let preResolved = stream, !preResolved.url.isFileURL,
+           preResolved.isAudioOnly != (settingsManager?.audioOnlyModeEnabled == true) {
+            // Pre-resolved before an audio-mode toggle - discard so selection re-runs
+            stream = nil
+            audioStream = nil
+        }
+        await play(video: queuedVideo.video, stream: stream, audioStream: audioStream, startTime: 0)
+        // Load captions if available
+        if !queuedVideo.captions.isEmpty {
+            self.availableCaptions = queuedVideo.captions
+            // Auto-select preferred language
+            if let preferred = settingsManager?.preferredSubtitlesLanguage,
+               let match = queuedVideo.captions.first(where: { $0.baseLanguageCode == preferred || $0.languageCode.hasPrefix(preferred) }) {
+                loadCaption(match)
             }
-            #endif
-            if let preResolved = stream, !preResolved.url.isFileURL,
-               preResolved.isAudioOnly != (settingsManager?.audioOnlyModeEnabled == true) {
-                // Pre-resolved before an audio-mode toggle - discard so selection re-runs
-                stream = nil
-                audioStream = nil
-            }
-            await play(video: queuedVideo.video, stream: stream, audioStream: audioStream, startTime: 0)
-            // Load captions if available
-            if !queuedVideo.captions.isEmpty {
-                self.availableCaptions = queuedVideo.captions
-                // Auto-select preferred language
-                if let preferred = settingsManager?.preferredSubtitlesLanguage,
-                   let match = queuedVideo.captions.first(where: { $0.baseLanguageCode == preferred || $0.languageCode.hasPrefix(preferred) }) {
-                    loadCaption(match)
-                }
-            }
-            // Fetch the full stream/caption list in the background so the
-            // quality / audio / subtitle picker isn't limited to the single
-            // pre-resolved stream that the queue item carried.
-            if stream != nil, stream?.url.isFileURL != true,
-               case .global = queuedVideo.video.id.source,
-               state.currentVideo?.id == queuedVideo.video.id {
-                Task { [weak self] in
-                    await self?.loadOnlineStreams()
-                }
+        }
+        // Fetch the full stream/caption list in the background so the
+        // quality / audio / subtitle picker isn't limited to the single
+        // pre-resolved stream that the queue item carried.
+        if stream != nil, stream?.url.isFileURL != true,
+           case .global = queuedVideo.video.id.source,
+           state.currentVideo?.id == queuedVideo.video.id {
+            Task { [weak self] in
+                await self?.loadOnlineStreams()
             }
         }
     }
 
-    /// Plays a video, preferring local downloaded content if available.
-    /// If the video has been downloaded, plays the local file instead of streaming.
-    /// For media browser videos, resolves stream and captions on-demand.
-    /// If not downloaded, uses the provided fallback streams or fetches from API.
+    /// Plays a video from wherever it comes: a file of a media source is looked
+    /// up when it plays, with its captions, everything else uses the provided
+    /// streams or looks for some.
     /// - Parameters:
     ///   - video: The video to play
-    ///   - fallbackStream: Optional stream to use if video is not downloaded
-    ///   - fallbackAudioStream: Optional audio stream to use if video is not downloaded
+    ///   - stream: Optional stream to use
+    ///   - audioStream: Optional audio stream to use
     ///   - startTime: Optional start time in seconds
-    func playPreferringDownloaded(
+    func playFromSource(
         video: Video,
-        fallbackStream: Stream? = nil,
-        fallbackAudioStream: Stream? = nil,
+        stream: Stream? = nil,
+        audioStream: Stream? = nil,
         startTime: TimeInterval? = nil,
         forceStartTime: Bool = false
     ) async {
@@ -1141,7 +1066,6 @@ final class PlayerService {
         if video.isFromMediaSource {
             do {
                 let (stream, captions) = try await resolveMediaSourceStream(for: video)
-                currentDownload = nil
                 await play(video: video, stream: stream, audioStream: nil, startTime: startTime, forceStartTime: forceStartTime)
 
                 // Set available captions and auto-select preferred
@@ -1158,51 +1082,7 @@ final class PlayerService {
                 // Fall through to try other methods
             }
         }
-
-        // Check if video is downloaded and play locally if so
-        if let downloadManager,
-           let download = downloadManager.download(for: video.id),
-           download.status == .completed {
-            if let (downloadedVideo, localStream, audioStream, captionURL, dislikeCount) = downloadManager.videoAndStream(for: download) {
-                // Store the download info for later reference
-                currentDownload = download
-                await play(video: downloadedVideo, stream: localStream, audioStream: audioStream, startTime: startTime, forceStartTime: forceStartTime)
-                // Restore dislike count from download (for offline playback)
-                if let dislikeCount {
-                    state.dislikeCount = dislikeCount
-                }
-                // Load caption if available, otherwise ensure subtitles are disabled
-                if let captionURL {
-                    loadLocalCaption(url: captionURL)
-                }
-                // Note: Storyboards are now loaded in play() for all downloaded videos
-
-                // If downloaded video doesn't have full details (likeCount, viewCount), fetch them from API
-                // This runs in the background so playback starts immediately from local file
-                if downloadedVideo.supportsAPIStats, downloadedVideo.likeCount == nil || downloadedVideo.viewCount == nil {
-                    Task {
-                        await fetchAndUpdateVideoDetails(for: downloadedVideo)
-                    }
-                } else {
-                    // Video has full details from download, notify observers
-                    NotificationCenter.default.post(name: .videoDetailsDidLoad, object: nil)
-                }
-            } else {
-                LoggingService.shared.warning("[Player] Download for \(video.id) is completed but videoAndStream returned nil (local file missing?)", category: .player)
-                toastManager?.show(
-                    category: .download,
-                    title: String(localized: "toast.download.fileMissing.title"),
-                    icon: "exclamationmark.triangle",
-                    iconColor: .orange,
-                    autoDismissDelay: 4.0
-                )
-                currentDownload = nil
-                await play(video: video, stream: fallbackStream, audioStream: fallbackAudioStream, startTime: startTime, forceStartTime: forceStartTime)
-            }
-        } else {
-            currentDownload = nil
-            await play(video: video, stream: fallbackStream, audioStream: fallbackAudioStream, startTime: startTime, forceStartTime: forceStartTime)
-        }
+        await play(video: video, stream: stream, audioStream: audioStream, startTime: startTime, forceStartTime: forceStartTime)
     }
 
     /// Checks if the given video is currently loaded in the player.
@@ -1293,7 +1173,7 @@ final class PlayerService {
         }
 
         currentPlayTask = Self.startNow { [weak self] in
-            await self?.playPreferringDownloaded(video: video, startTime: startTime, forceStartTime: forceStartTime)
+            await self?.playFromSource(video: video, startTime: startTime, forceStartTime: forceStartTime)
         }
     }
 
@@ -1307,15 +1187,14 @@ final class PlayerService {
         return Task { @MainActor in await work() }
     }
 
-    /// Opens a video with a specific stream (e.g., for downloaded content or media sources).
+    /// Opens a video with a specific stream (e.g., for media sources).
     /// If the video is already playing, just expands the player without reloading.
     /// - Parameters:
     ///   - video: The video to open
     ///   - stream: The specific stream to use
     ///   - audioStream: Optional separate audio stream (for video-only streams)
-    ///   - download: Optional download to load local storyboards and captions from
     ///   - captions: Optional array of external captions (e.g., from WebDAV subtitle files)
-    func openVideo(_ video: Video, stream: Stream, audioStream: Stream? = nil, download: Download? = nil, captions: [Caption] = []) {
+    func openVideo(_ video: Video, stream: Stream, audioStream: Stream? = nil, captions: [Caption] = []) {
         #if os(iOS)
         cameFromQueue = false
         failedInARow = 0
@@ -1376,31 +1255,8 @@ final class PlayerService {
             navigationCoordinator?.expandPlayer()
         }
 
-        // Try to look up download if not provided but playing local file
-        var resolvedDownload = download
-        if resolvedDownload == nil, let downloadManager {
-            resolvedDownload = downloadManager.download(for: video.id)
-        }
-
-        // Store download for reference
-        currentDownload = resolvedDownload
-
-        LoggingService.shared.logPlayer("openVideo with stream called - download: \(resolvedDownload != nil ? "present" : "nil")")
-
         currentPlayTask = Task {
             await play(video: video, stream: stream, audioStream: audioStream)
-            // Note: Storyboards are now loaded in play() for all downloaded videos
-
-            // Load local caption if download has caption
-            if let resolvedDownload,
-               let captionPath = resolvedDownload.localCaptionPath,
-               let downloadManager {
-                let captionURL = downloadManager.downloadsDirectory().appendingPathComponent(captionPath)
-                if FileManager.default.fileExists(atPath: captionURL.path) {
-                    LoggingService.shared.logPlayer("Loading local caption: \(captionPath)")
-                    loadLocalCaption(url: captionURL)
-                }
-            }
 
             // Set external captions (e.g., from WebDAV subtitle files)
             if !captions.isEmpty {
@@ -1736,24 +1592,6 @@ final class PlayerService {
         }
     }
 
-    /// Loads a local subtitle file from disk.
-    /// Only works with MPV backend.
-    /// - Parameter url: The local file URL of the caption file
-    func loadLocalCaption(url: URL) {
-        // Extract language from filename (e.g., "videoID_en.vtt" -> "en")
-        let filename = url.deletingPathExtension().lastPathComponent
-        let languageCode = filename.components(separatedBy: "_").last ?? "unknown"
-        let languageName = Locale.current.localizedString(forLanguageCode: languageCode) ?? languageCode
-
-        let caption = Caption(
-            label: languageName,
-            languageCode: languageCode,
-            url: url
-        )
-
-        loadCaption(caption)
-    }
-
     /// Loads a user-picked external subtitle file (iOS document picker / macOS open panel).
     /// Copies the file into the per-video temp subtitle directory (so mpv can read it
     /// after the picker's security scope expires), registers it as a selectable
@@ -1815,17 +1653,13 @@ final class PlayerService {
         LoggingService.shared.logPlayer("Loaded external subtitle file: \(fileName)")
     }
 
-    /// Loads online streams for the current video (when playing downloaded content).
-    /// After loading, the user can switch to an online stream from QualitySelectorView.
-    /// The downloaded stream is preserved and mixed in with online streams.
+    /// Loads every stream of the current video, for QualitySelectorView. A queue
+    /// item carries only the one it plays from. Local files are kept.
     func loadOnlineStreams() async {
         guard let video = state.currentVideo else { return }
 
-        // Keep track of current downloaded streams (local file URLs)
-        let downloadedStreams = availableStreams.filter { $0.url.isFileURL }
-
-        isLoadingOnlineStreams = true
-        defer { isLoadingOnlineStreams = false }
+        // Keep track of local files
+        let localStreams = availableStreams.filter { $0.url.isFileURL }
 
         do {
             let (_, streams, captions, storyboards) = try await fetchVideoStreamsAndCaptionsAndStoryboards(for: video)
@@ -1833,14 +1667,13 @@ final class PlayerService {
             // Bail if the user moved on to another video while we were fetching
             guard state.currentVideo?.id == video.id else { return }
 
-            // Combine downloaded streams with online streams (downloaded first)
-            let combined = downloadedStreams + streams
+            // Combine local files with online streams (local first)
+            let combined = localStreams + streams
             availableStreams = combined
             availableCaptions = captions
 
             // Queue items carry a pre-resolved stream, so play() skipped the
             // full fetch that populates storyboards — fill them in here.
-            // Don't clobber a local storyboard loaded for downloaded playback.
             if state.storyboards.isEmpty, !storyboards.isEmpty {
                 Task { await StoryboardService.shared.clearCache() }
                 state.storyboards = storyboards
@@ -1865,37 +1698,13 @@ final class PlayerService {
             {
                 state.updateCurrentAudioStream(refreshedAudio)
             }
-            LoggingService.shared.logPlayer("Loaded \(streams.count) online streams and \(captions.count) captions (keeping \(downloadedStreams.count) downloaded)")
+            LoggingService.shared.logPlayer("Loaded \(streams.count) online streams and \(captions.count) captions (keeping \(localStreams.count) local)")
         } catch {
             LoggingService.shared.logPlayerError("Failed to load online streams", error: error)
         }
     }
 
-    /// Switches from downloaded content to an online stream.
-    /// - Parameters:
-    ///   - stream: The online stream to switch to
-    ///   - audioStream: Optional separate audio stream
-    func switchToOnlineStream(_ stream: Stream, audioStream: Stream? = nil) async {
-        guard let video = state.currentVideo else { return }
-
-        // Picking a video stream while audio mode is on turns the mode off
-        // so the explicit choice sticks (same rule as selectStreamManually)
-        if !stream.isAudioOnly, settingsManager?.audioOnlyModeEnabled == true {
-            settingsManager?.audioOnlyModeEnabled = false
-            LoggingService.shared.logPlayer("Audio mode disabled by explicit quality selection")
-        }
-
-        // Clear the download flag since we're now playing online
-        currentDownload = nil
-
-        // Get current playback position to resume at
-        let currentTime = state.currentTime
-
-        // Play the new stream from the current position
-        await play(video: video, stream: stream, audioStream: audioStream, startTime: currentTime)
-    }
-
-    /// Applies audio-only mode to local (downloaded) streams. Online streams
+    /// Applies audio-only mode to local files. Online streams
     /// are handled by stream selection; local files reach `play()` pre-resolved,
     /// so the swap happens here instead.
     private func applyingAudioModeToLocalStreams(video: Video, stream: Stream, audioStream: Stream?) -> (Stream, Stream?) {
@@ -1904,8 +1713,8 @@ final class PlayerService {
         if settingsManager?.audioOnlyModeEnabled == true {
             guard !stream.isAudioOnly else { return (stream, audioStream) }
             if let audioStream, audioStream.url.isFileURL {
-                // Separate downloaded audio track - play it on its own
-                LoggingService.shared.logPlayer("Audio mode: using downloaded audio track for \(video.id.id)")
+                // Separate audio track - play it on its own
+                LoggingService.shared.logPlayer("Audio mode: using the local audio track for \(video.id.id)")
                 return (audioStream, nil)
             }
             // Muxed file - same URL with the video track disabled at load time
@@ -1913,16 +1722,6 @@ final class PlayerService {
             return (stream.audioOnlyVariant(), nil)
         }
 
-        // Mode is off but an audio-only stream was stored for a downloaded
-        // video (e.g. queue/history item created while audio mode was on) -
-        // restore the full local streams from the download record.
-        if stream.isAudioOnly,
-           let downloadManager,
-           let download = downloadManager.download(for: video.id),
-           download.status == .completed,
-           let (_, videoStream, downloadAudio, _, _) = downloadManager.videoAndStream(for: download) {
-            return (videoStream, downloadAudio)
-        }
         return (stream, audioStream)
     }
 
@@ -1986,30 +1785,6 @@ final class PlayerService {
         // Nothing playing: just persist the setting.
         guard state.currentVideo != nil else { return }
 
-        // Downloaded content: re-derive the local streams from the download
-        // record and reload; play() applies the mode swap for local files
-        // (separate audio track, or same file with the video track disabled).
-        if let currentDownload {
-            guard (state.currentStream?.isAudioOnly == true) != enabled,
-                  let downloadManager,
-                  let (downloadedVideo, localStream, localAudio, captionURL, _) = downloadManager.videoAndStream(for: currentDownload)
-            else { return }
-            #if os(iOS)
-            // A song that was downloaded without its picture gets that online.
-            let needsPicture = !enabled && localStream.isAudioOnly
-            #else
-            let needsPicture = false
-            #endif
-            if !needsPicture {
-                let currentTime = state.currentTime
-                await play(video: downloadedVideo, stream: localStream, audioStream: localAudio, startTime: currentTime)
-                if let captionURL {
-                    loadLocalCaption(url: captionURL)
-                }
-                return
-            }
-        }
-
         // No stream list to reselect from (e.g. still loading): just persist.
         guard let video = state.currentVideo, !availableStreams.isEmpty else { return }
 
@@ -2036,7 +1811,6 @@ final class PlayerService {
                 // Not when it went back to audio, or when the picture is there by now.
                 guard settingsManager?.audioOnlyModeEnabled == false, state.currentStream?.isAudioOnly == true else { return }
                 state.isAwaitingVideo = false
-                if streams != nil { currentDownload = nil }
                 guard let streams else {
                     toastManager?.show(
                         category: .playerStatus, title: "No video for this song", icon: "video.slash",
@@ -2561,9 +2335,9 @@ final class PlayerService {
 
         let newStreams = await InvidiousAPI.proxyStreamsIfNeeded(originalStreams, instance: instance)
 
-        // Update available streams (preserve any downloaded/local file streams)
-        let downloadedStreams = availableStreams.filter { $0.url.isFileURL }
-        availableStreams = downloadedStreams + newStreams
+        // Update available streams (preserve any local files)
+        let localStreams = availableStreams.filter { $0.url.isFileURL }
+        availableStreams = localStreams + newStreams
 
         // Update current stream URL if it changed
         if let currentStream = state.currentStream,
@@ -3068,11 +2842,6 @@ final class PlayerService {
         }
     }
 
-    /// Sets the download manager for checking downloaded videos.
-    func setDownloadManager(_ manager: DownloadManager) {
-        self.downloadManager = manager
-    }
-
     /// Sets the DeArrow branding provider for enhanced titles.
     func setDeArrowBrandingProvider(_ provider: DeArrowBrandingProvider) {
         nowPlayingService.deArrowBrandingProvider = provider
@@ -3193,30 +2962,6 @@ final class PlayerService {
             NotificationCenter.default.post(name: .videoDetailsDidLoad, object: nil)
         } catch {
             LoggingService.shared.logPlayerError("Return YouTube Dislike fetch failed", error: error)
-        }
-    }
-
-    /// Fetches full video details from API and updates state.
-    /// Used for downloaded videos that may not have full metadata stored.
-    private func fetchAndUpdateVideoDetails(for video: Video) async {
-        guard let instance = try? await findInstance(for: video) else { return }
-
-        do {
-            let fullVideo = try await contentService.video(id: video.id.videoID, instance: instance)
-
-            // Only update if this is still the current video
-            guard state.currentVideo?.id == video.id else { return }
-
-            // Update state with full video (preserving current stream)
-            state.setCurrentVideo(fullVideo, stream: state.currentStream, audioStream: state.currentAudioStream)
-            NotificationCenter.default.post(name: .videoDetailsDidLoad, object: nil)
-
-            // Also fetch dislike count if enabled
-            if case .global = video.id.source {
-                await fetchReturnYouTubeDislikeCounts(for: video.id.videoID)
-            }
-        } catch {
-            // Silently fail - offline playback continues with stored metadata
         }
     }
 

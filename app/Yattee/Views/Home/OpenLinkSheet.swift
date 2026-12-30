@@ -3,7 +3,7 @@
 //  Yattee
 //
 //  Sheet for entering links: Load shows a single link's video or playlist
-//  screen; Play and Download act on video links directly (YouTube,
+//  screen; Play acts on video links directly (YouTube,
 //  direct media, or anything Yattee Server's yt-dlp extracts).
 //  Supports multiple URLs (one per line) with batch processing.
 //
@@ -24,9 +24,6 @@ private struct ExtractedItem: Identifiable {
     var displayHost: String { url.host ?? url.absoluteString }
     var status: ExtractionStatus = .pending
     var video: Video?
-    var streams: [Stream] = []
-    var captions: [Caption] = []
-    var storyboards: [Storyboard] = []
 }
 
 private enum ExtractionStatus {
@@ -38,7 +35,7 @@ private enum ExtractionStatus {
 
 // MARK: - OpenLinkSheet
 
-/// Sheet for entering URLs to play or download from external sites.
+/// Sheet for entering URLs to play from external sites.
 /// Supports multiple URLs (one per line, max 200).
 struct OpenLinkSheet: View {
     @Environment(\.dismiss) private var dismiss
@@ -94,10 +91,6 @@ struct OpenLinkFormView: View {
     @State private var extractedItems: [ExtractedItem] = []
     @State private var hasErrors = false
 
-    // Download flow states
-    @State private var showingDownloadSheet = false
-    @State private var pendingDownloadItems: [ExtractedItem] = []
-
     /// Maximum number of URLs allowed.
     fileprivate static let maxURLs = 200
 
@@ -118,20 +111,6 @@ struct OpenLinkFormView: View {
                     isTextEditorFocused = true
                 }
             }
-            #if !os(tvOS)
-            .sheet(isPresented: $showingDownloadSheet, onDismiss: {
-                // Close sheet when download sheet is dismissed (if no errors and we're in sheet mode)
-                if !hasErrors {
-                    dismissIfRequested()
-                }
-            }) {
-                BatchDownloadQualitySheet(videoCount: pendingDownloadItems.count) { quality, includeSubtitles in
-                    Task {
-                        await downloadPendingItems(quality: quality, includeSubtitles: includeSubtitles)
-                    }
-                }
-            }
-            #endif
     }
 
     @ViewBuilder
@@ -265,19 +244,6 @@ struct OpenLinkFormView: View {
                         .font(.subheadline)
                 } else {
                     if allLinksAreVideos {
-                        Button {
-                            isTextEditorFocused = false
-                            Task { await downloadAllURLs() }
-                        } label: {
-                            Label(
-                                isMultipleURLs
-                                    ? String(localized: "openLink.downloadAll")
-                                    : String(localized: "openLink.download"),
-                                systemImage: "arrow.down.circle"
-                            )
-                        }
-                        .disabled(!isValidInput)
-
                         Button {
                             isTextEditorFocused = false
                             Task { await openAllURLs() }
@@ -565,22 +531,6 @@ struct OpenLinkFormView: View {
                         )
                     }
                     .disabled(!isValidInput)
-
-                    #if !os(tvOS)
-                    // Download shortcut
-                    Button {
-                        isTextEditorFocused = false
-                        Task { await downloadAllURLs() }
-                    } label: {
-                        Label(
-                            isMultipleURLs
-                                ? String(localized: "openLink.downloadAll")
-                                : String(localized: "openLink.download"),
-                            systemImage: "arrow.down.circle"
-                        )
-                    }
-                    .disabled(!isValidInput)
-                    #endif
                 }
             }
         }
@@ -650,7 +600,7 @@ struct OpenLinkFormView: View {
         }
     }
 
-    /// Whether every parsed link is a video, so Play and Download apply.
+    /// Whether every parsed link is a video, so Play applies.
     /// Playlists can only be loaded.
     private var allLinksAreVideos: Bool {
         let router = URLRouter()
@@ -757,10 +707,9 @@ struct OpenLinkFormView: View {
             extractedItems[index].status = .extracting
 
             do {
-                let (video, streams, _, _) = try await LinkVideoResolver(appEnvironment: appEnvironment).resolve(url)
+                let (video, _, _, _) = try await LinkVideoResolver(appEnvironment: appEnvironment).resolve(url)
                 extractedItems[index].status = .success
                 extractedItems[index].video = video
-                extractedItems[index].streams = streams
                 successCount += 1
 
                 if !firstVideoPlayed {
@@ -817,143 +766,6 @@ struct OpenLinkFormView: View {
         // cleared by it.
         await LinkVideoResolver(appEnvironment: appEnvironment).play(video, from: sourceURL, startTime: startTime)
     }
-
-    // MARK: - Download Action
-
-    #if !os(tvOS)
-    private func downloadAllURLs() async {
-        let urls = parsedURLs
-        guard !urls.isEmpty, let appEnvironment else { return }
-
-        isExtracting = true
-        hasErrors = false
-        extractedItems = urls.map { ExtractedItem(url: $0) }
-
-        let downloadSettings = appEnvironment.downloadSettings
-        var successCount = 0
-        var failedCount = 0
-
-        for (index, url) in urls.enumerated() {
-            extractedItems[index].status = .extracting
-
-            do {
-                let (video, streams, captions, storyboards) = try await LinkVideoResolver(appEnvironment: appEnvironment).resolve(url)
-                extractedItems[index].status = .success
-                extractedItems[index].video = video
-                extractedItems[index].streams = streams
-                extractedItems[index].captions = captions
-                extractedItems[index].storyboards = storyboards
-                successCount += 1
-
-                // If auto-download is configured, enqueue immediately
-                if downloadSettings.preferredDownloadQuality != .ask {
-                    try await LinkVideoResolver(appEnvironment: appEnvironment).enqueueDownload(
-                        video: video,
-                        streams: streams,
-                        captions: captions,
-                        storyboards: storyboards,
-                        quality: downloadSettings.preferredDownloadQuality,
-                        includeSubtitles: downloadSettings.includeSubtitlesInAutoDownload
-                    )
-                }
-            } catch {
-                extractedItems[index].status = .failed(error.localizedDescription)
-                failedCount += 1
-                hasErrors = true
-            }
-        }
-
-        isExtracting = false
-
-        // Handle completion based on download mode
-        if downloadSettings.preferredDownloadQuality == .ask {
-            // Show quality picker for all extracted videos
-            pendingDownloadItems = extractedItems.filter { $0.video != nil }
-            if !pendingDownloadItems.isEmpty {
-                showingDownloadSheet = true
-            } else if failedCount > 0 {
-                appEnvironment.toastManager.show(
-                    category: .error,
-                    title: String(localized: "openLink.allFailed.title"),
-                    subtitle: String(localized: "openLink.allFailed.subtitle \(failedCount)")
-                )
-            }
-        } else {
-            // Auto-download mode - show completion toast
-            if failedCount == 0 {
-                if successCount >= 2 {
-                    appEnvironment.toastManager.showSuccess(
-                        String(localized: "openLink.downloadQueued.title"),
-                        subtitle: String(localized: "openLink.downloadQueued.subtitle \(successCount)")
-                    )
-                }
-                dismissIfRequested()
-            } else if successCount > 0 {
-                appEnvironment.toastManager.show(
-                    category: .error,
-                    title: String(localized: "openLink.downloadPartial.title"),
-                    subtitle: String(localized: "openLink.downloadPartial.subtitle \(successCount) \(failedCount)")
-                )
-                // Keep sheet open
-            } else {
-                appEnvironment.toastManager.show(
-                    category: .error,
-                    title: String(localized: "openLink.allFailed.title"),
-                    subtitle: String(localized: "openLink.allFailed.subtitle \(failedCount)")
-                )
-                // Keep sheet open
-            }
-        }
-    }
-
-    /// Downloads pending items after user selects quality.
-    private func downloadPendingItems(quality: DownloadQuality, includeSubtitles: Bool) async {
-        guard let appEnvironment else { return }
-
-        var successCount = 0
-        var failedCount = 0
-
-        for item in pendingDownloadItems {
-            guard let video = item.video else { continue }
-
-            do {
-                try await LinkVideoResolver(appEnvironment: appEnvironment).enqueueDownload(
-                    video: video,
-                    streams: item.streams,
-                    captions: item.captions,
-                    storyboards: item.storyboards,
-                    quality: quality,
-                    includeSubtitles: includeSubtitles
-                )
-                successCount += 1
-            } catch {
-                failedCount += 1
-            }
-        }
-
-        pendingDownloadItems = []
-
-        // Show completion toast
-        if failedCount == 0 {
-            if successCount >= 2 {
-                appEnvironment.toastManager.showSuccess(
-                    String(localized: "openLink.downloadQueued.title"),
-                    subtitle: String(localized: "openLink.downloadQueued.subtitle \(successCount)")
-                )
-            }
-            if !hasErrors {
-                dismissIfRequested()
-            }
-        } else {
-            appEnvironment.toastManager.show(
-                category: .error,
-                title: String(localized: "openLink.downloadPartial.title"),
-                subtitle: String(localized: "openLink.downloadPartial.subtitle \(successCount) \(failedCount)")
-            )
-        }
-    }
-
-    #endif
 }
 
 // MARK: - Previews

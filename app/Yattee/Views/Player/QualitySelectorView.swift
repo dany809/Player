@@ -21,13 +21,8 @@ struct QualitySelectorView: View {
     let currentAudioStream: Stream?
     let currentCaption: Caption?
     let isLoading: Bool
-    let currentDownload: Download?
-    let isLoadingOnlineStreams: Bool
-    let localCaptionURL: URL?
     let onStreamSelected: (Stream, Stream?) -> Void
     let onCaptionSelected: (Caption?) -> Void
-    let onLoadOnlineStreams: () -> Void
-    let onSwitchToOnlineStream: (Stream, Stream?) -> Void
 
     /// Embedded (in-container) tracks reported by mpv for the loaded file.
     let embeddedAudioTracks: [MPVTrack]
@@ -154,23 +149,13 @@ struct QualitySelectorView: View {
         }
     }
 
-    /// Whether we're playing downloaded content
-    var isPlayingDownloadedContent: Bool {
-        currentDownload != nil
-    }
-
     /// Whether streams are empty (not loading, but no streams available)
     var hasNoStreams: Bool {
         if !showTabPicker && initialTab == .subtitles {
             return !isLoading && captions.isEmpty && embeddedSubtitleTracks.isEmpty
-                && !isPlayingDownloadedContent && !canLoadExternalSubtitles
+                && !canLoadExternalSubtitles
         }
-        return !isLoading && streams.isEmpty && !isPlayingDownloadedContent
-    }
-
-    /// Whether online streams have been loaded
-    var hasOnlineStreams: Bool {
-        streams.contains { !$0.url.isFileURL }
+        return !isLoading && streams.isEmpty
     }
 
     /// Whether the current or selected video stream is muxed
@@ -190,9 +175,6 @@ struct QualitySelectorView: View {
         currentAudioStream: Stream? = nil,
         currentCaption: Caption? = nil,
         isLoading: Bool = false,
-        currentDownload: Download? = nil,
-        isLoadingOnlineStreams: Bool = false,
-        localCaptionURL: URL? = nil,
         currentRate: PlaybackRate = .x1,
         isControlsLocked: Bool = false,
         isAudioMode: Bool = false,
@@ -205,8 +187,6 @@ struct QualitySelectorView: View {
         embeddedVideoTrack: MPVTrack? = nil,
         onStreamSelected: @escaping (Stream, Stream?) -> Void,
         onCaptionSelected: @escaping (Caption?) -> Void = { _ in },
-        onLoadOnlineStreams: @escaping () -> Void = {},
-        onSwitchToOnlineStream: @escaping (Stream, Stream?) -> Void = { _, _ in },
         onEmbeddedAudioTrackSelected: @escaping (Int) -> Void = { _ in },
         onEmbeddedSubtitleTrackSelected: @escaping (Int?) -> Void = { _ in },
         onRateChanged: ((PlaybackRate) -> Void)? = nil,
@@ -221,9 +201,6 @@ struct QualitySelectorView: View {
         self.currentAudioStream = currentAudioStream
         self.currentCaption = currentCaption
         self.isLoading = isLoading
-        self.currentDownload = currentDownload
-        self.isLoadingOnlineStreams = isLoadingOnlineStreams
-        self.localCaptionURL = localCaptionURL
         self.initialTab = initialTab
         self.showTabPicker = showTabPicker
         self.currentRate = currentRate
@@ -236,8 +213,6 @@ struct QualitySelectorView: View {
         self.embeddedVideoTrack = embeddedVideoTrack
         self.onStreamSelected = onStreamSelected
         self.onCaptionSelected = onCaptionSelected
-        self.onLoadOnlineStreams = onLoadOnlineStreams
-        self.onSwitchToOnlineStream = onSwitchToOnlineStream
         self.onEmbeddedAudioTrackSelected = onEmbeddedAudioTrackSelected
         self.onEmbeddedSubtitleTrackSelected = onEmbeddedSubtitleTrackSelected
         self.onRateChanged = onRateChanged
@@ -253,8 +228,6 @@ struct QualitySelectorView: View {
     private var rootContent: some View {
         if isLoading {
             loadingContent
-        } else if isPlayingDownloadedContent {
-            downloadedContent
         } else if hasNoStreams {
             emptyContent
         } else {

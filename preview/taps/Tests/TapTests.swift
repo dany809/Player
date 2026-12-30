@@ -85,7 +85,7 @@ final class TapTests: PlayerTestCase {
         let song = app.staticTexts["Paper Moon"].firstMatch
         guard song.waitForExistence(timeout: 10) else { return note("no song on Home") }
         hold(song)
-        let opens = app.buttons["Play Next"].waitForExistence(timeout: 8) || app.buttons["Add to Playlist"].exists || app.buttons["Download"].exists
+        let opens = app.buttons["Play Next"].waitForExistence(timeout: 8) || app.buttons["Add to Playlist"].exists
         note("menu of a song on Home: \(opens ? "opens" : "DOES NOT OPEN")")
         picture("menu-home")
     }

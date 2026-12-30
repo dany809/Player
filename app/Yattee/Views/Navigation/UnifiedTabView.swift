@@ -243,10 +243,6 @@ struct UnifiedTabView: View {
             NavigationStack(path: router.path(for: .history)) {
                 HistoryListView().withNavigationDestinations()
             }
-        case .downloads:
-            NavigationStack(path: router.path(for: .downloads)) {
-                DownloadsView().withNavigationDestinations()
-            }
         case .playlistsList:
             NavigationStack(path: router.path(for: .playlistsList)) {
                 PlaylistsListView().withNavigationDestinations()
@@ -450,13 +446,6 @@ struct UnifiedTabView: View {
                 }
             } label: {
                 Label(SidebarItem.history.title, systemImage: SidebarItem.history.systemImage)
-            }
-
-        case .downloads:
-            // Downloads not available on tvOS
-            // This case won't be reached due to isAvailableOnCurrentPlatform filtering
-            Tab(value: SidebarItem.home) {
-                EmptyView()
             }
 
         case .playlists:

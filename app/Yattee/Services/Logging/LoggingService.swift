@@ -31,7 +31,6 @@ enum LogCategory: String, Codable, CaseIterable, Sendable {
     case player = "Player"
     case mpv = "MPV"
     case cloudKit = "CloudKit"
-    case downloads = "Downloads"
     case navigation = "Navigation"
     case notifications = "Notifications"
     case remoteControl = "RemoteControl"
@@ -49,7 +48,6 @@ enum LogCategory: String, Codable, CaseIterable, Sendable {
         case .player: return "play.circle"
         case .mpv: return "film"
         case .cloudKit: return "icloud"
-        case .downloads: return "arrow.down.circle"
         case .navigation: return "arrow.triangle.turn.up.right.diamond"
         case .notifications: return "bell.badge"
         case .remoteControl: return "appletvremote.gen4"
@@ -321,16 +319,6 @@ extension LoggingService {
     /// Log a CloudKit error.
     nonisolated func logCloudKitError(_ message: String, error: Error? = nil) {
         self.error(message, category: .cloudKit, details: error?.localizedDescription)
-    }
-
-    /// Log a download event.
-    nonisolated func logDownload(_ message: String, details: String? = nil) {
-        info(message, category: .downloads, details: details)
-    }
-
-    /// Log a download error.
-    nonisolated func logDownloadError(_ message: String, error: Error? = nil) {
-        self.error(message, category: .downloads, details: error?.localizedDescription)
     }
 
     /// Log a remote control event.

@@ -2,7 +2,7 @@
 //  LinkVideoResolver.swift
 //  Yattee
 //
-//  Turns a link into a video and its streams, and queues downloads from them.
+//  Turns a link into a video and its streams.
 //  Shared by the Open Link sheet and URL scheme actions.
 //
 
@@ -29,7 +29,7 @@ struct LinkVideoResolver {
                 return (try await self.video(videoID), [], [], [])
             }
             let (video, streams, captions, storyboards) = try await appEnvironment.contentService
-                .videoWithProxyStreamsAndCaptionsAndStoryboards(
+                .videoWithStreamsAndCaptionsAndStoryboards(
                     id: videoID.videoID,
                     instance: instance
                 )
@@ -151,151 +151,6 @@ struct LinkVideoResolver {
         }
         return try await appEnvironment.contentService.playlist(id: playlistID.playlistID, instance: instance)
     }
-
-    #if !os(tvOS)
-    /// Enqueues a single video for download with already-fetched streams.
-    func enqueueDownload(
-        video: Video,
-        streams: [Stream],
-        captions: [Caption],
-        storyboards: [Storyboard],
-        quality: DownloadQuality,
-        includeSubtitles: Bool
-    ) async throws {
-        // Select best video stream
-        let videoStream = selectBestVideoStream(from: streams, maxQuality: quality)
-        guard let videoStream else {
-            throw DownloadError.noStreamAvailable
-        }
-
-        // Select audio stream if needed
-        var audioStream: Stream?
-        if videoStream.isVideoOnly {
-            audioStream = selectBestAudioStream(
-                from: streams,
-                preferredLanguage: appEnvironment.settingsManager.preferredAudioLanguage
-            )
-        }
-
-        // Select caption if enabled
-        var caption: Caption?
-        if includeSubtitles, let preferredLang = appEnvironment.settingsManager.preferredSubtitlesLanguage {
-            caption = selectBestCaption(from: captions, preferredLanguage: preferredLang)
-        }
-
-        let audioCodec = videoStream.isMuxed ? videoStream.audioCodec : audioStream?.audioCodec
-        let audioBitrate = videoStream.isMuxed ? nil : audioStream?.bitrate
-
-        try await appEnvironment.downloadManager.enqueue(
-            video,
-            quality: videoStream.qualityLabel,
-            formatID: videoStream.format,
-            streamURL: videoStream.url,
-            audioStreamURL: videoStream.isVideoOnly ? audioStream?.url : nil,
-            captionURL: caption?.url,
-            audioLanguage: audioStream?.audioLanguage,
-            captionLanguage: caption?.languageCode,
-            httpHeaders: videoStream.httpHeaders,
-            storyboard: storyboards.highest(),
-            dislikeCount: nil,
-            videoCodec: videoStream.videoCodec,
-            audioCodec: audioCodec,
-            videoBitrate: videoStream.bitrate,
-            audioBitrate: audioBitrate
-        )
-    }
-
-    /// Resolves each link's streams and enqueues it for download.
-    /// - Returns: How many links were queued and how many failed.
-    func downloadLinks(
-        _ urls: [URL],
-        quality: DownloadQuality,
-        includeSubtitles: Bool
-    ) async -> (succeeded: Int, failed: Int) {
-        var succeeded = 0
-        var failed = 0
-        for url in urls {
-            do {
-                let (video, streams, captions, storyboards) = try await resolve(url)
-                try await enqueueDownload(
-                    video: video,
-                    streams: streams,
-                    captions: captions,
-                    storyboards: storyboards,
-                    quality: quality,
-                    includeSubtitles: includeSubtitles
-                )
-                succeeded += 1
-            } catch {
-                LoggingService.shared.warning(
-                    "Open link download failed for \(url.absoluteString): \(error.localizedDescription)",
-                    category: .downloads
-                )
-                failed += 1
-            }
-        }
-        return (succeeded, failed)
-    }
-
-    // MARK: - Stream Selection Helpers
-
-    private func selectBestVideoStream(from streams: [Stream], maxQuality: DownloadQuality) -> Stream? {
-        let maxRes = maxQuality.maxResolution
-
-        let videoStreams = streams
-            .filter { !$0.isAudioOnly && $0.resolution != nil }
-            .filter {
-                let format = StreamFormat.detect(from: $0)
-                return format != .hls && format != .dash
-            }
-            .sorted { s1, s2 in
-                let res1 = s1.resolution ?? .p360
-                let res2 = s2.resolution ?? .p360
-                if res1 != res2 { return res1 > res2 }
-                if s1.isMuxed != s2.isMuxed { return s1.isMuxed }
-                return HardwareCapabilities.shared.codecPriority(for: s1.videoCodec) >
-                       HardwareCapabilities.shared.codecPriority(for: s2.videoCodec)
-            }
-
-        guard let maxRes else {
-            return videoStreams.first
-        }
-
-        if let stream = videoStreams.first(where: { ($0.resolution ?? .p360) <= maxRes }) {
-            return stream
-        }
-
-        return videoStreams.last
-    }
-
-    private func selectBestAudioStream(from streams: [Stream], preferredLanguage: String?) -> Stream? {
-        let audioStreams = streams.filter { $0.isAudioOnly }
-
-        if let preferred = preferredLanguage {
-            if let match = audioStreams.first(where: { ($0.audioLanguage ?? "").hasPrefix(preferred) }) {
-                return match
-            }
-        }
-
-        if let original = audioStreams.first(where: { $0.isOriginalAudio }) {
-            return original
-        }
-
-        return audioStreams.first
-    }
-
-    private func selectBestCaption(from captions: [Caption], preferredLanguage: String) -> Caption? {
-        if let exact = captions.first(where: { $0.languageCode == preferredLanguage }) {
-            return exact
-        }
-        if let prefix = captions.first(where: {
-            $0.languageCode.hasPrefix(preferredLanguage) || $0.baseLanguageCode == preferredLanguage
-        }) {
-            return prefix
-        }
-        return nil
-    }
-    #endif
 }
 
 // MARK: - Errors

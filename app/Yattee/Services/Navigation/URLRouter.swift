@@ -246,10 +246,6 @@ struct URLRouter: Sendable {
             // yattee://history
             return .history
 
-        case "downloads":
-            // yattee://downloads
-            return .downloads
-
         case "continue-watching":
             // yattee://continue-watching
             return .continueWatching

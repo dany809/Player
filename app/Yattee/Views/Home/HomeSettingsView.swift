@@ -141,19 +141,17 @@ struct HomeSettingsView: View {
 
             #if os(tvOS)
             ForEach(Array(shortcutOrder.enumerated()), id: \.element.id) { index, card in
-                if card != .downloads {
-                    TVHomeItemRow(
-                        icon: card.icon,
-                        title: card.localizedTitle,
-                        isVisible: shortcutBinding(for: card),
-                        canMoveUp: index > 0 && shortcutOrder[index - 1] != .downloads,
-                        canMoveDown: index < shortcutOrder.count - 1,
-                        onMoveUp: { moveShortcut(at: index, direction: -1) },
-                        onMoveDown: { moveShortcut(at: index, direction: 1) },
-                        canDelete: canDelete(shortcut: card),
-                        onDelete: { removeShortcut(card) }
-                    )
-                }
+                TVHomeItemRow(
+                    icon: card.icon,
+                    title: card.localizedTitle,
+                    isVisible: shortcutBinding(for: card),
+                    canMoveUp: index > 0,
+                    canMoveDown: index < shortcutOrder.count - 1,
+                    onMoveUp: { moveShortcut(at: index, direction: -1) },
+                    onMoveDown: { moveShortcut(at: index, direction: 1) },
+                    canDelete: canDelete(shortcut: card),
+                    onDelete: { removeShortcut(card) }
+                )
             }
             #else
             ForEach(shortcutOrder) { card in
@@ -207,19 +205,17 @@ struct HomeSettingsView: View {
 
             #if os(tvOS)
             ForEach(Array(sectionOrder.enumerated()), id: \.element.id) { index, section in
-                if section != .downloads {
-                    TVHomeItemRow(
-                        icon: section.icon,
-                        title: section.localizedTitle,
-                        isVisible: sectionBinding(for: section),
-                        canMoveUp: index > 0 && sectionOrder[index - 1] != .downloads,
-                        canMoveDown: index < sectionOrder.count - 1,
-                        onMoveUp: { moveSection(at: index, direction: -1) },
-                        onMoveDown: { moveSection(at: index, direction: 1) },
-                        canDelete: canDelete(section: section),
-                        onDelete: { removeSection(section) }
-                    )
-                }
+                TVHomeItemRow(
+                    icon: section.icon,
+                    title: section.localizedTitle,
+                    isVisible: sectionBinding(for: section),
+                    canMoveUp: index > 0,
+                    canMoveDown: index < sectionOrder.count - 1,
+                    onMoveUp: { moveSection(at: index, direction: -1) },
+                    onMoveDown: { moveSection(at: index, direction: 1) },
+                    canDelete: canDelete(section: section),
+                    onDelete: { removeSection(section) }
+                )
             }
             #else
             ForEach(sectionOrder) { section in

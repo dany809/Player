@@ -13,7 +13,6 @@ enum SidebarMainItem: String, CaseIterable, Codable, Identifiable, Sendable {
     case home
     case bookmarks
     case history
-    case downloads
     case playlists
     case sources
     case settings
@@ -25,7 +24,7 @@ enum SidebarMainItem: String, CaseIterable, Codable, Identifiable, Sendable {
 
     /// Default order for sidebar main items.
     static var defaultOrder: [SidebarMainItem] {
-        [.search, .home, .bookmarks, .history, .playlists, .sources, .openURL, .remoteControl, .downloads, .continueWatching, .settings]
+        [.search, .home, .bookmarks, .history, .playlists, .sources, .openURL, .remoteControl, .continueWatching, .settings]
     }
 
     /// Default visibility.
@@ -36,7 +35,6 @@ enum SidebarMainItem: String, CaseIterable, Codable, Identifiable, Sendable {
             .home: true,
             .bookmarks: false,
             .history: false,
-            .downloads: true,
             .playlists: false,
             .sources: true,
             .settings: true,
@@ -50,7 +48,6 @@ enum SidebarMainItem: String, CaseIterable, Codable, Identifiable, Sendable {
             .home: true,
             .bookmarks: false,
             .history: false,
-            .downloads: true,
             .playlists: false,
             .sources: true,
             .settings: true,
@@ -68,7 +65,6 @@ enum SidebarMainItem: String, CaseIterable, Codable, Identifiable, Sendable {
         case .home: "house.fill"
         case .bookmarks: "heart.fill"
         case .history: "clock"
-        case .downloads: "arrow.down.circle"
         case .playlists: "list.bullet.rectangle"
         case .sources: "server.rack"
         case .settings: "gear"
@@ -85,7 +81,6 @@ enum SidebarMainItem: String, CaseIterable, Codable, Identifiable, Sendable {
         case .home: String(localized: "sidebar.mainItem.home")
         case .bookmarks: String(localized: "sidebar.mainItem.bookmarks")
         case .history: String(localized: "sidebar.mainItem.history")
-        case .downloads: String(localized: "sidebar.mainItem.downloads")
         case .playlists: String(localized: "sidebar.mainItem.playlists")
         case .sources: String(localized: "sidebar.mainItem.sources")
         case .settings: String(localized: "sidebar.mainItem.settings")
@@ -115,12 +110,6 @@ enum SidebarMainItem: String, CaseIterable, Codable, Identifiable, Sendable {
     /// Whether this item is available on the current platform.
     var isAvailableOnCurrentPlatform: Bool {
         switch self {
-        case .downloads:
-            #if os(tvOS)
-            return false
-            #else
-            return true
-            #endif
         case .settings:
             #if os(macOS)
             return false
@@ -142,7 +131,6 @@ enum SidebarMainItem: String, CaseIterable, Codable, Identifiable, Sendable {
         case .home: return "home"
         case .bookmarks: return TabBarItem.bookmarks.rawValue
         case .history: return TabBarItem.history.rawValue
-        case .downloads: return TabBarItem.downloads.rawValue
         case .playlists: return TabBarItem.playlists.rawValue
         case .sources: return TabBarItem.sources.rawValue
         case .settings: return TabBarItem.settings.rawValue
@@ -159,7 +147,6 @@ enum SidebarMainItem: String, CaseIterable, Codable, Identifiable, Sendable {
         case .home: return .home
         case .bookmarks: return .bookmarks
         case .history: return .history
-        case .downloads: return .downloads
         case .playlists: return .playlistsList
         case .sources: return .sources
         case .settings: return .settings
@@ -175,7 +162,6 @@ enum SidebarMainItem: String, CaseIterable, Codable, Identifiable, Sendable {
         case .bookmarks: self = .bookmarks
         case .playlists: self = .playlists
         case .history: self = .history
-        case .downloads: self = .downloads
         case .sources: self = .sources
         case .settings: self = .settings
         case .continueWatching: self = .continueWatching

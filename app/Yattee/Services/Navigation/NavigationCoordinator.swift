@@ -386,8 +386,6 @@ final class NavigationCoordinator {
                 destination = .playlists
             case .history:
                 destination = .history
-            case .downloads:
-                destination = .downloads
             }
         case .search:
             // Search updates handoff when a search is performed, not on tab selection

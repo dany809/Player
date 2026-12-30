@@ -66,16 +66,12 @@ struct SwipeActionsSettingsView: View {
     private func loadSettings() {
         guard let settings = appEnvironment?.settingsManager else { return }
         actionOrder = settings.videoSwipeActionOrder
-        #if os(iOS)
-        // Without a server there is nothing to download a song from.
-        if appEnvironment?.instancesManager.hasYouTubeInstances != true { actionOrder.removeAll { $0 == .download } }
-        #endif
         actionVisibility = settings.videoSwipeActionVisibility
     }
 
     private func saveSettings() {
         guard let settings = appEnvironment?.settingsManager else { return }
-        settings.videoSwipeActionOrder = actionOrder + settings.videoSwipeActionOrder.filter { !actionOrder.contains($0) }
+        settings.videoSwipeActionOrder = actionOrder
         settings.videoSwipeActionVisibility = actionVisibility
     }
 }

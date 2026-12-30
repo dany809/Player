@@ -94,7 +94,7 @@ struct Storyboard: Hashable, Sendable, Codable {
     }
 
     /// Returns the direct URL for a specific sprite sheet index.
-    /// Uses templateUrl directly, bypassing the proxy. Use for downloads.
+    /// Uses templateUrl directly, bypassing the proxy.
     /// - Parameter index: The sheet index (0-based)
     /// - Returns: Direct URL for the sprite sheet, or nil if invalid
     func directSheetURL(for index: Int) -> URL? {
@@ -136,33 +136,6 @@ struct Storyboard: Hashable, Sendable, Codable {
             y: CGFloat(position.row * height),
             width: CGFloat(width),
             height: CGFloat(height)
-        )
-    }
-}
-
-// MARK: - Local Storyboard Support
-
-extension Storyboard {
-    /// Creates a Storyboard configured for local file access.
-    /// - Parameters:
-    ///   - original: The original storyboard with metadata
-    ///   - localDirectory: The directory URL containing downloaded sprite sheets
-    /// - Returns: A new Storyboard with file:// URLs for local access
-    static func localStoryboard(from original: Storyboard, localDirectory: URL) -> Storyboard {
-        // Create template URL pointing to local files: sb_M$M.jpg
-        let templatePath = localDirectory.appendingPathComponent("sb_M$M.jpg").absoluteString
-
-        return Storyboard(
-            proxyUrl: nil,  // No proxy for local files
-            templateUrl: templatePath,
-            instanceBaseURL: nil,
-            width: original.width,
-            height: original.height,
-            count: original.count,
-            interval: original.interval,
-            storyboardWidth: original.storyboardWidth,
-            storyboardHeight: original.storyboardHeight,
-            storyboardCount: original.storyboardCount
         )
     }
 }

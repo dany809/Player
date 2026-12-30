@@ -35,7 +35,6 @@ enum SidebarItem: Hashable, Identifiable {
     // MARK: - Collection Items
     case bookmarks
     case history
-    case downloads
     case playlistsList
     case continueWatching
 
@@ -69,8 +68,6 @@ enum SidebarItem: Hashable, Identifiable {
             return "bookmarks"
         case .history:
             return "history"
-        case .downloads:
-            return "downloads"
         case .playlistsList:
             return "playlists-list"
         case .continueWatching:
@@ -108,8 +105,6 @@ enum SidebarItem: Hashable, Identifiable {
             return String(localized: "home.bookmarks.title")
         case .history:
             return String(localized: "home.history.title")
-        case .downloads:
-            return String(localized: "home.downloads.title")
         case .playlistsList:
             return String(localized: "home.playlists.title")
         case .continueWatching:
@@ -143,8 +138,6 @@ enum SidebarItem: Hashable, Identifiable {
             return "heart.fill"
         case .history:
             return "clock"
-        case .downloads:
-            return "arrow.down.circle"
         case .playlistsList:
             return "list.bullet.rectangle"
         case .continueWatching:
@@ -175,8 +168,6 @@ enum SidebarItem: Hashable, Identifiable {
             return .bookmarks
         case .history:
             return .history
-        case .downloads:
-            return .downloads
         case .playlistsList:
             return .playlists
         case .continueWatching:

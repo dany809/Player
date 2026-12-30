@@ -84,21 +84,11 @@ struct TabBarSettingsView: View {
     private var configurableTabsSection: some View {
         Section {
             ForEach(itemOrder) { item in
-                #if os(tvOS)
-                if item != .downloads {
-                    TabBarItemRow(
-                        icon: item.icon,
-                        title: item.localizedTitle,
-                        isVisible: itemBinding(for: item)
-                    )
-                }
-                #else
                 TabBarItemRow(
                     icon: item.icon,
                     title: item.localizedTitle,
                     isVisible: itemBinding(for: item)
                 )
-                #endif
             }
             .onMove { from, to in
                 var order = itemOrder

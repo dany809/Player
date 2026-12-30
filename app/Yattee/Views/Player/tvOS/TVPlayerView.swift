@@ -171,12 +171,6 @@ struct TVPlayerView: View {
                 currentAudioStream: playerState?.currentAudioStream,
                 currentCaption: playerService.currentCaption,
                 isLoading: playerState?.playbackState == .loading,
-                currentDownload: playerService.currentDownload,
-                isLoadingOnlineStreams: playerService.isLoadingOnlineStreams,
-                localCaptionURL: playerService.currentDownload.flatMap { download in
-                    guard let path = download.localCaptionPath else { return nil }
-                    return appEnvironment?.downloadManager.downloadsDirectory().appendingPathComponent(path)
-                },
                 currentRate: playerState?.rate ?? .x1,
                 isAudioMode: appEnvironment?.settingsManager.audioOnlyModeEnabled ?? false,
                 embeddedAudioTracks: playerService.embeddedAudioTracks,
@@ -189,16 +183,6 @@ struct TVPlayerView: View {
                 },
                 onCaptionSelected: { caption in
                     playerService.loadCaption(caption)
-                },
-                onLoadOnlineStreams: {
-                    Task {
-                        await playerService.loadOnlineStreams()
-                    }
-                },
-                onSwitchToOnlineStream: { stream, audioStream in
-                    Task {
-                        await playerService.switchToOnlineStream(stream, audioStream: audioStream)
-                    }
                 },
                 onEmbeddedAudioTrackSelected: { trackID in
                     playerService.selectEmbeddedAudioTrack(trackID)

@@ -111,27 +111,6 @@ struct AddToQueueIntent: AppIntent {
     }
 }
 
-#if !os(tvOS)
-struct DownloadVideoIntent: AppIntent {
-    static let title: LocalizedStringResource = "Download Song"
-    static let description = IntentDescription("Downloads a song at your preferred download quality.")
-    // The quality picker may need to show
-    static let openAppWhenRun = true
-
-    @Parameter(title: "Link")
-    var link: URL
-
-    static var parameterSummary: some ParameterSummary {
-        Summary("Download \(\.$link)")
-    }
-
-    func perform() async throws -> some ReturnsValue<String> {
-        let values = try await LinkAction.download(try checkedLink(link)).performFromIntent()
-        return .result(value: values["title"] ?? "")
-    }
-}
-#endif
-
 struct BookmarkVideoIntent: AppIntent {
     static let title: LocalizedStringResource = "Add Song to Favorites"
     static let description = IntentDescription("Adds a song to your favorites.")
@@ -302,7 +281,6 @@ enum YatteeSection: String, AppEnum {
     case history
     case playlists
     case continueWatching
-    case downloads
     case settings
 
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Section"
@@ -312,7 +290,6 @@ enum YatteeSection: String, AppEnum {
         .history: DisplayRepresentation(title: "History", synonyms: ["Listening History"]),
         .playlists: "Playlists",
         .continueWatching: "Continue Listening",
-        .downloads: "Downloads",
         .settings: "Settings",
     ]
 
@@ -323,7 +300,6 @@ enum YatteeSection: String, AppEnum {
         case .history: .history
         case .playlists: .playlists
         case .continueWatching: .continueWatching
-        case .downloads: .downloads
         case .settings: .settings
         }
     }

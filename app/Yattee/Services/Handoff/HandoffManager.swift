@@ -49,7 +49,6 @@ final class HandoffManager {
         case localPlaylist
         case search
         case continueWatching
-        case downloads
         case history
         case bookmarks
         case playlists
@@ -192,10 +191,6 @@ final class HandoffManager {
             userInfo[UserInfoKey.destinationType] = DestinationType.continueWatching.rawValue
             activity.title = "Continue Listening"
 
-        case .downloads:
-            userInfo[UserInfoKey.destinationType] = DestinationType.downloads.rawValue
-            activity.title = "Downloads"
-
         case .history:
             userInfo[UserInfoKey.destinationType] = DestinationType.history.rawValue
             activity.title = "History"
@@ -216,7 +211,7 @@ final class HandoffManager {
 
         // Don't create handoff activities for these local-only destinations
         case .settings, .mediaSources, .mediaSource, .mediaBrowser,
-             .importPlaylists, .downloadsStorage, .directMedia, .openedLinks:
+             .importPlaylists, .directMedia, .openedLinks:
             return false
         }
 
@@ -320,8 +315,6 @@ final class HandoffManager {
 
         case .continueWatching:
             return (.continueWatching, nil)
-        case .downloads:
-            return (.downloads, nil)
         case .history:
             return (.history, nil)
         case .bookmarks:

@@ -90,7 +90,6 @@ struct VideoStreamRowView: View {
     let stream: Stream
     let isSelected: Bool
     let isPreferredQuality: Bool
-    let isDownloaded: Bool
     let showAdvancedDetails: Bool
     let requiresSoftwareDecode: Bool
     let onTap: () -> Void
@@ -130,11 +129,7 @@ struct VideoStreamRowView: View {
     @ViewBuilder
     private var titleRow: some View {
         HStack(spacing: 6) {
-            if isDownloaded {
-                Image(systemName: "arrow.down.circle.fill")
-                    .font(.caption)
-                    .foregroundStyle(.green)
-            } else if isPreferredQuality {
+            if isPreferredQuality {
                 Image(systemName: "star.fill")
                     .font(.caption2)
                     .foregroundStyle(.orange)
@@ -521,7 +516,6 @@ struct EmbeddedTrackRowView: View {
             stream: .preview,
             isSelected: true,
             isPreferredQuality: true,
-            isDownloaded: false,
             showAdvancedDetails: true,
             requiresSoftwareDecode: false,
             onTap: {}
@@ -534,7 +528,6 @@ struct EmbeddedTrackRowView: View {
             stream: .videoOnlyPreview,
             isSelected: false,
             isPreferredQuality: false,
-            isDownloaded: false,
             showAdvancedDetails: true,
             requiresSoftwareDecode: true,
             onTap: {}

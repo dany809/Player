@@ -167,22 +167,6 @@ extension Video {
         return false
     }
 
-    /// Whether this video is from a WebDAV media source.
-    var isFromWebDAV: Bool {
-        if case .extracted(let extractor, _) = id.source {
-            return extractor == MediaFile.webdavProvider
-        }
-        return false
-    }
-
-    /// Whether this video is from an SMB media source.
-    var isFromSMB: Bool {
-        if case .extracted(let extractor, _) = id.source {
-            return extractor == MediaFile.smbProvider
-        }
-        return false
-    }
-
     /// Whether this video is from any media source (WebDAV, SMB, or local folder).
     var isFromMediaSource: Bool {
         if case .extracted(let extractor, _) = id.source {

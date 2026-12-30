@@ -209,7 +209,6 @@ enum HomeShortcutItem: Codable, Hashable, Identifiable, Sendable {
     case bookmarks
     case continueWatching
     case history
-    case downloads
     case mediaSources
     case instanceContent(instanceID: UUID, contentType: InstanceContentType)
     case mediaSource(sourceID: UUID)
@@ -222,7 +221,6 @@ enum HomeShortcutItem: Codable, Hashable, Identifiable, Sendable {
         case .bookmarks: return "bookmarks"
         case .continueWatching: return "continueWatching"
         case .history: return "history"
-        case .downloads: return "downloads"
         case .mediaSources: return "mediaSources"
         case .instanceContent(let instanceID, let contentType):
             return "instance_\(instanceID.uuidString)_\(contentType.rawValue)"
@@ -236,7 +234,7 @@ enum HomeShortcutItem: Codable, Hashable, Identifiable, Sendable {
         #if os(tvOS)
         [.openURL, .remoteControl, .playlists, .bookmarks, .continueWatching, .history, .mediaSources]
         #else
-        [.bookmarks, .playlists, .downloads, .history, .continueWatching, .openURL, .remoteControl, .mediaSources]
+        [.bookmarks, .playlists, .history, .continueWatching, .openURL, .remoteControl, .mediaSources]
         #endif
     }
 
@@ -245,7 +243,7 @@ enum HomeShortcutItem: Codable, Hashable, Identifiable, Sendable {
         #if os(tvOS)
         [.openURL: true, .remoteControl: true, .playlists: true, .bookmarks: true, .continueWatching: false, .history: true, .mediaSources: false]
         #else
-        [.openURL: false, .remoteControl: false, .playlists: true, .bookmarks: true, .continueWatching: false, .history: true, .downloads: true, .mediaSources: false]
+        [.openURL: false, .remoteControl: false, .playlists: true, .bookmarks: true, .continueWatching: false, .history: true, .mediaSources: false]
         #endif
     }
 
@@ -259,7 +257,6 @@ enum HomeShortcutItem: Codable, Hashable, Identifiable, Sendable {
         case .bookmarks: return "heart.fill"
         case .continueWatching: return "play.circle"
         case .history: return "clock"
-        case .downloads: return "arrow.down.circle"
         case .mediaSources: return "externaldrive.connected.to.line.below"
         case .instanceContent(_, let contentType):
             return contentType.icon
@@ -278,7 +275,6 @@ enum HomeShortcutItem: Codable, Hashable, Identifiable, Sendable {
         case .bookmarks: return String(localized: "home.shortcut.bookmarks")
         case .continueWatching: return String(localized: "home.shortcut.continueWatching")
         case .history: return String(localized: "home.shortcut.history")
-        case .downloads: return String(localized: "home.shortcut.downloads")
         case .mediaSources: return "Media Sources"
         case .instanceContent(_, let contentType):
             return contentType.localizedTitle
@@ -298,7 +294,6 @@ enum HomeShortcutItem: Codable, Hashable, Identifiable, Sendable {
         case .bookmarks: return .pink
         case .continueWatching: return .purple
         case .history: return .orange
-        case .downloads: return .green
         case .mediaSources: return .brown
         case .instanceContent(let instanceID, _):
             return Self.colorfulPalette[Self.stableIndex(for: instanceID.uuidString, count: Self.colorfulPalette.count)]
@@ -337,7 +332,6 @@ enum HomeShortcutItem: Codable, Hashable, Identifiable, Sendable {
         case bookmarks
         case continueWatching
         case history
-        case downloads
         case mediaSources
         case instanceContent
         case mediaSource
@@ -359,8 +353,6 @@ enum HomeShortcutItem: Codable, Hashable, Identifiable, Sendable {
             try container.encode(CardType.continueWatching, forKey: .type)
         case .history:
             try container.encode(CardType.history, forKey: .type)
-        case .downloads:
-            try container.encode(CardType.downloads, forKey: .type)
         case .mediaSources:
             try container.encode(CardType.mediaSources, forKey: .type)
         case .instanceContent(let instanceID, let contentType):
@@ -390,8 +382,6 @@ enum HomeShortcutItem: Codable, Hashable, Identifiable, Sendable {
             self = .continueWatching
         case .history:
             self = .history
-        case .downloads:
-            self = .downloads
         case .mediaSources:
             self = .mediaSources
         case .instanceContent:
@@ -412,7 +402,6 @@ enum HomeSectionItem: Codable, Hashable, Identifiable, Sendable {
     case continueWatching
     case bookmarks
     case history
-    case downloads
     /// All enabled remote servers, listed like the Sources screen; tapping one
     /// opens its browse view.
     case remoteServers
@@ -432,7 +421,6 @@ enum HomeSectionItem: Codable, Hashable, Identifiable, Sendable {
         case .continueWatching: return "continueWatching"
         case .bookmarks: return "bookmarks"
         case .history: return "history"
-        case .downloads: return "downloads"
         case .remoteServers: return "remoteServers"
         case .fileSources: return "fileSources"
         case .instanceContent(let instanceID, let contentType):
@@ -444,20 +432,12 @@ enum HomeSectionItem: Codable, Hashable, Identifiable, Sendable {
 
     /// Default order for sections.
     static var defaultOrder: [HomeSectionItem] {
-        #if os(tvOS)
         [.continueWatching, .bookmarks, .history, .remoteServers, .fileSources]
-        #else
-        [.continueWatching, .bookmarks, .history, .downloads, .remoteServers, .fileSources]
-        #endif
     }
 
     /// Default visibility for sections (only continue watching on by default).
     static var defaultVisibility: [HomeSectionItem: Bool] {
-        #if os(tvOS)
         [.continueWatching: true, .bookmarks: false, .history: false, .remoteServers: false, .fileSources: false]
-        #else
-        [.continueWatching: true, .bookmarks: false, .history: false, .downloads: false, .remoteServers: false, .fileSources: false]
-        #endif
     }
 
     /// SF Symbol icon name.
@@ -467,7 +447,6 @@ enum HomeSectionItem: Codable, Hashable, Identifiable, Sendable {
         case .continueWatching: return "play.circle.fill"
         case .bookmarks: return "heart.fill"
         case .history: return "clock.arrow.circlepath"
-        case .downloads: return "arrow.down.circle.fill"
         case .remoteServers: return "server.rack"
         case .fileSources: return "externaldrive.connected.to.line.below"
         case .instanceContent(_, let contentType):
@@ -484,7 +463,6 @@ enum HomeSectionItem: Codable, Hashable, Identifiable, Sendable {
         case .continueWatching: return String(localized: "home.section.continueWatching")
         case .bookmarks: return String(localized: "home.section.bookmarks")
         case .history: return String(localized: "home.section.history")
-        case .downloads: return String(localized: "home.section.downloads")
         case .remoteServers: return String(localized: "sources.section.remoteServers")
         case .fileSources: return String(localized: "sources.section.fileSources")
         case .instanceContent(_, let contentType):
@@ -507,7 +485,6 @@ enum HomeSectionItem: Codable, Hashable, Identifiable, Sendable {
         case continueWatching
         case bookmarks
         case history
-        case downloads
         case remoteServers
         case fileSources
         case instanceContent
@@ -524,8 +501,6 @@ enum HomeSectionItem: Codable, Hashable, Identifiable, Sendable {
             try container.encode(SectionType.bookmarks, forKey: .type)
         case .history:
             try container.encode(SectionType.history, forKey: .type)
-        case .downloads:
-            try container.encode(SectionType.downloads, forKey: .type)
         case .remoteServers:
             try container.encode(SectionType.remoteServers, forKey: .type)
         case .fileSources:
@@ -551,8 +526,6 @@ enum HomeSectionItem: Codable, Hashable, Identifiable, Sendable {
             self = .bookmarks
         case .history:
             self = .history
-        case .downloads:
-            self = .downloads
         case .remoteServers:
             self = .remoteServers
         case .fileSources:

@@ -266,7 +266,6 @@ enum DemoHarness {
                 nav.navigate(to: .playlist(.local(playlist.id, title: playlist.title)))
             }
         case "history": nav.navigate(to: .history)
-        case "downloads": nav.navigate(to: .downloads)
         case "settings": nav.navigate(to: .settings)
         case "player": play(env, 0, audio: true); nav.expandPlayer(animated: false)
         case "player-vinyl", "player-orbit", "player-poster", "player-tape":

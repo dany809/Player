@@ -17,7 +17,6 @@ struct ExpandedPlayerSheet: View {
     // MARK: - Sheet State
 
     @State var showingQualitySheet = false
-    @State var showingDeleteDownloadAlert = false
     @State var isCommentsExpanded: Bool = false
     @State var commentsDismissOffset: CGFloat = 0
     /// Direct scroll position control - use scrollTo(y:) to scroll to top
@@ -194,7 +193,6 @@ struct ExpandedPlayerSheet: View {
         playerContentWithOverlays
             .applyPlayerSheets(
                 showingQualitySheet: $showingQualitySheet,
-                showingDeleteDownloadAlert: $showingDeleteDownloadAlert,
                 onStreamSelected: { stream, audioStream in
                     switchToStream(stream, audioStream: audioStream)
                 }
@@ -526,12 +524,10 @@ private extension View {
     @ViewBuilder
     func applyPlayerSheets(
         showingQualitySheet: Binding<Bool>,
-        showingDeleteDownloadAlert: Binding<Bool>,
         onStreamSelected: @escaping (Stream, Stream?) -> Void
     ) -> some View {
         modifier(PlayerSheetsModifier(
             showingQualitySheet: showingQualitySheet,
-            showingDeleteDownloadAlert: showingDeleteDownloadAlert,
             onStreamSelected: onStreamSelected
         ))
     }
@@ -541,37 +537,16 @@ private extension View {
 private struct PlayerSheetsModifier: ViewModifier {
     @Environment(\.appEnvironment) var appEnvironment
     @Binding var showingQualitySheet: Bool
-    @Binding var showingDeleteDownloadAlert: Bool
     let onStreamSelected: (Stream, Stream?) -> Void
 
     var playerService: PlayerService? { appEnvironment?.playerService }
     var playerState: PlayerState? { playerService?.state }
-    var downloadManager: DownloadManager? { appEnvironment?.downloadManager }
 
     func body(content: Content) -> some View {
         content
             .sheet(isPresented: $showingQualitySheet) {
                 qualitySelectorSheet
             }
-            #if !os(tvOS)
-            .alert(
-                String(localized: "player.deleteDownload.title"),
-                isPresented: $showingDeleteDownloadAlert
-            ) {
-                Button(String(localized: "player.deleteDownload.cancel"), role: .cancel) {}
-                Button(String(localized: "player.deleteDownload.delete"), role: .destructive) {
-                    if let video = playerState?.currentVideo,
-                       let download = downloadManager?.download(for: video.id)
-                    {
-                        Task {
-                            await downloadManager?.delete(download)
-                        }
-                    }
-                }
-            } message: {
-                Text(String(localized: "player.deleteDownload.message"))
-            }
-            #endif
     }
 
     @ViewBuilder
@@ -592,12 +567,6 @@ private struct PlayerSheetsModifier: ViewModifier {
                 currentAudioStream: playerState?.currentAudioStream,
                 currentCaption: playerService.currentCaption,
                 isLoading: playerService.availableStreams.isEmpty && playerState?.playbackState == .loading,
-                currentDownload: playerService.currentDownload,
-                isLoadingOnlineStreams: playerService.isLoadingOnlineStreams,
-                localCaptionURL: playerService.currentDownload.flatMap { download in
-                    guard let path = download.localCaptionPath else { return nil }
-                    return appEnvironment?.downloadManager.downloadsDirectory().appendingPathComponent(path)
-                },
                 currentRate: playerState?.rate ?? .x1,
                 isControlsLocked: playerState?.isControlsLocked ?? false,
                 isAudioMode: appEnvironment?.settingsManager.audioOnlyModeEnabled ?? false,
@@ -611,16 +580,6 @@ private struct PlayerSheetsModifier: ViewModifier {
                 },
                 onCaptionSelected: { caption in
                     playerService.loadCaption(caption)
-                },
-                onLoadOnlineStreams: {
-                    Task {
-                        await playerService.loadOnlineStreams()
-                    }
-                },
-                onSwitchToOnlineStream: { stream, audioStream in
-                    Task {
-                        await playerService.switchToOnlineStream(stream, audioStream: audioStream)
-                    }
                 },
                 onEmbeddedAudioTrackSelected: { trackID in
                     playerService.selectEmbeddedAudioTrack(trackID)

@@ -12,7 +12,6 @@ enum TabBarItem: String, CaseIterable, Codable, Identifiable, Sendable {
     case bookmarks
     case playlists
     case history
-    case downloads
     case sources
     case settings
     case continueWatching
@@ -21,12 +20,12 @@ enum TabBarItem: String, CaseIterable, Codable, Identifiable, Sendable {
 
     /// Default order for tab bar items.
     static var defaultOrder: [TabBarItem] {
-        [.bookmarks, .playlists, .downloads, .history, .continueWatching, .sources, .settings]
+        [.bookmarks, .playlists, .history, .continueWatching, .sources, .settings]
     }
 
     /// Music-first defaults. Existing custom tab preferences are preserved.
     static var defaultVisibility: [TabBarItem: Bool] {
-        [.bookmarks: true, .playlists: true, .history: false, .downloads: true, .sources: false, .settings: false, .continueWatching: false]
+        [.bookmarks: true, .playlists: true, .history: false, .sources: false, .settings: false, .continueWatching: false]
     }
 
     /// SF Symbol icon name.
@@ -35,7 +34,6 @@ enum TabBarItem: String, CaseIterable, Codable, Identifiable, Sendable {
         case .bookmarks: "heart.fill"
         case .playlists: "list.bullet.rectangle"
         case .history: "clock"
-        case .downloads: "arrow.down.circle"
         case .sources: "server.rack"
         case .settings: "gear"
         case .continueWatching: "play.circle"
@@ -48,7 +46,6 @@ enum TabBarItem: String, CaseIterable, Codable, Identifiable, Sendable {
         case .bookmarks: String(localized: "tabBar.item.bookmarks")
         case .playlists: String(localized: "tabBar.item.playlists")
         case .history: String(localized: "tabBar.item.history")
-        case .downloads: String(localized: "tabBar.item.downloads")
         case .sources: String(localized: "tabBar.item.sources")
         case .settings: String(localized: "tabBar.item.settings")
         case .continueWatching: String(localized: "tabBar.item.continueWatching")

@@ -30,11 +30,6 @@ enum AppSheet: Identifiable {
     case resumeAction(Video, resumeTime: TimeInterval, onContinue: () -> Void, onStartOver: () -> Void)
     /// Asks before a URL scheme action changes saved state.
     case linkActionConfirmation(LinkActionConfirmation)
-    #if !os(tvOS)
-    /// Download quality picker. Streams and captions already loaded by the
-    /// caller (the player) skip the sheet's own fetch.
-    case downloadOptions(Video, streams: [Stream] = [], captions: [Caption] = [], dislikeCount: Int? = nil)
-    #endif
 
     var id: String {
         switch self {
@@ -52,10 +47,6 @@ enum AppSheet: Identifiable {
             return "resumeAction-\(video.id.id)"
         case .linkActionConfirmation(let confirmation):
             return "linkActionConfirmation-\(confirmation.id)"
-        #if !os(tvOS)
-        case .downloadOptions(let video, _, _, _):
-            return "downloadOptions-\(video.id.id)"
-        #endif
         }
     }
 }
@@ -205,10 +196,6 @@ private struct AppSheetHost: ViewModifier {
                 ResumeActionSheet(video: video, resumeTime: resumeTime, onContinue: onContinue, onStartOver: onStartOver)
             case .linkActionConfirmation(let confirmation):
                 LinkActionConfirmationSheet(confirmation: confirmation)
-            #if !os(tvOS)
-            case .downloadOptions(let video, let streams, let captions, let dislikeCount):
-                DownloadQualitySheet(video: video, streams: streams, captions: captions, dislikeCount: dislikeCount)
-            #endif
             }
         }
         // The next level: sheets opened from inside this one. It goes away

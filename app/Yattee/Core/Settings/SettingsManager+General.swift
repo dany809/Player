@@ -532,7 +532,7 @@ extension SettingsManager {
     // MARK: - Link Action Settings
 
     /// Default action when opening links from share extension or URL schemes.
-    /// Options: Open (play), Download, Ask every time. Default is "open".
+    /// Options: Open (play), Ask every time. Default is "open".
     /// This is a local-only setting (not synced to iCloud).
     var defaultLinkAction: DefaultLinkAction {
         get {
@@ -549,8 +549,8 @@ extension SettingsManager {
         }
     }
 
-    /// Whether URL scheme actions that change saved state (queue, bookmark,
-    /// download, subscribe) run without asking first. Off by default: any web
+    /// Whether URL scheme actions that change saved state (queue, bookmark)
+    /// run without asking first. Off by default: any web
     /// page can open a yattee:// link. Local-only, like `defaultLinkAction`.
     var linkActionsRunWithoutConfirmation: Bool {
         get {
@@ -618,14 +618,14 @@ extension SettingsManager {
         }
     }
 
-    /// Action pinned to the video info toolbar (toolbar layout only). Default is download
+    /// Action pinned to the video info toolbar (toolbar layout only). Default is the heart
     /// because the hero thumbnail already plays on tap.
     var videoInfoPrimaryAction: VideoInfoPrimaryAction {
         get {
             if let cached = _videoInfoPrimaryAction { return cached }
             guard let rawValue = localDefaults.string(forKey: "videoInfoPrimaryAction"),
                   let action = VideoInfoPrimaryAction(rawValue: rawValue) else {
-                return .download
+                return .bookmark
             }
             return action
         }

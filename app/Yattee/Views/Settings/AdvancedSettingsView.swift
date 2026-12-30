@@ -13,14 +13,6 @@ struct AdvancedSettingsView: View {
     @State private var showingClearDataConfirmation = false
     @State private var userAgentText: String = ""
 
-    // Orphaned files state
-    @State private var orphanedFilesCount: Int = 0
-    @State private var orphanedFilesSize: Int64 = 0
-    @State private var isScanning = false
-    @State private var showingOrphanCleanupConfirmation = false
-    @State private var showingOrphanCleanupResult = false
-    @State private var orphanCleanupResult: (deleted: Int, freed: Int64)?
-
     // Storage diagnostics state
     @State private var storageDiagnostics: StorageDiagnostics?
     @State private var isScanningStorage = false
@@ -37,7 +29,7 @@ struct AdvancedSettingsView: View {
             #endif
             settingsSection
             #if !os(tvOS)
-            downloadsStorageSection
+            storageSection
             #endif
             developerSection
         }
@@ -60,35 +52,7 @@ struct AdvancedSettingsView: View {
         .presentationCompactAdaptation(.sheet)
         .onAppear {
             userAgentText = settingsManager.customUserAgent
-            #if !os(tvOS)
-            scanForOrphanedFiles()
-            #endif
         }
-        #if !os(tvOS)
-        .confirmationDialog(
-            String(localized: "settings.advanced.storage.deleteOrphaned.title"),
-            isPresented: $showingOrphanCleanupConfirmation,
-            titleVisibility: .visible
-        ) {
-            Button(String(localized: "settings.advanced.storage.deleteOrphaned.action \(orphanedFilesCount)"), role: .destructive) {
-                deleteOrphanedFiles()
-            }
-            Button(String(localized: "common.cancel"), role: .cancel) {}
-        } message: {
-            Text(String(localized: "settings.advanced.storage.deleteOrphaned.message \(orphanedFilesCount) \(formatBytes(orphanedFilesSize))"))
-        }
-        .presentationCompactAdaptation(.sheet)
-        .alert(
-            String(localized: "settings.advanced.storage.cleanupComplete"),
-            isPresented: $showingOrphanCleanupResult
-        ) {
-            Button(String(localized: "common.ok"), role: .cancel) {}
-        } message: {
-            if let result = orphanCleanupResult {
-                Text(String(localized: "settings.advanced.storage.cleanupResult \(result.deleted) \(formatBytes(result.freed))"))
-            }
-        }
-        #endif
     }
 
     // MARK: - Sections
@@ -232,7 +196,7 @@ struct AdvancedSettingsView: View {
 
     #if !os(tvOS)
     @ViewBuilder
-    private var downloadsStorageSection: some View {
+    private var storageSection: some View {
         SettingsFormSection("settings.advanced.storage.title") {
             // Storage diagnostic button
             HStack {
@@ -277,31 +241,8 @@ struct AdvancedSettingsView: View {
                 }
                 Spacer()
             }
-
-            // Delete orphaned files button
-            HStack {
-                Button(role: .destructive) {
-                    showingOrphanCleanupConfirmation = true
-                } label: {
-                    Label(String(localized: "settings.advanced.storage.deleteOrphaned"), systemImage: "trash")
-                }
-                .disabled(orphanedFilesCount == 0 || isScanning)
-
-                if isScanning {
-                    ProgressView()
-                        .controlSize(.small)
-                }
-
-                Spacer()
-            }
         } footer: {
-            if isScanning {
-                Text(String(localized: "settings.advanced.storage.scanning"))
-            } else if orphanedFilesCount > 0 {
-                Text(String(localized: "settings.advanced.storage.foundOrphaned \(orphanedFilesCount) \(formatBytes(orphanedFilesSize))"))
-            } else if storageDiagnostics != nil {
-                Text(String(localized: "settings.advanced.storage.noOrphaned"))
-            } else {
+            if storageDiagnostics == nil {
                 Text(String(localized: "settings.advanced.storage.tapToScan"))
             }
         }
@@ -423,7 +364,7 @@ struct AdvancedSettingsView: View {
             // Clear URL cache
             URLCache.shared.removeAllCachedResponses()
 
-            // Clear temp directory (can contain large leftover files from downloads/playback)
+            // Clear temp directory (can contain large leftover files from playback)
             let tempURL = FileManager.default.temporaryDirectory
             if let contents = try? FileManager.default.contentsOfDirectory(at: tempURL, includingPropertiesForKeys: nil, options: []) {
                 for item in contents {
@@ -453,27 +394,6 @@ struct AdvancedSettingsView: View {
     }
 
     #if !os(tvOS)
-    private func scanForOrphanedFiles() {
-        guard let downloadManager = appEnvironment?.downloadManager else { return }
-        isScanning = true
-        let info = downloadManager.findOrphanedFiles()
-        orphanedFilesCount = info.orphanedFiles.count
-        orphanedFilesSize = info.totalOrphanedSize
-        isScanning = false
-    }
-
-    private func deleteOrphanedFiles() {
-        guard let downloadManager = appEnvironment?.downloadManager else { return }
-        Task {
-            let result = await downloadManager.deleteOrphanedFiles()
-            orphanCleanupResult = (result.deletedCount, result.bytesFreed)
-            showingOrphanCleanupResult = true
-            // Rescan after cleanup
-            scanForOrphanedFiles()
-            // Also refresh storage diagnostics
-            runStorageDiagnostics()
-        }
-    }
 
     private func runStorageDiagnostics() {
         isScanningStorage = true

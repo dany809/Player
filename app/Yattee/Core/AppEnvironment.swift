@@ -22,8 +22,6 @@ final class AppEnvironment {
     let instanceDetector: InstanceDetector
     let dataManager: DataManager
     let navigationCoordinator: NavigationCoordinator
-    let downloadManager: DownloadManager
-    let downloadSettings: DownloadSettings
     let playerService: PlayerService
     let queueManager: QueueManager
     let cloudKitSync: CloudKitSyncEngine
@@ -127,10 +125,7 @@ final class AppEnvironment {
     /// SwiftUI may evaluate a `@State` property's default-value autoclosure more
     /// than once (it keeps only the first result but still runs the side effects
     /// of the discarded instances). Constructing `AppEnvironment` more than once
-    /// would create multiple `DownloadManager`s — and therefore multiple
-    /// background `URLSession`s registered under the same identifier — causing
-    /// download-completion delegate callbacks to be delivered to an instance
-    /// whose `activeDownloads` is empty (the finished file is then dropped).
+    /// would create the services behind it twice, two players among them.
     /// Referencing this `static let` from the App's `@State` guarantees exactly
     /// one instance for the lifetime of the process.
     static let shared = AppEnvironment()
@@ -142,8 +137,7 @@ final class AppEnvironment {
         settingsManager: SettingsManager? = nil,
         instancesManager: InstancesManager? = nil,
         dataManager: DataManager? = nil,
-        navigationCoordinator: NavigationCoordinator? = nil,
-        downloadManager: DownloadManager? = nil
+        navigationCoordinator: NavigationCoordinator? = nil
     ) {
         let client = httpClient ?? HTTPClient()
         self.httpClient = client
@@ -180,8 +174,6 @@ final class AppEnvironment {
         self.contentService = contentSvc
         self.instanceDetector = InstanceDetector(httpClient: client)
         self.navigationCoordinator = navigationCoordinator ?? NavigationCoordinator()
-        self.downloadManager = downloadManager ?? DownloadManager()
-        self.downloadSettings = DownloadSettings()
 
         // Initialize DataManager, falling back to in-memory for failures
         let dm: DataManager
@@ -345,7 +337,6 @@ final class AppEnvironment {
         self.deArrowBrandingProvider = deArrowProvider
 
         // Initialize PlayerService
-        let downloads = self.downloadManager
         let player = PlayerService(
             httpClient: client,
             contentService: contentSvc,
@@ -353,7 +344,6 @@ final class AppEnvironment {
         )
         player.setInstancesManager(instances)
         player.setSettingsManager(settings)
-        player.setDownloadManager(downloads)
         player.setNavigationCoordinator(self.navigationCoordinator)
         player.setDeArrowBrandingProvider(deArrowProvider)
         self.playerService = player
@@ -364,7 +354,6 @@ final class AppEnvironment {
         queue.setPlayerService(player)
         queue.setSettingsManager(settings)
         queue.setInstancesManager(instances)
-        queue.setDownloadManager(downloads)
         player.setQueueManager(queue)
         self.queueManager = queue
 
@@ -429,8 +418,6 @@ final class AppEnvironment {
         toast.setNavigationCoordinator(self.navigationCoordinator)
         remoteControl.setToastManager(toast)
         player.setToastManager(toast)
-        self.downloadManager.setToastManager(toast)
-        self.downloadManager.setDownloadSettings(self.downloadSettings)
 
         // Initialize Handoff Manager
         let handoff = HandoffManager()
@@ -672,13 +659,6 @@ final class AppEnvironment {
 
         // Clean up any leftover subtitle temp files from previous sessions
         cleanupAllTempSubtitles()
-
-        // Run orphan diagnostics on startup to help debug storage issues
-        #if !os(tvOS)
-        Task {
-            self.downloadManager.logOrphanDiagnostics()
-        }
-        #endif
     }
     
     /// Cleans up all temporary subtitle files from previous sessions.

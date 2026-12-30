@@ -380,7 +380,7 @@ extension SettingsManager {
 
             // Try to decode from storage
             if let data = data(for: .videoSwipeActionOrder),
-               let decoded = try? JSONDecoder().decode([VideoSwipeAction].self, from: data) {
+               let decoded = SavedChoices.list(VideoSwipeAction.self, from: data) {
                 // Merge any new actions that might have been added in an update
                 var order = decoded
                 for action in VideoSwipeAction.allCases {
@@ -412,7 +412,7 @@ extension SettingsManager {
 
             // Try to decode from storage
             if let data = data(for: .videoSwipeActionVisibility),
-               let decoded = try? JSONDecoder().decode([VideoSwipeAction: Bool].self, from: data) {
+               let decoded = SavedChoices.switches(VideoSwipeAction.self, from: data) {
                 // Merge in defaults for any new actions
                 var visibility = decoded
                 for action in VideoSwipeAction.allCases {

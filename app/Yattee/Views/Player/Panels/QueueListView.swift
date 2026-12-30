@@ -52,12 +52,11 @@ enum QueuePlaybackActions {
         queueManager.removeFromQueue(at: 0)
 
         // Play the selected video (always from beginning for queue items)
-        // Prefer downloaded content over pre-loaded network streams
         Task {
-            await playerService.playPreferringDownloaded(
+            await playerService.playFromSource(
                 video: queuedVideo.video,
-                fallbackStream: queuedVideo.stream,
-                fallbackAudioStream: queuedVideo.audioStream,
+                stream: queuedVideo.stream,
+                audioStream: queuedVideo.audioStream,
                 startTime: 0
             )
         }
@@ -98,12 +97,11 @@ enum QueuePlaybackActions {
         #endif
 
         // Play the selected history item
-        // Prefer downloaded content over stored network streams
         Task {
-            await playerService.playPreferringDownloaded(
+            await playerService.playFromSource(
                 video: historyItem.video,
-                fallbackStream: historyItem.stream,
-                fallbackAudioStream: historyItem.audioStream,
+                stream: historyItem.stream,
+                audioStream: historyItem.audioStream,
                 startTime: startTime
             )
         }
