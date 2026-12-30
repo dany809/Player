@@ -8,3 +8,31 @@ WARN Yattee/Views/Components/PlayerVisualStyle.swift:866:14: warning: 'showsRout
 
 16:33:53 phone iPhone 15 Pro Max C2C441FF-D766-4987-A874-DAB7C3921474
 16:34:31 taps on        3 tests
+16:39:29 xcodebuild test: 0
+/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 81: 31193 Terminated: 15          ( while sleep 20; do
+    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
+done )
+Test Case '-[TapTests.ScreenTests testWidgetOnTheHomeScreen]' passed (110.165 seconds).
+Test Case '-[TapTests.ScreenTests testWidgets]' passed (22.007 seconds).
+Test Case '-[TapTests.TapTests testLyricLinesChange]' passed (98.723 seconds).
+** TEST SUCCEEDED **
+ok      the Home Screen offers widgets
+ok      the widgets open
+ok      Player has widgets
+ok      it can be added
+ok      the widget shows Paper Moon
+ok      with a pause button
+ok      which pauses: paused
+ok      and becomes play
+ok      next plays the next song: Slow Harbour
+ok      and the widget shows it
+ok      the widgets know the song: (
+    "Paper Moon",
+    true,
+    8
+)
+ok      and what was played before: (
+    "Paper Moon",
+    true,
+    8
+)
