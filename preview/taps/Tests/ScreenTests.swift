@@ -117,6 +117,7 @@ final class ScreenTests: PlayerTestCase {
         guard expect(miniPlayer.waitForExistence(timeout: 5), "the mini player is there") else { return }
         miniPlayer.buttons["Close"].tap()
         expect(button("Undo").waitForExistence(timeout: 4), "closing it offers Undo")
+        rest(0.8)
         picture("closed-undo")
         expect(queue.isEmpty && title.isEmpty, "the player is empty")
         button("Undo").tap()

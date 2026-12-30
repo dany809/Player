@@ -18,6 +18,7 @@ struct ToastCardView: View {
     @State private var isAnimating = false
     @State private var dragOffset: CGFloat = 0
     @State private var didNotifyDragBegan = false
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         HStack(spacing: Self.iconSpacing) {
@@ -143,10 +144,11 @@ struct ToastCardView: View {
                     .font(.caption)
                     .fontWeight(.semibold)
             }
-            .foregroundStyle(Color(uiColor: .systemBackground))
+            // Plain black and white: on glass, a style like .primary turns gray.
+            .foregroundStyle(colorScheme == .dark ? Color.black : Color.white)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
-            .background(.primary, in: Capsule())
+            .background(colorScheme == .dark ? Color.white : Color.black, in: Capsule())
             // The place to tap is larger than what shows
             .padding(.vertical, 6)
             .contentShape(Rectangle())
