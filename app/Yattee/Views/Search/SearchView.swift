@@ -42,9 +42,9 @@ struct SearchView: View {
         .background { PlayerPageBackground() }
         // Opened for an artist, the page carries the name.
         .navigationTitle(initialQuery ?? String(localized: "tabs.search"))
-        .toolbarTitleDisplayMode(.inlineLarge)
+        .toolbarTitleDisplayMode(initialQuery == nil ? .inlineLarge : .inline)
         .toolbar {
-            if let model, model.hasSearched, model.kind == .songs || model.kind == .videos {
+            if let model, model.hasSearched, !model.songs.isEmpty, model.kind == .songs || model.kind == .videos {
                 ToolbarItem(placement: .primaryAction) { PlayerListMenu(asCovers: $asCovers) }
             }
         }
