@@ -30,6 +30,8 @@ Test Case '-[TapTests.TapTests testRow2Queue]' passed (59.312 seconds).
 Test Case '-[TapTests.TapTests testRow3SleepTimer]' passed (58.014 seconds).
 Test Case '-[TapTests.TapTests testRow4Share]' passed (118.972 seconds).
 Test Case '-[TapTests.TapTests testRow5AirPlay]' passed (21.762 seconds).
+Test Case '-[TapTests.TapTests testSleepTimerIsSet]' passed (33.167 seconds).
+Test Case '-[TapTests.TapTests testSongsFollowEachOther]' passed (25.155 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -255,3 +257,4 @@ Sleep timer {{301.33333333333331, 732.66666666666663}, {48.333333333333371, 50}}
 Share {{349.66666666666669, 732.66666666666663}, {48.333333333333258, 50}} middle: opens, lyrics: false
 Share {{349.66666666666669, 732.66666666666663}, {48.333333333333258, 50}} top left: opens, lyrics: false
 Share {{349.66666666666669, 732.66666666666663}, {48.333333333333258, 50}} bottom right: opens, lyrics: false
+from 7.5 s into a 9 s song to the next one playing: 0.3 s
