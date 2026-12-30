@@ -1047,27 +1047,35 @@ final class ScreenTests: PlayerTestCase {
         rest(1.5)
         picture("portrait-video-after")
 
-        // The controls on the video, and what the picture can be
-        func showControls() {
-            for _ in 0..<3 where !app.buttons["Video Settings"].firstMatch.exists {
-                touch(CGPoint(x: app.frame.width * 0.5, y: app.frame.height * 0.22))
-                _ = app.buttons["Video Settings"].firstMatch.waitForExistence(timeout: 2)
-            }
+        // The buttons on the video. While it plays they hide after a moment, so it waits.
+        tap("Pause")
+        _ = wait(5) { !isPlaying }
+        func showButtons() {
+            touch(CGPoint(x: app.frame.width * 0.5, y: app.frame.height * 0.24))
+            rest(1)
         }
-        showControls()
+        /// Where a button on the video is. There it is touched, as by a finger.
+        func middle(_ name: String) -> CGPoint {
+            let frame = app.buttons[name].firstMatch.frame
+            return CGPoint(x: frame.midX, y: frame.midY)
+        }
+        showButtons()
         picture("portrait-video-controls")
+        writeTree("portrait-video-controls")
         guard expect(app.buttons["Video Settings"].firstMatch.exists, "a tap shows the video's buttons") else { return }
-        app.buttons["Video Settings"].firstMatch.tap()
+        touch(middle("Video Settings"))
         expect(app.staticTexts["Quality"].waitForExistence(timeout: 6), "the video has settings")
         rest(1)
         picture("video-quality")
         writeTree("video-quality")
-        if app.buttons["Close"].firstMatch.exists { app.buttons["Close"].firstMatch.tap() }
-        rest(1.5)
+        pull(from: 0.55, to: 0.98)
+        expect(wait(6) { !app.staticTexts["Quality"].exists }, "they close")
+        rest(1)
 
         // Full screen with the button, while the phone is held upright
-        showControls()
-        app.buttons["Fullscreen"].firstMatch.tap()
+        showButtons()
+        if !app.buttons["Fullscreen"].firstMatch.isHittable { showButtons() }
+        touch(middle("Fullscreen"))
         expect(wait(10) { isSideways() }, "the button fills the screen with the video")
         rest(3)
         expect(isSideways(), "and it stays, although the phone is upright")

@@ -954,7 +954,8 @@ struct PlayerControlsView: View {
                         bufferedTime: isVisible ? playerState.bufferedTime : playerState.untrackedBufferedTime,
                         height: 4,
                         gapWidth: 2,
-                        playedColor: activeLayout.progressBarSettings.playedColor.color,
+                        // The song's color, as everywhere else
+                        playedColor: PlayerAccent(PlayerAmbience.shared.palette, .dark).top,
                         bufferedColor: .white.opacity(0.5),
                         backgroundColor: .white.opacity(0.3)
                     )
@@ -962,7 +963,7 @@ struct PlayerControlsView: View {
 
                     // Scrubber handle - only visible while dragging, zooms in/out
                     Circle()
-                        .fill(activeLayout.progressBarSettings.playedColor.color)
+                        .fill(Color.playerAmber)
                         .frame(width: 20, height: 20)
                         .scaleEffect(isDragging ? 1.0 : 0.0)
                         .opacity(isDragging ? 1 : 0)

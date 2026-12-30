@@ -75,7 +75,10 @@ struct PlayerRecap: Equatable, Sendable {
         byArtist[""] = nil
         artists = byArtist.map { name, plays in
             let songs = Dictionary(grouping: plays, by: \.id)
-            let favorite = songs.values.max { one, other in one.count < other.count }?.last ?? plays[0]
+            // The one played most, and the latest of those: always the same picture
+            let favorite = songs.values.max { one, other in
+                (one.count, one[one.count - 1].date, one[0].id) < (other.count, other[other.count - 1].date, other[0].id)
+            }?.last ?? plays[0]
             return Top(
                 id: name, name: name, detail: songs.count == 1 ? String(localized: "1 song") : String(localized: "\(songs.count) songs"),
                 song: favorite.song, plays: plays.count, minutes: Self.minutes(plays)

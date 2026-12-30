@@ -489,32 +489,21 @@ struct ControlsSectionRenderer: View {
     private func titleAuthorButtonContent(config: ControlButtonConfiguration) -> some View {
         let settings = config.titleAuthorSettings ?? TitleAuthorSettings()
         let video = actions.currentVideo
-        let imageSize = buttonSize.pointSize * 0.9
 
         HStack(spacing: 8) {
-            // Source/author image
-            if settings.showSourceImage, let video {
-                ChannelAvatarView(
-                    author: video.author,
-                    size: imageSize,
-                    yatteeServerURL: actions.yatteeServerURL,
-                    source: video.id.source
-                )
-            }
-
             // Title and source name stack
             if settings.showTitle || settings.showSourceName {
                 VStack(alignment: .leading, spacing: 2) {
                     if settings.showTitle, let video {
-                        Text(actions.deArrowBrandingProvider?.title(for: video) ?? video.title)
-                            .font(fontStyle.font(.caption).weight(.medium))
+                        PlayerName(video.songTitle(using: actions.deArrowBrandingProvider))
+                            .font(fontStyle.font(.subheadline).weight(.semibold))
                             .foregroundStyle(.white)
                             .lineLimit(1)
                     }
 
                     if settings.showSourceName, let video {
-                        Text(video.author.name)
-                            .font(fontStyle.font(.caption2))
+                        PlayerName(video.songArtist)
+                            .font(fontStyle.font(.caption))
                             .foregroundStyle(.white.opacity(0.7))
                             .lineLimit(1)
                     }

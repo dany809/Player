@@ -306,6 +306,8 @@ extension ExpandedPlayerSheet {
                     // pull, so there it is a button.
                     Capsule().fill(.white.opacity(0.35))
                         .frame(width: 36, height: 5)
+                        // Large enough for a finger that looks for it
+                        .contentShape(.accessibility, Rectangle().inset(by: -16))
                         .accessibilityElement()
                         .accessibilityLabel("Close player")
                         .accessibilityAddTraits(.isButton)
