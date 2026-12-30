@@ -1,6 +1,7 @@
 Test Case '-[TapTests.ScreenTests testAccessibility]' passed (323.888 seconds).
 Test Case '-[TapTests.ScreenTests testAlbumSongThatIsAVideo]' passed (30.868 seconds).
 Test Case '-[TapTests.ScreenTests testArtistAndAlbum]' passed (82.113 seconds).
+Test Case '-[TapTests.ScreenTests testClosingKeepsTheQueue]' passed (45.893 seconds).
 
         home-listener: 17 remarks
             clipped: Text clipped – 48 'Kestrel & Co.'  70x13 at 93,587
@@ -136,3 +137,7 @@ ok      in the mini player, as before
 ok      Low Winter Sun from Home plays
         heard 2.20 s after the tap
 ok      Home plays it with its queue ["Violet Hour", "Ember"]
+ok      the app says so
+ok      Home keeps a note
+ok      which asks again
+ok      starting over asks first
