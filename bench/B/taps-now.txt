@@ -27,6 +27,7 @@ Test Case '-[TapTests.ScreenTests testWidgets]' passed (20.890 seconds).
 Test Case '-[TapTests.TapTests testLyricsAreCredited]' passed (29.936 seconds).
 Test Case '-[TapTests.TapTests testLyricsCardAndStyles]' passed (27.615 seconds).
 Test Case '-[TapTests.TapTests testMenuOfASong]' passed (21.563 seconds).
+Test Case '-[TapTests.TapTests testRow1Lyrics]' passed (56.968 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -206,3 +207,6 @@ ok      and what was played before: (
 )
 credit at the end of the lyrics: shows
 menu of a song: opens
+Lyrics {{204.66666666666666, 732.66666666666663}, {48.333333333333343, 50}} middle: opens, lyrics: true
+Lyrics {{204.66666666666666, 732.66666666666663}, {48.333333333333343, 50}} top left: opens, lyrics: true
+Lyrics {{204.66666666666666, 732.66666666666663}, {48.333333333333343, 50}} bottom right: opens, lyrics: true
