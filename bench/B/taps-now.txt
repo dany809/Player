@@ -1,4 +1,6 @@
 Test Case '-[TapTests.ScreenTests testArtistFromThePlayer]' passed (24.573 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:686: error: -[TapTests.ScreenTests testBackupWithACode] : failed - 8 favorites and 3 playlists are back: 8 5
+Test Case '-[TapTests.ScreenTests testBackupWithACode]' failed (94.780 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -11,3 +13,7 @@ ok      with 12 signs: 12
 ok      a phone without favorites
 ok      Settings have Backup
 ok      it asks for the code
+ok      it finds the backup
+FAILED  8 favorites and 3 playlists are back: 8 5
+ok      and the server forgets it
+ok      the video plays
