@@ -4,7 +4,7 @@ name: Build Player 5.0 redesign (other Macs)
 on:
   workflow_dispatch:
   push:
-    branches: [redesign-5.0, player-5.0-fixes]
+    branches: [redesign-5.0, player-5.1]
     # Raise the number in ipa/BUILD-OTHER to make an IPA.
     paths: ['ipa/BUILD-OTHER']
 concurrency:

@@ -4,7 +4,7 @@ name: Preview screenshots
 on:
   workflow_dispatch:
   push:
-    branches: [redesign-5.0, player-5.0-fixes]
+    branches: [redesign-5.0, player-5.1]
     # Raise the number in preview/RUN to take pictures.
     paths: ['preview/RUN']
 concurrency:
@@ -98,8 +98,10 @@ jobs:
             cp shots/*.jpg shots/*.txt "$RUNNER_TEMP/p/" || true
             export GIT_INDEX_FILE="$RUNNER_TEMP/index"; rm -f "$GIT_INDEX_FILE"
             GIT_WORK_TREE="$RUNNER_TEMP/p" git add -A
-            made=$(git commit-tree "$(git write-tree)" -m "Pictures and results of ${GITHUB_SHA::7}")
+            # On top of what is there, so that a plain push is enough. When the other part
+            # was quicker, the push is refused and the next try starts from its pictures.
+            made=$(git commit-tree "$(git write-tree)" ${was:+-p "$was"} -m "Pictures and results of ${GITHUB_SHA::7}")
             unset GIT_INDEX_FILE
-            git push -q --force-with-lease="previews:$was" origin "$made:refs/heads/previews" && break
+            git push -q origin "$made:refs/heads/previews" && break
             sleep $((try * 3))
           done

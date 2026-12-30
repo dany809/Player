@@ -3,7 +3,7 @@
 name: Build every commit
 on:
   push:
-    branches: [player-5.0-fixes]
+    branches: [player-5.1]
     # Raise the number in checks/RUN to start it.
     paths: ['checks/RUN']
 concurrency:
