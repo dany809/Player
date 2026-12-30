@@ -3,11 +3,13 @@
 set -uo pipefail
 out="$PWD/shots"; mkdir -p "$out"
 xcodebuild -version | head -2
-dev=$(xcode-select -p); tool=$(find "$dev/.." /Applications/Xcode*.app -name ictool -type f 2>/dev/null | head -1); echo "ictool: $tool"
-"$tool" --help 2>&1 | head -60
+dev=$(xcode-select -p); ls "$dev/../Applications"
+tool="$dev/../Applications/Icon Composer.app/Contents/Executables/ictool"; [ -x "$tool" ] || tool=$(find "$dev/.." -path "*Icon Composer.app*" -type f -perm +111 2>/dev/null | grep -i tool | head -1); echo "ictool: $tool"
+"$tool" --help 2>&1 | head -50
 for look in "Default" "Dark" "TintedLight" "TintedDark" "ClearLight" "ClearDark"; do
-  "$tool" app/Player.icon --export-image --output-file "$out/appicon-$look.png" --platform iOS --rendition "$look" --width 1024 --height 1024 --scale 1 2>&1 | head -3
+  "$tool" "$PWD/app/Player.icon" --export-image --output-file "$out/appicon-$look.png" --platform iOS --rendition "$look" --width 1024 --height 1024 --scale 1 2>&1 | head -12
 done
+for look in Light Dark; do [ -s "$out/appicon-$look.png" ] || "$tool" "$PWD/app/Player.icon" --export-preview iOS $look 1024 1024 1 "$out/appicon-old-$look.png" 2>&1 | head -12; done
 ls "$out"
 mkdir -p t/Assets.xcassets t/Test.bundle/Contents/Resources; cp -R app/Yattee/Assets.xcassets/Icons t/Assets.xcassets/; echo '{"info":{"author":"xcode","version":1}}' > t/Assets.xcassets/Contents.json
 xcrun actool t/Assets.xcassets app/Player.icon --compile t/Test.bundle/Contents/Resources --platform macosx --minimum-deployment-target 15.0 --app-icon Player --output-partial-info-plist t/p.plist --errors --warnings --notices --output-format human-readable-text 2>&1 | tail -30
