@@ -1,7 +1,16 @@
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:937: error: -[TapTests.ScreenTests testLandscape] : XCTAssertTrue failed - the video plays: playing audio  at 113 s, waits for picture: 0, Nova Lane - Paper Moon (Official Audio)
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:940: error: -[TapTests.ScreenTests testLandscape] : XCTAssertTrue failed - the player turns
 Test Case '-[TapTests.ScreenTests testLandscape]' failed (102.253 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:751: error: -[TapTests.ScreenTests testWidgetOnTheHomeScreen] : failed - the widget shows Nova Lane - Paper Moon (Official Audio)
 
 no button for the quality
 ok      the Home Screen offers widgets
 ok      the widgets open
+ok      Player has widgets
+ok      it can be added
+FAILED  the widget shows Nova Lane - Paper Moon (Official Audio)
+ok      with a pause button
+ok      which pauses: paused
+ok      and becomes play
+ok      next plays the next song: Slow Harbour
+ok      and the widget shows it
