@@ -36,6 +36,7 @@ Test Case '-[TapTests.TapTests testSleepTimerIsSet]' passed (34.507 seconds).
 Test Case '-[TapTests.TapTests testSongsFollowEachOther]' passed (23.159 seconds).
 Test Case '-[TapTests.TapTests testStopsAfterThisSong]' passed (37.194 seconds).
 Test Case '-[TapTests.TapTests testVideoComesWhenAskedFor]' passed (26.492 seconds).
+Test Case '-[TapTests.TapTests testVideoModeFromTheStart]' passed (24.476 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -232,3 +233,5 @@ after the end of the song: ended audio  at 7 s, waits for picture: 0, Rick Astle
 audio mode: playing audio  at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 after a tap on Video: playing video 1280x720 at 9 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 after a tap on Audio: playing audio  at 13 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+video mode, start: playing audio  at 1 s, waits for picture: 1, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+video mode, later: playing video 1280x720 at 9 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
