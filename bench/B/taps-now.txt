@@ -7,6 +7,7 @@ Test Case '-[TapTests.ScreenTests testHistory]' passed (26.321 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:876: error: -[TapTests.ScreenTests testLandscape] : XCTAssertTrue failed - the video plays: playing audio  at 110 s, waits for picture: 0, Nova Lane - Paper Moon (Official Audio)
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:879: error: -[TapTests.ScreenTests testLandscape] : XCTAssertTrue failed - the player turns
 Test Case '-[TapTests.ScreenTests testLandscape]' failed (106.495 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:667: error: -[TapTests.ScreenTests testMixesAndRecap] : failed - one is New for You
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -63,3 +64,9 @@ ok      Cassette Summer from History plays
 no button for the quality
 ok      Home opens
 ok      Home has mixes
+ok      one is On Repeat
+FAILED  one is New for You
+ok      one is Back Again
+ok      Home with mixes has clean texts []
+ok      a mix opens
+ok      with the song that is played most
