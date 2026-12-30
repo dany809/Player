@@ -392,7 +392,7 @@ struct MiniPlayerView: View {
                 Rectangle()
                     .fill(.quaternary)
                     .overlay {
-                        Image(icon: "play.rectangle")
+                        Image(icon: "music.note")
                             .foregroundStyle(.secondary)
                     }
             }

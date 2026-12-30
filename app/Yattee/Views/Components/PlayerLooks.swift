@@ -247,6 +247,7 @@ private struct PlayerLookDots: View {
         }
         .frame(height: 16)
         .shadow(color: .black.opacity(0.35), radius: 3)
+        .contentShape(.accessibility, Rectangle().inset(by: -14))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Player look")
         .accessibilityValue(store.look.name)
