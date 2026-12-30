@@ -1,4 +1,6 @@
 Test Case '-[TapTests.ScreenTests testBackupWithACode]' passed (64.700 seconds).
+Test Case '-[TapTests.ScreenTests testClosingKeepsTheQueue]' passed (44.397 seconds).
+Test Case '-[TapTests.ScreenTests testNewPlaylist]' passed (19.807 seconds).
 
 ok      Settings have Backup
 ok      it can make one
@@ -25,3 +27,7 @@ ok      in the mini player, as before
 ok      Low Winter Sun from Home plays
         heard 1.23 s after the tap
 ok      Home plays it with its queue ["Violet Hour", "Ember"]
+ok      there is a button for a new playlist
+ok      it asks for a name
+ok      the form closes
+ok      the new playlist is in the list
