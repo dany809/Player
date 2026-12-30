@@ -1,43 +1,106 @@
+# Uses the app in iPhone simulators with made-up songs, photographs it, and puts
+# the pictures and the results on the "previews" branch. Makes no IPA.
 name: Probe
 on:
+  workflow_dispatch:
   push:
     branches: [probe]
+    # Raise the number in preview/RUN to take pictures.
+concurrency:
+  group: preview-${{ github.sha }}
+  cancel-in-progress: true
 permissions:
-  contents: read
+  contents: write
   actions: read
 jobs:
-  compile:
+  plan:
+    # Reads which parts are wanted, so that no Mac is asked for in vain.
+    runs-on: ubuntu-latest
+    outputs:
+      parts: ${{ steps.read.outputs.parts }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: read
+        run: |
+          . preview/screens.env
+          echo "parts=$(jq -cn --arg parts "$PARTS" '$parts|split(" ")')" | tee -a "$GITHUB_OUTPUT"
+  preview:
+    needs: plan
+    # Several parts at the same time: the tests on three sizes of iPhone, and the
+    # pictures. Each asks for several kinds of Mac, and the first one that is
+    # free does the work.
     strategy:
       fail-fast: false
       matrix:
-        label: [macos-26, macos-latest, macos-15, xcode-27, macos-26-intel]
+        label: [macos-26, xcode-27, macos-latest, macos-15]
+        part: ${{ fromJSON(needs.plan.outputs.parts) }}
     runs-on: ${{ matrix.label }}
-    timeout-minutes: 40
+    timeout-minutes: 90
     steps:
       - name: Take the job unless another Mac has it
         id: claim
         env:
           GH_TOKEN: ${{ github.token }}
+          NAME: preview (${{ matrix.label }}, ${{ matrix.part }})
         run: |
+          # The Mac that started first keeps the job, also when two start together.
           first=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" \
-            --jq '[.jobs[]|select(.name|startswith("compile ("))|select(.status=="in_progress" or .conclusion=="success" or .conclusion=="failure")]|sort_by(.started_at,.name)|.[0].name')
-          case "$first" in "compile (${{ matrix.label }})"|""|null) mine=yes;; *) mine=no;; esac
-          echo "mine=$mine" >> "$GITHUB_OUTPUT"
+            --jq '[.jobs[]|select(.name|endswith(", ${{ matrix.part }})"))|select(.status=="in_progress" or .conclusion=="success" or .conclusion=="failure")]|sort_by(.started_at,.name)|.[0].name')
+          case "$first" in "$NAME"|""|null) mine=yes;; *) mine=no;; esac
+          echo "first=$first"; echo "mine=$mine" | tee -a "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
         if: steps.claim.outputs.mine == 'yes'
-      - name: Compile
+      - name: Choose the newest Xcode
         if: steps.claim.outputs.mine == 'yes'
         run: |
           newest=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)
-          if [ "${{ matrix.label }}" != xcode-27 ]; then sudo xcode-select -s "$newest"; python3 ipa/xcode26.py >/dev/null; fi
-          xcodebuild -version; cd app
+          [ "${{ matrix.label }}" = xcode-27 ] || sudo xcode-select -s "$newest"
+          xcodebuild -version
+          xcrun simctl list runtimes | grep iOS
+      - name: Prepare the test build
+        if: steps.claim.outputs.mine == 'yes'
+        run: python3 preview/apply.py
+      - name: Compile for the simulator
+        if: steps.claim.outputs.mine == 'yes'
+        run: |
+          set -o pipefail
+          cd app
+          # The libraries come from GitHub, which sometimes needs a second try.
           for try in 1 2 3 4; do
-            xcodebuild -resolvePackageDependencies -project Yattee.xcodeproj -scheme Yattee -derivedDataPath build > packages.log 2>&1 && break
-            tail -3 packages.log; sleep $((try * 15))
+            xcodebuild -resolvePackageDependencies -project Yattee.xcodeproj -scheme Yattee -derivedDataPath build > ../packages.log 2>&1 && break
+            tail -3 ../packages.log; sleep $((try * 15))
           done
-          xcodebuild -project Yattee.xcodeproj -scheme Yattee -configuration Debug -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES COMPILER_INDEX_STORE_ENABLE=NO DEBUG_INFORMATION_FORMAT=dwarf \
-            CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO build > build.log 2>&1 && echo "PROBE compiles" || echo "PROBE does not compile"
-          grep -E 'error:|fatal' build.log | sed "s#$PWD/##" | sort -u | head -60 | sed 's/^/PROBE /' || true
-          grep -E 'warning:' build.log | sed "s#$PWD/##" | grep -v "SourcePackages\|Vendor" | sort -u | head -60 | sed 's/^/WARN /' || true
-          tail -3 build.log
+          xcodebuild -project Yattee.xcodeproj -scheme Yattee -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            ARCHS=$(uname -m) ONLY_ACTIVE_ARCH=YES COMPILER_INDEX_STORE_ENABLE=NO DEBUG_INFORMATION_FORMAT=dwarf \
+            CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO build > ../build.log 2>&1 \
+            || { grep -E 'error:|fatal' ../build.log | sort -u | head -60; tail -5 ../build.log; exit 1; }
+          grep -E 'warning:' ../build.log | grep -E 'Player(Lyrics|Karaoke|Ambience|Light|Looks|Visual|Home)' | sort -u | head -20 || true
+      - name: Use the app or photograph it
+        if: steps.claim.outputs.mine == 'yes'
+        run: bash preview/part.sh ${{ matrix.part }} app/build/Build/Products/Debug-iphonesimulator/Yattee.app shots
+      - name: Save the pictures
+        if: always() && steps.claim.outputs.mine == 'yes'
+        run: |
+          [ -d shots ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Adds to what is there already. The other part may do the same meanwhile.
+          for try in 1 2 3 4 5 6; do
+            rm -rf "$RUNNER_TEMP/p"; mkdir -p "$RUNNER_TEMP/p"
+            git fetch -q --depth 1 origin previews && was=$(git rev-parse FETCH_HEAD) || was=""
+            [ -z "$was" ] || git archive "$was" | tar x -C "$RUNNER_TEMP/p"
+            case "${{ matrix.part }}" in
+              taps) rm -f "$RUNNER_TEMP/p"/tree-test*.txt "$RUNNER_TEMP/p"/log-[ts]*.txt "$RUNNER_TEMP/p"/failed-*.jpg;;
+              taps-*) size="${{ matrix.part }}"; size="${size#taps-}"; rm -f "$RUNNER_TEMP/p/tree-$size"*.txt "$RUNNER_TEMP/p/log-$size"*.txt "$RUNNER_TEMP/p/$size-failed-"*.jpg;;
+            esac
+            cp shots/*.jpg shots/*.txt "$RUNNER_TEMP/p/" || true
+            export GIT_INDEX_FILE="$RUNNER_TEMP/index"; rm -f "$GIT_INDEX_FILE"
+            GIT_WORK_TREE="$RUNNER_TEMP/p" git add -A
+            # On top of what is there, so that a plain push is enough. When the other part
+            # was quicker, the push is refused and the next try starts from its pictures.
+            made=$(git commit-tree "$(git write-tree)" ${was:+-p "$was"} -m "Pictures and results of ${GITHUB_SHA::7}")
+            unset GIT_INDEX_FILE
+            git push -q origin "$made:refs/heads/previews" && break
+            sleep $((try * 3))
+          done

@@ -57,9 +57,10 @@ struct PlayerArtistPage: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 if shown.id.hasPrefix("UC"), let link = URL(string: "https://music.youtube.com/channel/" + shown.id) {
-                    PlayerShareLink(PlayerShared(link: link, name: shown.name, pictures: shown.pictures)) {
+                    PlayerShareLink(PlayerShared(link: link, name: shown.name, pictures: PlayerMusicPicture.covers(shown.pictures).map(\.url))) {
                         Label("Share", systemImage: "square.and.arrow.up")
-                    }.tint(.primary)
+                    }
+                    .tint(.primary)
                 }
             }
         }
