@@ -1,0 +1,90 @@
+15:30:16.095 MPV BackendFactory: pre-warming all backends
+15:30:16.570 Player Media activation: application did become active; bundle=stream.yattee.app
+15:30:16.691 MPV BackendFactory: pre-warming MPV
+15:30:16.973 MPV Creating handle...
+15:30:16.973 MPV Handle created, configuring options...
+15:30:16.973 MPV Failed to set option sw-fast=yes | option not found
+15:30:16.973 MPV Failed to set option vf=scale=w=min(iw\,1280):h=min(ih\,720) | error setting option
+15:30:16.973 MPV Applying subtitle option | sub-font=sans-serif
+15:30:16.973 MPV Applying subtitle option | sub-border-size=2.5
+15:30:16.973 MPV Applying subtitle option | sub-border-color=#FF000000
+15:30:16.973 MPV Applying subtitle option | sub-back-color=#00000000
+15:30:16.973 MPV Applying subtitle option | sub-margin-y=30
+15:30:16.973 MPV Applying subtitle option | sub-color=#FFFFFFFF
+15:30:16.974 MPV Applying subtitle option | sub-bold=no
+15:30:16.974 MPV Applying subtitle option | sub-border-style=outline-and-shadow
+15:30:16.974 MPV Applying subtitle option | sub-font-size=60
+15:30:16.974 MPV Applying subtitle option | sub-italic=no
+15:30:16.974 MPV Options configured, initializing...
+15:30:16.974 MPV Initialized, setting up property observers...
+15:30:16.974 MPV Starting event loop...
+15:30:16.974 MPV Fully initialized
+15:30:16.975 MPV MPV version info | MPV: mpv v0.41.0-dirty
+FFmpeg: n8.1.2
+API: 2.5
+15:30:16.975 MPV Creating software render context...
+15:30:16.975 MPV Software render context created successfully
+15:30:16.975 MPV MPV backend initialized | setup=0.035s, sinceInit=0.113s, gl=0.023s
+15:30:16.976 MPV BackendFactory: MPV pre-warmed in 0.285s
+15:30:16.976 MPV MPV: pause = true, isReady = false, hasReachedEOF = false
+15:30:16.979 MPV BackendFactory: all backends pre-warmed in 0.884s
+15:30:17.459 Player Preload: metadata ready for 2 candidates in 0.00s
+15:30:17.459 Player Preload: metadata ready for 2 candidates in 0.00s
+15:30:17.459 Player Preload: metadata ready for 2 candidates in 0.00s
+15:30:17.460 Player Preload: metadata ready for 2 candidates in 0.00s
+15:30:18.148 Player NavigationCoordinator: expandPlayer(animated=false) - isPlayerExpanded was false, trigger=0
+15:30:18.148 Player NavigationCoordinator: expandPlayer complete - isPlayerExpanded=true, trigger=1
+15:30:18.560 Player [ExpandedPlayerWindowManager] show called, expandedWindow=false, animated=false, retryCount=0
+15:30:18.581 Player [ExpandedPlayerWindowManager] show: initialPortraitPanelVisible=true, portraitDefaultVisibility=visible
+15:30:18.613 Player [WindowScale] Captured presentingView: Optional(<UITransitionView: 0x102b223c0; frame = (0 0; 430 932); autoresize = W+H; layer = <CALayer: 0x600000c605a0>>), bounds: (0.0, 0.0, 430.0, 932.0)
+15:30:18.614 Player [ExpandedPlayerWindowManager] show complete (no animation), isPlayerWindowVisible=true
+15:30:18.614 Player PlayerService: playerSheetDidAppear - backend=none, playbackState=playing
+15:30:18.614 Player PlayerService: sheetDidAppear checks - isPiPActive=false
+15:30:18.614 Player [ExpandedPlayerWindowManager] show complete
+15:30:19.128 Player [ExpandedPlayerSheet] onAppear provisional apply: visible=true, state=true, wideScreen=false
+15:30:20.407 Player [ExpandedPlayerSheet] authoritative apply: visible=true, state=true, wideScreen=false
+15:30:21.075 Player Preload: metadata ready for 2 candidates in 0.00s
+15:30:26.011 Player [ExpandedPlayerWindowManager] willResignActive: player expanded, marking didRotateDuringSession=true
+15:30:26.619 Player Media activation: application entered background
+
+== stalls
+15:30:04.545 player 509 ms
+15:30:05.394 player 273 ms
+15:30:06.772 player 133 ms
+15:30:08.515 player 260 ms
+15:30:16.452 player 264 ms
+15:30:16.741 player 129 ms
+15:30:17.136 player 108 ms
+15:30:18.159 player 1911 ms
+15:30:20.089 player 320 ms
+15:30:20.890 player 151 ms
+15:30:21.161 player 101 ms
+15:30:21.459 player 103 ms
+15:30:21.608 player 108 ms
+15:30:21.764 player 106 ms
+15:30:21.970 player 132 ms
+15:30:22.413 player 103 ms
+15:30:22.982 player 134 ms
+15:30:23.268 player 119 ms
+15:30:23.480 player 112 ms
+15:30:24.079 player 101 ms
+15:30:25.366 player 131 ms
+15:30:25.541 player 145 ms
+15:30:25.736 player 326 ms
+15:30:26.227 player 109 ms
+15:30:26.353 player 192 ms
+15:30:26.721 player 1438 ms
+15:30:28.399 player 4302 ms
+15:30:41.478 player 4952 ms
+15:30:46.538 player 498 ms
+15:30:47.227 player 387 ms
+15:30:47.780 player 156 ms
+15:30:48.076 player 513 ms
+15:30:49.710 player 1497 ms
+15:30:51.322 player 852 ms
+15:30:52.592 player 162 ms
+15:30:53.219 player 480 ms
+15:30:54.837 player 948 ms
+15:30:56.538 player 591 ms
+15:31:03.397 player 184 ms
+15:31:05.400 player 217 ms
