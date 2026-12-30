@@ -21,6 +21,8 @@ struct HomeView: View {
     @State private var suggestedSeedID: VideoID?
     @State private var isSuggesting = false
     @State private var showsSettings = false
+    @State private var mixes = PlayerMixes.shared
+    @State private var recap: PlayerRecap?
 
     /// Songs in a section.
     private static let length = 12
@@ -85,6 +87,12 @@ struct HomeView: View {
             guard !Task.isCancelled else { return }
             await LocalYouTubeKit.prepare(likelySongs, using: appEnvironment)
         }
+        .task {
+            // Mixes ask YouTube Music a few times, so they wait until Home has settled.
+            try? await Task.sleep(for: .seconds(4))
+            guard !Task.isCancelled, let appEnvironment else { return }
+            await mixes.refresh(appEnvironment)
+        }
     }
 
     /// Nothing saved, played or suggested yet.
@@ -104,6 +112,7 @@ struct HomeView: View {
             .padding(.top, 22)
         }
         history
+        madeForYou
         favorites
         suggestions
     }
@@ -123,6 +132,21 @@ struct HomeView: View {
                     dataManager?.removeFromHistory(videoID: video.id.videoID)
                     load()
                 }]
+            }
+        }
+    }
+
+    /// Mixes and the recap of the month, once there is enough to make them from.
+    @ViewBuilder
+    private var madeForYou: some View {
+        if settingsManager?.incognitoModeEnabled != true {
+            if !mixes.mixes.isEmpty {
+                title("Made for You")
+                PlayerMixShelf(mixes: mixes.mixes) { appEnvironment?.navigationCoordinator.navigate(to: .mix($0)) }
+            }
+            if let recap {
+                PlayerRecapCard(recap: recap) { appEnvironment?.navigationCoordinator.navigate(to: .recap(recap.month)) }
+                    .padding(.top, 34)
             }
         }
     }
@@ -147,12 +171,7 @@ struct HomeView: View {
 
     private var suggestions: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("You May Like")
-                .font(.playerDisplay(.headline))
-                .accessibilityAddTraits(.isHeader)
-                .padding(.horizontal, PlayerLayout.margin)
-                .padding(.top, 34)
-                .padding(.bottom, 8)
+            title("You May Like", space: 8)
             let songs = recommendations
             if !songs.isEmpty {
                 VideoListContent(listStyle: .plain) {
@@ -177,6 +196,17 @@ struct HomeView: View {
     }
 
     // MARK: - Parts
+
+    /// The title of a section that has no page of its own.
+    private func title(_ title: LocalizedStringKey, space: CGFloat = 14) -> some View {
+        Text(title)
+            .font(.playerDisplay(.headline))
+            .accessibilityAddTraits(.isHeader)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, PlayerLayout.margin)
+            .padding(.top, 34)
+            .padding(.bottom, space)
+    }
 
     /// The title of a section, which opens its page.
     private func header(_ title: LocalizedStringKey, open: @escaping () -> Void) -> some View {
@@ -276,6 +306,11 @@ struct HomeView: View {
 
     private func loadHistory() {
         playedSongs = (dataManager?.watchHistory(limit: 50) ?? []).map { $0.toVideo() }.filter { !$0.isLongMix }
+        Task {
+            let found = await PlayerRecap.read(PlayerPlayLog.shared.plays).recap
+            // At the start of a month the last one is still worth a look.
+            recap = found.flatMap { $0.isOver && Date().timeIntervalSince($0.month) > 45 * 86400 ? nil : $0 }
+        }
     }
 
     /// A song change writes to the history more than once, and closing the player

@@ -756,6 +756,7 @@ final class PlayerService {
         streamRefreshAttempts = 0
 
         saveProgressAndSync()
+        PlayerPlayLog.shared.finish()
         watchHistorySyncService?.endSession()
         cleanup()
 
@@ -2891,6 +2892,7 @@ final class PlayerService {
     /// Saves progress as 100% completed when video finishes naturally.
     /// This ensures the watch history shows full completion instead of ~99%.
     private func saveProgressAsCompleted() {
+        PlayerPlayLog.shared.finish()
         guard settingsManager?.incognitoModeEnabled != true,
               settingsManager?.saveWatchHistory != false,
               let video = state.currentVideo else { return }
@@ -3048,6 +3050,7 @@ extension PlayerService: PlayerBackendDelegate {
 
         state.currentTime = time
         delegate?.playerService(self, didUpdateTime: time)
+        if state.playbackState == .playing, let song = state.currentVideo { PlayerPlayLog.shared.hears(song, at: time) }
         crossIfDue(at: time)
 
         // Update Now Playing time once per 5-second bucket. Time updates arrive

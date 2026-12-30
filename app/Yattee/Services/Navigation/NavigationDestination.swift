@@ -16,6 +16,10 @@ enum NavigationDestination: Hashable {
     case search(String)
     /// An artist or an album on YouTube Music.
     case music(PlayerMusicPlace)
+    /// One of the mixes on Home.
+    case mix(PlayerMix)
+    /// What was played in a month.
+    case recap(Date)
     /// A song that a link names. It plays, and has no page.
     case video(VideoID)
     /// A file on the web that plays as it is.
@@ -28,6 +32,7 @@ extension NavigationDestination {
         switch self {
         case .playlist(let source): source.transitionID
         case .music(let place): place.transitionID
+        case .mix(let mix): mix.transitionID
         default: nil
         }
     }
@@ -41,6 +46,8 @@ extension NavigationDestination {
         case .history: HistoryListView()
         case .search(let query): SearchView(initialQuery: query)
         case .music(let place): place.page
+        case .mix(let mix): PlayerMixView(mix: mix)
+        case .recap(let month): PlayerRecapView(month: month)
         case .settings, .video, .directMedia: EmptyView()
         }
     }

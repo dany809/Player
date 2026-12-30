@@ -1,0 +1,144 @@
+//
+//  PlayerPlayLog.swift
+//  Player
+//
+//  Which songs were really listened to, and for how long. The recap and the
+//  mixes are made from it. It stays on this iPhone, in a file of its own, and
+//  nothing is written while Incognito is on or songs aren't remembered.
+//
+
+import Foundation
+
+struct PlayerPlay: Codable, Equatable, Sendable {
+    var date: Date
+    var id: String
+    var title: String
+    var artist: String
+    var artistID: String
+    var cover: String?
+    var length: Double
+    /// Seconds that were heard.
+    var heard: Double
+
+    var video: Video {
+        PlayerBackup.Song(id: id, title: title, artist: artist, artistID: artistID, length: length, cover: cover, added: nil).video
+    }
+}
+
+@MainActor
+final class PlayerPlayLog {
+    static let shared = PlayerPlayLog()
+    /// Shorter than this wasn't listening.
+    private static let least = 30.0
+    /// About two years of a lot of music.
+    private static let most = 30_000
+
+    private var file: URL { .applicationSupportDirectory.appending(path: "Player/plays.json") }
+    private var loaded: [PlayerPlay]?
+    /// The song that is on, and what was heard of it so far.
+    private var now: (song: Video, heard: Double, last: Double, began: Date)?
+    /// Not in Incognito, and not when songs aren't remembered.
+    var isAllowed: () -> Bool = { true }
+
+    private enum Key { static let began = "player.plays.began", open = "player.plays.open" }
+
+    private init() {}
+
+    /// Every play, the oldest first.
+    var plays: [PlayerPlay] {
+        if let loaded { return loaded }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .secondsSince1970
+        var plays = (try? Data(contentsOf: file)).flatMap { try? decoder.decode([PlayerPlay].self, from: $0) } ?? []
+        // What was playing when the app was closed
+        if let data = UserDefaults.standard.data(forKey: Key.open) {
+            UserDefaults.standard.removeObject(forKey: Key.open)
+            if let open = try? decoder.decode(PlayerPlay.self, from: data) { plays.append(open) }
+        }
+        loaded = plays
+        return plays
+    }
+
+    /// Before this, plays are only known from the history: the last one of each song.
+    var began: Date? { UserDefaults.standard.object(forKey: Key.began) as? Date }
+
+    /// Starts with what the history knows, once.
+    func startIfNeeded(with history: () -> [PlayerPlay]) {
+        guard began == nil else { return }
+        UserDefaults.standard.set(Date(), forKey: Key.began)
+        guard plays.isEmpty else { return }
+        loaded = history().filter { $0.heard >= Self.least }.sorted { $0.date < $1.date }
+        save()
+    }
+
+    /// Called as a song goes on. Only what really plays counts, not a jump.
+    func hears(_ song: Video, at time: Double) {
+        if now?.song.id != song.id {
+            finish()
+            now = (song, 0, time, Date())
+            return
+        }
+        let step = time - (now?.last ?? time)
+        // Going back to the start is another play of the same song.
+        if step < -20, time < 5, now?.heard ?? 0 >= Self.least {
+            finish()
+            now = (song, 0, time, Date())
+            return
+        }
+        now?.last = time
+        if step > 0, step < 3 { now?.heard += step }
+    }
+
+    /// What is being heard, if it was listened to.
+    private var open: PlayerPlay? {
+        guard let now, now.song.isOnYouTube, isAllowed(),
+              now.heard >= Self.least || (now.song.duration > 0 && now.heard > now.song.duration * 0.6) else { return nil }
+        return PlayerPlay(now.song, date: now.began, heard: now.heard.rounded())
+    }
+
+    /// The song is over, or another one starts.
+    func finish() {
+        let play = open
+        now = nil
+        UserDefaults.standard.removeObject(forKey: Key.open)
+        guard let play else { return }
+        loaded = (plays + [play]).suffix(Self.most)
+        save()
+    }
+
+    /// The app goes to the background, and iOS may end it there.
+    func keepOpen() {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .secondsSince1970
+        // Reads the log first, so that this isn't taken for an old one.
+        _ = plays
+        guard let play = open, let data = try? encoder.encode(play) else { return }
+        UserDefaults.standard.set(data, forKey: Key.open)
+    }
+
+    // MARK: - Forgetting
+
+    /// Forgets what the history forgets.
+    func forget(where isGone: (PlayerPlay) -> Bool = { _ in true }) {
+        let left = plays.filter { !isGone($0) }
+        if let open, isGone(open) { now = nil }
+        guard left.count != plays.count else { return }
+        loaded = left
+        save()
+        PlayerMixes.shared.forget()
+    }
+
+    private func save() {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .secondsSince1970
+        guard let loaded, let data = try? encoder.encode(loaded) else { return }
+        let file = file
+        // In order, and off the main thread
+        Self.writing.async {
+            try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? data.write(to: file, options: .atomic)
+        }
+    }
+
+    private static let writing = DispatchQueue(label: "player.plays", qos: .utility)
+}

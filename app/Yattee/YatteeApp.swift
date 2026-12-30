@@ -52,6 +52,7 @@ struct YatteeApp: App {
                     SettingsManager.applyTheme(appEnvironment.settingsManager.theme)
                     guard !launchTasksDone else { return }
                     launchTasksDone = true
+                    startPlayLog()
                     clearOldHistory()
                     PlayerBackupKeeper.shared.keepUp(appEnvironment)
                 }
@@ -110,8 +111,22 @@ struct YatteeApp: App {
             task = .invalid
         }
         appEnvironment.dataManager.save()
+        PlayerPlayLog.shared.keepOpen()
         if task != .invalid { UIApplication.shared.endBackgroundTask(task) }
         task = .invalid
+    }
+
+    /// The plays behind the mixes and the recap. The first time it starts with what
+    /// the history knows, so that Home isn't empty.
+    private func startPlayLog() {
+        let settings = appEnvironment.settingsManager
+        PlayerPlayLog.shared.isAllowed = { !settings.incognitoModeEnabled && settings.saveWatchHistory }
+        PlayerPlayLog.shared.startIfNeeded {
+            appEnvironment.dataManager.watchHistory(limit: 5000).compactMap { entry in
+                let song = entry.toVideo()
+                return song.isOnYouTube && !song.isLongMix ? PlayerPlay(song, date: entry.updatedAt, heard: entry.watchedSeconds) : nil
+            }
+        }
     }
 
     /// Songs older than the history is kept for.
