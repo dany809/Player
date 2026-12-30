@@ -40081,7 +40081,7 @@ index 2c861e6..6396c56 100644
                      Text(String(localized: "playlist.alreadyAdded"))
                          .font(.caption)
 diff --git a/Yattee/Views/Video/VideoInfoView.swift b/Yattee/Views/Video/VideoInfoView.swift
-index eacb1bf..cb41111 100644
+index eacb1bf..77f4fdc 100644
 --- a/Yattee/Views/Video/VideoInfoView.swift
 +++ b/Yattee/Views/Video/VideoInfoView.swift
 @@ -180,7 +180,8 @@ struct VideoInfoView: View {
@@ -40111,7 +40111,39 @@ index eacb1bf..cb41111 100644
          case .extracted(let extractor, _):
              // For media sources, show type + share name
              if let mediaSourceID = video.mediaSourceID,
-@@ -765,7 +766,7 @@ struct VideoInfoView: View {
+@@ -296,6 +297,10 @@ struct VideoInfoView: View {
+         // Opaque background so the header gradient (which fades to windowBackgroundColor)
+         // blends seamlessly even when presented outside a navigation stack.
+         .opaqueWindowBackground()
++        #if os(iOS)
++        // The page is lit like the others. The header has no backdrop of its own.
++        .background { PlayerPageBackground() }
++        #endif
+         .task {
+             await loadInitialVideoIfNeeded()
+         }
+@@ -513,9 +518,10 @@ struct VideoInfoView: View {
+     @ViewBuilder
+     private var iOSVideoContent: some View {
+         GeometryReader { geometry in
+-            let safeAreaTop = geometry.safeAreaInsets.top
+-
+             ZStack(alignment: .top) {
++                #if !os(iOS)
++                let safeAreaTop = geometry.safeAreaInsets.top
++
+                 // Blurred background layer - moves up with scroll to keep edge hidden
+                 // Add safeAreaTop to offset so background starts moving immediately when user scrolls from rest
+                 // (at rest, scrollOffset ≈ -safeAreaTop, so offset = max(0, 0) = 0)
+@@ -535,6 +541,7 @@ struct VideoInfoView: View {
+                     .offset(y: blurOffset)
+                     .animation(.easeOut(duration: 0.2), value: scrollOffset)
+                     .ignoresSafeArea()
++                #endif
+ 
+                 ScrollView {
+                     VStack(alignment: .leading, spacing: 0) {
+@@ -765,7 +772,7 @@ struct VideoInfoView: View {
      private func tvOSChannelRow(for video: Video) -> some View {
          if video.author.hasRealChannelInfo {
              Button {
@@ -40120,7 +40152,7 @@ index eacb1bf..cb41111 100644
              } label: {
                  channelRowContent(for: video)
              }
-@@ -1181,7 +1182,7 @@ struct VideoInfoView: View {
+@@ -1181,7 +1188,7 @@ struct VideoInfoView: View {
                  let authorVideo = authorFrom ?? video
                  if authorVideo.author.hasRealChannelInfo {
                      Button {
@@ -40129,7 +40161,7 @@ index eacb1bf..cb41111 100644
                      } label: {
                          channelRowContent(for: authorVideo)
                      }
-@@ -2203,7 +2204,6 @@ struct VideoInfoView: View {
+@@ -2203,7 +2210,6 @@ struct VideoInfoView: View {
                                  CommentView(
                                      comment: comment,
                                      videoID: video.id.videoID,
@@ -40137,7 +40169,7 @@ index eacb1bf..cb41111 100644
                                      isReply: false
                                  )
                                  .padding(.vertical, 4)
-@@ -2254,7 +2254,6 @@ struct VideoInfoView: View {
+@@ -2254,7 +2260,6 @@ struct VideoInfoView: View {
                              CommentView(
                                  comment: comment,
                                  videoID: video.id.videoID,
