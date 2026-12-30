@@ -165,7 +165,8 @@ struct NowPlayingView: View {
                     .accessibilityLabel("Next")
                 }
             }
-            Spacer(minLength: 0)
+            // All of the room, or a longer name is cut while it moves in
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(16)
     }
