@@ -7,6 +7,7 @@ Test Case '-[TapTests.ScreenTests testFavorites]' passed (38.965 seconds).
 Test Case '-[TapTests.ScreenTests testHistory]' passed (19.040 seconds).
 Test Case '-[TapTests.ScreenTests testLandscape]' passed (112.293 seconds).
 Test Case '-[TapTests.ScreenTests testMixesAndRecap]' passed (62.057 seconds).
+Test Case '-[TapTests.ScreenTests testNewPlaylist]' passed (22.536 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -91,3 +92,9 @@ ok      with songs and artists
 ok      it can be shared
 ok      there is a button for a new playlist
 ok      it asks for a name
+ok      the form closes
+ok      the new playlist is in the list
+ok      the search says that there is no connection
+ok      and shows the songs that are here
+ok      it offers to try again
+ok      more songs come by themselves with the connection
