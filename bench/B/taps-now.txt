@@ -8,6 +8,7 @@ Test Case '-[TapTests.ScreenTests testHistory]' passed (26.321 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:879: error: -[TapTests.ScreenTests testLandscape] : XCTAssertTrue failed - the player turns
 Test Case '-[TapTests.ScreenTests testLandscape]' failed (106.495 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:667: error: -[TapTests.ScreenTests testMixesAndRecap] : failed - one is New for You
+Test Case '-[TapTests.ScreenTests testMixesAndRecap]' failed (82.571 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -79,3 +80,4 @@ ok      Home has the recap
 ok      the recap opens
 ok      the recap has clean texts []
 ok      with songs and artists
+ok      it can be shared
