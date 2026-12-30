@@ -65,7 +65,7 @@ songs() {
     fi
   fi
   # The newest server
-  pkill -f preview/server.py; sleep 1
+  pkill -f serving/server.py; sleep 1
   rm -rf "$base/serving"; cp -R "$fresh/preview" "$base/serving"
   ( cd "$base" && nohup python3 "$base/serving/server.py" art > "$base/server.log" 2>&1 & ) ; sleep 1
 }

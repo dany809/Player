@@ -14,7 +14,6 @@ struct ExpandedPlayerSheet: View {
 
     // MARK: - Sheet State
 
-    @State var showsVideoSettings = false
     @State var isCommentsExpanded: Bool = false
     @State var commentsDismissOffset: CGFloat = 0
     /// Direct scroll position control - use scrollTo(y:) to scroll to top
@@ -107,8 +106,6 @@ struct ExpandedPlayerSheet: View {
     var playerState: PlayerState? { playerService?.state }
     var navigationCoordinator: NavigationCoordinator? { appEnvironment?.navigationCoordinator }
 
-    var inAppOrientationLock: Bool { appEnvironment?.settingsManager.inAppOrientationLock ?? false }
-
     // MARK: - Comments Helpers
 
     var comments: [Comment] { playerState?.comments ?? [] }
@@ -172,9 +169,6 @@ struct ExpandedPlayerSheet: View {
     var body: some View {
         let _ = PerfCounter.body("ExpandedPlayerSheet")
         playerContentWithOverlays
-            .sheet(isPresented: $showsVideoSettings) {
-                if let playerService { PlayerVideoSettings(player: playerService) }
-            }
     }
 
     // MARK: - Player Content with Overlays
@@ -206,10 +200,8 @@ struct ExpandedPlayerSheet: View {
                 nextQueuedVideo: nextQueuedVideo
             ))
             .modifier(PlayerIOSEventHandlersModifier(
-                inAppOrientationLock: inAppOrientationLock,
-                toggleFullscreen: toggleFullscreen,
-                setupRotationMonitoring: setupRotationMonitoring,
-                setupOrientationLockCallback: setupOrientationLockCallback
+                followsPhone: followsPhone,
+                toggleFullscreen: toggleFullscreen
             ))
     }
 
@@ -633,34 +625,18 @@ private func applyPanelDefaultVisibility(
 private struct PlayerIOSEventHandlersModifier: ViewModifier {
     @Environment(\.appEnvironment) var appEnvironment
 
-    let inAppOrientationLock: Bool
+    let followsPhone: Bool
     let toggleFullscreen: () -> Void
-    let setupRotationMonitoring: () -> Void
-    let setupOrientationLockCallback: () -> Void
 
     var playerState: PlayerState? { appEnvironment?.playerService.state }
     var navigationCoordinator: NavigationCoordinator? { appEnvironment?.navigationCoordinator }
 
     func body(content: Content) -> some View {
         content
-            .onAppear {
-                setupRotationMonitoring()
-                setupOrientationLockCallback()
-                if inAppOrientationLock {
-                    OrientationManager.shared.lock()
-                }
-            }
-            .onDisappear {
-                DeviceRotationManager.shared.stopMonitoring()
-                DeviceRotationManager.shared.isOrientationLocked = nil
-                OrientationManager.shared.unlock()
-            }
-            .onChange(of: inAppOrientationLock) { _, isLocked in
-                if isLocked {
-                    OrientationManager.shared.lock()
-                } else {
-                    OrientationManager.shared.unlock()
-                }
+            .onAppear { OrientationManager.shared.followsPhone = followsPhone }
+            .onDisappear { OrientationManager.shared.comeBackUpright() }
+            .onChange(of: followsPhone) { _, follows in
+                if follows { OrientationManager.shared.followsPhone = true } else { OrientationManager.shared.comeBackUpright() }
             }
             .onChange(of: navigationCoordinator?.pendingFullscreenToggle) { _, _ in
                 toggleFullscreen()

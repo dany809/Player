@@ -22,6 +22,8 @@ enum AppSheet: Identifiable {
     case addToPlaylist(Video, halfHeight: Bool = false)
     /// Play now / queue choices for a tapped video while something is playing.
     case queueAction(Video, queueSource: QueueSource? = nil)
+    /// How sharp the video is, subtitles, language and speed.
+    case videoSettings
     /// Details of a playback or loading error.
     case errorDetails(String)
     /// Asks before a URL scheme action changes saved state.
@@ -33,6 +35,8 @@ enum AppSheet: Identifiable {
             return "queue"
         case .addToPlaylist(let video, _):
             return "addToPlaylist-\(video.id.id)"
+        case .videoSettings:
+            return "videoSettings"
         case .errorDetails:
             return "errorDetails"
         case .queueAction(let video, _):
@@ -160,6 +164,8 @@ private struct AppSheetHost: ViewModifier {
                 PlaylistSelectorSheet(video: video)
                     .halfHeightDetents(halfHeight)
                     .playerSheet(isOverPlayer: halfHeight)
+            case .videoSettings:
+                if let player = appEnvironment?.playerService { PlayerVideoSettings(player: player) }
             case .errorDetails(let message):
                 ErrorDetailsSheet(errorMessage: message)
             case .queueAction(let video, let queueSource):

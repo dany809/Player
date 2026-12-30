@@ -66,7 +66,6 @@ struct YatteeApp: App {
         .onChange(of: scenePhase) { _, phase in
             LoggingService.shared.info("[ScenePhase] Transition to: \(phase)", category: .general)
             appEnvironment.playerService.handleScenePhase(phase)
-            DeviceRotationManager.shared.handleScenePhase(phase)
             switch phase {
             case .active: restoreActivePlayerIfNeeded()
             case .background:

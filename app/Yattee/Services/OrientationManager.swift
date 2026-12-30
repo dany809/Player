@@ -1,148 +1,104 @@
 //
 //  OrientationManager.swift
-//  Yattee
+//  Player
 //
-//  Provides supported interface orientations for the app.
-//  Supports in-app orientation locking when the player is visible.
+//  Which way the screen may turn. Pages and songs stay upright. A video that is
+//  open turns with the phone, and stays the way that was asked for with a button.
 //
 
 import Observation
 import UIKit
 
-/// Provides supported interface orientations.
-/// Supports in-app orientation locking to the current orientation.
 @MainActor
 @Observable
 final class OrientationManager {
     static let shared = OrientationManager()
 
-    private init() {}
-
-    /// Whether `requestGeometryUpdate(.iOS(interfaceOrientations:))` is honored
-    /// in the current windowing mode. False on the iPhone Duo interior display,
-    /// where the system refuses programmatic rotation (`UISceneErrorDomain` 101)
-    /// the same way it does for iPad multitasking. Set from the hinge state and
-    /// cleared when a request is refused, so the player falls back to the
-    /// iPad-style details toggle instead of doing nothing.
-    /// While false, the in-app orientation lock is suspended as well: the
-    /// system decides the orientation there, so pinning `supportedOrientations`
-    /// only fights the user's physical rotation (Duo hinge open, simulator
-    /// forced tabletop).
+    /// Whether the app may turn the screen by itself. It may not where windows are
+    /// freely sized, and on the inner display of a phone that folds. There the
+    /// system decides, and full screen hides what is around the video instead.
     var canRotateProgrammatically = true {
+        didSet { if !canRotateProgrammatically { release() } }
+    }
+
+    /// A video is open that turns with the phone.
+    var followsPhone = false {
         didSet {
-            if !canRotateProgrammatically && isLocked {
-                unlock()
+            guard followsPhone != oldValue else { return }
+            if followsPhone {
+                UIDevice.current.beginGeneratingDeviceOrientationNotifications()
+            } else {
+                UIDevice.current.endGeneratingDeviceOrientationNotifications()
             }
+            announce()
         }
     }
 
-    /// `UISceneErrorDomain` code returned when the windowing mode forbids
-    /// programmatic interface orientation changes.
+    /// What was asked for with a button. It holds until the phone is turned that way too.
+    private var held: UIInterfaceOrientationMask?
+
+    private init() {
+        NotificationCenter.default.addObserver(forName: UIDevice.orientationDidChangeNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { OrientationManager.shared.phoneTurned() }
+        }
+    }
+
+    var supportedOrientations: UIInterfaceOrientationMask {
+        if let held { return held }
+        guard UIDevice.current.userInterfaceIdiom == .phone else { return .all }
+        return followsPhone || !canRotateProgrammatically ? .allButUpsideDown : .portrait
+    }
+
+    // MARK: - With a button
+
+    func hold(_ orientation: UIInterfaceOrientationMask) {
+        guard canRotateProgrammatically else { return }
+        held = orientation
+        announce()
+    }
+
+    func release() {
+        guard held != nil else { return }
+        held = nil
+        announce()
+    }
+
+    /// Pages are upright, however the phone is held when a video closes.
+    func comeBackUpright() {
+        followsPhone = false
+        release()
+        guard canRotateProgrammatically, UIDevice.current.userInterfaceIdiom == .phone, let scene = Self.scene,
+              scene.screen.bounds.width > scene.screen.bounds.height else { return }
+        scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait))
+    }
+
+    private func phoneTurned() {
+        guard followsPhone, let held else { return }
+        let phone = UIDevice.current.orientation
+        let isThere = held == .portrait ? phone == .portrait : phone.isLandscape
+        if isThere { release() }
+    }
+
+    // MARK: - The system
+
+    /// `UISceneErrorDomain` code for windows whose orientation the app can't change.
     static let orientationChangeForbiddenErrorCode = 101
 
-    /// Records a refused rotation request; returns true when the error is the
-    /// windowing-mode refusal (as opposed to a transient failure).
+    /// Remembers that the system refuses to turn the screen. Returns whether that was the reason.
     @discardableResult
     func noteGeometryUpdateFailure(_ error: Error) -> Bool {
         let nsError = error as NSError
-        guard nsError.domain == UISceneErrorDomain,
-              nsError.code == Self.orientationChangeForbiddenErrorCode else { return false }
+        guard nsError.domain == UISceneErrorDomain, nsError.code == Self.orientationChangeForbiddenErrorCode else { return false }
         canRotateProgrammatically = false
         return true
     }
 
-    /// The orientation to lock to when `isLocked` is true.
-    /// Updated when orientation lock is enabled to capture current orientation.
-    private var lockedOrientation: UIInterfaceOrientationMask?
-
-    /// Whether orientation is currently locked.
-    private(set) var isLocked: Bool = false
-
-    /// Lock orientation to the current orientation
-    func lock() {
-        guard !isLocked, canRotateProgrammatically else { return }
-        lockedOrientation = currentInterfaceOrientationMask
-        isLocked = true
-        notifyOrientationChange()
+    private static var scene: UIWindowScene? {
+        UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first { $0.activationState == .foregroundActive }
     }
 
-    /// Lock to a specific orientation
-    func lock(to orientation: UIInterfaceOrientationMask) {
-        guard canRotateProgrammatically else { return }
-        lockedOrientation = orientation
-        isLocked = true
-        notifyOrientationChange()
-    }
-
-    /// Re-lock to the current orientation (updates locked orientation even if already locked)
-    func lockToCurrentOrientation() {
-        guard canRotateProgrammatically else { return }
-        lockedOrientation = currentInterfaceOrientationMask
-        isLocked = true
-        notifyOrientationChange()
-    }
-
-    /// Unlock orientation to allow all rotations again
-    func unlock() {
-        guard isLocked else { return }
-        isLocked = false
-        lockedOrientation = nil
-        notifyOrientationChange()
-    }
-
-    // TODO: Modernization - Consider adopting `prefersInterfaceOrientationLocked` (iOS 26+)
-    // as the modern replacement for orientation locking via `supportedInterfaceOrientations`.
-    /// Returns the supported interface orientations.
-    /// When locked, returns only the locked orientation.
-    /// Otherwise: iPhone = all except upside-down, iPad = all
-    var supportedOrientations: UIInterfaceOrientationMask {
-        if isLocked, let locked = lockedOrientation {
-            return locked
-        }
-
-        if UIDevice.current.userInterfaceIdiom == .phone {
-            return .allButUpsideDown
-        } else {
-            return .all
-        }
-    }
-
-    /// Notify the system that supported orientations have changed
-    private func notifyOrientationChange() {
-        guard let windowScene = UIApplication.shared.connectedScenes
-            .compactMap({ $0 as? UIWindowScene })
-            .first(where: { $0.activationState == .foregroundActive })
-        else { return }
-
-        // Tell all view controllers to re-query supported orientations
-        for window in windowScene.windows {
-            window.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
-        }
-    }
-
-    /// Get the current interface orientation as a mask
-    var currentInterfaceOrientationMask: UIInterfaceOrientationMask {
-        guard let windowScene = UIApplication.shared.connectedScenes
-            .compactMap({ $0 as? UIWindowScene })
-            .first(where: { $0.activationState == .foregroundActive })
-        else {
-            return .allButUpsideDown
-        }
-
-        let screenBounds = windowScene.screen.bounds
-        if screenBounds.width > screenBounds.height {
-            // Currently landscape - determine which side based on interface orientation
-            let interfaceOrientation = windowScene.interfaceOrientation
-            switch interfaceOrientation {
-            case .landscapeLeft:
-                return .landscapeLeft
-            case .landscapeRight:
-                return .landscapeRight
-            default:
-                return .landscape
-            }
-        } else {
-            return .portrait
-        }
+    /// Has the system ask again.
+    private func announce() {
+        for window in Self.scene?.windows ?? [] { window.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations() }
     }
 }

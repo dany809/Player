@@ -463,7 +463,9 @@ private struct PlayerRollingLines: View {
             ForEach(rows) { row in
                 content(row)
                     .transition(reduceMotion ? .playerSwap : .asymmetric(
-                        insertion: .move(edge: .bottom).combined(with: .opacity), removal: .move(edge: .top).combined(with: .opacity)
+                        // What takes the place of a line at once, like the mark of a break, waits until that has left.
+                        insertion: row.isNow ? .opacity.animation(.easeOut(duration: 0.25).delay(0.2)) : .move(edge: .bottom).combined(with: .opacity),
+                        removal: .move(edge: .top).combined(with: .opacity)
                     ))
             }
         }

@@ -87,7 +87,9 @@ struct HomeView: View {
             guard !Task.isCancelled else { return }
             await LocalYouTubeKit.prepare(likelySongs, using: appEnvironment)
         }
-        .task {
+        // Also the next morning, when the app was never closed, and once there is a connection.
+        .task(id: "\(scenePhase == .active) \(isOffline)") {
+            guard scenePhase == .active else { return }
             // Mixes ask YouTube Music a few times, so they wait until Home has settled.
             try? await Task.sleep(for: .seconds(4))
             guard !Task.isCancelled, let appEnvironment else { return }

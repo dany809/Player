@@ -23,6 +23,7 @@ struct PlayerSearchResults: View {
         if model.hasResults {
             ScrollView {
                 VStack(spacing: 0) {
+                    if model.showsOwnOnly { PlayerOwnSongsNote { model.tryAgain() } }
                     results
                     if model.isLoadingMore { ProgressView().frame(maxWidth: .infinity).padding() }
                 }
@@ -83,6 +84,43 @@ struct PlayerSearchResults: View {
     }
 
     private func loadMore() { Task { await model.loadMore() } }
+}
+
+/// Above the results when nothing but the songs on this iPhone could be searched.
+private struct PlayerOwnSongsNote: View {
+    let retry: () -> Void
+    @Environment(\.appEnvironment) private var appEnvironment
+
+    private var isOffline: Bool { appEnvironment?.connectivityMonitor.isOnline == false }
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
+        HStack(spacing: 14) {
+            Image(icon: isOffline ? "wifi.slash" : "exclamationmark.triangle").font(.title3).foregroundStyle(.secondary).accessibilityHidden(true)
+            Text(isOffline
+                ? "You're offline. These are songs you saved or played before."
+                : "YouTube Music doesn't answer. These are songs you saved or played before.")
+                .font(.footnote)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Button(action: retry) {
+                Image(icon: "arrow.clockwise").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(PlayerPressStyle())
+            .accessibilityLabel(String(localized: "common.retry"))
+        }
+        .padding(.leading, 16)
+        .padding(.vertical, 6)
+        .background(Color.primary.opacity(0.08), in: shape)
+        .playerEdge(shape, strength: 0.5)
+        .padding(.horizontal, PlayerLayout.margin)
+        .padding(.top, 6)
+        .padding(.bottom, 8)
+        // By itself, once the connection is back.
+        .onChange(of: isOffline) { _, offline in if !offline { retry() } }
+    }
 }
 
 // MARK: - Tabs
