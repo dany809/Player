@@ -205,6 +205,8 @@ enum DemoHarness {
 
     private static func seed(_ env: AppEnvironment) {
         let data = env.dataManager
+        // Those that another test has made
+        for playlist in data.playlists() where !["Late drives", "Sunday kitchen", "Focus"].contains(playlist.title) { data.deletePlaylist(playlist) }
         // The songs of another run may have other names.
         if data.bookmarksCount() > 0 {
             guard data.bookmarks(limit: 1).first?.title != songs[9].title else { return }
