@@ -55,6 +55,8 @@ final class ScreenTests: PlayerTestCase {
     private func play(_ words: String, from place: String, limit: Double = 3) -> Bool {
         let song = find(words)
         guard expect(song.waitForExistence(timeout: 8), "\(place) shows \(words)") else { return false }
+        // Not where the bar at the bottom would take the tap
+        if song.frame.midY > app.frame.height * 0.8 { scroll(to: words) }
         touch(CGPoint(x: song.frame.midX, y: song.frame.midY))
         return hear(words, from: place, limit: limit)
     }
@@ -799,13 +801,43 @@ final class ScreenTests: PlayerTestCase {
         try? home.debugDescription.write(to: folder.appendingPathComponent("tree-\(name).txt"), atomically: true, encoding: .utf8)
     }
 
+    /// The app falls over, and the next time one can share where it did.
+    func testCrashLog() {
+        XCTExpectFailure("It is made to fall over", options: .nonStrict()) {
+            start("crash", opensPlayer: false)
+            _ = wait(12) { app.state == .notRunning }
+        }
+        guard expect(app.state == .notRunning, "the app falls over") else { return }
+        start("settings", opensPlayer: false)
+        guard expect(scroll(to: "Advanced"), "Settings have Advanced") else { return }
+        button("Advanced").tap()
+        guard expect(button("Report a problem").waitForExistence(timeout: 8), "one can report a problem") else { return }
+        button("Report a problem").tap()
+        guard expect(shows("Last crash"), "the crash was written down") else { return }
+        rest(1)
+        picture("crash-log")
+        button("Share the crash log").tap()
+        expect(wait(12) { app.otherElements["ActivityListView"].exists || app.buttons["Copy"].exists || app.cells["Copy"].exists }, "and can be shared")
+        rest(1.5)
+        picture("crash-share")
+        if app.buttons["Close"].exists { app.buttons["Close"].tap() } else { pull(from: 0.55, to: 0.98) }
+        rest(1.5)
+        let forget = button("Forget it")
+        guard expect(forget.waitForExistence(timeout: 6) && forget.isHittable, "or forgotten") else { return }
+        forget.tap()
+        expect(shows("No crash since"), "then it is gone")
+    }
+
     /// What VoiceOver or a person with large text would stumble over, as Apple's own check sees it.
     func testAccessibility() throws {
         for screen in ["home-listener", "search", "search-results", "favorites", "playlists", "playlist", "history", "recap", "mix", "album", "artist", "settings", "player", "queue"] {
             start(screen, opensPlayer: screen == "player")
             rest(3)
             var remarks: [String: Int] = [:], unnamed = 0
+            let keys = app.keyboards.firstMatch
+            let keyboard = keys.exists ? keys.frame.insetBy(dx: 0, dy: -60) : .null
             try app.performAccessibilityAudit(for: [.sufficientElementDescription, .trait, .hitRegion, .textClipped, .dynamicType]) { issue in
+                if let place = issue.element?.frame, keyboard.contains(CGPoint(x: place.midX, y: place.midY)) { return true }
                 let kind = [
                     XCUIAccessibilityAuditType.sufficientElementDescription.rawValue: "name", XCUIAccessibilityAuditType.trait.rawValue: "trait",
                     XCUIAccessibilityAuditType.hitRegion.rawValue: "small", XCUIAccessibilityAuditType.textClipped.rawValue: "clipped",

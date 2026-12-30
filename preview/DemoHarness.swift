@@ -334,6 +334,11 @@ enum DemoHarness {
             }
         case "history": nav.navigate(to: .history)
         case "widgets": play(env, 0, audio: true)
+        case "crash":
+            // Falls over on purpose, to see that it is written down
+            isReady = true
+            try? await Task.sleep(for: .seconds(1.5))
+            print(songs[songs.count + env.dataManager.playlists().count])
         case "recap": nav.navigate(to: .recap(PlayerRecap.months(in: PlayerPlayLog.shared.plays).first ?? Date()))
         case "mix":
             await PlayerMixes.shared.refresh(env)

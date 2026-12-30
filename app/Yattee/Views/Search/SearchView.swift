@@ -106,14 +106,17 @@ struct SearchView: View {
                     .font(.playerDisplay(.headline))
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                Button("Clear") { asksToClear = true }
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.secondary)
-                    .buttonStyle(PlayerPressStyle())
-                    .accessibilityHint("Clears all recent searches")
+                Button { asksToClear = true } label: {
+                    Text("Clear")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(.secondary)
+                        .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PlayerPressStyle())
+                .accessibilityHint("Clears all recent searches")
             }
             .padding(.horizontal, PlayerLayout.margin)
-            .padding(.bottom, 6)
             ForEach(showsAllRecents ? recents : Array(recents.prefix(5))) { recent in
                 Button { search(recent.query) } label: {
                     row(recent.query, icon: "clock.arrow.circlepath")
@@ -132,12 +135,15 @@ struct SearchView: View {
                 }
             }
             if recents.count > 5 {
-                Button(showsAllRecents ? "Show fewer" : "Show all \(recents.count)") { withAnimation(.snappy) { showsAllRecents.toggle() } }
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.secondary)
-                    .buttonStyle(PlayerPressStyle())
-                    .padding(.horizontal, PlayerLayout.margin)
-                    .padding(.vertical, 12)
+                Button { withAnimation(.snappy) { showsAllRecents.toggle() } } label: {
+                    Text(showsAllRecents ? "Show fewer" : "Show all \(recents.count)")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, PlayerLayout.margin)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PlayerPressStyle())
             }
         }
     }
