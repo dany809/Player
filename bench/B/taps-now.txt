@@ -11,6 +11,7 @@ Test Case '-[TapTests.ScreenTests testLandscape]' failed (106.495 seconds).
 Test Case '-[TapTests.ScreenTests testMixesAndRecap]' failed (82.571 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:505: error: -[TapTests.ScreenTests testNewPlaylist] : failed - there is a button for a new playlist
 Test Case '-[TapTests.ScreenTests testNewPlaylist]' failed (31.903 seconds).
+Test Case '-[TapTests.ScreenTests testPlayerGoesOn]' passed (37.907 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -87,3 +88,12 @@ FAILED  there is a button for a new playlist
 ok      it plays
 ok      Pause pauses
 ok      Play goes on
+ok      the plus offers the playlists
+ok      Next plays the next song
+ok      the queue opens
+ok      the queue has clean texts []
+        now Rick Astley - Never Gonna Give You Up (Official Video), next Don't You Want Me
+ok      at the top the buttons are in their place
+ok      further down they stay in reach
+ok      with the song's name
+ok      in sight: {{34, 500}, {374, 44}}
