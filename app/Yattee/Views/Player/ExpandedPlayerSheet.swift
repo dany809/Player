@@ -59,8 +59,6 @@ struct ExpandedPlayerSheet: View {
     @State var isPanelExpanded: Bool = false
     /// Current drag offset when expanding panel (negative = dragging up)
     @State var panelExpandOffset: CGFloat = 0
-    /// Whether to use compact panel (no description) - animated state
-    @State var useCompactPanel: Bool = false
     /// Track if we're in widescreen layout for status bar hiding
     @State private var isInWideScreenLayout = false
     /// Active player controls layout from preset (loaded once, updated on notification)

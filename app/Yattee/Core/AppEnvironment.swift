@@ -1167,8 +1167,6 @@ final class AppEnvironment {
             return pipedCredentialsManager
         case .yatteeServer:
             return basicAuthCredentialsManager
-        default:
-            return nil
         }
     }
 
