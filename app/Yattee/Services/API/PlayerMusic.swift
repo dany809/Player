@@ -32,6 +32,8 @@ enum PlayerMusic {
         var albums: [PlayerMusicAlbum] = []
         /// How to ask for what comes next.
         var more: String?
+        /// There was no answer, so these are only songs that are here already.
+        var isOwnOnly = false
 
         var isEmpty: Bool { songs.isEmpty && artists.isEmpty && albums.isEmpty }
     }

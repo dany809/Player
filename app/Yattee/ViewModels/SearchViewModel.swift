@@ -24,6 +24,8 @@ final class SearchViewModel {
     private(set) var isSearching = false
     private(set) var isLoadingMore = false
     private(set) var problem: String?
+    /// The search got no answer, and shows songs that are here already.
+    private(set) var showsOwnOnly = false
 
     /// Offers while typing.
     private(set) var suggestions: [String] = []
@@ -117,10 +119,12 @@ final class SearchViewModel {
         artists += found.artists.filter { artist in !artists.contains { $0.id == artist.id } }
         albums += found.albums.filter { album in !albums.contains { $0.id == album.id } }
         more = found.more
+        showsOwnOnly = found.isOwnOnly
     }
 
     private func empty() {
         (songs, artists, albums, more, problem, isLoadingMore) = ([], [], [], nil, nil, false)
+        showsOwnOnly = false
     }
 
     /// What YouTube Music finds. A link finds its song. When there is no answer,
@@ -138,7 +142,8 @@ final class SearchViewModel {
             guard kind == .songs, more == nil else { throw error }
             let own = library?.ownSongs(matching: query) ?? []
             guard let songs = try? await PlayerDirectCatalog.search(query, library: own) else { throw error }
-            return PlayerMusic.Results(songs: songs)
+            let known = Set(own.map(\.id))
+            return PlayerMusic.Results(songs: songs, isOwnOnly: songs.allSatisfy { known.contains($0.id) })
         }
     }
 
