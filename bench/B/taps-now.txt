@@ -27,6 +27,7 @@ Test Case '-[TapTests.TapTests testLyricsCardAndStyles]' passed (30.138 seconds)
 Test Case '-[TapTests.TapTests testMenuOfASong]' passed (20.779 seconds).
 Test Case '-[TapTests.TapTests testRow1Lyrics]' passed (59.783 seconds).
 Test Case '-[TapTests.TapTests testRow2Queue]' passed (59.312 seconds).
+Test Case '-[TapTests.TapTests testRow3SleepTimer]' passed (58.014 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -248,3 +249,5 @@ Queue {{253, 732.66666666666663}, {48.333333333333314, 50}} top left: opens, lyr
 Queue {{253, 732.66666666666663}, {48.333333333333314, 50}} bottom right: opens, lyrics: false
 Sleep timer {{301.33333333333331, 732.66666666666663}, {48.333333333333371, 50}} middle: opens, lyrics: false
 Sleep timer {{301.33333333333331, 732.66666666666663}, {48.333333333333371, 50}} top left: opens, lyrics: false
+Sleep timer {{301.33333333333331, 732.66666666666663}, {48.333333333333371, 50}} bottom right: opens, lyrics: false
+Share {{349.66666666666669, 732.66666666666663}, {48.333333333333258, 50}} middle: opens, lyrics: false
