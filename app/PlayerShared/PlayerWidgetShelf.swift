@@ -140,33 +140,43 @@ enum PlayerWidgetCounter {
     private static let queue = DispatchQueue(label: "player.widgets")
     nonisolated(unsafe) private static var listener: NWListener?
     nonisolated(unsafe) private static var offered = Data()
+    nonisolated(unsafe) private static var offers = 0
 
     /// Open for a moment, which is when iOS lets the widgets ask.
     static func offer(_ data: Data) {
         queue.async {
             offered = data
-            listener?.cancel()
-            let parameters = NWParameters.tcp
-            parameters.allowLocalEndpointReuse = true
-            parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: port)
-            guard let new = try? NWListener(using: parameters) else { return }
-            new.newConnectionHandler = { connection in
-                connection.start(queue: queue)
-                connection.receive(minimumIncompleteLength: word.count, maximumLength: word.count) { said, _, _, _ in
-                    guard said == word else { return connection.cancel() }
-                    connection.send(content: offered, contentContext: .finalMessage, isComplete: true, completion: .contentProcessed { _ in
-                        queue.asyncAfter(deadline: .now() + 2) { connection.cancel() }
-                    })
-                }
-            }
-            new.start(queue: queue)
-            listener = new
+            offers += 1
+            let offer = offers
+            if listener == nil { open() }
             queue.asyncAfter(deadline: .now() + 20) {
-                guard listener === new else { return }
-                new.cancel()
+                guard offer == offers else { return }
+                listener?.cancel()
                 listener = nil
             }
         }
+    }
+
+    private static func open() {
+        let parameters = NWParameters.tcp
+        parameters.allowLocalEndpointReuse = true
+        parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: port)
+        guard let new = try? NWListener(using: parameters) else { return }
+        new.newConnectionHandler = { connection in
+            connection.start(queue: queue)
+            connection.receive(minimumIncompleteLength: word.count, maximumLength: word.count) { said, _, _, _ in
+                guard said == word else { return connection.cancel() }
+                connection.send(content: offered, contentContext: .finalMessage, isComplete: true, completion: .contentProcessed { _ in
+                    queue.asyncAfter(deadline: .now() + 2) { connection.cancel() }
+                })
+            }
+        }
+        // iOS takes it away from an app that sleeps
+        new.stateUpdateHandler = { state in
+            if case .failed = state, listener === new { listener = nil }
+        }
+        new.start(queue: queue)
+        listener = new
     }
 
     // MARK: - The widgets

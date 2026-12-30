@@ -84,9 +84,13 @@ taps() {
   local only=(); for test in $1; do only+=("-only-testing:TapTests/$test"); done
   rm -rf "$base/tests"; cp -R "$fresh/preview/taps" "$base/tests"
   say "taps on $(echo $1 | wc -w) tests"
+  # Tells how far it is
+  ( while sleep 20; do
+      { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2>/dev/null; touch "$base/bring"
+    done ) & local teller=$!
   ( cd "$base/tests" && limit "${LIMIT:-3000}" xcodebuild test -project Taps.xcodeproj -scheme Taps -destination "id=$udid" \
       ${only[@]+"${only[@]}"} -derivedDataPath "$base/taps-build" ) > "$base/$name.log" 2>&1
-  say "xcodebuild test: $?"
+  say "xcodebuild test: $?"; kill $teller 2>/dev/null; rm -f "$out/$name-now.txt"
   grep -aE "^Test Case.*(passed|failed|skipped)|error:|Testing failed|TEST (SUCCEEDED|FAILED|EXECUTE)" "$base/$name.log" | cut -c1-400 | awk '!seen[$0]++'
   cat "$folder/notes.txt" 2>/dev/null
   for file in "$folder"/*.png; do
