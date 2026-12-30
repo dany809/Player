@@ -51,7 +51,8 @@ enum PlayerMixMaker {
 
     private static func top(_ plays: [PlayerPlay]) -> [(play: PlayerPlay, count: Int)] {
         Dictionary(grouping: plays, by: \.id).values.map { (play: $0[$0.count - 1], count: $0.count) }
-            .sorted { ($0.count, $0.play.date) > ($1.count, $1.play.date) }
+            // Always in one order, also when two were played as often and at once
+            .sorted { ($0.count, $0.play.date, $0.play.id) > ($1.count, $1.play.date, $1.play.id) }
     }
 }
 
@@ -88,10 +89,11 @@ final class PlayerMixes {
         (mixes, made) = (saved.mixes, saved.made)
     }
 
-    /// New ones once a day, or when there were none.
+    /// New ones once a day. Those that need a connection are tried again after a while.
     func refresh(_ environment: AppEnvironment) async {
         guard !isMaking, environment.settingsManager.incognitoModeEnabled != true else { return }
-        if let made, Calendar.current.isDateInToday(made), !mixes.isEmpty { return }
+        let isWhole = mixes.contains { $0.id == "new" }
+        if let made, Calendar.current.isDateInToday(made), !mixes.isEmpty, isWhole || Date().timeIntervalSince(made) < 20 * 60 { return }
         isMaking = true
         defer { isMaking = false }
         await PlayerPlayLog.shared.load()
@@ -124,6 +126,10 @@ final class PlayerMixes {
             let songs = await PlayerSongSuggestions.songs(like: artist.seed.video).map { PlayerBackup.Song($0.video) }
             add("artist:" + artist.name, String(localized: "\(artist.name) Mix"), String(localized: "\(artist.name) and music like it"),
                 Array(([artist.seed.song] + songs).prefix(30)), least: 8)
+        }
+        // Without a connection those from before stay.
+        if fresh.allSatisfy(\.isEmpty) {
+            new += mixes.filter { old in (old.id == "new" || old.id.hasPrefix("artist:")) && !new.contains { $0.id == old.id } }
         }
         guard !new.isEmpty else { return }
         (mixes, made) = (Self.withOwnCovers(new), Date())
