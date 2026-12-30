@@ -136,7 +136,6 @@ struct NowPlayingView: View {
             Spacer(minLength: 0)
             HStack(alignment: .bottom, spacing: 8) {
                 SongNames(song: song, size: 15)
-                Spacer(minLength: 0)
                 ToggleButton(isPlaying: shelf.isPlaying, side: 38)
             }
         }
@@ -165,7 +164,6 @@ struct NowPlayingView: View {
                     .accessibilityLabel("Next")
                 }
             }
-            // All of the room, or a longer name is cut while it moves in
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(16)
@@ -208,8 +206,7 @@ struct RecentlyPlayedView: View {
             } else {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack {
-                        Text("Recently played").font(.system(size: 14, weight: .bold).width(.expanded))
-                        Spacer(minLength: 0)
+                        Text("Recently played").font(.system(size: 14, weight: .bold).width(.expanded)).lineLimit(1).allWidth()
                         WidgetMark(height: 14)
                     }
                     row(songs.prefix(4))
@@ -235,8 +232,8 @@ struct RecentlyPlayedView: View {
                         SongCover(song: song)
                             .aspectRatio(1, contentMode: .fit)
                             .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
-                        Text(song.title).font(.system(size: 11, weight: .semibold)).lineLimit(1)
-                        if family == .systemLarge { Text(song.artist).font(.system(size: 10, weight: .medium)).opacity(0.7).lineLimit(1) }
+                        Text(song.title).font(.system(size: 11, weight: .semibold)).lineLimit(1).allWidth()
+                        if family == .systemLarge { Text(song.artist).font(.system(size: 10, weight: .medium)).opacity(0.7).lineLimit(1).allWidth() }
                     }
                 }
                 .accessibilityLabel("\(song.title), \(song.artist)")
@@ -268,10 +265,9 @@ struct LockScreenView: View {
                 HStack(spacing: 10) {
                     WidgetMark(height: 28, dot: .primary).widgetAccentable()
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(shelf.song?.title ?? String(localized: "Player")).font(.headline).lineLimit(1)
-                        Text(shelf.song?.artist ?? String(localized: "Play something")).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                        Text(shelf.song?.title ?? String(localized: "Player")).font(.headline).lineLimit(1).allWidth()
+                        Text(shelf.song?.artist ?? String(localized: "Play something")).font(.subheadline).foregroundStyle(.secondary).lineLimit(1).allWidth()
                     }
-                    Spacer(minLength: 0)
                 }
             }
         }
@@ -281,13 +277,18 @@ struct LockScreenView: View {
 
 // MARK: - Parts
 
+private extension View {
+    /// In a frame that fits a name exactly, the Home Screen may cut it short.
+    func allWidth() -> some View { frame(maxWidth: .infinity, alignment: .leading) }
+}
+
 private struct EmptyShelf: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             WidgetMark(height: 30)
             Spacer(minLength: 0)
-            Text("Play something").font(.system(size: 16, weight: .bold).width(.expanded))
-            Text("Your songs show up here.").font(.system(size: 12, weight: .medium)).opacity(0.75)
+            Text("Play something").font(.system(size: 16, weight: .bold).width(.expanded)).allWidth()
+            Text("Your songs show up here.").font(.system(size: 12, weight: .medium)).opacity(0.75).allWidth()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .padding(14)
@@ -300,8 +301,8 @@ private struct SongNames: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(song.title).font(.system(size: size, weight: .bold)).lineLimit(2).minimumScaleFactor(0.85)
-            Text(song.artist).font(.system(size: size * 0.8, weight: .medium)).opacity(0.78).lineLimit(1)
+            Text(song.title).font(.system(size: size, weight: .bold)).lineLimit(2).minimumScaleFactor(0.85).allWidth()
+            Text(song.artist).font(.system(size: size * 0.8, weight: .medium)).opacity(0.78).lineLimit(1).allWidth()
         }
         .multilineTextAlignment(.leading)
     }
