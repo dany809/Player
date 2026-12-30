@@ -39,17 +39,33 @@ def skeleton(v,depth=0,limit=7):
                 else: skeleton(x,depth,limit) if depth<limit else None
     elif isinstance(v,list):
         for x in v[:3]: skeleton(x,depth,limit)
-F={"songs":"II","videos":"IQ","albums":"IY","artists":"Ig"}
-for q in ("nova scotia","עומר אדם"):
-    a=ask("search",{"query":q}); print("==== no filter",q); skeleton(a.get("contents",{}),0,9)
-    for c in find("musicCardShelfRenderer",a)[:1]: show("card",c,5000)
-for kind,code in F.items():
-    p="EgWKAQ"+code+"AWoMEA4QChADEAQQCRAF"
-    a=ask("search",{"query":"daft punk discovery" if kind!="artists" else "daft punk","params":p}); print("====",kind); skeleton(a.get("contents",{}),0,9)
-    rows=find("musicResponsiveListItemRenderer",a); print("rows",len(rows))
-    for r in rows[:2]: show("row",r,4200)
-    shelf=find("musicShelfRenderer",a)
-    for s in shelf[:1]:
-        show("continuations",s.get("continuations"),600)
-        for i in s.get("contents",[])[-1:]:
-            if "continuationItemRenderer" in i: show("contItem",i,800)
+
+SONGS="EgWKAQIIAWoMEA4QChADEAQQCRAF"
+def lines(label,v,n=2600): show(label,v,n)
+# suggestions
+a=ask("music/get_search_suggestions",{"input":"daft p"}); show("suggest",a.get("contents"),3500)
+a=ask("music/get_search_suggestions",{"input":"עומר א"}); show("suggest he",[[ "".join(r["text"] for r in x["suggestion"]["runs"]) for x in find("searchSuggestionRenderer",a)], [x.get("navigationEndpoint") for x in find("searchSuggestionRenderer",a)][:1]],1500)
+# continuation
+a=ask("search",{"query":"daft punk","params":SONGS}); c=find("nextContinuationData",a)[0]["continuation"]
+b=ask("search",{}, "&ctoken="+urllib.parse.quote(c)+"&continuation="+urllib.parse.quote(c)+"&type=next"); print("continuation rows",len(find("musicResponsiveListItemRenderer",b))); skeleton(b,0,6); print([k for k in b]); 
+b2=ask("search",{"continuation":c}); print("body continuation rows",len(find("musicResponsiveListItemRenderer",b2)))
+print("cover url:",find("thumbnails",a)[0][-1]["url"])
+# album
+a=ask("browse",{"browseId":"MPREb_7ltM34kr0mH"}); print("==== album"); skeleton({k:v for k,v in a.items() if k in("contents","header")},0,12)
+for h in find("musicResponsiveHeaderRenderer",a)[:1]: show("album header",{k:v for k,v in h.items() if k not in("buttons",)},4000)
+r=find("musicResponsiveListItemRenderer",a); print("rows",len(r)); show("track",r[0] if r else None,3500)
+for x in find("musicCarouselShelfRenderer",a): show("carousel",x.get("header"),700)
+show("album microformat",a.get("microformat"),700)
+# artist
+a=ask("browse",{"browseId":"UCRr1xG_2WIDs18a6cIiCxeA"}); print("==== artist"); skeleton({k:v for k,v in a.items() if k in("contents","header")},0,12)
+show("artist header",{k:v for k,v in (find("musicImmersiveHeaderRenderer",a) or find("musicVisualHeaderRenderer",a) or [{}])[0].items() if k not in("subscriptionButton",)},4000)
+for s in find("musicShelfRenderer",a):
+    show("shelf title",[s.get("title"),s.get("bottomEndpoint"),s.get("bottomText")],900); rr=s.get("contents",[]); print("n",len(rr)); show("shelf row",rr[0],2600)
+for s in find("musicCarouselShelfRenderer",a):
+    show("carousel head",s.get("header"),1200); it=s.get("contents",[]); print("n",len(it)); show("item",it[0],2200)
+# lookup of several songs at once
+a=ask("music/get_queue",{"videoIds":["Smi8vAbm_8o","L93-7vRfxNs","dQw4w9WgXcQ"]}); print("==== queue"); show("queue",a.get("queueDatas",[])[:1],3500); print(len(a.get("queueDatas",[])))
+# a song with its video
+a=ask("next",{"videoId":"Smi8vAbm_8o","playlistId":"RDAMVMSmi8vAbm_8o","params":"wAEB","enablePersistentPlaylistPanel":True,"isAudioOnly":True,"tunerSettingValue":"AUTOMIX_SETTING_NORMAL"})
+w=find("playlistPanelVideoWrapperRenderer",a); print("==== wrappers",len(w)); show("counterpart",[x.get("counterpart") for x in w[:1]],3000)
+print("tabs",[t.get("tabRenderer",{}).get("title") for t in find("tabs",a)[0]] if find("tabs",a) else None)
