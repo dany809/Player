@@ -18,7 +18,7 @@ enum PlayerMusicPlace: Hashable, Sendable {
     /// Every album or single of an artist.
     case albums(PlayerMusicLink, title: String)
 
-    @MainActor @ViewBuilder
+    @ViewBuilder
     var page: some View {
         switch self {
         case .artist(let artist): PlayerArtistPage(artist: artist)
