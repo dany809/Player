@@ -357,6 +357,10 @@ struct PlayerArtwork: View {
                         if let image = state.image {
                             image.resizable().scaledToFill()
                                 .scaleEffect(state.isLetterboxed ? 4 / 3 : 1)
+                        } else if geometry.size.height > 200, let small = PlayerCoverURLs.pictureInMemory(urls) {
+                            // From the row or tile that was tapped, until the large one is here.
+                            Image(uiImage: small).resizable().scaledToFill()
+                                .scaleEffect(Self.isLetterboxed(small.size) ? 4 / 3 : 1)
                         } else {
                             Image(systemName: "music.note").font(.title3).foregroundStyle(.tertiary)
                         }
