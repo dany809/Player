@@ -19,6 +19,7 @@ Test Case '-[TapTests.ScreenTests testSettings]' passed (102.041 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:64: error: -[TapTests.ScreenTests testSongsStartFast] : failed - Slow Harbour from History plays
 Test Case '-[TapTests.ScreenTests testSongsStartFast]' failed (70.010 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:568: error: -[TapTests.ScreenTests testSoundSettings] : failed - which can be set
+Test Case '-[TapTests.ScreenTests testSoundSettings]' failed (71.318 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -164,3 +165,9 @@ ok      with a crossfade
 FAILED  which can be set
 ok      the equalizer offers presets
 ok      the song goes on with it: from 56.011368321462584 to 60.26294578046259
+ok      Favorites open
+ok      a row has no hidden buttons
+ok      Favorites shows Say It Plain
+ok      Say It Plain from Favorites plays
+        heard 2.90 s after the tap
+ok      a pull closes the player
