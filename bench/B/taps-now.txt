@@ -5,6 +5,7 @@ Test Case '-[TapTests.ScreenTests testComingBackToAVideo]' passed (55.881 second
 Test Case '-[TapTests.ScreenTests testCrossfade]' passed (34.095 seconds).
 Test Case '-[TapTests.ScreenTests testFavorites]' passed (38.965 seconds).
 Test Case '-[TapTests.ScreenTests testHistory]' passed (19.040 seconds).
+Test Case '-[TapTests.ScreenTests testLandscape]' passed (112.293 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -69,3 +70,11 @@ ok      and it stays, although the phone is upright
 ok      turning the phone brings it back
 ok      a song stays upright
 ok      Home stays upright
+ok      Home opens
+ok      Home has mixes
+ok      one is On Repeat
+ok      one is New for You
+ok      one is Back Again
+ok      Home with mixes has clean texts []
+ok      a mix opens
+ok      with the song that is played most
