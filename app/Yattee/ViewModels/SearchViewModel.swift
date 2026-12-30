@@ -68,6 +68,8 @@ final class SearchViewModel {
     /// How to ask for the next songs, videos, artists or albums.
     private var moreMusic: String?
     private var topArtistTask: Task<Void, Never>?
+    /// The words that the artist above was looked up for.
+    private var topArtistQuery = ""
 
     private var searchesMusic: Bool { instance.id == PlayerDirectCatalog.source.id }
 
@@ -173,9 +175,6 @@ final class SearchViewModel {
             dataManager?.addSearchQuery(trimmedQuery)
         }
 
-        #if os(iOS)
-        let isOtherSearch = trimmedQuery != lastQuery || !hasSearched
-        #endif
         if resetResults {
             page = 1
             hasMoreResults = true
@@ -186,7 +185,7 @@ final class SearchViewModel {
             artists = []
             albums = []
             moreMusic = nil
-            if isOtherSearch { topArtist = nil }
+            if trimmedQuery != topArtistQuery { topArtist = nil }
             #endif
         }
 
@@ -284,7 +283,7 @@ final class SearchViewModel {
                 if searchesMusic, resetResults, settingsManager?.incognitoModeEnabled != true {
                     LocalYouTubeKit.warmSearchResults(videos)
                 }
-                if searchesMusic, resetResults, musicKind == .songs, isOtherSearch { findTopArtist(for: trimmedQuery) }
+                if searchesMusic, resetResults, musicKind == .songs, trimmedQuery != topArtistQuery { findTopArtist(for: trimmedQuery) }
                 if !searchesMusic {
                     prefetchBranding(for: result.videos)
                 }
@@ -365,6 +364,7 @@ final class SearchViewModel {
         albums = []
         topArtist = nil
         topArtistTask?.cancel()
+        topArtistQuery = ""
         moreMusic = nil
         musicKind = .songs
     }
@@ -392,6 +392,7 @@ final class SearchViewModel {
 
     private func findTopArtist(for query: String) {
         topArtistTask?.cancel()
+        topArtistQuery = query
         let songs = videos
         topArtistTask = Task {
             let artist = await PlayerMusic.artist(for: query, songs: songs)

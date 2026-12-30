@@ -368,7 +368,17 @@ struct VideoContextMenuContent: View {
             }
         }
 
-        #if !os(iOS)
+        #if os(iOS)
+        if video.isArtTrack {
+            Button {
+                guard let appEnvironment else { return }
+                let song = video
+                Task { await appEnvironment.showAlbum(of: song) }
+            } label: {
+                Label("Go to Album", systemImage: "square.stack")
+            }
+        }
+        #else
         favoriteButton
         #endif
 

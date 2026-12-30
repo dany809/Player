@@ -52,8 +52,7 @@ struct PlayerArtistPage: View {
         }
         .ignoresSafeArea(edges: .top)
         .background { PlayerPageBackground() }
-        .playerPageTitle(shown.name, after: Self.height - 70)
-        .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+        .playerPageTitle(shown.name, after: Self.height - 70, isOverPicture: true)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 if shown.id.hasPrefix("UC"), let link = URL(string: "https://music.youtube.com/channel/" + shown.id) {

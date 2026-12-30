@@ -28,13 +28,10 @@ enum PlayerMusicPlace: Hashable, Sendable {
         }
     }
 
-    /// Lets a cover grow into its page.
+    /// Lets an album's cover grow into its page.
     var transitionID: AnyHashable? {
-        switch self {
-        case .artist(let artist): artist.id.isEmpty ? nil : "artist-" + artist.id
-        case .album(let album): "album-" + album.id
-        case .songs, .albums: nil
-        }
+        guard case .album(let album) = self else { return nil }
+        return "album-" + album.id
     }
 }
 
@@ -46,6 +43,22 @@ extension NavigationDestination {
 // MARK: - Playing
 
 extension AppEnvironment {
+    /// Opens the album that a song from YouTube Music is on.
+    func showAlbum(of video: Video) async {
+        let id = video.id.videoID
+        guard let song = await PlayerMusic.details(of: [id])[id], let albumID = song.albumID else {
+            toastManager.show(category: .playerStatus, title: "No album found", icon: "square.stack", iconColor: .secondary, autoDismissDelay: 3)
+            return
+        }
+        if navigationCoordinator.isPlayerExpanded {
+            navigationCoordinator.isPlayerCollapsing = true
+            navigationCoordinator.isPlayerExpanded = false
+        }
+        navigationCoordinator.navigate(to: .album(PlayerMusicAlbum(
+            id: albumID, title: song.album ?? "", artist: song.artist, artistID: song.artistID, pictures: song.pictures
+        )))
+    }
+
     /// Plays songs that belong together, from the first or from any of them.
     func play(_ songs: [Video], from title: String, shuffled: Bool = false) {
         guard !songs.isEmpty else { return }
@@ -161,14 +174,25 @@ struct PlayerPageProblem: View {
 
 extension View {
     /// The page's own name in the bar, once the big one has scrolled away.
-    func playerPageTitle(_ title: String, after height: CGFloat) -> some View {
-        modifier(PlayerPageTitle(title: title, height: height))
+    /// - Parameter isOverPicture: Until then the bar leaves the picture under it alone.
+    func playerPageTitle(_ title: String, after height: CGFloat, isOverPicture: Bool = false) -> some View {
+        modifier(PlayerPageTitle(title: title, height: height, isOverPicture: isOverPicture))
+    }
+
+    @ViewBuilder
+    fileprivate func bareTop(_ isBare: Bool) -> some View {
+        if #available(iOS 26, *) {
+            scrollEdgeEffectHidden(isBare, for: .top)
+        } else {
+            toolbarBackgroundVisibility(isBare ? .hidden : .automatic, for: .navigationBar)
+        }
     }
 }
 
 private struct PlayerPageTitle: ViewModifier {
     let title: String
     let height: CGFloat
+    let isOverPicture: Bool
     @State private var isShown = false
 
     func body(content: Content) -> some View {
@@ -176,6 +200,7 @@ private struct PlayerPageTitle: ViewModifier {
             .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > height } action: { _, passed in
                 withAnimation(.easeOut(duration: 0.2)) { isShown = passed }
             }
+            .bareTop(isOverPicture && !isShown)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

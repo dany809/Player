@@ -952,6 +952,7 @@ struct SearchView: View {
         }
         .buttonStyle(.plain)
         .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
     }
 
     /// Songs or videos as a list or a grid.
