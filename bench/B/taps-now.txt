@@ -22,6 +22,7 @@ Test Case '-[TapTests.ScreenTests testSongsStartFast]' failed (70.010 seconds).
 Test Case '-[TapTests.ScreenTests testSoundSettings]' failed (71.318 seconds).
 Test Case '-[TapTests.ScreenTests testSwipePlaysNext]' passed (35.977 seconds).
 Test Case '-[TapTests.ScreenTests testTips]' passed (34.980 seconds).
+Test Case '-[TapTests.ScreenTests testVideoModeFromAList]' passed (28.718 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -185,3 +186,7 @@ ok      Violet Hour from Favorites in Video mode plays
         heard 1.84 s after the tap
         playing audio  at 1 s, waits for picture: 1, Violet Hour
 ok      the picture joins: playing video 1280x720 at 2 s, waits for picture: 0, Violet Hour
+ok      and the song goes on: playing video 1280x720 at 6 s, waits for picture: 0, Violet Hour
+ok      a song from Next in Video mode plays
+        heard 12.72 s after the tap, more than 3.0
+        playing video 1280x720 at 2 s, waits for picture: 0, Half a World Away From the Place We Used to Call Home
