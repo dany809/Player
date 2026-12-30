@@ -1,6 +1,7 @@
 Test Case '-[TapTests.ScreenTests testArtistFromThePlayer]' passed (26.375 seconds).
 Test Case '-[TapTests.ScreenTests testBackupWithACode]' passed (78.021 seconds).
 Test Case '-[TapTests.ScreenTests testComingBackToAVideo]' passed (52.099 seconds).
+Test Case '-[TapTests.ScreenTests testCrossfade]' passed (30.759 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -30,3 +31,18 @@ ok      it plays
 ok      song 2 plays
         the one before was at 5.5 s of 9
 ok      it started before the other one was over
+ok      song 3 plays
+        the one before was at 5.0 s of 9
+ok      it started before the other one was over
+ok      the player stays open
+ok      Favorites open
+ok      with their number
+ok      with the length of each song
+ok      Favorites has clean texts []
+ok      Favorites shows Violet Hour
+ok      Violet Hour from Favorites plays
+        heard 2.09 s after the tap
+ok      the other favorites follow: 6
+ok      a pull closes the player
+ok      a long press opens a song's menu
+ok      the menu speaks of songs []
