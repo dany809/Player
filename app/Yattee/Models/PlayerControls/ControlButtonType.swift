@@ -263,8 +263,7 @@ enum ControlButtonType: String, Codable, Hashable, Sendable, CaseIterable {
             .panscan,
             .autoPlayNext,
             .audioMode,
-            .airplay,
-            .mpvDebug
+            .airplay
         ]
     }
 

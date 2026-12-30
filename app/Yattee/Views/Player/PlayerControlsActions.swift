@@ -66,9 +66,6 @@ struct PlayerControlsActions {
     /// Whether volume controls should show (mpv mode)
     let showVolumeControls: Bool
 
-    /// Whether debug button should show
-    let showDebugButton: Bool
-
     /// Whether close button should show
     let showCloseButton: Bool
 
@@ -80,15 +77,6 @@ struct PlayerControlsActions {
 
     /// Currently selected caption
     let currentCaption: Caption?
-
-    /// Available streams for the current video
-    let availableStreams: [Stream]
-
-    /// Current video stream
-    let currentStream: Stream?
-
-    /// Current audio stream
-    let currentAudioStream: Stream?
 
     /// Embedded (in-container) tracks reported by mpv for the loaded file
     var embeddedSubtitleTracks: [MPVTrack] = []
@@ -116,9 +104,6 @@ struct PlayerControlsActions {
 
     /// Close the player
     var onClose: (() -> Void)?
-
-    /// Toggle debug overlay
-    var onToggleDebug: (() -> Void)?
 
     /// Toggle Picture-in-Picture
     var onTogglePiP: (() -> Void)?
@@ -182,26 +167,14 @@ struct PlayerControlsActions {
     /// Change playback rate
     var onRateChanged: ((PlaybackRate) -> Void)?
 
-    /// Select caption
-    var onCaptionSelected: ((Caption?) -> Void)?
-
     /// Show playlist selector sheet
     var onShowPlaylistSelector: (() -> Void)?
 
     /// Show queue management sheet
     var onShowQueue: (() -> Void)?
 
-    /// Show captions selector sheet
-    var onShowCaptionsSelector: (() -> Void)?
-
     /// Show chapters selector sheet
     var onShowChaptersSelector: (() -> Void)?
-
-    /// Show video track selector sheet
-    var onShowVideoTrackSelector: (() -> Void)?
-
-    /// Show audio track selector sheet
-    var onShowAudioTrackSelector: (() -> Void)?
 
     /// Toggle controls lock state
     var onControlsLockToggled: ((Bool) -> Void)?
@@ -233,11 +206,6 @@ struct PlayerControlsActions {
         !availableCaptions.isEmpty || !embeddedSubtitleTracks.isEmpty
     }
 
-    /// Whether an external subtitle file can be loaded: media-source playback
-    /// (local folder/SMB/WebDAV) on platforms with a file picker.
-    var canLoadExternalSubtitles: Bool {
-        return currentVideo?.isFromMediaSource == true
-    }
 
     /// Whether chapters are available
     var hasChapters: Bool {

@@ -181,7 +181,7 @@ final class MPVBackend: PlayerBackend {
 
     // Periodic playback stats logging so exported user logs can diagnose
     // stuttering / cache starvation remotely (GitHub #947/#949)
-    private var playbackStatsTask: Task<Void, Never>?
+    private var decoderWatch: Task<Void, Never>?
 
     // Video dimensions for aspect ratio detection
     private var videoWidth: Int = 0
@@ -407,7 +407,7 @@ final class MPVBackend: PlayerBackend {
     private func cleanup() {
         // Stop buffer stall detection
         stopBufferStallDetection()
-        stopPlaybackStatsLogging()
+        stopWatchingDecoder()
 
         // Remove player view from its superview to prevent orphaned views
         // covering new player views in the view hierarchy
@@ -779,7 +779,7 @@ final class MPVBackend: PlayerBackend {
 
         // Stop buffer stall detection
         stopBufferStallDetection()
-        stopPlaybackStatsLogging()
+        stopWatchingDecoder()
 
         mpvClient?.stop()
         isPlaying = false
@@ -909,53 +909,6 @@ final class MPVBackend: PlayerBackend {
     /// Caller passes milliseconds; MPVClient converts to seconds.
     func updateAudioDelay(milliseconds: Double) {
         mpvClient?.updateAudioDelay(milliseconds: milliseconds)
-    }
-
-    /// Get debug statistics from MPV for the debug overlay.
-    /// Uses batch fetch to minimize lock contention (single sync block instead of ~25 separate calls).
-    func getDebugStats() -> MPVDebugStats {
-        var stats = MPVDebugStats()
-
-        // Fetch all properties in a single sync block
-        guard let props = mpvClient?.getDebugProperties() else {
-            return stats
-        }
-
-        // Video info
-        stats.videoCodec = props.videoCodec
-        stats.hwdecCurrent = props.hwdecCurrent
-        stats.width = props.width
-        stats.height = props.height
-        stats.fps = props.containerFps
-        stats.estimatedVfFps = props.estimatedVfFps
-
-        // Audio info
-        stats.audioCodec = props.audioCodecName
-        stats.audioSampleRate = props.audioSampleRate
-        stats.audioChannels = props.audioChannels
-
-        // Playback stats
-        stats.droppedFrameCount = props.frameDropCount
-        stats.mistimedFrameCount = props.mistimedFrameCount
-        stats.delayedFrameCount = props.voDelayedFrameCount
-        stats.avSync = props.avsync
-        stats.estimatedFrameNumber = props.estimatedFrameNumber
-
-        // Cache/Network
-        if let cacheState = props.cacheState {
-            stats.cacheDuration = cacheState.cacheDuration
-            stats.cacheBytes = cacheState.totalBytes
-            stats.networkSpeed = cacheState.inputRate
-        }
-        stats.demuxerCacheDuration = props.demuxerCacheDuration
-
-        // Container
-        stats.fileFormat = props.fileFormat
-        stats.containerFps = props.containerFps
-
-        // Video Sync stats (for tvOS frame timing diagnostics)
-
-        return stats
     }
 
     // MARK: - Background Playback
@@ -1717,7 +1670,7 @@ extension MPVBackend: MPVClientDelegate {
         case MPV_EVENT_FILE_LOADED:
             LoggingService.shared.debug("MPV: File loaded", category: .mpv)
             hwdecTrackingArmed = true
-            startPlaybackStatsLogging()
+            startWatchingDecoder()
             // Log hwdec diagnostics on tvOS (use cached values to avoid sync fetch)
             reactivateAudioSession()
 
@@ -1927,75 +1880,23 @@ extension MPVBackend: MPVClientDelegate {
         }
     }
 
-    // MARK: - Playback Stats Logging
+    // MARK: - Hardware Decoding
 
-    /// Log cache/frame-drop/pacing stats every 10s while a file is loaded, at INFO level
-    /// so they appear in user-exported logs (diagnostics for GitHub #947/#949).
-    /// Only logs while verbose MPV logging is enabled in settings.
-    private func startPlaybackStatsLogging() {
-        guard playbackStatsTask == nil else { return }
-
-        playbackStatsTask = Task { @MainActor [weak self] in
+    /// Looks now and then whether the chip still decodes the picture.
+    private func startWatchingDecoder() {
+        guard decoderWatch == nil else { return }
+        decoderWatch = Task { @MainActor [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(10))
-                guard let self, !Task.isCancelled, let client = self.mpvClient else { return }
-
-                // Only macOS needs the property fetch every tick (render
-                // watchdog below). Elsewhere the batched mpv_get_property
-                // calls contend with the playback core and caused a visible
-                // stutter every 10s on tvOS, so skip the fetch entirely
-                // unless verbose logging wants the stats line. The single
-                // hwdec-current read is the fallback detector's poll.
-                guard MPVLogging.verboseEnabled else {
-                    if LoggingService.shared.isEnabled, self.hwdecUsedForCurrentFile != nil,
-                       let hwdec = await client.getStringAsync("hwdec-current") {
-                        self.checkHwdecFallback(hwdec, source: "poll")
-                    }
-                    continue
-                }
-
-                let props = await client.getDebugPropertiesAsync()
-                if let hwdec = props.hwdecCurrent {
-                    self.checkHwdecFallback(hwdec, source: "poll")
-                }
-
-                // Gate on the verbose setting each tick (not at task start) so
-                // toggling it mid-playback takes effect without a reload
-                guard MPVLogging.verboseEnabled else {
-                    continue
-                }
-
-                func megabytes(_ bytes: Int64) -> String {
-                    String(format: "%.1fMiB", Double(bytes) / 1_048_576)
-                }
-
-                var parts: [String] = ["paused=\(!self.isPlaying)"]
-                if let hwdec = props.hwdecCurrent { parts.append("hwdec=\(hwdec)") }
-                if let fps = props.estimatedVfFps { parts.append(String(format: "vf-fps=%.2f", fps)) }
-                if let avsync = props.avsync { parts.append(String(format: "avsync=%.3f", avsync)) }
-                var drops: [String] = []
-                if let vo = props.frameDropCount { drops.append("vo=\(vo)") }
-                if let dec = props.decoderFrameDropCount { drops.append("dec=\(dec)") }
-                if let mistimed = props.mistimedFrameCount { drops.append("mistimed=\(mistimed)") }
-                if let delayed = props.voDelayedFrameCount { drops.append("delayed=\(delayed)") }
-                if !drops.isEmpty { parts.append("dropped(\(drops.joined(separator: " ")))") }
-                var cache: [String] = []
-                if let duration = props.demuxerCacheDuration { cache.append(String(format: "dur=%.1fs", duration)) }
-                if let state = props.cacheState {
-                    cache.append("fw=\(megabytes(state.forwardBytes))")
-                    cache.append("rate=\(megabytes(state.inputRate))/s")
-                    cache.append("eof=\(state.eofCached)")
-                }
-                if !cache.isEmpty { parts.append("cache(\(cache.joined(separator: " ")))") }
-
-                LoggingService.shared.info("MPV playback stats: \(parts.joined(separator: " "))", category: .mpv)
+                guard let self, !Task.isCancelled, let client = mpvClient else { return }
+                guard hwdecUsedForCurrentFile != nil, let hwdec = await client.getStringAsync("hwdec-current") else { continue }
+                checkHwdecFallback(hwdec, source: "poll")
             }
         }
     }
 
-    /// Stop periodic playback stats logging.
-    private func stopPlaybackStatsLogging() {
-        playbackStatsTask?.cancel()
-        playbackStatsTask = nil
+    private func stopWatchingDecoder() {
+        decoderWatch?.cancel()
+        decoderWatch = nil
     }
 }

@@ -35,7 +35,6 @@ struct PlayerControlsView: View {
     var isWidescreenVideo: Bool = false
     var onClose: (() -> Void)? = nil
     var onTogglePiP: (() -> Void)? = nil
-    var onToggleDebug: (() -> Void)? = nil
     var isWideScreenLayout: Bool = false
     var onTogglePanel: (() -> Void)? = nil
     var isPanelVisible: Bool = true
@@ -85,28 +84,11 @@ struct PlayerControlsView: View {
     var availableCaptions: [Caption] = []
     /// Currently selected caption
     var currentCaption: Caption? = nil
-    /// Available streams for quality selector (when showing captions)
-    var availableStreams: [Stream] = []
-    /// Current video stream
-    var currentStream: Stream? = nil
-    /// Current audio stream
-    var currentAudioStream: Stream? = nil
     /// Callback when playback rate changes
     var onRateChanged: ((PlaybackRate) -> Void)? = nil
-    /// Callback when caption is selected
-    var onCaptionSelected: ((Caption?) -> Void)? = nil
-    /// Callback when stream is selected (for quality selector integration)
-    var onStreamSelected: ((Stream, Stream?) -> Void)? = nil
     /// Embedded (in-container) tracks reported by mpv for the loaded file
-    var embeddedAudioTracks: [MPVTrack] = []
     var embeddedSubtitleTracks: [MPVTrack] = []
-    var currentEmbeddedAudioTrackID: Int? = nil
     var currentEmbeddedSubtitleTrackID: Int? = nil
-    var embeddedVideoTrack: MPVTrack? = nil
-    /// Callback when an embedded audio track is selected
-    var onEmbeddedAudioTrackSelected: ((Int) -> Void)? = nil
-    /// Callback when an embedded subtitle track is selected (nil = off)
-    var onEmbeddedSubtitleTrackSelected: ((Int?) -> Void)? = nil
 
     /// Current panscan value (0.0 = fit, 1.0 = fill)
     var panscanValue: Double = 0.0
@@ -117,14 +99,7 @@ struct PlayerControlsView: View {
 
     // MARK: - Sheet State
 
-    @State private var showingCaptionsSheet = false
-    @State private var showingVideoTrackSheet = false
-    @State private var showingAudioTrackSheet = false
     @State private var showingChaptersSheet = false
-
-    private var showPlayerAreaDebug: Bool {
-        appEnvironment?.settingsManager.showPlayerAreaDebug ?? false
-    }
 
     private var isDismissGestureActive: Bool {
         appEnvironment?.navigationCoordinator.isPlayerDismissGestureActive ?? false
@@ -313,79 +288,9 @@ struct PlayerControlsView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIScreen.brightnessDidChangeNotification)) { _ in
             currentBrightness = PlayerBrightness.value(for: hostScreen)
         }
-        .sheet(isPresented: $showingCaptionsSheet) {
-            captionsSheet
-        }
-        .sheet(isPresented: $showingVideoTrackSheet) {
-            videoTrackSheet
-        }
-        .sheet(isPresented: $showingAudioTrackSheet) {
-            audioTrackSheet
-        }
         .sheet(isPresented: $showingChaptersSheet) {
             chaptersSheet
         }
-    }
-
-    // MARK: - Track Selector Sheets
-
-    @ViewBuilder
-    private var captionsSheet: some View {
-        QualitySelectorView(
-            streams: [],
-            captions: availableCaptions,
-            currentStream: nil,
-            currentCaption: currentCaption,
-            initialTab: .subtitles,
-            showTabPicker: false,
-            embeddedSubtitleTracks: embeddedSubtitleTracks,
-            currentEmbeddedSubtitleTrackID: currentEmbeddedSubtitleTrackID,
-            onStreamSelected: { _, _ in },
-            onCaptionSelected: { caption in
-                onCaptionSelected?(caption)
-            },
-            onEmbeddedSubtitleTrackSelected: { trackID in
-                onEmbeddedSubtitleTrackSelected?(trackID)
-            }
-        )
-    }
-
-    @ViewBuilder
-    private var videoTrackSheet: some View {
-        QualitySelectorView(
-            streams: availableStreams,
-            captions: [],
-            currentStream: currentStream,
-            currentAudioStream: currentAudioStream,
-            initialTab: .video,
-            showTabPicker: false,
-            embeddedVideoTrack: embeddedVideoTrack,
-            onStreamSelected: { stream, audioStream in
-                onStreamSelected?(stream, audioStream)
-            },
-            onCaptionSelected: { _ in }
-        )
-    }
-
-    @ViewBuilder
-    private var audioTrackSheet: some View {
-        QualitySelectorView(
-            streams: availableStreams,
-            captions: [],
-            currentStream: currentStream,
-            currentAudioStream: currentAudioStream,
-            initialTab: .audio,
-            showTabPicker: false,
-            embeddedAudioTracks: embeddedAudioTracks,
-            currentEmbeddedAudioTrackID: currentEmbeddedAudioTrackID,
-            onStreamSelected: { stream, audioStream in
-                onStreamSelected?(stream, audioStream)
-            },
-            onCaptionSelected: { _ in },
-            onEmbeddedAudioTrackSelected: { trackID in
-                onEmbeddedAudioTrackSelected?(trackID)
-            }
-        )
     }
 
     @ViewBuilder
@@ -442,14 +347,10 @@ struct PlayerControlsView: View {
             canRotate: OrientationManager.shared.canRotateProgrammatically,
             screen: hostWindow?.windowScene?.screen,
             showVolumeControls: showVolumeControls,
-            showDebugButton: onToggleDebug != nil,
             showCloseButton: onClose != nil,
             currentVideo: currentVideo,
             availableCaptions: availableCaptions,
             currentCaption: currentCaption,
-            availableStreams: availableStreams,
-            currentStream: currentStream,
-            currentAudioStream: currentAudioStream,
             embeddedSubtitleTracks: embeddedSubtitleTracks,
             currentEmbeddedSubtitleTrackID: currentEmbeddedSubtitleTrackID,
             panscanValue: panscanValue,
@@ -459,7 +360,6 @@ struct PlayerControlsView: View {
             yatteeServerURL: appEnvironment?.instancesManager.yatteeServerInstances.first { $0.isEnabled }?.url,
             deArrowBrandingProvider: appEnvironment?.deArrowBrandingProvider,
             onClose: onClose,
-            onToggleDebug: onToggleDebug,
             onTogglePiP: onTogglePiP,
             onToggleFullscreen: onToggleFullscreen,
             onToggleDetailsVisibility: onToggleDetailsVisibility,
@@ -492,7 +392,6 @@ struct PlayerControlsView: View {
                 appEnvironment?.navigationCoordinator.isAdjustingPlayerSliders = isAdjusting
             },
             onRateChanged: onRateChanged,
-            onCaptionSelected: onCaptionSelected,
             onShowPlaylistSelector: { [self] in
                 // Through the player's sheet host, which takes requests while the player is up
                 if let video = currentVideo {
@@ -500,10 +399,7 @@ struct PlayerControlsView: View {
                 }
             },
             onShowQueue: onShowQueue,
-            onShowCaptionsSelector: { [self] in showingCaptionsSheet = true },
             onShowChaptersSelector: { [self] in showingChaptersSheet = true },
-            onShowVideoTrackSelector: { [self] in showingVideoTrackSheet = true },
-            onShowAudioTrackSelector: { [self] in showingAudioTrackSheet = true },
             onControlsLockToggled: { locked in
                 playerState.isControlsLocked = locked
             }
@@ -523,7 +419,7 @@ struct PlayerControlsView: View {
                 }
                 Spacer(minLength: 0)
                 if let onShowSettings {
-                    videoUtility("gearshape", label: "Video quality and tracks", action: onShowSettings)
+                    videoUtility("gearshape", label: "Video Settings", action: onShowSettings)
                 }
                 if let onClose {
                     videoUtility("xmark", label: "Close playback", action: onClose)
@@ -694,11 +590,6 @@ struct PlayerControlsView: View {
                         .padding(.leading, leftPadding)
                         .padding(.trailing, rightPadding + topCutout.trailing)
                         .applyCornerAdaptationOffset()
-                        .overlay {
-                            if showPlayerAreaDebug {
-                                Rectangle().stroke(Color.green, lineWidth: 1)
-                            }
-                        }
                     Spacer()
                 }
 
@@ -778,32 +669,6 @@ struct PlayerControlsView: View {
                         .padding(.bottom, bottomPadding + (isPanelVisible && !isPanelPinned ? bottomExtraPadding : 0))
                         .padding(.leading, leftPadding + bottomCutout.leading)
                         .padding(.trailing, rightPadding + bottomCutout.trailing)
-                        .overlay {
-                            if showPlayerAreaDebug {
-                                Rectangle().stroke(Color.blue, lineWidth: 1)
-                            }
-                        }
-                }
-
-                // DEBUG: Show internal padding values when setting enabled
-                // Position at bottom-left to avoid overlap with yellow layout debug
-                if showPlayerAreaDebug {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: "Controls (cyan):")
-                            .fontWeight(.bold)
-                        Text(verbatim: "winSA T:\(Int(safeArea.top)) B:\(Int(safeArea.bottom)) L:\(Int(safeArea.left)) R:\(Int(safeArea.right))")
-                        Text(verbatim: "topPad: \(Int(topPadding)) btmPad: \(Int(bottomPadding)) wide: \(isWideScreenLayout ? "Y" : "N")")
-                        Text(verbatim: "geom W:\(Int(geometry.size.width)) H:\(Int(geometry.size.height))")
-                        Text(verbatim: "vidTop: \(Int(effectiveVideoTop)) vidH: \(Int(effectiveVideoHeight))")
-                        Text(verbatim: "centerOff: \(Int(centerYOffset)) btmExtra: \(Int(bottomExtraPadding))")
-                        Text(verbatim: "vis: \(isPanelVisible ? "Y" : "N") fitH: \(Int(videoFitHeight ?? -1)) effVH: \(Int(effectiveVideoHeight))")
-                        Text(verbatim: "cutout top L:\(Int(topCutout.leading)) R:\(Int(topCutout.trailing)) btm L:\(Int(bottomCutout.leading)) R:\(Int(bottomCutout.trailing))")
-                    }
-                    .font(.system(size: 9, weight: .medium, design: .monospaced))
-                    .foregroundStyle(.cyan)
-                    .padding(4)
-                    .background(.black.opacity(0.8))
-                    .position(x: 120, y: geometry.size.height - 120)
                 }
             }
             .frame(width: geometry.size.width, height: geometry.size.height)

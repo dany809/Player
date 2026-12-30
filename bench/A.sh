@@ -1,1 +1,1 @@
-compile demo; bring; [ -n "${tests:-}" ] || true; compile plain
+compile demo; bring; compile plain

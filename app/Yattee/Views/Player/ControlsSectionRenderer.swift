@@ -105,14 +105,9 @@ struct ControlsSectionRenderer: View {
                 .disabled(isLocked)
                 .opacity(isLocked ? 0.5 : 1.0)
 
+        // Gone, but layouts that were saved before may still name it
         case .mpvDebug:
-            if actions.showDebugButton, actions.onToggleDebug != nil {
-                controlButton(systemImage: "info.circle") {
-                    actions.onToggleDebug?()
-                }
-                .disabled(isLocked)
-                .opacity(isLocked ? 0.5 : 1.0)
-            }
+            EmptyView()
 
         case .brightness:
             brightnessControls(config: config)
@@ -900,9 +895,9 @@ struct ControlsSectionRenderer: View {
 
     @ViewBuilder
     private var videoTrackButton: some View {
-        if actions.onShowVideoTrackSelector != nil {
+        if actions.onShowSettings != nil {
             controlButton(systemImage: "film") {
-                actions.onShowVideoTrackSelector?()
+                actions.onShowSettings?()
             }
         }
     }
@@ -911,9 +906,9 @@ struct ControlsSectionRenderer: View {
 
     @ViewBuilder
     private var audioTrackButton: some View {
-        if actions.onShowAudioTrackSelector != nil {
+        if actions.onShowSettings != nil {
             controlButton(systemImage: "waveform") {
-                actions.onShowAudioTrackSelector?()
+                actions.onShowSettings?()
             }
         }
     }
@@ -922,10 +917,10 @@ struct ControlsSectionRenderer: View {
 
     @ViewBuilder
     private var captionsButton: some View {
-        if actions.hasCaptions || actions.canLoadExternalSubtitles, actions.onCaptionSelected != nil {
+        if actions.hasCaptions, actions.onShowSettings != nil {
             let subtitlesActive = actions.currentCaption != nil || actions.currentEmbeddedSubtitleTrackID != nil
             controlButton(systemImage: subtitlesActive ? "captions.bubble.fill" : "captions.bubble") {
-                actions.onShowCaptionsSelector?()
+                actions.onShowSettings?()
             }
         }
     }

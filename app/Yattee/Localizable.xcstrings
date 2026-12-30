@@ -724,7 +724,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Settings"
+            "value" : "Video Settings"
           }
         }
       }
@@ -2665,26 +2665,6 @@
         }
       }
     },
-    "player.debug.title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MPV Debug"
-          }
-        }
-      }
-    },
-    "player.debug.titleShort" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Debug"
-          }
-        }
-      }
-    },
     "player.error.button" : {
       "comment" : "Error button label on failed video overlay",
       "localizations" : {
@@ -2858,144 +2838,6 @@
         }
       }
     },
-    "player.quality.audioFromVideo" : {
-      "comment" : "Message shown when audio tab is selected but current stream is muxed",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Audio track is embedded in the video stream"
-          }
-        }
-      }
-    },
-    "player.quality.audioFromVideo.short" : {
-      "comment" : "Short label shown in navigation row when audio is from muxed video",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From video"
-          }
-        }
-      }
-    },
-    "player.quality.audioMode" : {
-      "comment" : "Audio-only (music) mode toggle in the player settings sheet",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Audio Mode"
-          }
-        }
-      }
-    },
-    "player.quality.loading" : {
-      "comment" : "Loading streams message in quality selector",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Loading streams…"
-          }
-        }
-      }
-    },
-    "player.quality.lockControls" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lock Controls"
-          }
-        }
-      }
-    },
-    "player.quality.other" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Other Formats"
-          }
-        }
-      }
-    },
-    "player.quality.playbackSpeed" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Speed"
-          }
-        }
-      }
-    },
-    "player.quality.recommended" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recommended"
-          }
-        }
-      }
-    },
-    "player.quality.settings" : {
-      "comment" : "Combined quality/audio/captions selector title",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Settings"
-          }
-        }
-      }
-    },
-    "player.quality.softwareDecode.warning" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Software decode - higher battery usage"
-          }
-        }
-      }
-    },
-    "player.quality.unavailable" : {
-      "comment" : "No streams available title in quality selector",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No Streams Available"
-          }
-        }
-      }
-    },
-    "player.quality.unavailable.description" : {
-      "comment" : "No streams available description in quality selector",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This song could not be loaded."
-          }
-        }
-      }
-    },
-    "player.quality.video" : {
-      "comment" : "Video streams section",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Video"
-          }
-        }
-      }
-    },
     "player.replay" : {
       "comment" : "Replay button text on video ended screen",
       "localizations" : {
@@ -3024,28 +2866,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Try %@"
-          }
-        }
-      }
-    },
-    "player.track.default" : {
-      "comment" : "Badge for the container's default embedded track",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "DEFAULT"
-          }
-        }
-      }
-    },
-    "player.track.forced" : {
-      "comment" : "Badge for forced embedded subtitle tracks",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FORCED"
           }
         }
       }
@@ -4628,136 +4448,6 @@
     },
     "Stop" : {
 
-    },
-    "stream.adaptive" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adaptive"
-          }
-        }
-      }
-    },
-    "stream.audio" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Audio"
-          }
-        }
-      }
-    },
-    "stream.audio.default" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Default"
-          }
-        }
-      }
-    },
-    "stream.badge.stream" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "STREAM"
-          }
-        }
-      }
-    },
-    "stream.format.appleHLS" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple HLS"
-          }
-        }
-      }
-    },
-    "stream.format.dash" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "DASH"
-          }
-        }
-      }
-    },
-    "stream.format.hls" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HLS"
-          }
-        }
-      }
-    },
-    "stream.format.mpegDash" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MPEG-DASH (Best for MPV)"
-          }
-        }
-      }
-    },
-    "stream.subtitle.auto" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AUTO"
-          }
-        }
-      }
-    },
-    "stream.subtitles" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subtitles"
-          }
-        }
-      }
-    },
-    "stream.subtitles.loadFromFile" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Load subtitle from file…"
-          }
-        }
-      }
-    },
-    "stream.subtitles.none" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "None"
-          }
-        }
-      }
-    },
-    "stream.subtitles.off" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Off"
-          }
-        }
-      }
     },
     "subscriptions.account.local" : {
       "localizations" : {

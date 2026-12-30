@@ -100,9 +100,6 @@ final class SettingsManager {
     var isInitialSyncPending = false
 
     // Advanced settings
-    var _showAdvancedStreamDetails: Bool?
-    var _showPlayerAreaDebug: Bool?
-    var _verboseMPVLogging: Bool?
     var _mpvBufferSeconds: Double?
     var _mpvUseEDLStreams: Bool?
     var _zoomTransitionsEnabled: Bool?
@@ -363,9 +360,6 @@ final class SettingsManager {
         _searchHistoryLimit = nil
         // miniPlayerShowVideo and miniPlayerVideoTapAction moved to preset
         _miniPlayerMinimizeBehavior = nil
-        _showAdvancedStreamDetails = nil
-        _showPlayerAreaDebug = nil
-        _verboseMPVLogging = nil
         _mpvBufferSeconds = nil
         _mpvUseEDLStreams = nil
         _zoomTransitionsEnabled = nil

@@ -870,6 +870,49 @@ final class ScreenTests: PlayerTestCase {
 
     // MARK: How long a tap takes
 
+    /// The phone on its side: a video fills it, and a song has its cover and buttons.
+    func testLandscape() {
+        start("player", plays: true, video: true)
+        XCTAssertTrue(wait(30) { stream == "video" && time > 1 }, "the video plays: \(summary)")
+        defer { XCUIDevice.shared.orientation = .portrait }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(wait(10) { app.frame.width > app.frame.height }, "the player turns")
+        rest(2)
+        picture("landscape-video")
+        touch(CGPoint(x: app.frame.midX, y: app.frame.midY - 90))
+        rest(0.6)
+        picture("landscape-video-controls")
+        writeTree("landscape-video")
+        XCUIDevice.shared.orientation = .portrait
+        XCTAssertTrue(app.buttons["Queue"].waitForExistence(timeout: 10), "and back")
+        rest(1.5)
+        picture("portrait-video-after")
+
+        // The controls on the video, and what the picture can be
+        let video = app.descendants(matching: .any)["player.expandedSheet"].firstMatch
+        touch(CGPoint(x: video.frame.midX, y: app.frame.height * 0.25))
+        rest(0.6)
+        picture("portrait-video-controls")
+        writeTree("portrait-video-controls")
+        let quality = app.buttons["Video Settings"].firstMatch
+        if quality.waitForExistence(timeout: 3) {
+            quality.tap()
+            rest(1.5)
+            picture("video-quality")
+            writeTree("video-quality")
+        } else {
+            note("no button for the quality")
+        }
+        app.terminate()
+
+        start("player", plays: true)
+        XCTAssertTrue(wait(30) { isPlaying && time > 1 })
+        XCUIDevice.shared.orientation = .landscapeLeft
+        rest(3)
+        picture("landscape-song")
+        writeTree("landscape-song")
+    }
+
     /// Songs that Home shows first are looked up ahead, so a tap plays them at once.
     func testSongsStartFast() {
         start("home", opensPlayer: false, plays: true, lookup: 1.2)

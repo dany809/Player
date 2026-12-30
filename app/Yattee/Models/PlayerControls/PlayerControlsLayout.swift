@@ -119,7 +119,7 @@ struct PlayerControlsLayout: Codable, Hashable, Sendable {
 
     /// Default layout matching the current hardcoded player controls.
     static let `default`: PlayerControlsLayout = {
-        // Top section: spacer, brightness (widescreen), volume, airplay, debug, close
+        // Top section: spacer, brightness (widescreen), volume, airplay, close
         let topButtons: [ControlButtonConfiguration] = [
             .flexibleSpacer(),
             ControlButtonConfiguration(
@@ -132,7 +132,6 @@ struct PlayerControlsLayout: Codable, Hashable, Sendable {
                 settings: .slider(SliderSettings(sliderBehavior: .alwaysVisible))
             ),
             .defaultConfiguration(for: .airplay),
-            .defaultConfiguration(for: .mpvDebug),
             .defaultConfiguration(for: .close)
         ]
 

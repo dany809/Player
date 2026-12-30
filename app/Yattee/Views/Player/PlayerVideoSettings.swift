@@ -1,0 +1,165 @@
+//
+//  PlayerVideoSettings.swift
+//  Player
+//
+//  What can be chosen while a video plays: how sharp it is, words under it,
+//  another language, and how fast it goes.
+//
+
+import SwiftUI
+
+struct PlayerVideoSettings: View {
+    let player: PlayerService
+    @Environment(\.dismiss) private var dismiss
+
+    private var state: PlayerState { player.state }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Group {
+                    quality
+                    subtitles
+                    languages
+                    Section {
+                        Picker("Speed", selection: speed) {
+                            ForEach(PlaybackRate.allCases) { Text($0.displayText).tag($0) }
+                        }
+                    }
+                }
+                .playerRows()
+            }
+            .scrollContentBackground(.hidden)
+            .navigationTitle("Video Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { sheetCloseToolbarItem { dismiss() } }
+        }
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+        .playerSheet(isOverPlayer: true)
+    }
+
+    private func choice(_ name: String, _ detail: String? = nil, isOn: Bool, choose: @escaping () -> Void) -> some View {
+        Button {
+            UISelectionFeedbackGenerator().selectionChanged()
+            choose()
+            dismiss()
+        } label: {
+            HStack(spacing: 8) {
+                Text(name)
+                if let detail { Text(detail).foregroundStyle(.secondary) }
+                Spacer(minLength: 8)
+                if isOn { Image(icon: "checkmark").fontWeight(.semibold) }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+    }
+
+    // MARK: - Quality
+
+    /// One for each height, in the format that this iPhone plays best.
+    private var pictures: [Stream] {
+        let rank = { (stream: Stream) in HardwareCapabilities.shared.codecPriority(for: stream.videoCodec) }
+        let playable = player.availableStreams.filter { stream in
+            !stream.isAudioOnly && stream.resolution != nil && player.currentBackendType.supportedFormats.contains(StreamFormat.detect(from: stream))
+                && ![.hls, .dash].contains(StreamFormat.detect(from: stream)) && (stream.isMuxed || rank(stream) > 0)
+        }
+        return Dictionary(grouping: playable) { $0.resolution?.height ?? 0 }
+            .sorted { $0.key > $1.key }
+            .compactMap { $0.value.max { rank($0) < rank($1) } }
+    }
+
+    /// Live videos choose for themselves.
+    private var adaptive: Stream? { player.availableStreams.first { StreamFormat.detect(from: $0) == .hls } }
+
+    @ViewBuilder
+    private var quality: some View {
+        let pictures = pictures, playing = state.currentStream
+        if adaptive != nil || !pictures.isEmpty {
+            Section("Quality") {
+                if let adaptive {
+                    choice(String(localized: "Automatic"), isOn: adaptive.url == playing?.url) { show(adaptive) }
+                }
+                ForEach(pictures, id: \.url) { picture in
+                    let height = picture.resolution?.height ?? 0
+                    choice("\(height)p", picture.fps.flatMap { $0 > 30 ? "\($0) fps" : nil }, isOn: playing?.url != adaptive?.url && playing?.resolution?.height == height) {
+                        show(picture)
+                    }
+                }
+            }
+        }
+    }
+
+    /// Most pictures come without sound, which plays beside them.
+    private func show(_ picture: Stream) {
+        let playing = state.currentStream?.isAudioOnly == true ? state.currentStream : state.currentAudioStream
+        let sound = picture.isVideoOnly ? playing ?? sounds.first : nil
+        guard sound != nil || !picture.isVideoOnly else { return }
+        Task { await player.selectStreamManually(picture, audioStream: sound) }
+    }
+
+    // MARK: - Subtitles
+
+    @ViewBuilder
+    private var subtitles: some View {
+        let captions = player.availableCaptions.sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
+        let own = player.embeddedSubtitleTracks
+        if !captions.isEmpty || !own.isEmpty {
+            Section("Subtitles") {
+                choice(String(localized: "Off"), isOn: player.currentCaption == nil && player.selectedEmbeddedSubtitleTrackID == nil) { player.loadCaption(nil) }
+                ForEach(own) { track in
+                    choice(track.displayName, isOn: track.trackID == player.selectedEmbeddedSubtitleTrackID) { player.selectEmbeddedSubtitleTrack(track.trackID) }
+                }
+                ForEach(captions) { caption in
+                    choice(caption.displayName, caption.isAutoGenerated ? String(localized: "Automatic") : nil, isOn: caption.id == player.currentCaption?.id) { player.loadCaption(caption) }
+                }
+            }
+        }
+    }
+
+    // MARK: - Language
+
+    /// The best sound in each language, the original first.
+    private var sounds: [Stream] {
+        Dictionary(grouping: player.availableStreams.filter(\.isAudioOnly)) { $0.audioLanguage ?? "" }.values
+            .compactMap { $0.max { ($0.bitrate ?? 0) < ($1.bitrate ?? 0) } }
+            .sorted { ($0.isOriginalAudio ? 0 : 1, $0.audioLanguage ?? "") < ($1.isOriginalAudio ? 0 : 1, $1.audioLanguage ?? "") }
+    }
+
+    @ViewBuilder
+    private var languages: some View {
+        let sounds = sounds, own = player.embeddedAudioTracks
+        if own.count > 1 {
+            Section("Language") {
+                ForEach(own) { track in
+                    choice(track.displayName, isOn: track.trackID == player.selectedEmbeddedAudioTrackID) { player.selectEmbeddedAudioTrack(track.trackID) }
+                }
+            }
+        } else if sounds.count > 1 {
+            let playing = state.currentStream?.isAudioOnly == true ? state.currentStream : state.currentAudioStream
+            Section("Language") {
+                ForEach(sounds, id: \.url) { sound in
+                    let name = sound.audioLanguage.flatMap { Locale.current.localizedString(forIdentifier: $0) } ?? sound.audioTrackName ?? String(localized: "Original")
+                    choice(name, sound.isOriginalAudio && sound.audioLanguage != nil ? String(localized: "Original") : nil, isOn: sound.audioLanguage == playing?.audioLanguage) {
+                        guard let picture = state.currentStream else { return }
+                        Task {
+                            if picture.isAudioOnly { await player.selectStreamManually(sound, audioStream: nil) } else { await player.selectStreamManually(picture, audioStream: sound) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - Speed
+
+    private var speed: Binding<PlaybackRate> {
+        Binding { state.rate } set: { rate in
+            state.rate = rate
+            player.currentBackend?.rate = Float(rate.rawValue)
+        }
+    }
+}

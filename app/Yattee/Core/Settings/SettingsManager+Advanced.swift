@@ -11,48 +11,6 @@ import SwiftUI
 extension SettingsManager {
     // MARK: - Advanced Settings
 
-    /// Whether to show advanced stream details (codec, bitrate, size) in quality selector.
-    /// When disabled, only shows resolution/language and filters to best stream per resolution/language.
-    /// Default is false (simplified view).
-    var showAdvancedStreamDetails: Bool {
-        get {
-            if let cached = _showAdvancedStreamDetails { return cached }
-            return bool(for: .showAdvancedStreamDetails, default: false)
-        }
-        set {
-            _showAdvancedStreamDetails = newValue
-            set(newValue, for: .showAdvancedStreamDetails)
-        }
-    }
-
-    /// Whether to show player area debug overlays (frame borders, safe area values, layout info).
-    /// Useful for troubleshooting layout issues on different devices.
-    /// Default is false (hidden).
-    var showPlayerAreaDebug: Bool {
-        get {
-            if let cached = _showPlayerAreaDebug { return cached }
-            return bool(for: .showPlayerAreaDebug, default: false)
-        }
-        set {
-            _showPlayerAreaDebug = newValue
-            set(newValue, for: .showPlayerAreaDebug)
-        }
-    }
-
-    /// Whether verbose MPV rendering logging is enabled.
-    /// When enabled, logs detailed OpenGL context, framebuffer, and display link state
-    /// to help diagnose rendering issues. Default is false (disabled).
-    var verboseMPVLogging: Bool {
-        get {
-            if let cached = _verboseMPVLogging { return cached }
-            return bool(for: .verboseMPVLogging, default: false)
-        }
-        set {
-            _verboseMPVLogging = newValue
-            set(newValue, for: .verboseMPVLogging)
-        }
-    }
-
     /// Minimum buffer time in seconds before video playback starts.
     /// Higher values reduce initial stuttering but increase startup delay.
     /// Fast startup on iOS; retain the original default on other platforms.
