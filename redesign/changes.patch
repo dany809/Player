@@ -2246,7 +2246,7 @@ index d329e06..d246e91 100644
  	<key>CFBundleIcons</key>
  	<dict>
 diff --git a/Yattee/Localizable.xcstrings b/Yattee/Localizable.xcstrings
-index 91e7df6..6dbd2a0 100644
+index 91e7df6..43182e2 100644
 --- a/Yattee/Localizable.xcstrings
 +++ b/Yattee/Localizable.xcstrings
 @@ -136,9 +136,6 @@
@@ -2347,16 +2347,27 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -806,7 +783,7 @@
+@@ -806,18 +783,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
 -            "value" : "Failed to download \"%1$@\":\n%2$@\n\nContinue with remaining videos?"
+-          }
+-        }
+-      }
+-    },
+-    "batchDownload.error.noInstance.subtitle" : {
+-      "comment" : "Toast subtitle for no instance available error",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "translated",
+-            "value" : "No instance available"
 +            "value" : "Failed to download \"%1$@\":\n%2$@\n\nContinue with the other songs?"
            }
          }
        }
-@@ -883,7 +860,7 @@
+@@ -883,7 +849,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -2365,7 +2376,7 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -905,7 +882,7 @@
+@@ -905,7 +871,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -2374,7 +2385,7 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -920,12 +897,6 @@
+@@ -920,12 +886,6 @@
            }
          }
        }
@@ -2387,7 +2398,7 @@ index 91e7df6..6dbd2a0 100644
      },
      "bookmark.remove.confirm" : {
        "localizations" : {
-@@ -942,7 +913,7 @@
+@@ -942,7 +902,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -2396,7 +2407,7 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -952,7 +923,7 @@
+@@ -952,7 +912,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -2405,7 +2416,7 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -1006,9 +977,6 @@
+@@ -1006,9 +966,6 @@
            }
          }
        }
@@ -2415,7 +2426,7 @@ index 91e7df6..6dbd2a0 100644
      },
      "bookmarks.search.placeholder" : {
        "localizations" : {
-@@ -1020,18763 +988,16276 @@
+@@ -1020,2577 +977,2179 @@
          }
        }
      },
@@ -4641,7 +4652,7 @@ index 91e7df6..6dbd2a0 100644
            "stringUnit" : {
              "state" : "translated",
 -            "value" : "Audio track is required for video playback"
-+            "value" : "Waiting for WiFi"
++            "value" : "Waiting for Wi-Fi"
            }
          }
        }
@@ -5107,19 +5118,15 @@ index 91e7df6..6dbd2a0 100644
        }
      },
 -    "downloads.status.waitingForWiFi" : {
-+    "gestures.actionType.seekBackward" : {
-+      "extractionState" : "extracted_with_value",
-       "localizations" : {
-         "en" : {
-           "stringUnit" : {
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
 -            "state" : "translated",
 -            "value" : "Waiting for WiFi"
-+            "state" : "new",
-+            "value" : "Seek Backward"
-           }
-         }
-       }
-     },
+-          }
+-        }
+-      }
+-    },
 -    "downloads.title" : {
 -      "comment" : "Downloads screen title",
 -      "localizations" : {
@@ -5357,16 +5364,18 @@ index 91e7df6..6dbd2a0 100644
 -      }
 -    },
 -    "gestures.action.playNext" : {
--      "extractionState" : "extracted_with_value",
--      "localizations" : {
--        "en" : {
--          "stringUnit" : {
--            "state" : "new",
++    "gestures.actionType.seekBackward" : {
+       "extractionState" : "extracted_with_value",
+       "localizations" : {
+         "en" : {
+           "stringUnit" : {
+             "state" : "new",
 -            "value" : "Play Next"
--          }
--        }
--      }
--    },
++            "value" : "Seek Backward"
+           }
+         }
+       }
+     },
 -    "gestures.action.playPause.short" : {
 +    "gestures.actionType.seekForward" : {
        "extractionState" : "extracted_with_value",
@@ -5394,37 +5403,32 @@ index 91e7df6..6dbd2a0 100644
        }
      },
 -    "gestures.action.previous.short" : {
-+    "gestures.actionType.toggleMute" : {
-       "extractionState" : "extracted_with_value",
-       "localizations" : {
-         "en" : {
-           "stringUnit" : {
-             "state" : "new",
+-      "extractionState" : "extracted_with_value",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "new",
 -            "value" : "Previous"
-+            "value" : "Toggle Mute"
-           }
-         }
-       }
-     },
+-          }
+-        }
+-      }
+-    },
 -    "gestures.action.seekBackward" : {
-+    "gestures.actionType.togglePiP" : {
-       "extractionState" : "extracted_with_value",
-       "localizations" : {
-         "en" : {
-           "stringUnit" : {
-             "state" : "new",
+-      "extractionState" : "extracted_with_value",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
+-            "state" : "new",
 -            "value" : "Seek Backward"
-+            "value" : "Toggle PiP"
-           }
-         }
-       }
-     },
+-          }
+-        }
+-      }
+-    },
 -    "gestures.action.seekForward" : {
-+    "gestures.actionType.togglePlayPause" : {
-       "extractionState" : "extracted_with_value",
-       "localizations" : {
-         "en" : {
-           "stringUnit" : {
+-      "extractionState" : "extracted_with_value",
+-      "localizations" : {
+-        "en" : {
+-          "stringUnit" : {
 -            "state" : "new",
 -            "value" : "Seek Forward"
 -          }
@@ -5553,16 +5557,14 @@ index 91e7df6..6dbd2a0 100644
 -      }
 -    },
 -    "gestures.actionType.toggleMute" : {
--      "extractionState" : "extracted_with_value",
--      "localizations" : {
--        "en" : {
--          "stringUnit" : {
--            "state" : "new",
--            "value" : "Toggle Mute"
--          }
--        }
--      }
--    },
++    "gestures.actionType.toggleMute" : {
+       "extractionState" : "extracted_with_value",
+       "localizations" : {
+         "en" : {
+@@ -3601,16182 +3160,14093 @@
+         }
+       }
+     },
 -    "gestures.actionType.togglePiP" : {
 -      "extractionState" : "extracted_with_value",
 -      "localizations" : {
@@ -7638,20 +7640,26 @@ index 91e7df6..6dbd2a0 100644
 -    },
 -    "import.subscriptions.count.subtitle %lld" : {
 -      "comment" : "Toast subtitle showing number of subscriptions added",
--      "localizations" : {
--        "en" : {
--          "stringUnit" : {
++    "gestures.actionType.togglePiP" : {
++      "extractionState" : "extracted_with_value",
+       "localizations" : {
+         "en" : {
+           "stringUnit" : {
 -            "state" : "translated",
 -            "value" : "%lld channels"
--          }
--        }
--      }
--    },
++            "state" : "new",
++            "value" : "Toggle PiP"
+           }
+         }
+       }
+     },
 -    "import.subscriptions.emptyDescription" : {
 -      "comment" : "Description for empty subscriptions state",
--      "localizations" : {
--        "en" : {
--          "stringUnit" : {
++    "gestures.actionType.togglePlayPause" : {
++      "extractionState" : "extracted_with_value",
+       "localizations" : {
+         "en" : {
+           "stringUnit" : {
 -            "state" : "translated",
 -            "value" : "No subscriptions found on this instance."
 +            "state" : "new",
@@ -10324,9 +10332,10 @@ index 91e7df6..6dbd2a0 100644
 +      "extractionState" : "extracted_with_value",
        "localizations" : {
          "en" : {
-           "stringUnit" : {
+-          "stringUnit" : {
 -            "state" : "translated",
 -            "value" : "Maximum %lld URLs allowed"
++          "stringUnit" : {
 +            "state" : "new",
 +            "value" : "Add to Queue"
            }
@@ -10339,10 +10348,9 @@ index 91e7df6..6dbd2a0 100644
 +      "extractionState" : "extracted_with_value",
        "localizations" : {
          "en" : {
--          "stringUnit" : {
+           "stringUnit" : {
 -            "state" : "translated",
 -            "value" : "This kind of YouTube link isn't supported"
-+          "stringUnit" : {
 +            "state" : "new",
 +            "value" : "Add to Queue?"
            }
@@ -10911,10 +10919,9 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
--    },
+     },
 -    "panel.settings.queue.showHistory" : {
 -      "comment" : "Queue page element toggle",
-+    },
 +    "mediaBrowser.viewOptions.ascending" : {
        "localizations" : {
          "en" : {
@@ -12809,12 +12816,13 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-     },
+-    },
 -    "Playlists" : {
 -
 -    },
 -    "playlists.empty.description" : {
 -      "comment" : "Description shown when user has no playlists",
++    },
 +    "panel.settings.layoutMode" : {
 +      "comment" : "Details panel layout mode picker label",
        "localizations" : {
@@ -12826,10 +12834,9 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
--    },
+     },
 -    "playlists.empty.title" : {
 -      "comment" : "Title shown when user has no playlists",
-+    },
 +    "panel.settings.layoutMode.footer" : {
 +      "comment" : "Details panel layout mode footer",
        "localizations" : {
@@ -16780,7 +16787,7 @@ index 91e7df6..6dbd2a0 100644
            "stringUnit" : {
              "state" : "translated",
 -            "value" : "Play Video"
-+            "value" : "Could not determine IP address. Ensure you are connected to WiFi or Ethernet."
++            "value" : "Could not determine IP address. Ensure you are connected to Wi-Fi or Ethernet."
            }
          }
        }
@@ -18740,7 +18747,7 @@ index 91e7df6..6dbd2a0 100644
            "stringUnit" : {
              "state" : "translated",
 -            "value" : "Auto-resize player to match video"
-+            "value" : "WiFi"
++            "value" : "Wi-Fi"
            }
          }
        }
@@ -18804,7 +18811,7 @@ index 91e7df6..6dbd2a0 100644
            "stringUnit" : {
              "state" : "translated",
 -            "value" : "Allow Software-Decoded Formats"
-+            "value" : "When disabled, downloads will only start on WiFi."
++            "value" : "When disabled, downloads will only start on Wi-Fi."
            }
          }
        }
@@ -25373,7 +25380,7 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -19797,7 +17278,7 @@
+@@ -19797,7 +17267,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -25382,7 +25389,7 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -19837,7 +17318,7 @@
+@@ -19837,7 +17307,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -25391,7 +25398,7 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -19847,7 +17328,7 @@
+@@ -19847,7 +17317,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -25400,7 +25407,7 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -19877,7 +17358,7 @@
+@@ -19877,7 +17347,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -25409,7 +25416,7 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -19893,17 +17374,6 @@
+@@ -19893,17 +17363,6 @@
          }
        }
      },
@@ -25427,7 +25434,7 @@ index 91e7df6..6dbd2a0 100644
      "tabBar.item.continueWatching" : {
        "comment" : "Tab bar item title for continue watching (short title)",
        "localizations" : {
-@@ -19970,17 +17440,6 @@
+@@ -19970,17 +17429,6 @@
          }
        }
      },
@@ -25445,7 +25452,7 @@ index 91e7df6..6dbd2a0 100644
      "tabs.home" : {
        "comment" : "Home tab title",
        "localizations" : {
-@@ -20024,17 +17483,6 @@
+@@ -20024,17 +17472,6 @@
          }
        }
      },
@@ -25463,7 +25470,7 @@ index 91e7df6..6dbd2a0 100644
      "To" : {
  
      },
-@@ -20148,7 +17596,7 @@
+@@ -20148,7 +17585,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -25472,7 +25479,7 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -20189,15 +17637,6 @@
+@@ -20189,15 +17626,6 @@
      },
      "Unpause" : {
  
@@ -25488,7 +25495,7 @@ index 91e7df6..6dbd2a0 100644
      },
      "video.badge.live" : {
        "comment" : "Label for live streams",
-@@ -20226,7 +17665,7 @@
+@@ -20226,7 +17654,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -25497,7 +25504,7 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -20297,7 +17736,7 @@
+@@ -20297,7 +17725,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -25506,7 +25513,7 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -20308,7 +17747,7 @@
+@@ -20308,7 +17736,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -25515,7 +25522,7 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -20318,7 +17757,7 @@
+@@ -20318,7 +17746,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -25524,7 +25531,7 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -20328,7 +17767,7 @@
+@@ -20328,7 +17756,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -25533,7 +25540,7 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -20392,7 +17831,7 @@
+@@ -20392,7 +17820,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -25542,7 +25549,7 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -20455,7 +17894,7 @@
+@@ -20455,7 +17883,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -25551,7 +25558,7 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -20467,7 +17906,7 @@
+@@ -20467,7 +17895,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -25560,7 +25567,7 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -20479,7 +17918,7 @@
+@@ -20479,7 +17907,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -25569,7 +25576,7 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -20578,7 +18017,7 @@
+@@ -20578,7 +18006,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -25578,7 +25585,7 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -20707,7 +18146,7 @@
+@@ -20707,7 +18135,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -25587,7 +25594,7 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -20761,7 +18200,7 @@
+@@ -20761,7 +18189,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -25596,7 +25603,7 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -20772,7 +18211,7 @@
+@@ -20772,7 +18200,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -25605,7 +25612,7 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -20804,7 +18243,7 @@
+@@ -20804,7 +18232,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -25614,7 +25621,7 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -20814,7 +18253,7 @@
+@@ -20814,7 +18242,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -25623,7 +25630,7 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -20857,7 +18296,7 @@
+@@ -20857,7 +18285,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -25632,7 +25639,7 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -20890,7 +18329,7 @@
+@@ -20890,7 +18318,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -25641,7 +25648,7 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -20912,7 +18351,7 @@
+@@ -20912,7 +18340,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -25650,7 +25657,7 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -20960,16 +18399,6 @@
+@@ -20960,16 +18388,6 @@
          }
        }
      },
@@ -25667,7 +25674,7 @@ index 91e7df6..6dbd2a0 100644
      "viewOptions.columns %lld" : {
        "localizations" : {
          "en" : {
-@@ -21005,7 +18434,7 @@
+@@ -21005,7 +18423,7 @@
          "en" : {
            "stringUnit" : {
              "state" : "translated",
@@ -25676,7 +25683,7 @@ index 91e7df6..6dbd2a0 100644
            }
          }
        }
-@@ -21100,16 +18529,6 @@
+@@ -21100,16 +18518,6 @@
          }
        }
      },
@@ -25693,7 +25700,7 @@ index 91e7df6..6dbd2a0 100644
      "viewOptions.title" : {
        "comment" : "View Options sheet title",
        "localizations" : {
-@@ -21120,9 +18539,6 @@
+@@ -21120,9 +18528,6 @@
            }
          }
        }
@@ -25703,7 +25710,7 @@ index 91e7df6..6dbd2a0 100644
      },
      "wideLayoutPanel.pinButton.pin" : {
        "localizations" : {
-@@ -21143,9 +18559,6 @@
+@@ -21143,9 +18548,6 @@
            }
          }
        }
@@ -32501,7 +32508,7 @@ index 0d4f872..7be6913 100644
      }
  
 diff --git a/Yattee/Views/Components/VideoRowView.swift b/Yattee/Views/Components/VideoRowView.swift
-index 5630c54..2ebf99b 100644
+index 5630c54..6301167 100644
 --- a/Yattee/Views/Components/VideoRowView.swift
 +++ b/Yattee/Views/Components/VideoRowView.swift
 @@ -19,7 +19,6 @@ struct VideoRowView: View {
@@ -32529,7 +32536,19 @@ index 5630c54..2ebf99b 100644
      }
      #endif
      
-@@ -86,15 +85,21 @@ struct VideoRowView: View {
+@@ -77,7 +76,11 @@ struct VideoRowView: View {
+     #endif
+ 
+     private var accessibilityLabelText: String {
++        #if os(iOS)
++        var parts = [video.songTitle(using: appEnvironment?.deArrowBrandingProvider), video.songArtist]
++        #else
+         var parts = [video.displayTitle(using: appEnvironment?.deArrowBrandingProvider), video.author.name]
++        #endif
+         let duration = video.formattedDuration
+         if !duration.isEmpty {
+             parts.append(duration)
+@@ -86,15 +89,21 @@ struct VideoRowView: View {
      }
  
      var body: some View {
@@ -32552,7 +32571,7 @@ index 5630c54..2ebf99b 100644
                      #else
                      .frame(width: 32)
                      #endif
-@@ -108,6 +113,14 @@ struct VideoRowView: View {
+@@ -108,6 +117,14 @@ struct VideoRowView: View {
  
              // Info
              infoView
@@ -32567,7 +32586,7 @@ index 5630c54..2ebf99b 100644
          }
          .contentShape(Rectangle())
          .accessibilityIdentifier("video.row.\(video.id.videoID)")
-@@ -124,15 +137,27 @@ struct VideoRowView: View {
+@@ -124,15 +141,27 @@ struct VideoRowView: View {
  
      @ViewBuilder
      private var thumbnailView: some View {
@@ -32598,7 +32617,7 @@ index 5630c54..2ebf99b 100644
          #else
          .frame(width: style.thumbnailWidth, height: style.thumbnailHeight)
          #endif
-@@ -152,9 +177,15 @@ struct VideoRowView: View {
+@@ -152,31 +181,39 @@ struct VideoRowView: View {
      @ViewBuilder
      private var infoView: some View {
          VStack(alignment: .leading, spacing: 2) {
@@ -32614,9 +32633,25 @@ index 5630c54..2ebf99b 100644
  
              HStack(spacing: 4) {
                  if style == .compact {
-@@ -170,13 +201,16 @@ struct VideoRowView: View {
-                             .foregroundStyle(.secondary)
-                     }
+                     // In compact mode, show author and duration inline with dot separator
+                     let duration = video.formattedDuration
+-                    if !duration.isEmpty {
+-                        Text("\(video.author.name) · \(duration)")
+-                            .font(authorFont)
+-                            .foregroundStyle(.secondary)
+-                    } else {
+-                        Text(video.author.name)
+-                            .font(authorFont)
+-                            .foregroundStyle(.secondary)
+-                    }
++                    #if os(iOS)
++                    let author = video.songArtist
++                    #else
++                    let author = video.author.name
++                    #endif
++                    Text(duration.isEmpty ? author : "\(author) · \(duration)")
++                        .font(authorFont)
++                        .foregroundStyle(.secondary)
                  } else {
 +                    #if os(iOS)
 +                    PlayerName(video.songArtist)
@@ -32635,7 +32670,7 @@ index 5630c54..2ebf99b 100644
                  }
              }
  
-@@ -232,8 +266,7 @@ struct VideoRowView: View {
+@@ -232,8 +269,7 @@ struct VideoRowView: View {
  #Preview("Row") {
      VideoRowView(
          video: .preview,
@@ -36905,6 +36940,19 @@ index 7f5b359..8ff7d1e 100644
                          )
  
                          // Scrub handle (visible when focused)
+diff --git a/Yattee/Views/Playlist/BatchDownloadCoordinator.swift b/Yattee/Views/Playlist/BatchDownloadCoordinator.swift
+index 2bd38d0..0fe008e 100644
+--- a/Yattee/Views/Playlist/BatchDownloadCoordinator.swift
++++ b/Yattee/Views/Playlist/BatchDownloadCoordinator.swift
+@@ -116,7 +116,7 @@ final class BatchDownloadCoordinator {
+             appEnvironment?.toastManager.show(
+                 category: .error,
+                 title: String(localized: "batchDownload.error.title"),
+-                subtitle: String(localized: "batchDownload.error.noInstance.subtitle")
++                subtitle: String(localized: "Songs play from the internet for now. This version can't download them.")
+             )
+             return
+         }
 diff --git a/Yattee/Views/Playlist/UnifiedPlaylistDetailView.swift b/Yattee/Views/Playlist/UnifiedPlaylistDetailView.swift
 index d2c74e8..a61aba7 100644
 --- a/Yattee/Views/Playlist/UnifiedPlaylistDetailView.swift
@@ -37097,7 +37145,7 @@ index 4eea013..6daaadb 100644
                      .foregroundStyle(.secondary)
              } else {
 diff --git a/Yattee/Views/Search/SearchView.swift b/Yattee/Views/Search/SearchView.swift
-index 24fd09e..bf44524 100644
+index 24fd09e..f88bbf3 100644
 --- a/Yattee/Views/Search/SearchView.swift
 +++ b/Yattee/Views/Search/SearchView.swift
 @@ -28,13 +28,10 @@ struct SearchView: View {
@@ -37180,7 +37228,28 @@ index 24fd09e..bf44524 100644
          .onChange(of: saveRecentPlaylists) { _, _ in
              loadRecentPlaylists()
          }
-@@ -282,7 +251,7 @@ struct SearchView: View {
+@@ -234,12 +203,18 @@ struct SearchView: View {
+     }
+ 
+     private var viewOptionsSheetContent: some View {
+-        ViewOptionsSheet(
++        #if os(iOS)
++        // The search on iPhone can't tell Shorts apart, so it offers no switch for them.
++        let shorts: Binding<Bool>? = nil
++        #else
++        let shorts: Binding<Bool>? = $hideShorts
++        #endif
++        return ViewOptionsSheet(
+             layout: $layout,
+             rowStyle: $rowStyle,
+             gridColumns: $gridColumns,
+             hideWatched: $hideWatched,
+-            hideShorts: $hideShorts,
++            hideShorts: shorts,
+             maxGridColumns: gridConfig.maxColumns
+         )
+     }
+@@ -282,7 +257,7 @@ struct SearchView: View {
                              get: { searchViewModel?.filters.type ?? .video },
                              set: { searchViewModel?.filters.type = $0 }
                          ),
@@ -37189,7 +37258,7 @@ index 24fd09e..bf44524 100644
                          labelForOption: { $0.title }
                      )
  
-@@ -306,24 +275,15 @@ struct SearchView: View {
+@@ -306,24 +281,15 @@ struct SearchView: View {
          #else
          VStack(spacing: 8) {
              #if os(iOS)
@@ -37218,7 +37287,7 @@ index 24fd09e..bf44524 100644
          #endif
          .navigationTitle(String(localized: "tabs.search"))
          .toolbarTitleDisplayMode(.inlineLarge)
-@@ -335,6 +295,7 @@ struct SearchView: View {
+@@ -335,6 +301,7 @@ struct SearchView: View {
                  } label: {
                      Label(String(localized: "viewOptions.title"), systemImage: "slider.horizontal.3")
                  }
@@ -37226,7 +37295,7 @@ index 24fd09e..bf44524 100644
                  .liquidGlassTransitionSource(id: "searchViewOptions", in: sheetTransition)
                  #if os(macOS)
                  .popover(isPresented: $showViewOptions, arrowEdge: .bottom) {
-@@ -399,6 +360,9 @@ struct SearchView: View {
+@@ -399,6 +366,9 @@ struct SearchView: View {
                  emptySearchView
              } else if let vm = searchViewModel {
                  if !vm.hasSearched {
@@ -37236,7 +37305,7 @@ index 24fd09e..bf44524 100644
                      if !vm.suggestions.isEmpty && !hasResults {
                          suggestionsView
                      } else if vm.isFetchingSuggestions && !hasResults {
-@@ -408,8 +372,13 @@ struct SearchView: View {
+@@ -408,8 +378,13 @@ struct SearchView: View {
                          Spacer()
                              .frame(maxWidth: .infinity, maxHeight: .infinity)
                      }
@@ -37250,7 +37319,7 @@ index 24fd09e..bf44524 100644
                  } else if let error = vm.errorMessage, !hasResults {
                      errorView(error)
                  } else if hasResults {
-@@ -449,7 +418,6 @@ struct SearchView: View {
+@@ -449,7 +424,6 @@ struct SearchView: View {
          searchViewModel?.hideShorts = hideShorts
          loadFilters()
          loadSearchHistory()
@@ -37258,7 +37327,7 @@ index 24fd09e..bf44524 100644
          loadRecentPlaylists()
      }
  
-@@ -576,7 +544,7 @@ struct SearchView: View {
+@@ -576,7 +550,7 @@ struct SearchView: View {
              get: { searchViewModel?.filters.type ?? .video },
              set: { searchViewModel?.filters.type = $0 }
          )) {
@@ -37267,7 +37336,7 @@ index 24fd09e..bf44524 100644
                  Text(type.title).tag(type)
              }
          }
-@@ -584,24 +552,6 @@ struct SearchView: View {
+@@ -584,24 +558,6 @@ struct SearchView: View {
      }
      #endif
  
@@ -37292,7 +37361,7 @@ index 24fd09e..bf44524 100644
      #if os(tvOS)
      private func filterMenu<T: Hashable & Identifiable & CaseIterable>(
          title: String,
-@@ -716,9 +666,62 @@ struct SearchView: View {
+@@ -716,9 +672,62 @@ struct SearchView: View {
          searchHistory.count > 5
      }
  
@@ -37356,7 +37425,7 @@ index 24fd09e..bf44524 100644
                  // Empty state with icon
                  VStack(spacing: 24) {
                      Spacer(minLength: 60)
-@@ -735,12 +738,15 @@ struct SearchView: View {
+@@ -735,12 +744,15 @@ struct SearchView: View {
                      Spacer()
                  }
                  .padding()
@@ -37375,7 +37444,7 @@ index 24fd09e..bf44524 100644
                          instancePickerView
                          #endif
  
-@@ -767,7 +773,11 @@ struct SearchView: View {
+@@ -767,7 +779,11 @@ struct SearchView: View {
                                  } label: {
                                      HStack {
                                          Text(String(localized: "search.recentSearches.title"))
@@ -37387,7 +37456,7 @@ index 24fd09e..bf44524 100644
                                              .foregroundStyle(.primary)
                                          Spacer()
                                          if hasMoreSearchHistory {
-@@ -840,59 +850,6 @@ struct SearchView: View {
+@@ -840,59 +856,6 @@ struct SearchView: View {
                              }
                          }
  
@@ -37447,7 +37516,7 @@ index 24fd09e..bf44524 100644
                          // Recent playlists section
                          if !recentPlaylists.isEmpty {
                              VStack(alignment: .leading, spacing: 12) {
-@@ -958,8 +915,10 @@ struct SearchView: View {
+@@ -958,8 +921,10 @@ struct SearchView: View {
                  #if os(tvOS)
                  .scrollClipDisabled()
                  #endif
@@ -37459,7 +37528,7 @@ index 24fd09e..bf44524 100644
                  .confirmationDialog(
                      String(localized: "search.clearAllRecents.confirm"),
                      isPresented: $showingClearAllRecentsConfirmation,
-@@ -975,6 +934,51 @@ struct SearchView: View {
+@@ -975,6 +940,51 @@ struct SearchView: View {
          }
      }
  
@@ -37511,7 +37580,7 @@ index 24fd09e..bf44524 100644
      @ViewBuilder
      private var suggestionsView: some View {
          if let vm = searchViewModel {
-@@ -1005,6 +1009,9 @@ struct SearchView: View {
+@@ -1005,6 +1015,9 @@ struct SearchView: View {
                  }
              }
              .listStyle(.plain)
@@ -37521,7 +37590,7 @@ index 24fd09e..bf44524 100644
          }
      }
  
-@@ -1020,7 +1027,11 @@ struct SearchView: View {
+@@ -1020,7 +1033,11 @@ struct SearchView: View {
  
      private func errorView(_ error: String) -> some View {
          ContentUnavailableView {
@@ -37533,7 +37602,7 @@ index 24fd09e..bf44524 100644
          } description: {
              Text(error)
          } actions: {
-@@ -1053,40 +1064,23 @@ struct SearchView: View {
+@@ -1053,40 +1070,23 @@ struct SearchView: View {
  
          switch vm.filters.type {
          case .video:
@@ -37578,7 +37647,7 @@ index 24fd09e..bf44524 100644
              break
          }
  
-@@ -1102,6 +1096,7 @@ struct SearchView: View {
+@@ -1102,6 +1102,7 @@ struct SearchView: View {
          }
      }
  
@@ -37586,7 +37655,7 @@ index 24fd09e..bf44524 100644
      @ViewBuilder
      private var resultsViewWithLoading: some View {
          if searchViewModel != nil {
-@@ -1111,27 +1106,19 @@ struct SearchView: View {
+@@ -1111,27 +1112,19 @@ struct SearchView: View {
                  .frame(maxWidth: .infinity)
                  .padding(.top, 40)
              #else
@@ -37620,7 +37689,7 @@ index 24fd09e..bf44524 100644
  
      @ViewBuilder
      private var resultsView: some View {
-@@ -1145,7 +1132,7 @@ struct SearchView: View {
+@@ -1145,7 +1138,7 @@ struct SearchView: View {
                  }
              }
              .scrollClipDisabled()
@@ -37629,7 +37698,7 @@ index 24fd09e..bf44524 100644
              .background(
                  GeometryReader { geometry in
                      Color.clear
-@@ -1158,8 +1145,7 @@ struct SearchView: View {
+@@ -1158,8 +1151,7 @@ struct SearchView: View {
                  }
              )
              #else
@@ -37639,7 +37708,7 @@ index 24fd09e..bf44524 100644
                  .overlay(
                      ScrollView {
                          if layout == .list {
-@@ -1168,7 +1154,7 @@ struct SearchView: View {
+@@ -1168,7 +1160,7 @@ struct SearchView: View {
                              gridResultsContent
                          }
                      }
@@ -37648,7 +37717,7 @@ index 24fd09e..bf44524 100644
                      .background(
                          GeometryReader { geometry in
                              Color.clear
-@@ -1200,13 +1186,6 @@ struct SearchView: View {
+@@ -1200,13 +1192,6 @@ struct SearchView: View {
      private var insetListContent: some View {
          if let vm = searchViewModel {
              VStack(spacing: 0) {
@@ -37662,7 +37731,7 @@ index 24fd09e..bf44524 100644
                  // Card container
                  VideoListContent(listStyle: .inset) {
                      ForEach(Array(unifiedResults.enumerated()), id: \.element.id) { resultIndex, item in
-@@ -1228,13 +1207,6 @@ struct SearchView: View {
+@@ -1228,13 +1213,6 @@ struct SearchView: View {
      private var plainListContent: some View {
          if let vm = searchViewModel {
              VStack(spacing: 0) {
@@ -37676,7 +37745,7 @@ index 24fd09e..bf44524 100644
                  VideoListContent(listStyle: .plain) {
                      ForEach(Array(unifiedResults.enumerated()), id: \.element.id) { resultIndex, item in
                          searchResultRow(item: item, resultIndex: resultIndex, vm: vm)
-@@ -1251,14 +1223,13 @@ struct SearchView: View {
+@@ -1251,14 +1229,13 @@ struct SearchView: View {
          }
      }
  
@@ -37692,7 +37761,7 @@ index 24fd09e..bf44524 100644
          ) {
              switch item {
              case .video(let video, let videoIndex):
-@@ -1294,23 +1265,6 @@ struct SearchView: View {
+@@ -1294,23 +1271,6 @@ struct SearchView: View {
                      }
                  }
  
@@ -37716,7 +37785,7 @@ index 24fd09e..bf44524 100644
              }
          }
      }
-@@ -1319,14 +1273,6 @@ struct SearchView: View {
+@@ -1319,14 +1279,6 @@ struct SearchView: View {
      private var gridResultsContent: some View {
          if let vm = searchViewModel {
              LazyVStack(spacing: 16) {
@@ -37731,7 +37800,7 @@ index 24fd09e..bf44524 100644
                  // Single grid with mixed content preserving order
                  VideoGridContent(columns: gridConfig.effectiveColumns) {
                      ForEach(Array(unifiedResults.enumerated()), id: \.element.id) { resultIndex, item in
-@@ -1367,24 +1313,6 @@ struct SearchView: View {
+@@ -1367,24 +1319,6 @@ struct SearchView: View {
                                  }
                              }
  
@@ -37756,7 +37825,7 @@ index 24fd09e..bf44524 100644
                          }
                      }
                  }
-@@ -1442,16 +1370,7 @@ struct SearchView: View {
+@@ -1442,16 +1376,7 @@ struct SearchView: View {
          Task { await searchViewModel?.search(query: query) }
      }
  
@@ -37774,7 +37843,7 @@ index 24fd09e..bf44524 100644
  
      private func loadRecentPlaylists() {
          guard appEnvironment?.settingsManager.saveRecentPlaylists != false else {
-@@ -1462,10 +1381,6 @@ struct SearchView: View {
+@@ -1462,10 +1387,6 @@ struct SearchView: View {
          recentPlaylists = appEnvironment?.dataManager.fetchRecentPlaylists(limit: limit) ?? []
      }
  
@@ -37785,7 +37854,7 @@ index 24fd09e..bf44524 100644
      private func deleteRecentPlaylist(_ playlist: RecentPlaylist) {
          appEnvironment?.dataManager.deleteRecentPlaylist(playlist)
      }
-@@ -1477,20 +1392,6 @@ struct SearchView: View {
+@@ -1477,20 +1398,6 @@ struct SearchView: View {
          isSearchHistoryExpanded = false
      }
  
@@ -38186,7 +38255,7 @@ index 0abb709..49563aa 100644
      }
  
 diff --git a/Yattee/Views/Settings/LayoutNavigationSettingsView.swift b/Yattee/Views/Settings/LayoutNavigationSettingsView.swift
-index 1f6c72f..da5e672 100644
+index 1f6c72f..9215f77 100644
 --- a/Yattee/Views/Settings/LayoutNavigationSettingsView.swift
 +++ b/Yattee/Views/Settings/LayoutNavigationSettingsView.swift
 @@ -26,11 +26,6 @@ struct LayoutNavigationSettingsView: View {
@@ -38201,7 +38270,67 @@ index 1f6c72f..da5e672 100644
                  #if !os(tvOS)
                  HandoffSection(settings: settings)
                  #endif
-@@ -367,28 +362,6 @@ private struct TVVideoActionsSection: View {
+@@ -144,6 +139,11 @@ private struct CustomizationSection: View {
+             } label: {
+                 Label(String(localized: "settings.appearance.home.customize"), systemImage: SidebarItem.home.systemImage)
+             }
++            #elseif os(iOS)
++            // Home on iPhone has sections of its own, so only their length is a choice.
++            Stepper(value: $settings.homeSectionItemsLimit, in: 3...20) {
++                LabeledContent("Songs in each Home section", value: "\(settings.homeSectionItemsLimit)")
++            }
+             #else
+             SettingsNavigationRow("settings.appearance.home.customize", systemImage: SidebarItem.home.systemImage) {
+                 HomeSettingsView()
+@@ -198,15 +198,22 @@ private struct CustomizationSection: View {
+ // MARK: - Link Action Section
+ 
+ private struct LinkActionSection: View {
++    @Environment(\.appEnvironment) private var appEnvironment
+     @Bindable var settings: SettingsManager
+ 
++    /// Without a server there is nothing to download from.
++    private var actions: [DefaultLinkAction] {
++        let canDownload = appEnvironment?.instancesManager.hasYouTubeInstances == true
++        return DefaultLinkAction.allCases.filter { $0 != .download || canDownload || settings.defaultLinkAction == .download }
++    }
++
+     var body: some View {
+         SettingsFormSection("settings.behavior.linkAction.header", footer: "settings.behavior.linkAction.footer") {
+             Picker(
+                 String(localized: "settings.behavior.linkAction"),
+                 selection: $settings.defaultLinkAction
+             ) {
+-                ForEach(DefaultLinkAction.allCases, id: \.self) { action in
++                ForEach(actions, id: \.self) { action in
+                     Text(action.displayName).tag(action)
+                 }
+             }
+@@ -250,14 +257,18 @@ private struct SharingSection: View {
+ // MARK: - Clipboard Section
+ 
+ private struct ClipboardSection: View {
++    @Environment(\.appEnvironment) private var appEnvironment
+     @Bindable var settings: SettingsManager
+ 
+     var body: some View {
+-        SettingsFormSection("settings.dataPrivacy.clipboard.header", footer: "settings.behavior.clipboardMonitoring.footer") {
+-            Toggle(
+-                String(localized: "settings.behavior.clipboardMonitoring"),
+-                isOn: $settings.clipboardURLDetectionEnabled
+-            )
++        // Only a Yattee Server can play what the clipboard offers.
++        if appEnvironment?.instancesManager.yatteeServerInstance != nil {
++            SettingsFormSection("settings.dataPrivacy.clipboard.header", footer: "settings.behavior.clipboardMonitoring.footer") {
++                Toggle(
++                    String(localized: "settings.behavior.clipboardMonitoring"),
++                    isOn: $settings.clipboardURLDetectionEnabled
++                )
++            }
+         }
+     }
+ }
+@@ -367,28 +378,6 @@ private struct TVVideoActionsSection: View {
  }
  #endif
  
@@ -39313,6 +39442,32 @@ index 72e6eef..5c66a99 100644
      }
      .padding()
      .background(Color.gray.opacity(0.3))
+diff --git a/Yattee/Views/Video/DownloadQualitySheet.swift b/Yattee/Views/Video/DownloadQualitySheet.swift
+index 658536e..7ba17fc 100644
+--- a/Yattee/Views/Video/DownloadQualitySheet.swift
++++ b/Yattee/Views/Video/DownloadQualitySheet.swift
+@@ -252,6 +252,12 @@ struct DownloadQualitySheet: View {
+         return !isDownloading
+     }
+ 
++    /// Songs play straight from YouTube, but only a server hands out files,
++    /// and the iPhone app has no page to add one.
++    private var needsServer: Bool {
++        !video.isFromMediaSource && appEnvironment?.instancesManager.instance(for: video) == nil
++    }
++
+     // MARK: - Codec Priority
+ 
+     private func videoCodecPriority(_ codec: String?) -> Int {
+@@ -418,7 +424,7 @@ struct DownloadQualitySheet: View {
+             ContentUnavailableView {
+                 Label(String(localized: "download.noStreams.title"), systemImage: "exclamationmark.triangle")
+             } description: {
+-                Text(String(localized: "download.noStreams.description"))
++                Text(needsServer ? String(localized: "Songs play from the internet for now. This version can't download them.") : String(localized: "download.noStreams.description"))
+             }
+             .frame(maxWidth: .infinity, maxHeight: .infinity)
+         } else {
 diff --git a/Yattee/Views/Video/ExternalVideoView.swift b/Yattee/Views/Video/ExternalVideoView.swift
 index 08c2296..01955e2 100644
 --- a/Yattee/Views/Video/ExternalVideoView.swift
@@ -39327,10 +39482,20 @@ index 08c2296..01955e2 100644
  struct ExternalVideoView: View {
      @Environment(\.appEnvironment) private var appEnvironment
 diff --git a/Yattee/Views/Video/VideoInfoView.swift b/Yattee/Views/Video/VideoInfoView.swift
-index eacb1bf..2ee2aa7 100644
+index eacb1bf..cb41111 100644
 --- a/Yattee/Views/Video/VideoInfoView.swift
 +++ b/Yattee/Views/Video/VideoInfoView.swift
-@@ -219,14 +219,14 @@ struct VideoInfoView: View {
+@@ -180,7 +180,8 @@ struct VideoInfoView: View {
+     /// Whether comments are supported for this video source.
+     private var supportsComments: Bool {
+         // Only YouTube videos support comments via Invidious API
+-        isYouTube
++        guard isYouTube, let displayedVideo else { return false }
++        return instancesManager?.instance(for: displayedVideo) != nil
+     }
+ 
+     /// Whether the description section should be visible.
+@@ -219,14 +220,14 @@ struct VideoInfoView: View {
          return true
      }
  
@@ -39347,7 +39512,7 @@ index eacb1bf..2ee2aa7 100644
          case .extracted(let extractor, _):
              // For media sources, show type + share name
              if let mediaSourceID = video.mediaSourceID,
-@@ -765,7 +765,7 @@ struct VideoInfoView: View {
+@@ -765,7 +766,7 @@ struct VideoInfoView: View {
      private func tvOSChannelRow(for video: Video) -> some View {
          if video.author.hasRealChannelInfo {
              Button {
@@ -39356,7 +39521,7 @@ index eacb1bf..2ee2aa7 100644
              } label: {
                  channelRowContent(for: video)
              }
-@@ -1181,7 +1181,7 @@ struct VideoInfoView: View {
+@@ -1181,7 +1182,7 @@ struct VideoInfoView: View {
                  let authorVideo = authorFrom ?? video
                  if authorVideo.author.hasRealChannelInfo {
                      Button {
@@ -39365,7 +39530,7 @@ index eacb1bf..2ee2aa7 100644
                      } label: {
                          channelRowContent(for: authorVideo)
                      }
-@@ -2203,7 +2203,6 @@ struct VideoInfoView: View {
+@@ -2203,7 +2204,6 @@ struct VideoInfoView: View {
                                  CommentView(
                                      comment: comment,
                                      videoID: video.id.videoID,
@@ -39373,7 +39538,7 @@ index eacb1bf..2ee2aa7 100644
                                      isReply: false
                                  )
                                  .padding(.vertical, 4)
-@@ -2254,7 +2253,6 @@ struct VideoInfoView: View {
+@@ -2254,7 +2254,6 @@ struct VideoInfoView: View {
                              CommentView(
                                  comment: comment,
                                  videoID: video.id.videoID,
