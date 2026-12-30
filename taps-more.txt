@@ -1,28 +1,137 @@
-iOS 27.0 (27.0 - 24A434) - com.apple.CoreSimulator.SimRuntime.iOS-27-0
-iOS 27.1 (27.1 - 24A94425) - com.apple.CoreSimulator.SimRuntime.iOS-27-1
-iOS 27.2 (27.2 - 24B91016s) - com.apple.CoreSimulator.SimRuntime.iOS-27-2-iPhone19-4
-iOS 27.2 (27.2 - 24B8117) - com.apple.CoreSimulator.SimRuntime.iOS-27-2
-** TEST FAILED **
-/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:127: error: -[TapTests.ScreenTests testEndsOfPages] : failed - playlists ends above the bars at 164 ["Sunday kitchen, 3 songs • 9 min {{20, 397.66666666666663}, {390, 64}}", "Late drives, 4 songs • 14 min {{20, 319.66666666666663}
-Test Case '-[TapTests.ScreenTests testEndsOfPages]' failed (246.804 seconds).
+iOS 26.2 (26.2 - 23C54) - com.apple.CoreSimulator.SimRuntime.iOS-26-2
+iOS 26.4 (26.4.1 - 23E254a) - com.apple.CoreSimulator.SimRuntime.iOS-26-4
+iOS 26.5 (26.5 - 23F77) - com.apple.CoreSimulator.SimRuntime.iOS-26-5
+/Users/runner/work/Player/Player/preview/taps/Tests/PlayerTestCase.swift:141: error: -[TapTests.ScreenTests testPlayerGoesOn] : Failed to resolve query: Application stream.yattee.app is not running
+/Users/runner/work/Player/Player/preview/taps/Tests/PlayerTestCase.swift:156: error: -[TapTests.ScreenTests testFavorites] : Failed to get matching snapshot: Application stream.yattee.app is not running
+/Users/runner/work/Player/Player/preview/taps/Tests/PlayerTestCase.swift:156: error: -[TapTests.ScreenTests testPlayerKeepsItsButtonsWhileScrolling] : Failed to get matching snapshot: Application stream.yattee.app is not running
+/Users/runner/work/Player/Player/preview/taps/Tests/PlayerTestCase.swift:156: error: -[TapTests.ScreenTests testSoundSettings] : Failed to get matching snapshot: Application stream.yattee.app is not running
+/Users/runner/work/Player/Player/preview/taps/Tests/PlayerTestCase.swift:49: error: -[TapTests.TapTests testMenuOfASong] : Application 'stream.yattee.app' has not loaded accessibility
+/Users/runner/work/Player/Player/preview/taps/Tests/PlayerTestCase.swift:50: error: -[TapTests.ScreenTests testArtistFromThePlayer] : XCTAssertTrue failed - the player opens
+/Users/runner/work/Player/Player/preview/taps/Tests/PlayerTestCase.swift:50: error: -[TapTests.ScreenTests testComingBackToAVideo] : XCTAssertTrue failed - the player opens
+/Users/runner/work/Player/Player/preview/taps/Tests/PlayerTestCase.swift:50: error: -[TapTests.ScreenTests testCrossfade] : XCTAssertTrue failed - the player opens
+/Users/runner/work/Player/Player/preview/taps/Tests/PlayerTestCase.swift:50: error: -[TapTests.ScreenTests testPlayerGoesOn] : XCTAssertTrue failed - the player opens
+/Users/runner/work/Player/Player/preview/taps/Tests/PlayerTestCase.swift:50: error: -[TapTests.ScreenTests testPlayerKeepsItsButtonsWhileScrolling] : XCTAssertTrue failed - the player opens
+/Users/runner/work/Player/Player/preview/taps/Tests/PlayerTestCase.swift:50: error: -[TapTests.ScreenTests testSoundSettings] : XCTAssertTrue failed - the player opens
+/Users/runner/work/Player/Player/preview/taps/Tests/PlayerTestCase.swift:50: error: -[TapTests.TapTests testLyricsAreCredited] : XCTAssertTrue failed - the player opens
+/Users/runner/work/Player/Player/preview/taps/Tests/PlayerTestCase.swift:50: error: -[TapTests.TapTests testLyricsCardAndStyles] : XCTAssertTrue failed - the player opens
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:436: error: -[TapTests.ScreenTests testFavorites] : failed - Favorites open
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:437: error: -[TapTests.ScreenTests testFavorites] : failed - with their number
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:438: error: -[TapTests.ScreenTests testFavorites] : failed - with the length of each song
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:442: error: -[TapTests.ScreenTests testFavorites] : failed - the other favorites follow: 0
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:460: error: -[TapTests.ScreenTests testSwipePlaysNext] : failed - Favorites open
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:47: error: -[TapTests.ScreenTests testSettings] : Failed to application stream.yattee.app is not running
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:477: error: -[TapTests.ScreenTests testPlaylists] : failed - Playlists show Focus
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:477: error: -[TapTests.ScreenTests testPlaylists] : failed - Playlists show Late drives
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:477: error: -[TapTests.ScreenTests testPlaylists] : failed - Playlists show Sunday kitchen
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:480: error: -[TapTests.ScreenTests testPlaylists] : Failed to application stream.yattee.app is not running
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:489: error: -[TapTests.ScreenTests testNewPlaylist] : failed - there is a button for a new playlist
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:504: error: -[TapTests.ScreenTests testHistory] : failed - History opens
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:505: error: -[TapTests.ScreenTests testHistory] : failed - with the last song
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:517: error: -[TapTests.ScreenTests testSettings] : failed - Settings open
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:544: error: -[TapTests.ScreenTests testSoundSettings] : failed - it plays
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:57: error: -[TapTests.ScreenTests testFavorites] : failed - Favorites shows Violet Hour
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:57: error: -[TapTests.ScreenTests testHistory] : failed - History shows Cassette Summer
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:580: error: -[TapTests.ScreenTests testCrossfade] : failed - it plays
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:584: error: -[TapTests.ScreenTests testCrossfade] : failed - song 2 plays
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:584: error: -[TapTests.ScreenTests testCrossfade] : failed - song 3 plays
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:589: error: -[TapTests.ScreenTests testCrossfade] : failed - the player stays open
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:599: error: -[TapTests.ScreenTests testBackupWithACode] : failed - Settings have Backup
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:646: error: -[TapTests.ScreenTests testQueue] : failed - the queue opens
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:695: error: -[TapTests.ScreenTests testArtistFromThePlayer] : failed - the artist under the song is a button
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:706: error: -[TapTests.ScreenTests testPlayerGoesOn] : failed - it plays
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:734: error: -[TapTests.ScreenTests testComingBackToAVideo] : failed - the video plays
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:770: error: -[TapTests.ScreenTests testVideoModeFromAList] : failed - Favorites open
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:790: error: -[TapTests.ScreenTests testSongsStartFast] : failed - Home opens
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:791: error: -[TapTests.ScreenTests testSongsStartFast] : failed - songs are looked up ahead: 0
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:794: error: -[TapTests.ScreenTests testSongsStartFast] : Failed to application stream.yattee.app is not running
+Test Case '-[TapTests.ScreenTests testArtistFromThePlayer]' failed (152.044 seconds).
+Test Case '-[TapTests.ScreenTests testBackupWithACode]' failed (58.766 seconds).
+Test Case '-[TapTests.ScreenTests testComingBackToAVideo]' failed (178.016 seconds).
+Test Case '-[TapTests.ScreenTests testCrossfade]' failed (221.079 seconds).
+Test Case '-[TapTests.ScreenTests testFavorites]' failed (140.806 seconds).
+Test Case '-[TapTests.ScreenTests testHistory]' failed (140.085 seconds).
+Test Case '-[TapTests.ScreenTests testNewPlaylist]' failed (115.606 seconds).
+Test Case '-[TapTests.ScreenTests testPlayerGoesOn]' failed (160.106 seconds).
+Test Case '-[TapTests.ScreenTests testPlayerKeepsItsButtonsWhileScrolling]' failed (139.657 seconds).
+Test Case '-[TapTests.ScreenTests testPlaylists]' failed (163.718 seconds).
+Test Case '-[TapTests.ScreenTests testQueue]' failed (116.014 seconds).
+Test Case '-[TapTests.ScreenTests testSettings]' failed (120.156 seconds).
+Test Case '-[TapTests.ScreenTests testSongsStartFast]' failed (140.973 seconds).
+Test Case '-[TapTests.ScreenTests testSoundSettings]' failed (167.687 seconds).
+Test Case '-[TapTests.ScreenTests testSwipePlaysNext]' failed (115.759 seconds).
+Test Case '-[TapTests.ScreenTests testVideoModeFromAList]' failed (56.006 seconds).
+Test Case '-[TapTests.TapTests testLyricsAreCredited]' failed (104.356 seconds).
+Test Case '-[TapTests.TapTests testLyricsCardAndStyles]' failed (104.394 seconds).
+Test Case '-[TapTests.TapTests testMenuOfASong]' failed (62.300 seconds).
 
-== iPhone 16 Plus
-[more] ok      home has the mini player
-[more] ok      home ends above the bars at 795 []
-[more] ok      favorites has the mini player
-[more] ok      favorites ends above the bars at 795 []
-[more] ok      playlists has the mini player
-[more] FAILED  playlists ends above the bars at 164 ["Sunday kitchen, 3 songs • 9 min {{20, 397.66666666666663}, {390, 64}}", "Late drives, 4 songs • 14 min {{20, 319.66666666666663}, {390, 64}}", "Focus, 5 songs • 17 min {{20, 241.66666666666663}, {390, 64}}"]
-[more] ok      playlist has the mini player
-[more] ok      playlist ends above the bars at 795 []
-[more] ok      history has the mini player
-[more] ok      history ends above the bars at 795 []
-[more] ok      search-results has the mini player
-[more] ok      search-results ends above the bars at 795 []
-[more] ok      artist has the mini player
-[more] ok      artist ends above the bars at 795 []
-[more] ok      album has the mini player
-[more] ok      album ends above the bars at 849 []
-Test Suite 'ScreenTests' started at 2026-12-30 12:40:54.453.
-Test Case '-[TapTests.ScreenTests testEndsOfPages]' started.
-Test Suite 'ScreenTests' failed at 2026-12-30 12:45:01.279.
+== iPhone 15 Pro Max
+[more] FAILED  the artist under the song is a button
+[more] FAILED  Settings have Backup
+[more] FAILED  the video plays
+[more] FAILED  it plays
+[more] FAILED  song 2 plays
+[more]         the one before was at 0.0 s of 9
+[more] ok      it started before the other one was over
+[more] FAILED  song 3 plays
+[more]         the one before was at 0.0 s of 9
+[more] ok      it started before the other one was over
+[more] FAILED  the player stays open
+[more] FAILED  Favorites open
+[more] FAILED  with their number
+[more] FAILED  with the length of each song
+[more] ok      Favorites has clean texts []
+[more] FAILED  Favorites shows Violet Hour
+[more] FAILED  the other favorites follow: 0
+[more] FAILED  History opens
+[more] FAILED  with the last song
+[more] ok      a finished song doesn't say 0:00 remaining
+[more] ok      History has clean texts []
+[more] FAILED  History shows Cassette Summer
+[more] FAILED  there is a button for a new playlist
+[more] FAILED  it plays
+[more] ok      at the top the buttons are in their place
+[more] FAILED  Playlists show Late drives
+[more] FAILED  Playlists show Sunday kitchen
+[more] FAILED  Playlists show Focus
+[more] ok      Playlists has clean texts []
+[more] FAILED  the queue opens
+[more] FAILED  Settings open
+[more] FAILED  Home opens
+[more] FAILED  songs are looked up ahead: 0
+[more]         looked up ahead:
+[more] FAILED  it plays
+[more] FAILED  Favorites open
+[more] FAILED  Favorites open
+Test Suite 'ScreenTests' started at 2026-12-30 13:42:45.026.
+Test Case '-[TapTests.ScreenTests testArtistFromThePlayer]' started.
+Test Case '-[TapTests.ScreenTests testBackupWithACode]' started.
+Test Case '-[TapTests.ScreenTests testComingBackToAVideo]' started.
+Test Case '-[TapTests.ScreenTests testCrossfade]' started.
+Test Case '-[TapTests.ScreenTests testFavorites]' started.
+Test Suite 'ScreenTests' started at 2026-12-30 13:55:20.754.
+Test Case '-[TapTests.ScreenTests testHistory]' started.
+Test Case '-[TapTests.ScreenTests testNewPlaylist]' started.
+Test Case '-[TapTests.ScreenTests testPlayerGoesOn]' started.
+Test Suite 'ScreenTests' started at 2026-12-30 14:02:23.693.
+Test Case '-[TapTests.ScreenTests testPlayerKeepsItsButtonsWhileScrolling]' started.
+Test Suite 'ScreenTests' started at 2026-12-30 14:04:47.876.
+Test Case '-[TapTests.ScreenTests testPlaylists]' started.
+Test Suite 'ScreenTests' started at 2026-12-30 14:07:34.083.
+Test Case '-[TapTests.ScreenTests testQueue]' started.
+Test Case '-[TapTests.ScreenTests testSettings]' started.
+Test Suite 'ScreenTests' started at 2026-12-30 14:11:33.030.
+Test Case '-[TapTests.ScreenTests testSongsStartFast]' started.
+Test Suite 'ScreenTests' started at 2026-12-30 14:13:56.081.
+Test Case '-[TapTests.ScreenTests testSoundSettings]' started.
+Test Suite 'ScreenTests' started at 2026-12-30 14:16:45.822.
+Test Case '-[TapTests.ScreenTests testSwipePlaysNext]' started.
+Test Case '-[TapTests.ScreenTests testVideoModeFromAList]' started.
+Test Suite 'ScreenTests' failed at 2026-12-30 14:19:37.590.
+Test Suite 'TapTests' started at 2026-12-30 14:19:37.591.
+Test Case '-[TapTests.TapTests testLyricsAreCredited]' started.
+Test Suite 'TapTests' started at 2026-12-30 14:21:24.335.
+Test Case '-[TapTests.TapTests testLyricsCardAndStyles]' started.
+Test Suite 'TapTests' started at 2026-12-30 14:23:10.901.
+Test Case '-[TapTests.TapTests testMenuOfASong]' started.
+Test Suite 'TapTests' started at 2026-12-30 14:24:16.221.
+Test Case '-[TapTests.TapTests testRow1Lyrics]' started.
