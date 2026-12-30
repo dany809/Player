@@ -278,8 +278,8 @@ struct LockScreenView: View {
 // MARK: - Parts
 
 private extension View {
-    /// In a frame that fits a name exactly, the Home Screen may cut it short.
-    func allWidth() -> some View { frame(maxWidth: .infinity, alignment: .leading) }
+    /// The Home Screen measures names a hair wider than here, and would cut one short that just fits.
+    func allWidth() -> some View { minimumScaleFactor(0.9).frame(maxWidth: .infinity, alignment: .leading) }
 }
 
 private struct EmptyShelf: View {
@@ -301,7 +301,7 @@ private struct SongNames: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(song.title).font(.system(size: size, weight: .bold)).lineLimit(2).minimumScaleFactor(0.85).allWidth()
+            Text(song.title).font(.system(size: size, weight: .bold)).lineLimit(2).allWidth()
             Text(song.artist).font(.system(size: size * 0.8, weight: .medium)).opacity(0.78).lineLimit(1).allWidth()
         }
         .multilineTextAlignment(.leading)
