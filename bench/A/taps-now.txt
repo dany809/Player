@@ -5,6 +5,7 @@
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:808: error: -[TapTests.ScreenTests testAccessibility] : failed: caught error: "Error Domain=com.apple.xcode.xctest.accessibilityAudit Code=-56 "Audit failed to complete in time" UserInfo={NSLocalizedDescription=Audit failed to complete in 
 Test Case '-[TapTests.ScreenTests testAccessibility]' failed (313.204 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:995: error: -[TapTests.ScreenTests testLandscape] : failed - a video turns with the phone
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:1020: error: -[TapTests.ScreenTests testLandscape] : failed - the video has settings
 
         home-listener: 28 remarks
             clipped: Text clipped – 48 'Cassette Summer'  59x33 at 287,552
@@ -106,3 +107,5 @@ ok      everything on settings has a name
 ok      everything on player has a name
 ok      the video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 FAILED  a video turns with the phone
+ok      and back
+FAILED  the video has settings
