@@ -84,6 +84,20 @@ class PlayerTestCase: XCTestCase {
     /// Seconds from choosing the song to hearing it, measured by the app itself.
     var heardAfter: Double { state["heardAfter"] as? Double ?? 0 }
     var time: Double { state["time"] as? Double ?? 0 }
+    /// Seconds from the tap on a song until it is heard, from the app's own log.
+    /// The page stands still while the player is built, so the app can't time it itself.
+    var fromTap: Double? {
+        guard let log = try? String(contentsOf: folder.appendingPathComponent("applog.txt"), encoding: .utf8) else { return nil }
+        let lines = log.split(separator: "\n")
+        func clock(_ line: Substring) -> Double? {
+            let parts = line.prefix(12).split(separator: ":").compactMap { Double($0) }
+            return parts.count == 3 ? parts[0] * 3600 + parts[1] * 60 + parts[2] : nil
+        }
+        guard let heard = lines.lastIndex(where: { $0.contains("first position advance") }),
+              let tapped = lines[..<heard].last(where: { $0.contains("expandPlayer(animated") }),
+              let from = clock(tapped), let to = clock(lines[heard]), to >= from else { return nil }
+        return to - from
+    }
     var title: String { state["title"] as? String ?? "" }
     var queue: [String] { state["queue"] as? [String] ?? [] }
     var summary: String {
