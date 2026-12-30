@@ -174,7 +174,7 @@ struct VideoSwipeActionsModifier: ViewModifier {
     private func shareVideo() {
         #if os(iOS)
         let activityVC = UIActivityViewController(
-            activityItems: [appEnvironment?.shareURL(for: video) ?? video.shareURL],
+            activityItems: PlayerShareItem.items(PlayerShared(video, in: appEnvironment)),
             applicationActivities: nil
         )
         // The key window is the expanded player's while it is up, so the

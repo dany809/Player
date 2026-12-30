@@ -671,7 +671,7 @@ struct PlayerMusicDeck: View {
             // A sheet, because a system menu froze the app when it opened from here.
             tool("Sleep timer", icon: timer.deadline == nil ? "moon" : "moon.fill", width: nil) { showsTimer = true }
             if let currentVideo {
-                ShareLink(item: appEnvironment?.shareURL(for: currentVideo) ?? currentVideo.shareURL) {
+                PlayerShareLink(PlayerShared(currentVideo, in: appEnvironment)) {
                     Image(systemName: "square.and.arrow.up")
                         .font(.system(size: 19, weight: .medium))
                         .foregroundStyle(.primary)

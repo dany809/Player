@@ -936,7 +936,7 @@ struct ControlsSectionRenderer: View {
     @ViewBuilder
     private var shareButton: some View {
         if let video = actions.currentVideo {
-            ShareLink(item: appEnvironment?.shareURL(for: video) ?? video.shareURL) {
+            PlayerShareLink(PlayerShared(video, in: appEnvironment)) {
                 buttonContent(systemImage: "square.and.arrow.up", tint: .white)
             }
         }

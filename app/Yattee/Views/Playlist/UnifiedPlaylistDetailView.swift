@@ -595,7 +595,10 @@ struct UnifiedPlaylistDetailView: View {
                         .disabled(isImporting)
                     }
 
-                    ShareLink(item: playlistShareURL()) {
+                    PlayerShareLink(PlayerShared(
+                        link: playlistShareURL(), name: title,
+                        pictures: [thumbnailURL].compactMap { $0 } + (videos.first?.thumbnailURLsByQuality ?? [])
+                    )) {
                         Label(String(localized: "common.share"), systemImage: "square.and.arrow.up")
                     }
                 }

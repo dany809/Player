@@ -1284,7 +1284,7 @@ struct VideoInfoView: View {
 
                 // Share button
                 if let video = displayedVideo {
-                    ShareLink(item: appEnvironment?.shareURL(for: video) ?? video.shareURL) {
+                    PlayerShareLink(PlayerShared(video, in: appEnvironment)) {
                         #if os(macOS)
                         Label(String(localized: "video.share"), systemImage: "square.and.arrow.up")
                             .font(.body)
@@ -1388,7 +1388,7 @@ struct VideoInfoView: View {
             }
         case .share:
             if let video = displayedVideo {
-                ShareLink(item: appEnvironment?.shareURL(for: video) ?? video.shareURL) {
+                PlayerShareLink(PlayerShared(video, in: appEnvironment)) {
                     Label(String(localized: "video.share"), systemImage: "square.and.arrow.up")
                 }
             }

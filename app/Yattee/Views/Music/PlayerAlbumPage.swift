@@ -50,7 +50,11 @@ struct PlayerAlbumPage: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 if let list = loaded?.page.listID, let link = URL(string: "https://music.youtube.com/playlist?list=" + list) {
-                    ShareLink(item: link) { Label("Share", systemImage: "square.and.arrow.up") }.tint(.primary)
+                    let name = shown.artist.isEmpty ? shown.title : "\(shown.title) – \(shown.artist)"
+                    PlayerShareLink(PlayerShared(link: link, name: name, pictures: covers)) {
+                        Label("Share", systemImage: "square.and.arrow.up")
+                    }
+                    .tint(.primary)
                 }
             }
         }
