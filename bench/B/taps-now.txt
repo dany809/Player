@@ -32,6 +32,7 @@ Test Case '-[TapTests.TapTests testRow4Share]' passed (118.972 seconds).
 Test Case '-[TapTests.TapTests testRow5AirPlay]' passed (21.762 seconds).
 Test Case '-[TapTests.TapTests testSleepTimerIsSet]' passed (33.167 seconds).
 Test Case '-[TapTests.TapTests testSongsFollowEachOther]' passed (25.155 seconds).
+Test Case '-[TapTests.TapTests testStopsAfterThisSong]' passed (38.883 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -258,3 +259,6 @@ Share {{349.66666666666669, 732.66666666666663}, {48.333333333333258, 50}} middl
 Share {{349.66666666666669, 732.66666666666663}, {48.333333333333258, 50}} top left: opens, lyrics: false
 Share {{349.66666666666669, 732.66666666666663}, {48.333333333333258, 50}} bottom right: opens, lyrics: false
 from 7.5 s into a 9 s song to the next one playing: 0.3 s
+after the end of the song: ended audio  at 7 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+audio mode: playing audio  at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+after a tap on Video: playing video 1280x720 at 9 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
