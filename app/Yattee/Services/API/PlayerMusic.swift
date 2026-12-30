@@ -255,10 +255,10 @@ enum PlayerMusic {
             let result = PlayerMusicCatalog.tracks(page.tracks, asSongs: next.items)
             guard !result.videos.isEmpty else { break }
             page.tracks = result.tracks
-            pictures.merge(result.videos) { _, new in new }
+            pictures.merge(result.videos.mapValues { ($0, 0) }) { known, new in known.length > 0 ? known : new }
         }
-        // What is left is a video, and shows itself.
-        for track in page.tracks where !track.isTrack { pictures[track.id] = track.id }
+        // What is left is a video under the album's cover, and shows itself.
+        for track in page.tracks where !track.isTrack { pictures[track.id] = (track.id, .infinity) }
     }
 
     // MARK: - Songs
@@ -281,13 +281,21 @@ enum PlayerMusic {
         return found
     }
 
-    /// The music videos of songs, by the song's ID. Empty when there is none.
-    private static var pictures: [String: String] = [:]
+    /// The music videos of songs, by the song's ID. Empty when there is none, and
+    /// 0 when nobody said how long it is.
+    private static var pictures: [String: (id: String, length: Double)] = [:]
+
+    /// Whether the music video of a song still runs at this time. It can be a
+    /// third shorter than the song.
+    static func hasPicture(of song: Video, at time: Double) -> Bool {
+        guard let known = pictures[song.id.videoID], !known.id.isEmpty else { return false }
+        return time < (known.length > 0 ? known.length - 3 : max(1, song.duration * 0.68))
+    }
 
     /// The upload to watch for a song that is only sound under its cover.
     static func pictureID(of song: Video) async -> String? {
         let id = song.id.videoID
-        if let known = pictures[id] { return known.isEmpty ? nil : known }
+        if let known = pictures[id] { return known.id.isEmpty ? nil : known.id }
         let title = song.title, artist = song.author.name, length = song.duration
         let query = artist + " " + PlayerLyricsMatcher.searchTitle(title)
         var request = PlayerMusicCatalog.search(query, .videos)
@@ -297,7 +305,7 @@ enum PlayerMusic {
         let video = PlayerMusicCatalog.video(ofSong: title, by: artist, duration: length, in: found)
         LoggingService.shared.logPlayer("YouTube Music: the video of \(id) is \(video?.id ?? "not there")")
         if pictures.count > 500 { pictures.removeAll() }
-        pictures[id] = video?.id ?? ""
+        pictures[id] = (video?.id ?? "", video?.duration ?? 0)
         return video?.id
     }
 }
