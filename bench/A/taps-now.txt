@@ -9,6 +9,9 @@ Test Case '-[TapTests.ScreenTests testAccessibility]' failed (313.204 seconds).
 Test Case '-[TapTests.ScreenTests testLandscape]' failed (112.005 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:695: error: -[TapTests.ScreenTests testMixesAndRecap] : failed - one is New for You
 Test Case '-[TapTests.ScreenTests testMixesAndRecap]' failed (69.286 seconds).
+Test Case '-[TapTests.ScreenTests testNewPlaylist]' passed (18.880 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:426: error: -[TapTests.ScreenTests testOffline] : failed - the search says that there is no connection
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:427: error: -[TapTests.ScreenTests testOffline] : failed - and offers to try again
 
         home-listener: 28 remarks
             clipped: Text clipped – 48 'Cassette Summer'  59x33 at 287,552
@@ -132,3 +135,9 @@ ok      the recap has clean texts []
 ok      with songs and artists
 ok      it can be shared
 ok      there is a button for a new playlist
+ok      it asks for a name
+ok      the form closes
+ok      the new playlist is in the list
+FAILED  the search says that there is no connection
+FAILED  and offers to try again
+ok      the songs come by themselves with the connection
