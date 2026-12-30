@@ -1,0 +1,81 @@
+# Builds every commit of the branch by itself. The result shows as a check mark
+# or a cross beside each commit on GitHub.
+name: Build every commit
+on:
+  push:
+    branches: [player-5.1]
+    # Raise the number in checks/RUN to start it.
+    paths: ['checks/RUN']
+concurrency:
+  group: every-commit-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+  statuses: write
+  actions: read
+jobs:
+  tests:
+    # The logic tests and the app's own tests, for the newest commit. Asks for
+    # several kinds of Mac, and the first one that is free does the work.
+    strategy:
+      fail-fast: false
+      matrix:
+        label: [macos-26, macos-latest, macos-15, xcode-27]
+    runs-on: ${{ matrix.label }}
+    timeout-minutes: 90
+    steps:
+      - name: Take the job unless another Mac has it
+        id: claim
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          first=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" \
+            --jq '[.jobs[]|select(.name|startswith("tests ("))|select(.status=="in_progress" or .conclusion=="success" or .conclusion=="failure")]|sort_by(.started_at,.name)|.[0].name')
+          case "$first" in "tests (${{ matrix.label }})"|""|null) mine=yes;; *) mine=no;; esac
+          echo "first=$first"; echo "mine=$mine" | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        if: steps.claim.outputs.mine == 'yes'
+      - name: Choose the newest Xcode
+        if: steps.claim.outputs.mine == 'yes'
+        run: |
+          newest=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)
+          [ "${{ matrix.label }}" = xcode-27 ] || sudo xcode-select -s "$newest"
+          xcodebuild -version
+      - name: Fit the source to Xcode 26
+        if: steps.claim.outputs.mine == 'yes' && matrix.label != 'xcode-27'
+        run: python3 ipa/xcode26.py
+      - name: Run the logic tests
+        if: steps.claim.outputs.mine == 'yes'
+        run: bash validation/run.sh
+      - name: Run the app's own tests
+        if: steps.claim.outputs.mine == 'yes' && !cancelled()
+        run: bash checks/unit.sh app
+  build:
+    # Whichever Macs are free share the commits.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { label: macos-latest, place: 0 }
+          - { label: macos-15, place: 2 }
+          - { label: macos-26, place: 1 }
+          - { label: xcode-27, place: 3 }
+          - { label: macos-26-intel, place: 0 }
+    runs-on: ${{ matrix.label }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Choose the newest Xcode
+        run: |
+          newest=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)
+          [ "${{ matrix.label }}" = xcode-27 ] || sudo xcode-select -s "$newest"
+          xcodebuild -version
+      - name: Build each commit that has no result yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+          XCODE: ${{ matrix.label == 'xcode-27' && '27' || '26' }}
+        run: |
+          git fetch -q origin redesign-5.0
+          bash checks/every-commit.sh "$(git merge-base origin/redesign-5.0 HEAD)" ${{ matrix.place }}

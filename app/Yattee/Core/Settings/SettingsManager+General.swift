@@ -1,0 +1,431 @@
+//
+//  SettingsManager+General.swift
+//  Yattee
+//
+//  General settings: theme, feed, queue, notifications, privacy, user agent, links.
+//
+
+import Foundation
+import SwiftUI
+import UIKit
+
+extension SettingsManager {
+    // MARK: - Theme Settings
+
+    var theme: AppTheme {
+        get {
+            if let cached = _theme { return cached }
+            return AppTheme(rawValue: string(for: .theme) ?? "") ?? .dark
+        }
+        set {
+            _theme = newValue
+            set(newValue.rawValue, for: .theme)
+            Self.applyTheme(newValue)
+        }
+    }
+
+    /// Forces the theme onto the platform windows directly. SwiftUI's
+    /// `.preferredColorScheme` fails to revert from dark back to light/system
+    /// while a sheet is presented, and on macOS it never covered secondary
+    /// window scenes (Settings), so the override is applied at the
+    /// UIKit/AppKit level instead.
+    static func applyTheme(_ theme: AppTheme) {
+        for scene in UIApplication.shared.connectedScenes {
+            guard let windowScene = scene as? UIWindowScene else { continue }
+            for window in windowScene.windows {
+                window.overrideUserInterfaceStyle = theme.userInterfaceStyle
+            }
+        }
+    }
+
+    var accentColor: AccentColor {
+        get {
+            if let cached = _accentColor { return cached }
+            return AccentColor(rawValue: string(for: .accentColor) ?? "") ?? .default
+        }
+        set {
+            _accentColor = newValue
+            set(newValue.rawValue, for: .accentColor)
+        }
+    }
+
+    var customAccentColor: Color {
+        get {
+            let hex = _customAccentColor ?? string(for: .customAccentColor) ?? ""
+            return Color(hex: hex) ?? AccentColor.default.color
+        }
+        set {
+            let hex = newValue.toHexString()
+            _customAccentColor = hex
+            set(hex, for: .customAccentColor)
+        }
+    }
+
+    /// Whether the user picked a separate accent color for dark mode.
+    var useSeparateDarkAccentColor: Bool {
+        get {
+            if let cached = _useSeparateDarkAccentColor { return cached }
+            return bool(for: .useSeparateDarkAccentColor, default: false)
+        }
+        set {
+            _useSeparateDarkAccentColor = newValue
+            set(newValue, for: .useSeparateDarkAccentColor)
+        }
+    }
+
+    /// Accent color choice for dark mode. Falls back to the light selection until explicitly set.
+    var accentColorDark: AccentColor {
+        get {
+            if let cached = _accentColorDark { return cached }
+            if let raw = string(for: .accentColorDark), let value = AccentColor(rawValue: raw) {
+                return value
+            }
+            return accentColor
+        }
+        set {
+            _accentColorDark = newValue
+            set(newValue.rawValue, for: .accentColorDark)
+        }
+    }
+
+    /// Custom accent color for dark mode. Falls back to the light custom color until explicitly set.
+    var customAccentColorDark: Color {
+        get {
+            if let hex = _customAccentColorDark ?? string(for: .customAccentColorDark),
+               let color = Color(hex: hex) {
+                return color
+            }
+            return customAccentColor
+        }
+        set {
+            let hex = newValue.toHexString()
+            _customAccentColorDark = hex
+            set(hex, for: .customAccentColorDark)
+        }
+    }
+
+    /// Light (or shared) accent color, resolving `.custom` to the user-picked value.
+    private var resolvedLightAccentColor: Color {
+        // The default accent is the color of the song in focus.
+        if accentColor == .default { return PlayerAmbience.shared.tint }
+        return accentColor == .custom ? customAccentColor : accentColor.color
+    }
+
+    /// Dark accent color, resolving `.custom` to the user-picked value.
+    private var resolvedDarkAccentColor: Color {
+        if accentColorDark == .default { return PlayerAmbience.shared.tint }
+        return accentColorDark == .custom ? customAccentColorDark : accentColorDark.color
+    }
+
+    /// The effective accent color. When a separate dark color is enabled this is a
+    /// dynamic platform color that resolves per trait environment, so all consumers
+    /// (root tint and direct readers) adapt to light/dark automatically.
+    var resolvedAccentColor: Color {
+        let light = resolvedLightAccentColor
+        guard useSeparateDarkAccentColor else { return light }
+        let dark = resolvedDarkAccentColor
+        return Color(uiColor: UIColor { traits in
+            UIColor(traits.userInterfaceStyle == .dark ? dark : light)
+        })
+    }
+
+    // MARK: - App Icon Settings
+
+    var appIcon: AppIcon {
+        get {
+            if let cached = _appIcon { return cached }
+            guard let rawValue = localDefaults.string(forKey: "appIcon"),
+                  let icon = AppIcon(rawValue: rawValue) else {
+                return .default
+            }
+            return icon
+        }
+        set {
+            _appIcon = newValue
+            localDefaults.set(newValue.rawValue, forKey: "appIcon")
+
+            // Apply the icon change
+            Task { @MainActor in
+                do {
+                    try await UIApplication.shared.setAlternateIconName(newValue.alternateIconName)
+                } catch {
+                    LoggingService.shared.error("Failed to set alternate icon: \(error)", category: .general)
+                }
+            }
+        }
+    }
+
+    /// Whether the account switcher is offered outside Settings — the toolbar
+    /// menus, the tvOS buttons, the macOS sidebar row. The switcher on the
+    /// accounts settings screen stays regardless: it is where this is turned
+    /// back on. Default is true (visible).
+    var showAccountPickers: Bool {
+        get {
+            if let cached = _showAccountPickers { return cached }
+            return bool(for: .showAccountPickers, default: true)
+        }
+        set {
+            _showAccountPickers = newValue
+            set(newValue, for: .showAccountPickers)
+        }
+    }
+
+    // MARK: - Custom User-Agent
+
+    /// Returns the current effective User-Agent string.
+    /// If randomize per request is enabled, generates a new random UA.
+    /// Otherwise, returns the stored custom user agent.
+    /// This is nonisolated so it can be called from any context.
+    nonisolated static func currentUserAgent() -> String {
+        let defaults = UserDefaults.standard
+        if defaults.bool(forKey: "randomizeUserAgentPerRequest") {
+            return UserAgentGenerator.generateRandom()
+        }
+        return defaults.string(forKey: "customUserAgent") ?? UserAgentGenerator.defaultUserAgent
+    }
+
+    /// The custom User-Agent string used for all HTTP requests.
+    /// This setting is stored locally only and not synced to iCloud.
+    var customUserAgent: String {
+        get {
+            if let cached = _customUserAgent { return cached }
+            // Only read from local defaults - never sync this setting
+            return localDefaults.string(forKey: "customUserAgent") ?? UserAgentGenerator.defaultUserAgent
+        }
+        set {
+            _customUserAgent = newValue
+            // Store only in local defaults - this setting should not sync
+            localDefaults.set(newValue, forKey: "customUserAgent")
+        }
+    }
+
+    /// Randomizes the custom User-Agent to a new random value.
+    func randomizeUserAgent() {
+        customUserAgent = UserAgentGenerator.generateRandom()
+    }
+
+    /// Whether to generate a new random User-Agent for each HTTP request.
+    /// When enabled, customUserAgent is ignored and a fresh random UA is used per request.
+    /// This setting is stored locally only and not synced to iCloud.
+    var randomizeUserAgentPerRequest: Bool {
+        get {
+            if let cached = _randomizeUserAgentPerRequest { return cached }
+            return localDefaults.bool(forKey: "randomizeUserAgentPerRequest")
+        }
+        set {
+            _randomizeUserAgentPerRequest = newValue
+            localDefaults.set(newValue, forKey: "randomizeUserAgentPerRequest")
+        }
+    }
+
+    // MARK: - Queue Settings
+
+    /// Whether the queue feature is enabled. Default is true.
+    /// When disabled, tapping videos plays them directly without queue options.
+    var queueEnabled: Bool {
+        get {
+            if let cached = _queueEnabled { return cached }
+            // Default to true if not set
+            let value: Bool
+            if localDefaults.object(forKey: "queueEnabled") == nil {
+                value = true
+            } else {
+                value = localDefaults.bool(forKey: "queueEnabled")
+            }
+            _queueEnabled = value  // Cache on first read
+            return value
+        }
+        set {
+            _queueEnabled = newValue
+            localDefaults.set(newValue, forKey: "queueEnabled")
+        }
+    }
+
+    /// Whether auto-play next video in queue is enabled. Default is true.
+    /// When enabled, the next video in queue plays automatically when current video ends.
+    var queueAutoPlayNext: Bool {
+        get {
+            if let cached = _queueAutoPlayNext { return cached }
+            // Default to true if not set
+            if localDefaults.object(forKey: "queueAutoPlayNext") == nil {
+                return true
+            }
+            return localDefaults.bool(forKey: "queueAutoPlayNext")
+        }
+        set {
+            _queueAutoPlayNext = newValue
+            localDefaults.set(newValue, forKey: "queueAutoPlayNext")
+        }
+    }
+
+    /// Countdown duration in seconds before auto-playing next video. Default is 5.
+    /// Range: 1-15 seconds. On iOS songs follow each other without one, unless it is set.
+    var queueAutoPlayCountdown: Int {
+        get {
+            if let cached = _queueAutoPlayCountdown { return cached }
+            // Default to 5 if not set
+            if localDefaults.object(forKey: "queueAutoPlayCountdown") == nil {
+                return 0
+            }
+            return localDefaults.integer(forKey: "queueAutoPlayCountdown")
+        }
+        set {
+            // Clamp to valid range
+            let clamped = max(0, min(15, newValue))
+            _queueAutoPlayCountdown = clamped
+            localDefaults.set(clamped, forKey: "queueAutoPlayCountdown")
+        }
+    }
+
+    // MARK: - Clipboard
+
+    // MARK: - Privacy Settings
+
+    /// Whether incognito mode is enabled. When enabled, watch history is not recorded.
+    /// This is a local-only setting (not synced to iCloud). Default is false.
+    var incognitoModeEnabled: Bool {
+        get {
+            if let cached = _incognitoModeEnabled { return cached }
+            let value = localDefaults.object(forKey: "incognitoModeEnabled") as? Bool
+            return value ?? false
+        }
+        set {
+            _incognitoModeEnabled = newValue
+            localDefaults.set(newValue, forKey: "incognitoModeEnabled")
+        }
+    }
+
+    /// Number of days after which watch history entries are automatically deleted.
+    /// Set to 0 to disable auto-deletion. Default is 90 days.
+    static let defaultHistoryRetentionDays = 90
+
+    var historyRetentionDays: Int {
+        get {
+            if let cached = _historyRetentionDays { return cached }
+            if localDefaults.object(forKey: "historyRetentionDays") == nil {
+                return Self.defaultHistoryRetentionDays
+            }
+            return localDefaults.integer(forKey: "historyRetentionDays")
+        }
+        set {
+            _historyRetentionDays = newValue
+            localDefaults.set(newValue, forKey: "historyRetentionDays")
+        }
+    }
+
+    /// Whether to save watch history entries. Default is true.
+    /// When disabled, new watch history entries won't be saved. Existing entries remain visible.
+    /// Incognito mode overrides this setting.
+    var saveWatchHistory: Bool {
+        get {
+            if let cached = _saveWatchHistory { return cached }
+            if localDefaults.object(forKey: "saveWatchHistory") == nil {
+                return true
+            }
+            let value = localDefaults.bool(forKey: "saveWatchHistory")
+            _saveWatchHistory = value
+            return value
+        }
+        set {
+            _saveWatchHistory = newValue
+            localDefaults.set(newValue, forKey: "saveWatchHistory")
+        }
+    }
+
+    /// Whether to save recent search queries. Default is true.
+    /// When disabled, new search queries won't be saved. Existing entries remain visible.
+    /// Incognito mode overrides this setting.
+    var saveRecentSearches: Bool {
+        get {
+            if let cached = _saveRecentSearches { return cached }
+            if localDefaults.object(forKey: "saveRecentSearches") == nil {
+                return true
+            }
+            let value = localDefaults.bool(forKey: "saveRecentSearches")
+            _saveRecentSearches = value
+            return value
+        }
+        set {
+            _saveRecentSearches = newValue
+            localDefaults.set(newValue, forKey: "saveRecentSearches")
+        }
+    }
+
+    /// Whether to save recently visited playlists. Default is true.
+    /// When disabled, new playlist visits won't be saved. Existing entries remain visible.
+    /// Incognito mode overrides this setting.
+    var saveRecentPlaylists: Bool {
+        get {
+            if let cached = _saveRecentPlaylists { return cached }
+            if localDefaults.object(forKey: "saveRecentPlaylists") == nil {
+                return true
+            }
+            let value = localDefaults.bool(forKey: "saveRecentPlaylists")
+            _saveRecentPlaylists = value
+            return value
+        }
+        set {
+            _saveRecentPlaylists = newValue
+            localDefaults.set(newValue, forKey: "saveRecentPlaylists")
+        }
+    }
+
+    /// Number of search queries to keep in history. Default is 25.
+    var searchHistoryLimit: Int {
+        get {
+            if let cached = _searchHistoryLimit { return cached }
+            let value = localDefaults.integer(forKey: "searchHistoryLimit")
+            return value > 0 ? value : 25  // Default to 25
+        }
+        set {
+            _searchHistoryLimit = newValue
+            localDefaults.set(newValue, forKey: "searchHistoryLimit")
+        }
+    }
+
+    // MARK: - Handoff Settings
+
+    // MARK: - Sharing Settings
+
+    /// Whether share links to YouTube videos point at the active instance's
+    /// web watch page instead of youtube.com. Default is true.
+    /// Videos the active instance can't serve keep their original URL.
+    /// This is a local-only setting (not synced to iCloud).
+    var privacyFrontendSharingEnabled: Bool {
+        get {
+            if let cached = _privacyFrontendSharingEnabled { return cached }
+            // Default to true if not set
+            if localDefaults.object(forKey: "privacyFrontendSharingEnabled") == nil {
+                return true
+            }
+            return localDefaults.bool(forKey: "privacyFrontendSharingEnabled")
+        }
+        set {
+            _privacyFrontendSharingEnabled = newValue
+            localDefaults.set(newValue, forKey: "privacyFrontendSharingEnabled")
+        }
+    }
+
+    // MARK: - Link Action Settings
+
+    /// Whether URL scheme actions that change saved state (queue, bookmark)
+    /// run without asking first. Off by default: any web
+    /// page can open a yattee:// link. Local-only, like `defaultLinkAction`.
+    var linkActionsRunWithoutConfirmation: Bool {
+        get {
+            if let cached = _linkActionsRunWithoutConfirmation { return cached }
+            return localDefaults.bool(forKey: "linkActionsRunWithoutConfirmation")
+        }
+        set {
+            _linkActionsRunWithoutConfirmation = newValue
+            localDefaults.set(newValue, forKey: "linkActionsRunWithoutConfirmation")
+        }
+    }
+
+    // MARK: - Video Tap Actions (iOS/macOS only)
+
+    // MARK: - Video Tap Action (tvOS only)
+
+    // MARK: - Onboarding
+
+}

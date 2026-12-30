@@ -1,0 +1,36 @@
+name: Song suggestions check
+
+# Asks YouTube Music which songs go with a song, and searches it, with the app's
+# own code, to see whether it still answers in the shape the app expects.
+on:
+  push:
+    branches: [main, player-5.1]
+    paths:
+      - "validation/SongRadioTests.swift"
+      - "validation/MusicCatalogTests.swift"
+      - "app/Yattee/Services/Player/PlayerSongRadio.swift"
+      - "app/Yattee/Services/API/PlayerMusicCatalog.swift"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+      - name: Ask for songs like these
+        run: |
+          set -euo pipefail
+          music="app/Yattee/Services/API/PlayerMusicCatalog.swift app/Yattee/Services/Player/PlayerSongRadio.swift app/Yattee/Views/Components/PlayerLyricsMatcher.swift"
+          swiftc -parse-as-library $music validation/SongRadioTests.swift -o /tmp/song-radio-tests
+          # A pop video, a lyrics upload, two Hebrew songs, an hour-long mix, an Arabic mix
+          /tmp/song-radio-tests dQw4w9WgXcQ XwxLwG2_Sxk fXFLjct5agw ZTNmNJnvdzc sTwmZksK8Ww YlDAzMpbZso
+      - name: Search for artists, their songs and albums
+        run: |
+          set -euo pipefail
+          music="app/Yattee/Services/API/PlayerMusicCatalog.swift app/Yattee/Services/Player/PlayerSongRadio.swift app/Yattee/Views/Components/PlayerLyricsMatcher.swift"
+          swiftc -parse-as-library $music validation/MusicCatalogTests.swift -o /tmp/music-tests
+          /tmp/music-tests "daft punk" "עומר אדם" "travis scott" "central cee" "עדן חסון"

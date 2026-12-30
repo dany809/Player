@@ -1,0 +1,28 @@
+name: Lyrics sources check
+
+# Asks the lyrics databases for real songs, to see how many each one has.
+on:
+  push:
+    branches: [main, player-5.1]
+    paths: ["validation/LyricsSources.swift", "validation/LyricsTests.swift"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+      - name: Lyrics tests
+        run: |
+          swiftc -parse-as-library app/Yattee/Views/Components/PlayerLyricsMatcher.swift validation/LyricsTests.swift -o /tmp/lyrics-tests
+          /tmp/lyrics-tests | tail -45
+      - name: Ask for real songs
+        run: |
+          set -euo pipefail
+          swiftc -parse-as-library app/Yattee/Services/API/PlayerMusicCatalog.swift app/Yattee/Services/Player/PlayerSongRadio.swift \
+            app/Yattee/Views/Components/PlayerLyricsMatcher.swift validation/LyricsSources.swift -o /tmp/lyrics-sources
+          /tmp/lyrics-sources "Central Cee" "עדן חסון" "עומר אדם" "The Weeknd" "טונה" "נועה קירל"

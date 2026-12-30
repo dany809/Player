@@ -1,0 +1,655 @@
+//
+//  ExpandedPlayerSheet.swift
+//  Yattee
+//
+//  Full-screen player sheet with video, info, and controls.
+//
+
+import SwiftUI
+
+// MARK: - Expanded Player Sheet
+
+struct ExpandedPlayerSheet: View {
+    @Environment(\.appEnvironment) var appEnvironment
+
+    // MARK: - Sheet State
+
+    @State var isCommentsExpanded: Bool = false
+    @State var commentsDismissOffset: CGFloat = 0
+    /// Direct scroll position control - use scrollTo(y:) to scroll to top
+    @State var scrollPosition: ScrollPosition = .init(y: 0)
+    @State var currentPlayerHeight: CGFloat = 0
+    @State var isPortraitPanelVisible: Bool = true
+    @State var portraitMusicDeckVisible: Bool = true
+    /// Temporarily hide controls during fullscreen transition to avoid animation glitch
+    @State var hideControlsDuringTransition: Bool = false
+
+    /// Resolves the preset's default panel visibility for one orientation
+    /// from the cached settings, so creators of this view can seed the initial
+    /// state BEFORE the first frame — applying it in onAppear animates a
+    /// visible top-to-center video jump during player expansion.
+    @MainActor
+    static func initialPanelVisibility(for orientation: PanelOrientation, settingsManager: SettingsManager?) -> Bool {
+        PanelSettings.cached.effectiveDefaultVisibility(for: orientation)
+            .resolve(lastVisible: settingsManager?.detailsPanelLastVisible(for: orientation) ?? false)
+    }
+
+    /// Portrait shorthand for `initialPanelVisibility(for:settingsManager:)`.
+    @MainActor
+    static func initialPortraitPanelVisibility(settingsManager: SettingsManager?) -> Bool {
+        return true
+    }
+
+    init(initialPortraitPanelVisible: Bool = true) {
+        _isPortraitPanelVisible = State(initialValue: initialPortraitPanelVisible)
+    }
+
+    // MARK: - Panel Drag State
+
+    /// Current drag offset when dismissing panel (positive = dragging down)
+    @State var panelDragOffset: CGFloat = 0
+    /// Whether panel is currently being dragged
+    @State var isPanelDragging: Bool = false
+    /// Current reveal offset when revealing hidden panel (negative = dragging up)
+    @State var panelRevealOffset: CGFloat = 0
+    /// Video Y offset for animating position (separate from computed position for smooth animation)
+    @State var videoYOffset: CGFloat = 0
+    /// Whether panel is expanded to cover the player (full-screen panel)
+    @State var isPanelExpanded: Bool = false
+    /// Current drag offset when expanding panel (negative = dragging up)
+    @State var panelExpandOffset: CGFloat = 0
+    /// Track if we're in widescreen layout for status bar hiding
+    @State private var isInWideScreenLayout = false
+    /// Active player controls layout from preset (loaded once, updated on notification)
+    // Seeded from the warm cache so the first frames resolve the correct
+    // layout (corner mode) instead of flashing the default stacked layout;
+    // loadPlayerControlsLayout replaces it with the authoritative value.
+    @State var playerControlsLayout: PlayerControlsLayout = PlayerControlsLayout.cached
+
+    // MARK: - Autoplay Countdown State
+
+    /// Current countdown value (seconds remaining)
+    @State var autoplayCountdown: Int = 0
+    /// Timer for countdown
+    @State var autoplayTimer: Timer?
+    /// Whether user cancelled the autoplay
+    @State var isAutoplayCancelled: Bool = false
+    /// Thumbnail URL to display - controlled to prevent old thumbnail flash during transitions
+    @State var displayedThumbnailURL: URL?
+    /// Loaded thumbnail image stored in @State to survive view re-renders without flashing
+    @State var displayedThumbnailImage: Image?
+    /// Whether the loaded artwork has black bars built in (4:3 YouTube stills).
+    @State var displayedArtworkIsLetterboxed = false
+    /// Whether we're in transition and should freeze the thumbnail
+    @State var isThumbnailFrozen: Bool = false
+    /// Whether we need to scroll to top when player height changes (during video transition)
+    @State private var pendingScrollToTopOnHeightChange: Bool = false
+    /// Scroll position for recommended videos carousel on ended screen
+    @State var recommendedScrollPosition: Int? = 0
+    /// Task for preloading comments - cancelled when video changes
+    @State var commentsPreloadTask: Task<Void, Never>?
+
+    // MARK: - Layout State (iOS)
+
+    /// Track previous orientation to detect changes
+    @State private var previousIsLandscape: Bool?
+    /// Foldable hinge partially open (iPhone Duo laptop position): the
+    /// fullscreen portrait layout keeps the video on the upper half and
+    /// moves every control to the lower half.
+    /// Seeded from the last hinge report so a re-presented player starts in
+    /// the right layout instead of animating into it.
+    @State var isTabletopHinge = HingeLayoutObserver.lastKnownTabletop
+
+    // MARK: - Computed Properties
+
+    var playerService: PlayerService? { appEnvironment?.playerService }
+    var playerState: PlayerState? { playerService?.state }
+    var navigationCoordinator: NavigationCoordinator? { appEnvironment?.navigationCoordinator }
+
+    // MARK: - Comments Helpers
+
+    var comments: [Comment] { playerState?.comments ?? [] }
+    var commentsState: CommentsLoadState { playerState?.commentsState ?? .idle }
+
+    // MARK: - Queue Helpers
+
+    var queue: [QueuedVideo] { playerState?.queue ?? [] }
+    var isQueueEnabled: Bool { appEnvironment?.settingsManager.queueEnabled ?? true }
+    var hasQueueItems: Bool { !queue.isEmpty && isQueueEnabled }
+
+    // MARK: - Autoplay Helpers
+
+    var isAutoPlayEnabled: Bool {
+        (appEnvironment?.settingsManager.queueEnabled ?? true) &&
+        (appEnvironment?.settingsManager.queueAutoPlayNext ?? true) &&
+        playerState?.queueMode != .repeatOne
+    }
+
+    var autoPlayCountdownDuration: Int {
+        appEnvironment?.settingsManager.queueAutoPlayCountdown ?? 5
+    }
+
+    var nextQueuedVideo: QueuedVideo? { queue.first }
+
+    // MARK: - Playback State Helpers
+
+    /// Returns current playback state info for rendering decisions
+    var playbackInfo: PlaybackInfo {
+        let state = playerState?.playbackState ?? .idle
+        let isLoading = state == .loading
+        let isIdle = state == .idle
+        let isEnded = state == .ended
+        let isFailed = if case .failed = state { true } else { false }
+        let hasBackend = playerService?.currentBackend != nil && !isLoading && !isIdle && !isEnded && !isFailed
+        return PlaybackInfo(
+            isLoading: isLoading,
+            isIdle: isIdle,
+            isEnded: isEnded,
+            isFailed: isFailed,
+            hasBackend: hasBackend
+        )
+    }
+
+    // MARK: - Shared Sheets
+
+    /// Presents through the player's sheet host. The host sits inside this
+    /// view's body, so this view's own environment can't reach it; the global
+    /// request does, because the player host takes requests while it is up.
+    func presentSheet(_ sheet: AppSheet) {
+        appEnvironment?.navigationCoordinator.presenter.present(sheet)
+    }
+
+    func presentAddToPlaylist() {
+        guard let video = playerState?.currentVideo else { return }
+        presentSheet(.addToPlaylist(video))
+    }
+
+    // MARK: - Body
+
+    var body: some View {
+        let _ = PerfCounter.body("ExpandedPlayerSheet")
+        playerContentWithOverlays
+    }
+
+    // MARK: - Player Content with Overlays
+
+    /// Main player content with overlays and event handlers - extracted to help compiler type-checking
+    @ViewBuilder
+    private var playerContentWithOverlays: some View {
+        playerContentWithCommentsOverlay
+            .modifier(PlayerEventHandlersModifier(
+                isCommentsExpanded: $isCommentsExpanded,
+                scrollPosition: $scrollPosition,
+                isPanelExpanded: $isPanelExpanded,
+                panelExpandOffset: $panelExpandOffset,
+                isThumbnailFrozen: $isThumbnailFrozen,
+                displayedThumbnailURL: $displayedThumbnailURL,
+                displayedThumbnailImage: $displayedThumbnailImage,
+                displayedArtworkIsLetterboxed: $displayedArtworkIsLetterboxed,
+                isAutoplayCancelled: $isAutoplayCancelled,
+                pendingScrollToTopOnHeightChange: $pendingScrollToTopOnHeightChange,
+                playerControlsLayout: $playerControlsLayout,
+                isPortraitPanelVisible: $isPortraitPanelVisible,
+                isInWideScreenLayout: isInWideScreenLayout,
+                stopAutoplayCountdown: stopAutoplayCountdown,
+                startAutoplayCountdown: startAutoplayCountdown,
+                startPreloadingComments: startPreloadingComments,
+                cancelCommentsPreload: cancelCommentsPreload,
+                // Without a countdown the player itself goes on to the next song.
+                isAutoPlayEnabled: isAutoPlayEnabled && autoPlayCountdownDuration > 0,
+                nextQueuedVideo: nextQueuedVideo
+            ))
+            .modifier(PlayerIOSEventHandlersModifier(
+                followsPhone: followsPhone,
+                toggleFullscreen: toggleFullscreen
+            ))
+    }
+
+    /// Player content with comments overlay - extracted to help compiler type-checking
+    @ViewBuilder
+    private var playerContentWithCommentsOverlay: some View {
+        playerContent
+            // Of its own, so that what is in it keeps its names.
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("player.expandedSheet")
+            .playerToastOverlay()
+            .overlay(alignment: .bottom) {
+                // Comments come from a server. Without one this page would wait
+                // below the screen for nothing, and VoiceOver would find it there.
+                if appEnvironment?.instancesManager.hasYouTubeInstances == true { expandedCommentsOverlay }
+            }
+            .animation(.smooth(duration: 0.3), value: isCommentsExpanded)
+    }
+
+    // MARK: - Comments Overlay
+
+    /// Expanded comments overlay - extracted to help compiler type-checking
+    @ViewBuilder
+    private var expandedCommentsOverlay: some View {
+        GeometryReader { geometry in
+            let availableHeight = geometry.size.height - currentPlayerHeight + geometry.safeAreaInsets.bottom
+            let commentsMinHeight: CGFloat = 500
+            let shouldCoverFullSheet = availableHeight < commentsMinHeight
+            let commentsHeight = shouldCoverFullSheet
+                ? geometry.size.height + geometry.safeAreaInsets.bottom
+                : availableHeight
+            let spacerHeight = shouldCoverFullSheet ? 0 : currentPlayerHeight
+            let isVisible = !isInWideScreenLayout && isCommentsExpanded
+
+            VStack(spacing: 0) {
+                Spacer()
+                    .frame(height: spacerHeight)
+
+                ExpandedCommentsView(
+                    videoID: playerState?.currentVideo?.id.videoID ?? "",
+                    onClose: collapseComments,
+                    onDismissOffsetChanged: handleCommentsDismissOffset,
+                    onDismissGestureEnded: handleCommentsDismissGestureEnded,
+                    dismissThreshold: 30,
+                    showAvatars: playerControlsLayout.effectivePanelSettings.commentsShowAvatars
+                )
+                .frame(height: max(0, commentsHeight))
+                .clipped()
+            }
+            .offset(y: commentsDismissOffset)
+            .visualEffect { content, proxy in
+                content.offset(y: isVisible ? 0 : proxy.size.height)
+            }
+            .opacity(isVisible ? 1 : 0)
+            .allowsHitTesting(isVisible)
+            .background(
+                GeometryReader { commentsGeometry in
+                    Color.clear
+                        .onChange(of: commentsGeometry.frame(in: .global)) { _, newFrame in
+                            if isCommentsExpanded {
+                                navigationCoordinator?.commentsFrame = newFrame
+                            }
+                        }
+                        .onChange(of: isCommentsExpanded) { _, expanded in
+                            if expanded {
+                                navigationCoordinator?.commentsFrame = commentsGeometry.frame(in: .global)
+                            } else {
+                                navigationCoordinator?.commentsFrame = .zero
+                            }
+                        }
+                }
+            )
+        }
+        .ignoresSafeArea(edges: .bottom)
+    }
+
+    /// Whether the status bar and home indicator are hidden for the current
+    /// layout state (see the modifier site for the rationale).
+    private var hidesSystemOverlays: Bool {
+        if navigationCoordinator?.isCornerLayoutActive == true {
+            return UIDevice.current.userInterfaceIdiom == .phone
+                || !(appEnvironment?.settingsManager.landscapeDetailsPanelVisible ?? true)
+        }
+        return isInWideScreenLayout || !isPortraitPanelVisible
+    }
+
+    // MARK: - Player Content
+
+    @ViewBuilder
+    private var playerContent: some View {
+        GeometryReader { geometry in
+            let wideScreen = isWideScreenLayout(size: geometry.size)
+            // Gate on the full size including safe areas: the corner layout
+            // shows the status bar, which would otherwise shrink the measured
+            // height and flip the decision back (layout oscillation).
+            let fullSize = CGSize(
+                width: geometry.size.width + geometry.safeAreaInsets.leading + geometry.safeAreaInsets.trailing,
+                height: geometry.size.height + geometry.safeAreaInsets.top + geometry.safeAreaInsets.bottom
+            )
+            let cornerActive = isCornerLayout(size: fullSize)
+            let cornerFits = cornerLayoutFits(size: fullSize)
+
+            ZStack(alignment: .top) {
+                // Full-screen background - prevents content leaking during aspect ratio animation
+                // Use black for all modes since panel-based layout uses black backgrounds
+                Color.black.ignoresSafeArea(edges: .bottom)
+
+                if geometry.size.width <= 0 || geometry.size.height <= 0 {
+                    // Transient zero-size layout pass (e.g. the deferred macOS
+                    // player window before its first real layout). Don't mount
+                    // either layout branch — a branch mounted here would grab
+                    // the shared render view for one frame and immediately hand
+                    // it off when the real size picks the other branch.
+                    Color.black.ignoresSafeArea(.all)
+                } else if wideScreen {
+                    if let video = playerState?.currentVideo {
+                        if cornerActive {
+                            // Corner layout: video top-left with panel regions.
+                            // Laid out within the safe area (black background
+                            // extends beneath it).
+                            cornerContent(video: video)
+                        } else {
+                            // Widescreen layout with floating panel
+                            // Must ignore safe area to get full screen geometry
+                            wideScreenContent(video: video)
+                                .ignoresSafeArea(.all)
+                        }
+                    } else {
+                        // Widescreen loading state - just show black with spinner
+                        Color.black
+                            .ignoresSafeArea(.all)
+                            .overlay {
+                                ProgressView()
+                                    .tint(.white)
+                                    .controlSize(.large)
+                            }
+                    }
+                } else {
+                    // Portrait/standard scrolling layout
+                    standardPlayerContent(geometry: geometry)
+                }
+            }
+            // Applied inside the animation-stripping transaction below so the
+            // hinge-driven tabletop switch still animates the video between
+            // the screen center and the upper half.
+            .animation(.easeInOut(duration: 0.3), value: isTabletopHinge)
+            .transaction { transaction in
+                // Disable animations during layout switch to prevent position interpolation
+                transaction.animation = nil
+            }
+            .observeHingeLayout(isTabletop: $isTabletopHinge)
+            .onChange(of: cornerActive) { _, newValue in
+                navigationCoordinator?.isCornerLayoutActive = newValue
+            }
+            .onChange(of: cornerFits, initial: true) { _, newValue in
+                navigationCoordinator?.cornerLayoutFits = newValue
+            }
+            .onChange(of: wideScreen, initial: true) { _, newValue in
+                navigationCoordinator?.isWideScreenLayoutActive = newValue
+            }
+            .onChange(of: wideScreen) { _, newValue in
+                isInWideScreenLayout = newValue
+                // Detect orientation changes for panscan reset
+                if let previous = previousIsLandscape, previous != newValue {
+                    // Landscape→portrait: panscan reset
+                    if previous && !newValue {
+                        navigationCoordinator?.pinchPanscan = 0
+                        // Restore portrait panel visibility state
+                        navigationCoordinator?.isPortraitPanelVisible = isPortraitPanelVisible
+                    }
+
+                    // Reset panel expansion state on orientation change
+                    isPanelExpanded = false
+                    panelExpandOffset = 0
+
+                    // Reset panel state to the preset's default visibility
+                    if newValue {
+                        // Entering landscape: apply the preset's default
+                        applyPanelDefaultVisibility(
+                            playerControlsLayout.effectivePanelSettings,
+                            cornerLayoutFits: cornerFits,
+                            settingsManager: appEnvironment?.settingsManager
+                        )
+                        // Portrait panel doesn't exist in wide layout - clear flag so gesture handler allows pinch
+                        navigationCoordinator?.isPortraitPanelVisible = false
+                    }
+                    // Note: Entering portrait preserves panel visibility state
+                    // (if hidden before landscape, stays hidden after returning to portrait)
+                }
+                previousIsLandscape = newValue
+            }
+            .onAppear {
+                isInWideScreenLayout = wideScreen
+                navigationCoordinator?.isCornerLayoutActive = cornerActive
+                previousIsLandscape = wideScreen
+                if wideScreen {
+                    navigationCoordinator?.isPortraitPanelVisible = false
+                }
+                // Provisional pass on fresh player open (prevents stale panel
+                // state from a previous session). Uses the cached settings;
+                // loadPlayerControlsLayout re-applies the authoritative value.
+                if navigationCoordinator?.hasAppliedPanelDefaultVisibility != true {
+                    let visible = applyPanelDefaultVisibility(
+                        PanelSettings.cached,
+                        cornerLayoutFits: cornerFits,
+                        settingsManager: appEnvironment?.settingsManager
+                    )
+                    LoggingService.shared.logPlayer("[ExpandedPlayerSheet] onAppear provisional apply: visible=\(visible), state=\(isPortraitPanelVisible), wideScreen=\(wideScreen)")
+                    // No animation: this is the opening state, not a user
+                    // toggle — animating it here slides the video mid-expand.
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) {
+                        isPortraitPanelVisible = visible
+                    }
+                    if !wideScreen {
+                        navigationCoordinator?.isPortraitPanelVisible = visible
+                    }
+                }
+            }
+        }
+        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: commentsState == .loaded && !comments.isEmpty)
+        // Shared sheets opened from the player, and global requests while it
+        // is up, so they appear above the player window.
+        .appSheetHost(isTopLevel: appEnvironment?.navigationCoordinator.isPlayerExpanded == true, toastScope: .player)
+        .toolbar(.hidden, for: .navigationBar)
+        // Corner layout with panels visible keeps the system status bar and
+        // home indicator on iPad (a thin strip); hiding the panels (fullscreen
+        // state) hides them so the video and controls reach the screen edges.
+        // On the iPhone Duo interior the landscape status bar is a ~57pt
+        // column plus top row that would inset the whole layout, so the
+        // corner layout always hides it there.
+        .playerStatusBarHidden(hidesSystemOverlays)
+        .persistentSystemOverlays(hidesSystemOverlays ? .hidden : .automatic)
+    }
+}
+
+// MARK: - Player Event Handlers Modifier
+
+/// ViewModifier for common player event handlers - extracted to help compiler type-checking
+private struct PlayerEventHandlersModifier: ViewModifier {
+    @Environment(\.appEnvironment) var appEnvironment
+    @Binding var isCommentsExpanded: Bool
+    @Binding var scrollPosition: ScrollPosition
+    @Binding var isPanelExpanded: Bool
+    @Binding var panelExpandOffset: CGFloat
+    @Binding var isThumbnailFrozen: Bool
+    @Binding var displayedThumbnailURL: URL?
+    @Binding var displayedThumbnailImage: Image?
+    @Binding var displayedArtworkIsLetterboxed: Bool
+    @Binding var isAutoplayCancelled: Bool
+    @Binding var pendingScrollToTopOnHeightChange: Bool
+    @Binding var playerControlsLayout: PlayerControlsLayout
+    @Binding var isPortraitPanelVisible: Bool
+    let isInWideScreenLayout: Bool
+
+    let stopAutoplayCountdown: () -> Void
+    let startAutoplayCountdown: () -> Void
+    let startPreloadingComments: () -> Void
+    let cancelCommentsPreload: () -> Void
+    let isAutoPlayEnabled: Bool
+    let nextQueuedVideo: QueuedVideo?
+
+    var playerState: PlayerState? { appEnvironment?.playerService.state }
+    var navigationCoordinator: NavigationCoordinator? { appEnvironment?.navigationCoordinator }
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: isCommentsExpanded) { _, newValue in
+                navigationCoordinator?.isCommentsExpanded = newValue
+            }
+            .onChange(of: playerState?.currentVideo?.id) { _, _ in
+                handleVideoChange()
+            }
+            .onChange(of: playerState?.playbackState) { oldState, newState in
+                handlePlaybackStateChange(oldState: oldState, newState: newState)
+            }
+            .onChange(of: playerState?.isBufferReady) { oldValue, newValue in
+                if newValue == true && oldValue != true {
+                    startPreloadingComments()
+                    // Unfreeze thumbnail now that player is ready
+                    isThumbnailFrozen = false
+                }
+            }
+            .onChange(of: navigationCoordinator?.scrollPlayerIntoViewTrigger) { _, _ in
+                handleScrollIntoView()
+            }
+            .onAppear {
+                handleOnAppear()
+            }
+            .task {
+                await loadPlayerControlsLayout()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .playerControlsActivePresetDidChange)) { _ in
+                Task { await loadPlayerControlsLayout() }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .playerControlsPresetsDidChange)) { _ in
+                Task { await loadPlayerControlsLayout() }
+            }
+    }
+
+    private func handleVideoChange() {
+        cancelCommentsPreload()
+
+        pendingScrollToTopOnHeightChange = true
+        scrollPosition.scrollTo(y: 0)
+
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            playerState?.comments = []
+            playerState?.commentsState = .idle
+            playerState?.commentsContinuation = nil
+            isCommentsExpanded = false
+            navigationCoordinator?.commentsFrame = .zero
+            isPanelExpanded = false
+            panelExpandOffset = 0
+        }
+        stopAutoplayCountdown()
+        isAutoplayCancelled = false
+
+        // Go from cover to cover without a gap: start with a picture that is here
+        // already, from the list or from preparing the next song. The sharpest
+        // one follows as soon as it is loaded.
+        let cover = playerState?.currentVideo.flatMap { PlayerCoverURLs.pictureInMemory(for: $0) }
+        displayedArtworkIsLetterboxed = PlayerArtwork.isLetterboxed(cover?.size ?? .zero)
+        displayedThumbnailImage = cover.map { Image(uiImage: $0) }
+        isThumbnailFrozen = false
+    }
+
+    private func handlePlaybackStateChange(oldState: PlaybackState?, newState: PlaybackState?) {
+        if newState == .ended {
+            if isAutoPlayEnabled && nextQueuedVideo != nil {
+                startAutoplayCountdown()
+            }
+        } else if oldState == .ended {
+            stopAutoplayCountdown()
+            isAutoplayCancelled = false
+        }
+    }
+
+    private func handleScrollIntoView() {
+        let animationDuration = 0.25
+        withAnimation(.easeOut(duration: animationDuration)) {
+            scrollPosition.scrollTo(y: 0)
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + animationDuration) { [weak navigationCoordinator] in
+            navigationCoordinator?.isPlayerScrollAnimating = false
+        }
+    }
+
+    private func handleOnAppear() {
+        if playerState?.isBufferReady == true && playerState?.commentsState == .idle {
+            startPreloadingComments()
+        }
+
+        if playerState?.playbackState == .ended,
+           isAutoPlayEnabled,
+           nextQueuedVideo != nil,
+           !isAutoplayCancelled {
+            startAutoplayCountdown()
+        }
+    }
+
+    private func loadPlayerControlsLayout() async {
+        if let service = appEnvironment?.playerControlsLayoutService {
+            let layout = await service.activeLayout()
+            playerControlsLayout = layout
+            PlayerControlsLayout.cached = layout
+            GlobalLayoutSettings.cached = layout.globalSettings
+            MiniPlayerSettings.cached = layout.effectiveMiniPlayerSettings
+            PanelSettings.cached = layout.effectivePanelSettings
+
+            // Apply the preset's default panel visibility once per expanded
+            // player session, now that the authoritative settings are loaded.
+            if navigationCoordinator?.hasAppliedPanelDefaultVisibility != true {
+                let visible = applyPanelDefaultVisibility(
+                    layout.effectivePanelSettings,
+                    cornerLayoutFits: navigationCoordinator?.cornerLayoutFits ?? PanelSettings.canHostCornerLayout,
+                    settingsManager: appEnvironment?.settingsManager
+                )
+                LoggingService.shared.logPlayer("[ExpandedPlayerSheet] authoritative apply: visible=\(visible), state=\(isPortraitPanelVisible), wideScreen=\(isInWideScreenLayout)")
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) {
+                    isPortraitPanelVisible = visible
+                }
+                if !isInWideScreenLayout {
+                    navigationCoordinator?.isPortraitPanelVisible = visible
+                }
+                navigationCoordinator?.hasAppliedPanelDefaultVisibility = true
+            }
+        }
+    }
+}
+
+/// Applies the preset's default details panel visibility for a fresh
+/// panel mount. The landscape default is written straight to the
+/// persisted landscape state (the wide layouts read it); the portrait
+/// default is returned so callers can mirror it into the portrait panel
+/// state, which lives in view @State rather than settings.
+@MainActor
+@discardableResult
+private func applyPanelDefaultVisibility(
+    _ settings: PanelSettings,
+    cornerLayoutFits: Bool,
+    settingsManager: SettingsManager?
+) -> Bool {
+    guard let settingsManager else { return true }
+    settingsManager.landscapeDetailsPanelVisible = settings
+        .effectiveDefaultVisibility(for: .landscape, cornerLayoutFits: cornerLayoutFits)
+        .resolve(lastVisible: settingsManager.landscapeDetailsPanelLastVisible)
+    return settings
+        .effectiveDefaultVisibility(for: .portrait)
+        .resolve(lastVisible: settingsManager.portraitDetailsPanelLastVisible)
+}
+
+// MARK: - iOS Event Handlers Modifier
+
+/// ViewModifier for iOS-specific player event handlers - extracted to help compiler type-checking
+private struct PlayerIOSEventHandlersModifier: ViewModifier {
+    @Environment(\.appEnvironment) var appEnvironment
+
+    let followsPhone: Bool
+    let toggleFullscreen: () -> Void
+
+    var playerState: PlayerState? { appEnvironment?.playerService.state }
+    var navigationCoordinator: NavigationCoordinator? { appEnvironment?.navigationCoordinator }
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { OrientationManager.shared.followsPhone = followsPhone }
+            .onDisappear { OrientationManager.shared.comeBackUpright() }
+            .onChange(of: followsPhone) { _, follows in
+                if follows { OrientationManager.shared.followsPhone = true } else { OrientationManager.shared.comeBackUpright() }
+            }
+            .onChange(of: navigationCoordinator?.pendingFullscreenToggle) { _, _ in
+                toggleFullscreen()
+            }
+    }
+}
+
+// MARK: - Preview
+
+#Preview("Player Sheet") {
+    Text("Tap to open")
+        .sheet(isPresented: .constant(true)) {
+            ExpandedPlayerSheet()
+        }
+        .appEnvironment(.preview)
+}
