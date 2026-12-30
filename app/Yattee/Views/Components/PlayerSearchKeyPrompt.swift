@@ -2,8 +2,7 @@
 //  PlayerSearchKeyPrompt.swift
 //  Player
 //
-//  Asks for the YouTube API key that searches every song. Opened from Search
-//  while there is none, and from Settings.
+//  Asks for a YouTube API key, which searches when YouTube Music doesn't answer.
 //
 
 #if os(iOS)
@@ -17,7 +16,7 @@ struct PlayerSearchKeyPrompt: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .alert("YouTube search API key", isPresented: $isPresented) {
+            .alert("Backup search key", isPresented: $isPresented) {
                 SecureField("Paste your key", text: $key)
                 Button("Save", action: save)
                 if PlayerDirectCatalog.hasKey {
@@ -25,7 +24,7 @@ struct PlayerSearchKeyPrompt: ViewModifier {
                 }
                 Button("Cancel", role: .cancel) { key = "" }
             } message: {
-                Text("A free YouTube Data API v3 key searches every song. Without one, search finds your own songs and YouTube links. It stays on this iPhone.")
+                Text("Search works without a key. With a free YouTube Data API v3 key, it still finds songs when YouTube Music doesn't answer. The key stays on this iPhone.")
             }
             .alert("Could not save the key", isPresented: $failed) {
                 Button("OK", role: .cancel) {}

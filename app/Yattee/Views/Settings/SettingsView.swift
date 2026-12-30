@@ -273,16 +273,6 @@ struct SettingsView: View {
                                     .font(.caption).foregroundStyle(.secondary)
                             }
                         }
-                        Button { showsSearchKey = true } label: {
-                            HStack {
-                                Label("Search API key", systemImage: "key")
-                                Spacer()
-                                Text(hasSearchKey ? "Added" : "Not set").foregroundStyle(.secondary)
-                            }
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("settings.row.searchKey")
                         NavigationLink { AppearanceSettingsView() } label: { Label("Appearance & app icons", systemImage: "paintbrush") }
                         NavigationLink { PlaybackSettingsView() } label: { Label("Playback & audio", systemImage: "headphones") }
                         NavigationLink { PlayerControlsSettingsView() } label: { Label("Player controls", systemImage: "slider.horizontal.below.rectangle") }
@@ -324,6 +314,17 @@ struct SettingsView: View {
                                 Label(String(localized: "settings.youtubeEnhancements.title"), systemImage: "puzzlepiece.extension")
                             }
                         }
+
+                        Button { showsSearchKey = true } label: {
+                            HStack {
+                                Label("Backup search key", systemImage: "key")
+                                Spacer()
+                                Text(hasSearchKey ? "Added" : "Not set").foregroundStyle(.secondary)
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("settings.row.searchKey")
 
                         NavigationLink {
                             AdvancedSettingsView()

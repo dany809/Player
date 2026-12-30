@@ -1027,9 +1027,13 @@ struct SearchView: View {
 
     /// Queue source for search results
     private var searchQueueSource: QueueSource {
+        #if os(iOS)
+        return .search(query: searchTextBinding.wrappedValue, continuation: nil)
+        #else
         let page = searchViewModel?.page ?? 1
         let continuationString = page > 1 ? String(page) : nil
         return .search(query: searchTextBinding.wrappedValue, continuation: continuationString)
+        #endif
     }
 
     /// Unified results combining all content types for display.
