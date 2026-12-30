@@ -1,3 +1,4 @@
+Test Case '-[TapTests.ScreenTests testAccessibility]' passed (323.888 seconds).
 
         home-listener: 17 remarks
             clipped: Text clipped – 48 'Kestrel & Co.'  70x13 at 93,587
@@ -75,3 +76,12 @@ ok      everything on artist has a name
         settings: 1 remarks
             clipped: Text clipped – 48 'Player controls'  151x25 at 41,455
 ok      everything on settings has a name
+        player: 3 remarks
+            fixed size: Dynamic Type font sizes are partially unsupported – 48 '-1:54'  30x13 at 373,584
+            fixed size: Dynamic Type font sizes are partially unsupported – 48 '1:35'  25x13 at 26,584
+            fixed size: Dynamic Type font sizes are unsupported – 48 'Audio'  37x15 at 68,749
+ok      everything on player has a name
+        queue: not checked in time
+        queue: 0 remarks
+ok      everything on queue has a name
+ok      the album opens
