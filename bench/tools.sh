@@ -137,9 +137,13 @@ crashes() { python3 "$fresh/bench/crash.py" "${1:-1}"; }
 tryout() {
   put_on
   for screen in $1; do
-    SIMCTL_CHILD_PLAYER_DEMO="$screen" limit 90 xcrun simctl launch --terminate-running-process "$udid" stream.yattee.app >/dev/null || say "launch failed: $screen"
-    sleep "${PAUSE:-12}"
-    if limit 60 xcrun simctl spawn "$udid" launchctl list | grep -q 'UIKitApplication:stream.yattee.app'; then say "stays on: $screen"; else say "FALLS OVER: $screen"; crashes; fi
+    limit 90 xcrun simctl terminate "$udid" stream.yattee.app >/dev/null 2>&1
+    # What it prints, until it ends or the time is over
+    SIMCTL_CHILD_PLAYER_DEMO="$screen" limit "${PAUSE:-25}" xcrun simctl launch --console-pty --terminate-running-process "$udid" stream.yattee.app > "$base/said.txt" 2>&1
+    if pgrep -f 'Yattee.app/Yattee' >/dev/null; then say "stays on: $screen"; else
+      say "FALLS OVER: $screen"; tail -c 5000 "$base/said.txt"; ls -t ~/Library/Logs/DiagnosticReports | head -5; crashes
+      limit 60 xcrun simctl spawn "$udid" log show --last 1m --style compact --predicate 'process == "Yattee" OR eventMessage CONTAINS "stream.yattee.app"' 2>/dev/null | grep -iE "fault|error|crash|terminat|exit|abort|denied|exception|Yattee\[" | tail -40 | cut -c1-400
+    fi
     limit 60 xcrun simctl io "$udid" screenshot "$base/shot.png" >/dev/null 2>&1; sips --resampleWidth 560 -s format jpeg -s formatOptions 78 "$base/shot.png" --out "$out/try-$screen.jpg" >/dev/null
   done
   bring
