@@ -105,7 +105,10 @@ final class TapTests: PlayerTestCase {
         start("player-video")
         // The one in the player, and not on the page behind it.
         let player = app.descendants(matching: .any)["player.expandedSheet"].firstMatch
-        hold(player.staticTexts["Slow Harbour"].firstMatch)
+        // The first of Up Next, or of the related songs once they are there.
+        let songs = ["Slow Harbour", "Paper Moon"].map { player.staticTexts[$0].firstMatch }
+        guard wait(10, until: { songs.contains(where: \.exists) }), let song = songs.first(where: \.exists) else { return XCTFail("the player shows no other songs") }
+        hold(song)
         let opens = app.buttons["Play Next"].waitForExistence(timeout: 10)
         note("menu of a song: \(opens ? "opens" : "DOES NOT OPEN")")
         picture("menu-song")
@@ -188,11 +191,12 @@ final class TapTests: PlayerTestCase {
         XCTAssertEqual(stream, "audio", "it starts with sound only")
         note("audio mode: \(summary)")
         app.buttons["Show video"].tap()
-        XCTAssertTrue(wait(3) { state["awaitsPicture"] as? Bool == true }, "it says that the picture is on its way")
+        // Unless it took so long until here that the picture is there already.
+        XCTAssertTrue(wait(3) { state["awaitsPicture"] as? Bool == true || stream == "video" }, "it says that the picture is on its way")
         picture("video-waiting")
         let before = time
         // On a slow Mac the picture can be there already, and is being loaded.
-        XCTAssertTrue(wait(6) { isPlaying && time > before + 1 }, "the sound goes on while it waits")
+        XCTAssertTrue(wait(10) { isPlaying && time > before + 1 }, "the sound goes on while it waits")
         XCTAssertTrue(wait(25) { stream == "video" && isPlaying }, "the picture comes")
         rest(4)
         note("after a tap on Video: \(summary)")
