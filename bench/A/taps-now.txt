@@ -10,3 +10,18 @@ ok      it asks for the code
 ok      it finds the backup
 ok      8 favorites and 3 playlists are back: 8 3
 ok      and the server forgets it
+ok      a playlist shows Low Winter Sun
+ok      Low Winter Sun from a playlist plays
+        heard 2.30 s after the tap
+ok      two songs are up next ["Violet Hour", "Ember"]
+ok      a pull closes the player
+ok      the mini player is there
+ok      closing it offers Undo
+ok      the player is empty
+ok      Low Winter Sun from Undo plays
+        heard 14.34 s after the tap, more than 5.0
+ok      the queue is back ["Violet Hour", "Ember"]
+ok      in the mini player, as before
+ok      Low Winter Sun from Home plays
+        heard 1.23 s after the tap
+ok      Home plays it with its queue ["Violet Hour", "Ember"]
