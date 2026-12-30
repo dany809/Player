@@ -1250,7 +1250,7 @@ final class PlayerService {
             category: .playerStatus,
             title: String(localized: "toast.player.refreshingStream.title"),
             icon: "arrow.clockwise",
-            iconColor: .blue,
+            iconColor: .secondary,
             autoDismissDelay: 2.0
         )
 
@@ -1300,15 +1300,8 @@ final class PlayerService {
                   state.currentVideo?.id == video.id,
                   state.playbackState == .playing || state.playbackState == .buffering else { return }
 
-            // Show success toast
-            toastManager?.show(
-                category: .playerStatus,
-                title: String(localized: "toast.player.streamRefreshed.title"),
-                icon: "checkmark.circle",
-                iconColor: .green,
-                autoDismissDelay: 2.0
-            )
-
+            // The song goes on, which says enough.
+            LoggingService.shared.logPlayer("Stream refreshed")
         } catch {
             guard !Task.isCancelled, playbackGeneration == refreshGeneration,
                   state.currentVideo?.id == video.id else { return }
@@ -3027,14 +3020,8 @@ extension PlayerService: PlayerBackendDelegate {
     }
 
     func backendDidFallBackToSoftwareDecoding(_ backend: any PlayerBackend) {
-        toastManager?.show(
-            category: .playerStatus,
-            title: String(localized: "toast.player.hwdecFallback.title"),
-            subtitle: String(localized: "toast.player.hwdecFallback.subtitle"),
-            icon: "cpu",
-            iconColor: .orange,
-            autoDismissDelay: 8.0
-        )
+        // The picture goes on, only with more work for the phone.
+        LoggingService.shared.logPlayer("Hardware decoding stopped, going on without it")
     }
 
     func backendDidFinishPlaying(_ backend: any PlayerBackend) {

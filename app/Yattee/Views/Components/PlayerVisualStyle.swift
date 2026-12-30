@@ -313,6 +313,8 @@ struct PlayerScrubber: View {
 
     private var state: PlayerState { player.state }
     private var duration: Double { state.duration.isFinite ? max(0, state.duration) : 0 }
+    /// Until the song has loaded, as long as its list said.
+    private var length: Double { duration > 0 ? duration : max(0, state.currentVideo?.duration ?? 0) }
     private var position: Double { state.currentTime.isFinite ? min(max(0, state.currentTime), duration) : 0 }
     private var canSeek: Bool { isEnabled && duration > 0 }
 
@@ -343,7 +345,7 @@ struct PlayerScrubber: View {
             HStack {
                 Text(Self.time(shown))
                 Spacer()
-                Text("-" + Self.time(max(0, duration - shown)))
+                Text("-" + Self.time(max(0, length - shown)))
             }
             .font(.caption2.weight(.medium).monospacedDigit())
             .foregroundStyle(isDragging ? .primary : .secondary)
@@ -358,7 +360,7 @@ struct PlayerScrubber: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Playback position")
-        .accessibilityValue("\(Self.time(shown)) of \(Self.time(duration))")
+        .accessibilityValue("\(Self.time(shown)) of \(Self.time(length))")
         .accessibilityAdjustableAction { direction in
             guard canSeek else { return }
             let target = direction == .increment ? position + 10 : position - 10

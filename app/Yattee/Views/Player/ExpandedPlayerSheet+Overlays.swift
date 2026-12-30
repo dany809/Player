@@ -106,84 +106,58 @@ extension ExpandedPlayerSheet {
         LoadingOverlayView(bufferProgress: playerState?.bufferProgress)
     }
 
-    /// Overlay shown when video fails to load.
+    /// Over the cover of a song that doesn't load.
     @ViewBuilder
     var loadFailedOverlay: some View {
-        Color.black.opacity(0.4)
-        VStack(spacing: 16) {
-            if appEnvironment?.connectivityMonitor.isOnline == false {
-                VStack(spacing: 6) {
-                    Image(icon: "wifi.slash").font(.title2).accessibilityHidden(true)
-                    Text("You're offline").font(.headline)
+        let isOffline = appEnvironment?.connectivityMonitor.isOnline == false
+        Color.black.opacity(0.5)
+        VStack(spacing: 14) {
+            VStack(spacing: 6) {
+                Image(icon: isOffline ? "wifi.slash" : "exclamationmark.triangle").font(.title2).accessibilityHidden(true)
+                Text(isOffline ? "You're offline" : "This song doesn't play").font(.headline)
+                if isOffline {
                     Text("The song starts when the connection is back.").font(.footnote).multilineTextAlignment(.center).opacity(0.8)
                 }
-                .foregroundStyle(.white)
-                .padding(.horizontal, 20)
-                .accessibilityElement(children: .combine)
-            } else {
-                // Error details button
-                Button {
-                    presentSheet(.errorDetails(playerState?.errorMessage ?? "Unknown error"))
-                } label: {
-                    Label(String(localized: "player.error.button"), icon: "info.circle")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.white.opacity(0.8))
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
-                        .glassBackground(.regular, in: .capsule, fallback: .ultraThinMaterial)
-                }
-                .buttonStyle(.plain)
-                .environment(\.colorScheme, .dark)
-                .accessibilityLabel(String(localized: "player.error.showDetails.accessibilityLabel"))
             }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 20)
+            .accessibilityElement(children: .combine)
 
-            // Retry and Close buttons side by side
             HStack(spacing: 12) {
-                // Retry button
-                Button(action: retryPlayback) {
-                    Label(String(localized: "player.error.retry"), icon: "arrow.clockwise")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.white.opacity(0.8))
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
-                        .glassBackground(.regular, in: .capsule, fallback: .ultraThinMaterial)
+                failedButton(String(localized: "player.error.retry"), icon: "arrow.clockwise", action: retryPlayback)
+                    .accessibilityLabel(String(localized: "player.error.retry.accessibilityLabel"))
+                // Without a connection the next one wouldn't play either.
+                if nextQueuedVideo == nil {
+                    failedButton(String(localized: "player.close"), icon: "xmark", action: closeVideo)
+                        .accessibilityLabel(String(localized: "player.close.accessibilityLabel"))
+                } else if !isOffline {
+                    failedButton(String(localized: "Next song"), icon: "forward.fill", action: playNextInQueue)
+                }
+            }
+            if !isOffline {
+                Button { presentSheet(.errorDetails(playerState?.errorMessage ?? "Unknown error")) } label: {
+                    Text("What went wrong").font(.footnote.weight(.medium)).foregroundStyle(.white.opacity(0.7))
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 36)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .environment(\.colorScheme, .dark)
-                .accessibilityLabel(String(localized: "player.error.retry.accessibilityLabel"))
-
-                // Play Next button (when queue has next video) or Close button (when queue is empty)
-                if nextQueuedVideo != nil {
-                    Button {
-                        playNextInQueue()
-                    } label: {
-                        Label(String(localized: "player.autoplay.playNext"), icon: "forward.fill")
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(.white.opacity(0.8))
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 8)
-                            .glassBackground(.regular, in: .capsule, fallback: .ultraThinMaterial)
-                    }
-                    .buttonStyle(.plain)
-                    .environment(\.colorScheme, .dark)
-                    .accessibilityLabel(String(localized: "player.autoplay.playNext"))
-                } else {
-                    Button {
-                        closeVideo()
-                    } label: {
-                        Label(String(localized: "player.close"), icon: "xmark")
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(.white.opacity(0.8))
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 8)
-                            .glassBackground(.regular, in: .capsule, fallback: .ultraThinMaterial)
-                    }
-                    .buttonStyle(.plain)
-                    .environment(\.colorScheme, .dark)
-                    .accessibilityLabel(String(localized: "player.close.accessibilityLabel"))
-                }
             }
         }
+    }
+
+    private func failedButton(_ name: String, icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(name, icon: icon)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(.white.opacity(0.9))
+                .padding(.horizontal, 16)
+                .frame(minHeight: 40)
+                .glassBackground(.regular, in: .capsule, fallback: .ultraThinMaterial)
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .environment(\.colorScheme, .dark)
     }
 
     /// Overlay shown when retry attempts are exhausted.
