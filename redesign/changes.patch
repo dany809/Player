@@ -28272,6 +28272,25 @@ index e0a6ada..6d91d82 100644
          case .playlist, .remotePlaylist:
              host = isAvailable(.playlistsList) ? .playlistsList : .home
              root = current.navigationDestination()
+diff --git a/Yattee/Services/Navigation/PresentationRouter.swift b/Yattee/Services/Navigation/PresentationRouter.swift
+index 5d7ed62..e429d2e 100644
+--- a/Yattee/Services/Navigation/PresentationRouter.swift
++++ b/Yattee/Services/Navigation/PresentationRouter.swift
+@@ -193,12 +193,14 @@ private struct AppSheetHost: ViewModifier {
+             case .addToPlaylist(let video, let halfHeight):
+                 PlaylistSelectorSheet(video: video)
+                     .halfHeightDetents(halfHeight)
++                    .playerSheet(isOverPlayer: halfHeight)
+             case .errorDetails(let message):
+                 ErrorDetailsSheet(errorMessage: message)
+             case .openLink(let url):
+                 OpenLinkSheet(prefilledURL: url)
+             case .queueAction(let video, let queueSource):
+                 QueueActionSheet(video: video, queueSource: queueSource)
++                    .playerSheet()
+             case .resumeAction(let video, let resumeTime, let onContinue, let onStartOver):
+                 ResumeActionSheet(video: video, resumeTime: resumeTime, onContinue: onContinue, onStartOver: onStartOver)
+             case .linkActionConfirmation(let confirmation):
 diff --git a/Yattee/Services/Navigation/SidebarManager.swift b/Yattee/Services/Navigation/SidebarManager.swift
 index c777a3f..91cbf0b 100644
 --- a/Yattee/Services/Navigation/SidebarManager.swift
@@ -32186,26 +32205,54 @@ index 59f1886..b87e507 100644
                      if playlist.videoCount > 0 {
                          HStack(spacing: 4) {
 diff --git a/Yattee/Views/Components/QueueActionSheet.swift b/Yattee/Views/Components/QueueActionSheet.swift
-index 61891c7..8c21d2c 100644
+index 61891c7..9208806 100644
 --- a/Yattee/Views/Components/QueueActionSheet.swift
 +++ b/Yattee/Views/Components/QueueActionSheet.swift
-@@ -34,13 +34,13 @@ struct QueueActionSheet: View {
+@@ -15,6 +15,14 @@ struct QueueActionSheet: View {
+     let video: Video
+     var queueSource: QueueSource?
+ 
++    #if os(iOS)
++    private var songTitle: String { video.songTitle(using: appEnvironment?.deArrowBrandingProvider) }
++    private var songArtist: String { video.songArtist }
++    #else
++    private var songTitle: String { video.title }
++    private var songArtist: String { video.author.name }
++    #endif
++
+     var body: some View {
+         VStack(spacing: 0) {
+             // Drag indicator
+@@ -26,21 +34,26 @@ struct QueueActionSheet: View {
+ 
+             // Video preview
+             HStack(spacing: 12) {
++                #if os(iOS)
++                DeArrowVideoThumbnail(video: video, cornerRadius: 10, artworkAspectRatio: 1)
++                    .frame(width: 68, height: 68)
++                #else
+                 DeArrowVideoThumbnail(
+                     video: video,
+                     duration: video.formattedDuration
+                 )
+                 .frame(width: 120, height: 68)
                  .clipShape(RoundedRectangle(cornerRadius: 8))
++                #endif
  
                  VStack(alignment: .leading, spacing: 4) {
 -                    Text(video.title)
-+                    PlayerName(video.title)
++                    PlayerName(songTitle)
                          .font(.subheadline)
                          .fontWeight(.medium)
                          .lineLimit(2)
                          .foregroundStyle(.primary)
  
 -                    Text(video.author.name)
-+                    PlayerName(video.author.name)
++                    PlayerName(songArtist)
                          .font(.caption)
                          .foregroundStyle(.secondary)
                          .lineLimit(1)
-@@ -57,7 +57,11 @@ struct QueueActionSheet: View {
+@@ -57,7 +70,11 @@ struct QueueActionSheet: View {
              VStack(spacing: 0) {
                  // Play Now (primary action)
                  Button {
@@ -33022,7 +33069,7 @@ index 0f15614..1bdbaa7 100644
                  .foregroundStyle(.background, .tint)
                  .padding(cornerRadius > 6 ? 3 : 2)
 diff --git a/Yattee/Views/Components/ViewOptionsSheet.swift b/Yattee/Views/Components/ViewOptionsSheet.swift
-index 0f03502..a5b9735 100644
+index 0f03502..4393271 100644
 --- a/Yattee/Views/Components/ViewOptionsSheet.swift
 +++ b/Yattee/Views/Components/ViewOptionsSheet.swift
 @@ -22,9 +22,6 @@ struct ViewOptionsSheet: View {
@@ -33050,7 +33097,15 @@ index 0f03502..a5b9735 100644
                  }
              }
              .scrollClipDisabled()
-@@ -150,15 +139,6 @@ struct ViewOptionsSheet: View {
+@@ -102,6 +91,7 @@ struct ViewOptionsSheet: View {
+     private var formContent: some View {
+         Form {
+             // Single section with all options
++            Group {
+             Section {
+                 // Layout picker (segmented)
+                 Picker(selection: $layout) {
+@@ -150,20 +140,15 @@ struct ViewOptionsSheet: View {
                  if let hideShorts = hideShorts {
                      Toggle("viewOptions.hideShorts", isOn: hideShorts)
                  }
@@ -33064,9 +33119,18 @@ index 0f03502..a5b9735 100644
 -                    }
 -                }
              }
++            }
++            .playerRows()
          }
          #if os(iOS)
-@@ -185,7 +165,6 @@ struct ViewOptionsSheet: View {
++        .scrollContentBackground(.hidden)
+         .presentationDetents([.height(260)])
+         .presentationDragIndicator(.visible)
++        .playerSheet()
+         #endif
+         #if os(macOS)
+         .formStyle(.grouped)
+@@ -185,7 +170,6 @@ struct ViewOptionsSheet: View {
          rowStyle: $rowStyle,
          gridColumns: $gridColumns,
          hideWatched: $hideWatched,
@@ -37042,6 +37106,51 @@ index 2bd38d0..0fe008e 100644
              )
              return
          }
+diff --git a/Yattee/Views/Playlist/PlaylistFormSheet.swift b/Yattee/Views/Playlist/PlaylistFormSheet.swift
+index d65a711..52f7cf3 100644
+--- a/Yattee/Views/Playlist/PlaylistFormSheet.swift
++++ b/Yattee/Views/Playlist/PlaylistFormSheet.swift
+@@ -150,7 +150,9 @@ struct PlaylistFormSheet: View {
+             }
+         }
+         #if os(iOS)
+-        .presentationDetents([.medium])
++        // At half height the keyboard covers the description.
++        .presentationDetents([.medium, .large])
++        .playerSheet()
+         #endif
+         #if os(macOS)
+         .frame(minWidth: 500, minHeight: 400)
+@@ -162,6 +164,7 @@ struct PlaylistFormSheet: View {
+     #if !os(tvOS)
+     private var formContent: some View {
+         Form {
++            Group {
+             Section {
+                 TextField(
+                     String(localized: "playlist.name"),
+@@ -181,6 +184,9 @@ struct PlaylistFormSheet: View {
+             Section {
+                 TextEditor(text: $descriptionText)
+                     .frame(minHeight: 100)
++                    #if os(iOS)
++                    .scrollContentBackground(.hidden)
++                    #endif
+                     .onChange(of: descriptionText) { _, newValue in
+                         if newValue.count > maxDescriptionLength {
+                             descriptionText = String(newValue.prefix(maxDescriptionLength))
+@@ -207,8 +213,11 @@ struct PlaylistFormSheet: View {
+                     Text(privacyFooter)
+                 }
+             }
++            }
++            .playerRows()
+         }
+         #if os(iOS)
++        .scrollContentBackground(.hidden)
+         .scrollDismissesKeyboard(.interactively)
+         #endif
+         #if os(macOS)
 diff --git a/Yattee/Views/Playlist/UnifiedPlaylistDetailView.swift b/Yattee/Views/Playlist/UnifiedPlaylistDetailView.swift
 index d2c74e8..a61aba7 100644
 --- a/Yattee/Views/Playlist/UnifiedPlaylistDetailView.swift
@@ -39583,6 +39692,67 @@ index 08c2296..01955e2 100644
  /// Uses Yattee Server's yt-dlp integration to extract video information.
  struct ExternalVideoView: View {
      @Environment(\.appEnvironment) private var appEnvironment
+diff --git a/Yattee/Views/Video/PlaylistSelectorSheet.swift b/Yattee/Views/Video/PlaylistSelectorSheet.swift
+index 2c861e6..6396c56 100644
+--- a/Yattee/Views/Video/PlaylistSelectorSheet.swift
++++ b/Yattee/Views/Video/PlaylistSelectorSheet.swift
+@@ -75,6 +75,7 @@ struct PlaylistSelectorSheet: View {
+     var body: some View {
+         NavigationStack {
+             List {
++                Group {
+                 // Warning for local folder videos
+                 if video.isFromLocalFolder {
+                     Section {
+@@ -104,7 +105,12 @@ struct PlaylistSelectorSheet: View {
+                         localSection
+                     }
+                 }
++                }
++                .playerRows()
+             }
++            #if os(iOS)
++            .scrollContentBackground(.hidden)
++            #endif
+             #if os(tvOS)
+             .scrollClipDisabled()
+             .padding(.horizontal, 40)
+@@ -476,6 +482,10 @@ private struct PlaylistSelectionRow: View {
+         Button(action: onAdd) {
+             HStack(spacing: 12) {
+                 // Thumbnail
++                #if os(iOS)
++                PlayerArtwork(urls: [playlist.thumbnailURL].compactMap { $0 }, cornerRadius: 8)
++                    .frame(width: 48, height: 48)
++                #else
+                 LazyImage(url: playlist.thumbnailURL) { state in
+                     if let image = state.image {
+                         image
+@@ -492,10 +502,11 @@ private struct PlaylistSelectionRow: View {
+                 }
+                 .frame(width: 60, height: 34)
+                 .clipShape(RoundedRectangle(cornerRadius: 6))
++                #endif
+ 
+                 // Info
+                 VStack(alignment: .leading, spacing: 2) {
+-                    Text(playlist.title)
++                    PlayerName(playlist.title)
+                         .font(.body)
+                         .foregroundStyle(.primary)
+ 
+@@ -509,7 +520,11 @@ private struct PlaylistSelectionRow: View {
+                 // Status
+                 if wasAdded {
+                     Image(systemName: "checkmark.circle.fill")
++                        #if os(iOS)
++                        .foregroundStyle(.tint)
++                        #else
+                         .foregroundStyle(.green)
++                        #endif
+                 } else if playlist.contains(videoID: video.id.videoID) {
+                     Text(String(localized: "playlist.alreadyAdded"))
+                         .font(.caption)
 diff --git a/Yattee/Views/Video/VideoInfoView.swift b/Yattee/Views/Video/VideoInfoView.swift
 index eacb1bf..cb41111 100644
 --- a/Yattee/Views/Video/VideoInfoView.swift
