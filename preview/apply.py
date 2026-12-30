@@ -44,6 +44,19 @@ edit("Services/API/PlayerMusicSong+Video.swift",
      ('.url.host()?.hasSuffix("googleusercontent.com") == true', '.url.path().hasPrefix("/cover") == true'),
      ('"https://i.ytimg.com/vi/', '"http://127.0.0.1:8123/vi/'))
 
+# A test can take the connection away and give it back
+edit("Services/Navigation/ConnectivityMonitor.swift",
+     ("self?.isOnline = path.status == .satisfied\n", "self?.isOnline = path.status == .satisfied && !DemoHarness.isCutOff\n"),
+     ("if wasOffline, path.status == .satisfied {", "if wasOffline, self?.isOnline == true {"),
+     ("    /// Stop monitoring network connectivity.\n", """    @MainActor func pretend(online: Bool) {
+        guard online != isOnline else { return }
+        isOnline = online
+        if online { NotificationCenter.default.post(name: .connectivityDidReturn, object: nil) }
+    }
+
+    /// Stop monitoring network connectivity.
+"""))
+
 # The search with a key asks this Mac too
 catalog = root / "Services/API/PlayerDirectCatalog.swift"
 text = catalog.read_text()

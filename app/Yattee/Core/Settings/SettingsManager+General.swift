@@ -155,8 +155,6 @@ extension SettingsManager {
         }
     }
 
-    }
-
     /// Whether the account switcher is offered outside Settings — the toolbar
     /// menus, the tvOS buttons, the macOS sidebar row. The switcher on the
     /// accounts settings screen stays regardless: it is where this is turned

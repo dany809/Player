@@ -1,1 +1,1 @@
-compile demo; bring; unit; bring; taps 'ScreenTests/testAccessibility ScreenTests/testLandscape ScreenTests/testWidgetOnTheHomeScreen'
+compile demo; compile plain; bring; taps 'ScreenTests/testOffline ScreenTests/testMixesAndRecap ScreenTests/testNewPlaylist ScreenTests/testSongsStartFast ScreenTests/testSoundSettings ScreenTests/testLandscape ScreenTests/testWidgetOnTheHomeScreen ScreenTests/testAccessibility'; bring; unit; bring

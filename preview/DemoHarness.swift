@@ -68,10 +68,17 @@ enum DemoHarness {
         ("uPudE8nDog0", "Don't You Want Me", "The Human League", 207)
     ]
 
+    /// Without a connection, as long as a test has put a file beside the report.
+    nonisolated static var isCutOff: Bool {
+        guard let path = ProcessInfo.processInfo.environment["PLAYER_REPORT"], !path.isEmpty else { return false }
+        return FileManager.default.fileExists(atPath: URL(fileURLWithPath: path).deletingLastPathComponent().appendingPathComponent("offline").path)
+    }
+
     /// Sound that is there at once and a picture that comes later, the way YouTube
     /// often serves them. YouTube itself turns down the machines that run this.
     static func streams(for id: String) async throws -> [(stream: Stream, delay: Double)]? {
         guard screen.hasPrefix("local") || plays else { return nil }
+        if isCutOff { throw URLError(.notConnectedToInternet) }
         lookups += 1
         if lookup > 0 { try await Task.sleep(for: .seconds(lookup)) }
         let base = "http://127.0.0.1:8123/"
@@ -277,6 +284,12 @@ enum DemoHarness {
         env.settingsManager.audioOnlyModeEnabled = ProcessInfo.processInfo.environment["PLAYER_MODE"] != "video"
         report(env)
         watchForStalls()
+        Task { @MainActor in
+            while !Task.isCancelled {
+                env.connectivityMonitor.pretend(online: !isCutOff)
+                try? await Task.sleep(for: .milliseconds(200))
+            }
+        }
         if screen.hasPrefix("big-") { seedMany(env) }
         env.settingsManager.theme = theme == "light" ? .light : .dark
         let nav = env.navigationCoordinator

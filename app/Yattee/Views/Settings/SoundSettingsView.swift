@@ -14,12 +14,12 @@ struct SoundSettingsView: View {
                 Section {
                     VStack(alignment: .leading, spacing: 8) {
                         LabeledContent("Crossfade") {
-                            Text(sound.choices.crossfade == 0 ? "Off" : "\(Int(sound.choices.crossfade)) seconds").monospacedDigit()
+                            crossfade.monospacedDigit()
                         }
                         Slider(value: $sound.choices.crossfade, in: 0...12, step: 1) { Text("Crossfade") }
                             minimumValueLabel: { Text("0").font(.caption).foregroundStyle(.secondary) }
                             maximumValueLabel: { Text("12").font(.caption).foregroundStyle(.secondary) }
-                            .accessibilityValue(sound.choices.crossfade == 0 ? Text("Off") : Text("\(Int(sound.choices.crossfade)) seconds"))
+                            .accessibilityValue(crossfade)
                     }
                     .padding(.vertical, 2)
                     Toggle("Albums without pauses", isOn: $sound.choices.joinsAlbums)
@@ -50,6 +50,14 @@ struct SoundSettingsView: View {
         }
         .navigationTitle("Sound")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var crossfade: Text {
+        switch Int(sound.choices.crossfade) {
+        case 0: Text("Off")
+        case 1: Text("1 second")
+        case let seconds: Text("\(seconds) seconds")
+        }
     }
 
     private var presets: some View {

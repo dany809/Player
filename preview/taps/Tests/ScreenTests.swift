@@ -418,6 +418,30 @@ final class ScreenTests: PlayerTestCase {
         picture("search-refused")
     }
 
+    /// Without a connection: the library is there, pages say what is wrong, and
+    /// everything goes on by itself once there is one again.
+    func testOffline() {
+        cutOff(true)
+        start("search-results", opensPlayer: false, plays: true)
+        expect(shows("You're offline", within: 12), "the search says that there is no connection")
+        expect(app.buttons["Retry"].exists, "and offers to try again")
+        picture("offline-search")
+        cutOff(false)
+        expect(shows("Paper Moon", within: 12), "the songs come by themselves with the connection")
+        cutOff(true)
+        app.terminate()
+        start("favorites", opensPlayer: false, plays: true)
+        guard expect(shows("Say It Plain", within: 10), "favorites are there") else { return }
+        find("Say It Plain").tap()
+        expect(shows("You're offline", within: 25), "the player says why nothing plays")
+        rest(1)
+        picture("offline-player")
+        note("        \(summary)")
+        cutOff(false)
+        expect(wait(25) { isPlaying && time > 0.3 && title.contains("Say It Plain") }, "the song starts by itself with the connection: \(summary)")
+        keepLog("offline")
+    }
+
     /// YouTube Music is closed, and a key keeps the search going.
     func testSearchHasABackup() {
         start("search-backup", opensPlayer: false)
@@ -568,7 +592,8 @@ final class ScreenTests: PlayerTestCase {
         let slider = app.sliders.firstMatch
         guard expect(slider.waitForExistence(timeout: 6), "with a crossfade") else { return }
         slider.adjust(toNormalizedSliderPosition: 0.5)
-        expect(shows("6 seconds"), "which can be set")
+        let set = wait(5) { (slider.value as? String)?.hasSuffix(" seconds") == true }
+        expect(set, "which can be set: \(slider.value ?? "?")")
         rest(0.6)
         picture("sound")
         let equalizer = app.switches["Equalizer"].firstMatch

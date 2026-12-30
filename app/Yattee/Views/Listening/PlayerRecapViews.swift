@@ -51,6 +51,7 @@ struct PlayerRecapCard: View {
 struct PlayerRecapView: View {
     let month: Date
     @Environment(\.appEnvironment) private var appEnvironment
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var chosen: Date?
     @State private var months: [Date] = []
     @State private var recap: PlayerRecap?
@@ -181,11 +182,12 @@ struct PlayerRecapView: View {
                     .frame(minWidth: 26)
                 PlayerSongArt(video: videos[index]).frame(width: 52, height: 52)
                 VStack(alignment: .leading, spacing: 2) {
-                    PlayerName(song.name).font(.body.weight(.medium)).lineLimit(1)
+                    PlayerName(song.name).font(.body.weight(.medium)).lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
                     PlayerName(song.detail).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                    if typeSize.isAccessibilitySize { count(song.plays) }
                 }
                 Spacer(minLength: 8)
-                Text(song.plays == 1 ? "1 play" : "\(song.plays) plays").font(.footnote).foregroundStyle(.secondary).monospacedDigit()
+                if !typeSize.isAccessibilitySize { count(song.plays) }
             }
             .padding(.horizontal, PlayerLayout.margin)
             .padding(.vertical, 6)
@@ -193,6 +195,10 @@ struct PlayerRecapView: View {
             .accessibilityElement(children: .combine)
             .tappableVideo(videos[index], queueSource: .manual, sourceLabel: recap.title, videoList: videos, videoIndex: index)
         }
+    }
+
+    private func count(_ plays: Int) -> some View {
+        Text(plays == 1 ? "1 play" : "\(plays) plays").font(.footnote).foregroundStyle(.secondary).monospacedDigit()
     }
 
     @ViewBuilder
