@@ -11,6 +11,7 @@ Test Case '-[TapTests.ScreenTests testNewPlaylist]' passed (22.536 seconds).
 Test Case '-[TapTests.ScreenTests testOffline]' passed (42.574 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:961: error: -[TapTests.ScreenTests testPlayerGoesOn] : failed - the plus offers the playlists
 Test Case '-[TapTests.ScreenTests testPlayerGoesOn]' failed (60.912 seconds).
+Test Case '-[TapTests.ScreenTests testPlayerKeepsItsButtonsWhileScrolling]' passed (37.033 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -120,3 +121,9 @@ ok      further down they stay in reach
 ok      with the song's name
 ok      in sight: {{34, 500}, {374, 44}}
 ok      a tap on the name goes back up
+ok      Playlists show Late drives
+ok      Playlists show Sunday kitchen
+ok      Playlists show Focus
+ok      Playlists has clean texts []
+ok      a playlist opens with its songs
+ok      the playlist shows Low Winter Sun
