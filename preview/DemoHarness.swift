@@ -259,6 +259,7 @@ enum DemoHarness {
             }
         }
         log.replace(with: plays.sorted { $0.date < $1.date })
+        PlayerMixes.shared.forget()
     }
 
     /// Runs before the library is opened.

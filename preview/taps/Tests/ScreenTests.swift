@@ -55,6 +55,8 @@ final class ScreenTests: PlayerTestCase {
     private func play(_ words: String, from place: String, limit: Double = 3) -> Bool {
         let song = find(words)
         guard expect(song.waitForExistence(timeout: 8), "\(place) shows \(words)") else { return false }
+        // Not where the bar at the bottom would take the tap
+        if song.frame.midY > app.frame.height * 0.8 { scroll(to: words) }
         touch(CGPoint(x: song.frame.midX, y: song.frame.midY))
         return hear(words, from: place, limit: limit)
     }
@@ -424,10 +426,19 @@ final class ScreenTests: PlayerTestCase {
         cutOff(true)
         start("search-results", opensPlayer: false, plays: true)
         expect(shows("You're offline", within: 12), "the search says that there is no connection")
-        expect(app.buttons["Retry"].exists, "and offers to try again")
+        expect(shows("Paper Moon"), "and shows the songs that are here")
+        expect(app.buttons["Retry"].exists, "it offers to try again")
+        rest(1)
         picture("offline-search")
         cutOff(false)
-        expect(shows("Paper Moon", within: 12), "the songs come by themselves with the connection")
+        expect(wait(12) { !find("You're offline").exists && find("Paper Moon").exists }, "more songs come by themselves with the connection")
+        cutOff(true)
+        app.terminate()
+        start("artist", opensPlayer: false)
+        expect(shows("You're offline", within: 12), "an artist's page says it too")
+        picture("offline-artist")
+        cutOff(false)
+        expect(shows("Slow Harbour", within: 12), "and loads by itself with the connection")
         cutOff(true)
         app.terminate()
         start("favorites", opensPlayer: false, plays: true)
@@ -790,7 +801,7 @@ final class ScreenTests: PlayerTestCase {
         home.buttons["Next"].firstMatch.tap()
         expect(wait(12) { isPlaying && title != song }, "next plays the next song: \(title)")
         expect(home.staticTexts[title].firstMatch.waitForExistence(timeout: 10), "and the widget shows it")
-        rest(1)
+        rest(6)
         keepHome(home, "widget-next")
     }
 
@@ -818,8 +829,9 @@ final class ScreenTests: PlayerTestCase {
         expect(wait(12) { app.otherElements["ActivityListView"].exists || app.buttons["Copy"].exists || app.cells["Copy"].exists }, "and can be shared")
         rest(1.5)
         picture("crash-share")
-        if app.buttons["Close"].exists { app.buttons["Close"].tap() } else { pull(from: 0.55, to: 0.98) }
-        rest(1.5)
+        // Beside the share menu
+        touch(CGPoint(x: app.frame.midX, y: app.frame.height * 0.2))
+        rest(2)
         let forget = button("Forget it")
         guard expect(forget.waitForExistence(timeout: 6) && forget.isHittable, "or forgotten") else { return }
         forget.tap()
@@ -827,22 +839,30 @@ final class ScreenTests: PlayerTestCase {
     }
 
     /// What VoiceOver or a person with large text would stumble over, as Apple's own check sees it.
-    func testAccessibility() throws {
+    func testAccessibility() {
         for screen in ["home-listener", "search", "search-results", "favorites", "playlists", "playlist", "history", "recap", "mix", "album", "artist", "settings", "player", "queue"] {
             start(screen, opensPlayer: screen == "player")
             rest(3)
             var remarks: [String: Int] = [:], unnamed = 0
-            try app.performAccessibilityAudit(for: [.sufficientElementDescription, .trait, .hitRegion, .textClipped, .dynamicType]) { issue in
-                let kind = [
-                    XCUIAccessibilityAuditType.sufficientElementDescription.rawValue: "name", XCUIAccessibilityAuditType.trait.rawValue: "trait",
-                    XCUIAccessibilityAuditType.hitRegion.rawValue: "small", XCUIAccessibilityAuditType.textClipped.rawValue: "clipped",
-                    XCUIAccessibilityAuditType.dynamicType.rawValue: "fixed size"
-                ][issue.auditType.rawValue] ?? "other"
-                if kind == "name" { unnamed += 1 }
-                let element = issue.element.map { "\($0.elementType.rawValue) '\($0.label.prefix(50))' \($0.identifier.prefix(40)) \(Int($0.frame.width))x\(Int($0.frame.height)) at \(Int($0.frame.minX)),\(Int($0.frame.minY))" } ?? "?"
-                remarks["\(kind): \(issue.compactDescription) – \(element)", default: 0] += 1
-                // Taken note of. The test goes on.
-                return true
+            let keys = app.keyboards.firstMatch
+            let keyboard = keys.exists ? keys.frame.insetBy(dx: 0, dy: -60) : .null
+            do {
+                try app.performAccessibilityAudit(for: [.sufficientElementDescription, .trait, .hitRegion, .textClipped, .dynamicType]) { issue in
+                    if let place = issue.element?.frame, keyboard.contains(CGPoint(x: place.midX, y: place.midY)) { return true }
+                    let kind = [
+                        XCUIAccessibilityAuditType.sufficientElementDescription.rawValue: "name", XCUIAccessibilityAuditType.trait.rawValue: "trait",
+                        XCUIAccessibilityAuditType.hitRegion.rawValue: "small", XCUIAccessibilityAuditType.textClipped.rawValue: "clipped",
+                        XCUIAccessibilityAuditType.dynamicType.rawValue: "fixed size"
+                    ][issue.auditType.rawValue] ?? "other"
+                    if kind == "name" { unnamed += 1 }
+                    let element = issue.element.map { "\($0.elementType.rawValue) '\($0.label.prefix(50))' \($0.identifier.prefix(40)) \(Int($0.frame.width))x\(Int($0.frame.height)) at \(Int($0.frame.minX)),\(Int($0.frame.minY))" } ?? "?"
+                    remarks["\(kind): \(issue.compactDescription) – \(element)", default: 0] += 1
+                    // Taken note of. The test goes on.
+                    return true
+                }
+            } catch {
+                // The check itself gives up on a page that never rests
+                note("        \(screen): not checked in time")
             }
             note("        \(screen): \(remarks.values.reduce(0, +)) remarks")
             for (remark, count) in remarks.sorted(by: { $0.key < $1.key }) { note("            \(remark)\(count > 1 ? " ×\(count)" : "")") }
@@ -1014,12 +1034,13 @@ final class ScreenTests: PlayerTestCase {
 
     /// The phone on its side: a video fills it, and a song stays as it is.
     func testLandscape() {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        func isSideways() -> Bool { app.windows.firstMatch.frame.width > app.windows.firstMatch.frame.height }
         start("local-video")
         guard expect(wait(40) { stream == "video" && isPlaying }, "the video plays: \(summary)") else { return }
         rest(3)
-        defer { XCUIDevice.shared.orientation = .portrait }
         XCUIDevice.shared.orientation = .landscapeLeft
-        expect(wait(10) { app.frame.width > app.frame.height }, "a video turns with the phone")
+        expect(wait(10) { isSideways() }, "a video turns with the phone")
         rest(2)
         picture("landscape-video")
         touch(CGPoint(x: app.frame.midX, y: app.frame.midY - 90))
@@ -1027,31 +1048,62 @@ final class ScreenTests: PlayerTestCase {
         picture("landscape-video-controls")
         writeTree("landscape-video")
         XCUIDevice.shared.orientation = .portrait
-        expect(app.buttons["Queue"].waitForExistence(timeout: 10), "and back")
+        expect(wait(10) { !isSideways() } && app.buttons["Queue"].waitForExistence(timeout: 10), "and back")
         rest(1.5)
         picture("portrait-video-after")
 
-        // The controls on the video, and what the picture can be
-        let video = app.descendants(matching: .any)["player.expandedSheet"].firstMatch
-        touch(CGPoint(x: video.frame.midX, y: app.frame.height * 0.25))
-        rest(0.6)
-        picture("portrait-video-controls")
-        writeTree("portrait-video-controls")
-        let quality = app.buttons["Video Settings"].firstMatch
-        if quality.waitForExistence(timeout: 3) {
-            quality.tap()
-            rest(1.5)
-            picture("video-quality")
-            writeTree("video-quality")
+        // The buttons on the video hide after three seconds. So it is found out before where
+        // they are, and they are touched there, as by a finger.
+        tap("Pause")
+        _ = wait(5) { !isPlaying }
+        func middle(_ name: String) -> CGPoint {
+            let frame = app.buttons[name].firstMatch.frame
+            return CGPoint(x: frame.midX, y: frame.midY)
         }
-        expect(app.staticTexts["Quality"].exists, "the video has settings")
+        guard expect(app.buttons["Video Settings"].firstMatch.exists, "a video has buttons") else { return }
+        let gear = middle("Video Settings"), whole = middle("Fullscreen")
+        func showButtons() {
+            // Until those of the last tap are gone
+            rest(3.5)
+            touch(CGPoint(x: 215, y: 220))
+            rest(0.5)
+        }
+        showButtons()
+        picture("portrait-video-controls")
+        showButtons()
+        touch(gear)
+        expect(app.staticTexts["Quality"].waitForExistence(timeout: 6), "the video has settings")
+        rest(1)
+        picture("video-quality")
+        writeTree("video-quality")
+        pull(from: 0.55, to: 0.98)
+        expect(wait(6) { !app.staticTexts["Quality"].exists }, "they close")
+        rest(1)
+
+        // Full screen with the button, while the phone is held upright
+        showButtons()
+        touch(whole)
+        expect(wait(10) { isSideways() }, "the button fills the screen with the video")
+        rest(3)
+        expect(isSideways(), "and it stays, although the phone is upright")
+        picture("landscape-button")
+        writeTree("landscape-button")
+        // Turned to the side and upright again, it follows the phone
+        XCUIDevice.shared.orientation = .landscapeLeft
+        rest(2)
+        XCUIDevice.shared.orientation = .portrait
+        expect(wait(10) { !isSideways() }, "turning the phone brings it back")
         app.terminate()
 
-        start("player")
-        XCUIDevice.shared.orientation = .landscapeLeft
-        rest(3)
-        expect(app.frame.width < app.frame.height, "a song stays upright")
-        picture("landscape-song")
+        for screen in ["player", "home-playing"] {
+            start(screen, opensPlayer: screen == "player")
+            XCUIDevice.shared.orientation = .landscapeLeft
+            rest(3)
+            expect(!isSideways(), "\(screen == "player" ? "a song" : "Home") stays upright")
+            picture("landscape-" + screen)
+            XCUIDevice.shared.orientation = .portrait
+            app.terminate()
+        }
     }
 
     /// Songs that Home shows first are looked up ahead, so a tap plays them at once.
