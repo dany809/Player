@@ -7,7 +7,11 @@ for patch in music-player home-and-reliability multi-source youtubekit-test loca
   python3 "patches/$patch.py"
 done
 rm -rf Player-Yattee/Vendor && mkdir -p Player-Yattee/Vendor
-git clone --quiet https://github.com/alexeichhorn/YouTubeKit.git Player-Yattee/Vendor/YouTubeKit
+# The connection to GitHub is lost now and then.
+for try in 1 2 3 4; do
+  git clone --quiet https://github.com/alexeichhorn/YouTubeKit.git Player-Yattee/Vendor/YouTubeKit && break
+  rm -rf Player-Yattee/Vendor/YouTubeKit; sleep $((try * 10))
+done
 git -C Player-Yattee/Vendor/YouTubeKit checkout --quiet 90a6270e62b6db94340e7bd4b09d1280e6ea8073
 for patch in kit-performance kit-runtime-cache remote-track-transition kit-startup-cache; do
   python3 "patches/$patch.py"

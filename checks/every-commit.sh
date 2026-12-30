@@ -36,6 +36,15 @@ attempt() { # sha
   cd "$root"; return $result
 }
 
+# Every commit needs YouTubeKit. It is fetched once, so that a lost connection
+# doesn't count against a commit.
+kit=https://github.com/alexeichhorn/YouTubeKit.git
+for try in 1 2 3 4; do
+  rm -rf "$work/kit.git"
+  git clone -q --mirror "$kit" "$work/kit.git" && git config --global url."$work/kit.git".insteadOf "$kit" && break
+  sleep $((try * 15))
+done
+
 # A run that is stopped says nothing about the commit it was at.
 stopped=""; trap 'stopped=yes' INT TERM
 
