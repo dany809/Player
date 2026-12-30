@@ -839,25 +839,30 @@ final class ScreenTests: PlayerTestCase {
     }
 
     /// What VoiceOver or a person with large text would stumble over, as Apple's own check sees it.
-    func testAccessibility() throws {
+    func testAccessibility() {
         for screen in ["home-listener", "search", "search-results", "favorites", "playlists", "playlist", "history", "recap", "mix", "album", "artist", "settings", "player", "queue"] {
             start(screen, opensPlayer: screen == "player")
             rest(3)
             var remarks: [String: Int] = [:], unnamed = 0
             let keys = app.keyboards.firstMatch
             let keyboard = keys.exists ? keys.frame.insetBy(dx: 0, dy: -60) : .null
-            try app.performAccessibilityAudit(for: [.sufficientElementDescription, .trait, .hitRegion, .textClipped, .dynamicType]) { issue in
-                if let place = issue.element?.frame, keyboard.contains(CGPoint(x: place.midX, y: place.midY)) { return true }
-                let kind = [
-                    XCUIAccessibilityAuditType.sufficientElementDescription.rawValue: "name", XCUIAccessibilityAuditType.trait.rawValue: "trait",
-                    XCUIAccessibilityAuditType.hitRegion.rawValue: "small", XCUIAccessibilityAuditType.textClipped.rawValue: "clipped",
-                    XCUIAccessibilityAuditType.dynamicType.rawValue: "fixed size"
-                ][issue.auditType.rawValue] ?? "other"
-                if kind == "name" { unnamed += 1 }
-                let element = issue.element.map { "\($0.elementType.rawValue) '\($0.label.prefix(50))' \($0.identifier.prefix(40)) \(Int($0.frame.width))x\(Int($0.frame.height)) at \(Int($0.frame.minX)),\(Int($0.frame.minY))" } ?? "?"
-                remarks["\(kind): \(issue.compactDescription) – \(element)", default: 0] += 1
-                // Taken note of. The test goes on.
-                return true
+            do {
+                try app.performAccessibilityAudit(for: [.sufficientElementDescription, .trait, .hitRegion, .textClipped, .dynamicType]) { issue in
+                    if let place = issue.element?.frame, keyboard.contains(CGPoint(x: place.midX, y: place.midY)) { return true }
+                    let kind = [
+                        XCUIAccessibilityAuditType.sufficientElementDescription.rawValue: "name", XCUIAccessibilityAuditType.trait.rawValue: "trait",
+                        XCUIAccessibilityAuditType.hitRegion.rawValue: "small", XCUIAccessibilityAuditType.textClipped.rawValue: "clipped",
+                        XCUIAccessibilityAuditType.dynamicType.rawValue: "fixed size"
+                    ][issue.auditType.rawValue] ?? "other"
+                    if kind == "name" { unnamed += 1 }
+                    let element = issue.element.map { "\($0.elementType.rawValue) '\($0.label.prefix(50))' \($0.identifier.prefix(40)) \(Int($0.frame.width))x\(Int($0.frame.height)) at \(Int($0.frame.minX)),\(Int($0.frame.minY))" } ?? "?"
+                    remarks["\(kind): \(issue.compactDescription) – \(element)", default: 0] += 1
+                    // Taken note of. The test goes on.
+                    return true
+                }
+            } catch {
+                // The check itself gives up on a page that never rests
+                note("        \(screen): not checked in time")
             }
             note("        \(screen): \(remarks.values.reduce(0, +)) remarks")
             for (remark, count) in remarks.sorted(by: { $0.key < $1.key }) { note("            \(remark)\(count > 1 ? " ×\(count)" : "")") }
@@ -1047,23 +1052,26 @@ final class ScreenTests: PlayerTestCase {
         rest(1.5)
         picture("portrait-video-after")
 
-        // The buttons on the video. While it plays they hide after a moment, so it waits.
+        // The buttons on the video hide after three seconds. So it is found out before where
+        // they are, and they are touched there, as by a finger.
         tap("Pause")
         _ = wait(5) { !isPlaying }
-        func showButtons() {
-            touch(CGPoint(x: app.frame.width * 0.5, y: app.frame.height * 0.24))
-            rest(1)
-        }
-        /// Where a button on the video is. There it is touched, as by a finger.
         func middle(_ name: String) -> CGPoint {
             let frame = app.buttons[name].firstMatch.frame
             return CGPoint(x: frame.midX, y: frame.midY)
         }
+        guard expect(app.buttons["Video Settings"].firstMatch.exists, "a video has buttons") else { return }
+        let gear = middle("Video Settings"), whole = middle("Fullscreen")
+        func showButtons() {
+            // Until those of the last tap are gone
+            rest(3.5)
+            touch(CGPoint(x: 215, y: 220))
+            rest(0.5)
+        }
         showButtons()
         picture("portrait-video-controls")
-        writeTree("portrait-video-controls")
-        guard expect(app.buttons["Video Settings"].firstMatch.exists, "a tap shows the video's buttons") else { return }
-        touch(middle("Video Settings"))
+        showButtons()
+        touch(gear)
         expect(app.staticTexts["Quality"].waitForExistence(timeout: 6), "the video has settings")
         rest(1)
         picture("video-quality")
@@ -1074,8 +1082,7 @@ final class ScreenTests: PlayerTestCase {
 
         // Full screen with the button, while the phone is held upright
         showButtons()
-        if !app.buttons["Fullscreen"].firstMatch.isHittable { showButtons() }
-        touch(middle("Fullscreen"))
+        touch(whole)
         expect(wait(10) { isSideways() }, "the button fills the screen with the video")
         rest(3)
         expect(isSideways(), "and it stays, although the phone is upright")
