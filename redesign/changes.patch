@@ -31052,10 +31052,10 @@ index 00f084f..ea853bd 100644
              Color(nsColor: .windowBackgroundColor)
              #else
 diff --git a/Yattee/Views/Components/PlayerVisualStyle.swift b/Yattee/Views/Components/PlayerVisualStyle.swift
-index 9c3966c..002f22e 100644
+index 9c3966c..0b513d1 100644
 --- a/Yattee/Views/Components/PlayerVisualStyle.swift
 +++ b/Yattee/Views/Components/PlayerVisualStyle.swift
-@@ -1,167 +1,158 @@
+@@ -1,167 +1,167 @@
 -// Player-inspired visual system. Presentation only.
 +//
 +//  PlayerVisualStyle.swift
@@ -31136,14 +31136,12 @@ index 9c3966c..002f22e 100644
 +enum PlayerLayout {
 +    /// The system's own side margin, so content lines up with navigation titles.
 +    @MainActor static let margin: CGFloat = min(UIScreen.main.bounds.width, UIScreen.main.bounds.height) >= 414 ? 20 : 16
-+}
 +
-+// MARK: - Type
-+
-+extension Font {
-+    /// Titles use the wide cut of the system face, like the bars of the mark.
-+    static func playerDisplay(_ style: Font.TextStyle, weight: Font.Weight = .bold) -> Font {
-+        .system(style, weight: weight).width(.expanded)
++    /// Whether the screen ends in straight corners, as on an iPhone SE. Nothing
++    /// keeps a full-screen page away from the edges there.
++    @MainActor static var hasHomeButton: Bool {
++        let windows = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }
++        return windows.first.map { $0.safeAreaInsets.bottom == 0 } ?? false
      }
 +}
  
@@ -31187,14 +31185,12 @@ index 9c3966c..002f22e 100644
 -                .fill(LinearGradient(colors: [Color.playerReadableAccent.opacity(colorScheme == .dark ? 0.16 : 0.10), Color.playerCard.opacity(0.65), Color.playerPage], startPoint: .topLeading, endPoint: .bottomTrailing))
 -        }
 -        .overlay { RoundedRectangle(cornerRadius: 28).strokeBorder(Color.primary.opacity(0.06), lineWidth: 1).allowsHitTesting(false) }
-+enum PlayerTypography {
-+    /// Gives navigation titles the display face. Call once at launch.
-+    @MainActor static func install() {
-+        let large = UIFont.systemFont(ofSize: 29, weight: .bold, width: .expanded)
-+        let small = UIFont.systemFont(ofSize: 16, weight: .semibold, width: .expanded)
-+        let bar = UINavigationBar.appearance()
-+        bar.largeTitleTextAttributes = [.font: UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: large)]
-+        bar.titleTextAttributes = [.font: UIFontMetrics(forTextStyle: .headline).scaledFont(for: small, maximumPointSize: 22)]
++// MARK: - Type
++
++extension Font {
++    /// Titles use the wide cut of the system face, like the bars of the mark.
++    static func playerDisplay(_ style: Font.TextStyle, weight: Font.Weight = .bold) -> Font {
++        .system(style, weight: weight).width(.expanded)
      }
 +}
  
@@ -31217,15 +31213,15 @@ index 9c3966c..002f22e 100644
 -        }
 -        .buttonStyle(.plain)
 -        .accessibilityElement(children: .combine)
-+extension Video {
-+    /// The title without upload labels such as "(Official Video)".
-+    @MainActor
-+    func songTitle(using provider: DeArrowBrandingProvider?) -> String {
-+        PlayerSongText.title(displayTitle(using: provider), channel: author.name)
++enum PlayerTypography {
++    /// Gives navigation titles the display face. Call once at launch.
++    @MainActor static func install() {
++        let large = UIFont.systemFont(ofSize: 29, weight: .bold, width: .expanded)
++        let small = UIFont.systemFont(ofSize: 16, weight: .semibold, width: .expanded)
++        let bar = UINavigationBar.appearance()
++        bar.largeTitleTextAttributes = [.font: UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: large)]
++        bar.titleTextAttributes = [.font: UIFontMetrics(forTextStyle: .headline).scaledFont(for: small, maximumPointSize: 22)]
      }
-+
-+    /// The channel without "- Topic" or "VEVO".
-+    var songArtist: String { PlayerSongText.artist(author.name) }
  }
  
 -struct PlayerSearchHeader: View {
@@ -31244,26 +31240,15 @@ index 9c3966c..002f22e 100644
 -        }
 -        .padding(16)
 -        .background(Color.playerCard.opacity(0.65), in: RoundedRectangle(cornerRadius: 22))
-+/// Song wording for display. Cached, because lists ask on every redraw.
-+enum PlayerSongText {
-+    nonisolated(unsafe) private static let titles = NSCache<NSString, NSString>()
-+    nonisolated(unsafe) private static let artists = NSCache<NSString, NSString>()
-+
-+    static func title(_ title: String, channel: String) -> String {
-+        let key = "\(channel)\u{1}\(title)" as NSString
-+        if let hit = titles.object(forKey: key) { return hit as String }
-+        let text = PlayerLyricsMatcher.displayTitle(title: title, channel: channel)
-+        titles.setObject(text as NSString, forKey: key)
-+        return text
-+    }
-+
-+    static func artist(_ channel: String) -> String {
-+        let key = channel as NSString
-+        if let hit = artists.object(forKey: key) { return hit as String }
-+        let text = PlayerLyricsMatcher.cleanChannel(channel)
-+        artists.setObject(text as NSString, forKey: key)
-+        return text
++extension Video {
++    /// The title without upload labels such as "(Official Video)".
++    @MainActor
++    func songTitle(using provider: DeArrowBrandingProvider?) -> String {
++        PlayerSongText.title(displayTitle(using: provider), channel: author.name)
      }
++
++    /// The channel without "- Topic" or "VEVO".
++    var songArtist: String { PlayerSongText.artist(author.name) }
  }
  
 -struct PlayerDiscoveryChips: View {
@@ -31302,6 +31287,28 @@ index 9c3966c..002f22e 100644
 -        }
 -        .frame(height: 125)
 -        .accessibilityLabel("Music categories")
++/// Song wording for display. Cached, because lists ask on every redraw.
++enum PlayerSongText {
++    nonisolated(unsafe) private static let titles = NSCache<NSString, NSString>()
++    nonisolated(unsafe) private static let artists = NSCache<NSString, NSString>()
++
++    static func title(_ title: String, channel: String) -> String {
++        let key = "\(channel)\u{1}\(title)" as NSString
++        if let hit = titles.object(forKey: key) { return hit as String }
++        let text = PlayerLyricsMatcher.displayTitle(title: title, channel: channel)
++        titles.setObject(text as NSString, forKey: key)
++        return text
++    }
++
++    static func artist(_ channel: String) -> String {
++        let key = channel as NSString
++        if let hit = artists.object(forKey: key) { return hit as String }
++        let text = PlayerLyricsMatcher.cleanChannel(channel)
++        artists.setObject(text as NSString, forKey: key)
++        return text
++    }
++}
++
 +// MARK: - Buttons
 +
 +/// Presses in slightly, so every tap is felt.
@@ -31327,7 +31334,9 @@ index 9c3966c..002f22e 100644
 +        let accent = PlayerAccent(PlayerAmbience.shared.palette, colorScheme)
 +        return configuration.label
 +            .font(.body.weight(.semibold))
-+            .padding(.horizontal, isCompact ? 20 : 0)
++            .lineLimit(1)
++            .minimumScaleFactor(0.7)
++            .padding(.horizontal, isCompact ? 20 : 14)
 +            .frame(maxWidth: isCompact ? nil : .infinity, minHeight: isCompact ? 44 : 50)
 +            .foregroundStyle(isProminent ? AnyShapeStyle(accent.ink) : AnyShapeStyle(.primary))
 +            .background(isProminent ? AnyShapeStyle(accent.fill) : AnyShapeStyle(Color.primary.opacity(0.10)), in: Capsule())
@@ -31358,7 +31367,7 @@ index 9c3966c..002f22e 100644
      }
  }
  
-@@ -181,9 +172,10 @@ struct PlayerFavoriteButton: View {
+@@ -181,9 +181,10 @@ struct PlayerFavoriteButton: View {
              UISelectionFeedbackGenerator().selectionChanged()
          } label: {
              Image(systemName: saved ? "heart.fill" : "heart")
@@ -31371,7 +31380,7 @@ index 9c3966c..002f22e 100644
                  .frame(width: 44, height: 44)
                  .contentShape(Rectangle())
          }
-@@ -192,6 +184,64 @@ struct PlayerFavoriteButton: View {
+@@ -192,6 +193,64 @@ struct PlayerFavoriteButton: View {
      }
  }
  
@@ -31424,7 +31433,7 @@ index 9c3966c..002f22e 100644
 +                    .font(.playerDisplay(.subheadline))
 +                    .foregroundStyle(.white)
 +                    .lineLimit(1)
-+                    .minimumScaleFactor(0.7)
++                    .minimumScaleFactor(0.5)
 +                    .padding(14)
 +            }
 +            .frame(height: 92)
@@ -31436,7 +31445,7 @@ index 9c3966c..002f22e 100644
  /// A single app-session timer, independent of the lifetime of the player panel.
  @MainActor @Observable
  final class PlayerSleepTimer {
-@@ -219,215 +269,555 @@ final class PlayerSleepTimer {
+@@ -219,215 +278,555 @@ final class PlayerSleepTimer {
      }
  }
  
@@ -32555,7 +32564,7 @@ index 0d4f872..7be6913 100644
      }
  
 diff --git a/Yattee/Views/Components/VideoRowView.swift b/Yattee/Views/Components/VideoRowView.swift
-index 5630c54..6301167 100644
+index 5630c54..4d22328 100644
 --- a/Yattee/Views/Components/VideoRowView.swift
 +++ b/Yattee/Views/Components/VideoRowView.swift
 @@ -19,7 +19,6 @@ struct VideoRowView: View {
@@ -32566,7 +32575,7 @@ index 5630c54..6301167 100644
      /// Custom metadata text to show instead of views/date (e.g., remaining time).
      var customMetadata: String? = nil
      /// Optional index number to display before thumbnail (for playlists).
-@@ -52,13 +51,13 @@ struct VideoRowView: View {
+@@ -52,16 +51,20 @@ struct VideoRowView: View {
      }
      #else
      private var titleFont: Font {
@@ -32583,7 +32592,14 @@ index 5630c54..6301167 100644
      }
      #endif
      
-@@ -77,7 +76,11 @@ struct VideoRowView: View {
++    #if os(iOS)
++    @Environment(\.dynamicTypeSize) private var typeSize
++    #endif
++
+     #if !os(tvOS)
+     private var thumbnailTapAction: VideoTapAction {
+         appEnvironment?.settingsManager.thumbnailTapAction ?? .playVideo
+@@ -77,7 +80,11 @@ struct VideoRowView: View {
      #endif
  
      private var accessibilityLabelText: String {
@@ -32595,7 +32611,7 @@ index 5630c54..6301167 100644
          let duration = video.formattedDuration
          if !duration.isEmpty {
              parts.append(duration)
-@@ -86,15 +89,21 @@ struct VideoRowView: View {
+@@ -86,15 +93,21 @@ struct VideoRowView: View {
      }
  
      var body: some View {
@@ -32618,7 +32634,7 @@ index 5630c54..6301167 100644
                      #else
                      .frame(width: 32)
                      #endif
-@@ -108,6 +117,14 @@ struct VideoRowView: View {
+@@ -108,6 +121,14 @@ struct VideoRowView: View {
  
              // Info
              infoView
@@ -32633,7 +32649,7 @@ index 5630c54..6301167 100644
          }
          .contentShape(Rectangle())
          .accessibilityIdentifier("video.row.\(video.id.videoID)")
-@@ -124,15 +141,27 @@ struct VideoRowView: View {
+@@ -124,15 +145,27 @@ struct VideoRowView: View {
  
      @ViewBuilder
      private var thumbnailView: some View {
@@ -32664,14 +32680,14 @@ index 5630c54..6301167 100644
          #else
          .frame(width: style.thumbnailWidth, height: style.thumbnailHeight)
          #endif
-@@ -152,31 +181,39 @@ struct VideoRowView: View {
+@@ -152,31 +185,39 @@ struct VideoRowView: View {
      @ViewBuilder
      private var infoView: some View {
          VStack(alignment: .leading, spacing: 2) {
 +            #if os(iOS)
 +            PlayerName(video.songTitle(using: appEnvironment?.deArrowBrandingProvider))
 +                .font(titleFont.weight(.medium))
-+                .lineLimit(style == .large ? 2 : 1)
++                .lineLimit(style == .large || typeSize.isAccessibilitySize ? 2 : 1)
 +            #else
              Text(video.displayTitle(using: appEnvironment?.deArrowBrandingProvider))
                  .font(titleFont.weight(.semibold))
@@ -32717,7 +32733,7 @@ index 5630c54..6301167 100644
                  }
              }
  
-@@ -232,8 +269,7 @@ struct VideoRowView: View {
+@@ -232,8 +273,7 @@ struct VideoRowView: View {
  #Preview("Row") {
      VideoRowView(
          video: .preview,
@@ -36513,10 +36529,18 @@ index f55d5b7..03ba410 100644
          }
          #if os(tvOS)
 diff --git a/Yattee/Views/Player/QueueItemRow.swift b/Yattee/Views/Player/QueueItemRow.swift
-index e41a143..339de02 100644
+index e41a143..9562b64 100644
 --- a/Yattee/Views/Player/QueueItemRow.swift
 +++ b/Yattee/Views/Player/QueueItemRow.swift
-@@ -23,13 +23,17 @@ struct QueueItemRow: View {
+@@ -9,6 +9,7 @@ import SwiftUI
+ 
+ struct QueueItemRow: View {
+     @Environment(\.appEnvironment) private var appEnvironment
++    @Environment(\.dynamicTypeSize) private var typeSize
+ 
+     let queuedVideo: QueuedVideo
+     /// Position in queue (nil hides the number, used for history items)
+@@ -23,13 +24,17 @@ struct QueueItemRow: View {
                  // Index number or playing indicator
                  Group {
                      if isCurrentlyPlaying {
@@ -36535,7 +36559,7 @@ index e41a143..339de02 100644
                              .fontWeight(.medium)
                              .foregroundStyle(.secondary)
                      } else {
-@@ -40,6 +44,10 @@ struct QueueItemRow: View {
+@@ -40,6 +45,10 @@ struct QueueItemRow: View {
                  .frame(width: 24)
  
                  // Thumbnail
@@ -36546,7 +36570,7 @@ index e41a143..339de02 100644
                  DeArrowVideoThumbnail(
                      video: queuedVideo.video,
                      cornerRadius: 6,
-@@ -51,8 +59,24 @@ struct QueueItemRow: View {
+@@ -51,8 +60,24 @@ struct QueueItemRow: View {
                  .frame(width: 80, height: 45)
                  #endif
                  .opacity(isCurrentlyPlaying ? 0.6 : 1.0)
@@ -36557,7 +36581,7 @@ index e41a143..339de02 100644
 +                VStack(alignment: .leading, spacing: 2) {
 +                    PlayerName(queuedVideo.video.songTitle(using: appEnvironment?.deArrowBrandingProvider))
 +                        .font(.callout.weight(isCurrentlyPlaying ? .semibold : .medium))
-+                        .lineLimit(1)
++                        .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
 +                    PlayerName(queuedVideo.video.songArtist)
 +                        .font(.footnote)
 +                        .foregroundStyle(.secondary)
@@ -36571,7 +36595,7 @@ index e41a143..339de02 100644
                  VStack(alignment: .leading, spacing: 2) {
                      Text(queuedVideo.video.displayTitle(using: appEnvironment?.deArrowBrandingProvider))
                          .font(.subheadline)
-@@ -67,11 +91,14 @@ struct QueueItemRow: View {
+@@ -67,11 +92,14 @@ struct QueueItemRow: View {
                  }
  
                  Spacer()
@@ -36586,7 +36610,7 @@ index e41a143..339de02 100644
          .swipeActions(edge: .trailing, allowsFullSwipe: true) {
              Button(role: .destructive) {
                  onRemove()
-@@ -80,6 +107,8 @@ struct QueueItemRow: View {
+@@ -80,6 +108,8 @@ struct QueueItemRow: View {
              }
          }
          #endif

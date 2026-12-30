@@ -498,7 +498,7 @@ struct PlayerLyricsView: View {
             }
             .padding(.horizontal, 26)
             .padding(.top, 10)
-            .padding(.bottom, 4)
+            .padding(.bottom, PlayerLayout.hasHomeButton ? 16 : 4)
         }
         .foregroundStyle(ink)
         .background {
@@ -527,8 +527,8 @@ struct PlayerLyricsView: View {
             PlayerArtwork(urls: video?.thumbnailURLsByQuality ?? [], cornerRadius: 9, usesLargePicture: true)
                 .frame(width: 48, height: 48)
             VStack(alignment: .leading, spacing: 2) {
-                Text(video?.songTitle(using: appEnvironment?.deArrowBrandingProvider) ?? "").font(.headline).lineLimit(1)
-                Text(video?.songArtist ?? "").font(.subheadline).opacity(0.65).lineLimit(1)
+                PlayerName(video?.songTitle(using: appEnvironment?.deArrowBrandingProvider) ?? "").font(.headline).lineLimit(1)
+                PlayerName(video?.songArtist ?? "").font(.subheadline).opacity(0.65).lineLimit(1)
             }
             Spacer(minLength: 4)
             Button {
@@ -544,7 +544,7 @@ struct PlayerLyricsView: View {
                 .accessibilityLabel("Close lyrics")
         }
         .padding(.horizontal, 26)
-        .padding(.top, 8)
+        .padding(.top, PlayerLayout.hasHomeButton ? 16 : 8)
         .padding(.bottom, 12)
         .contentShape(Rectangle())
         .gesture(DragGesture(minimumDistance: 20).onEnded { value in
