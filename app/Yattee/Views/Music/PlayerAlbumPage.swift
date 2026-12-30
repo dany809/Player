@@ -11,6 +11,7 @@ import SwiftUI
 struct PlayerAlbumPage: View {
     let album: PlayerMusicAlbum
     @Environment(\.appEnvironment) private var appEnvironment
+    @Environment(\.colorScheme) private var colorScheme
     @State private var loaded: PlayerMusic.Album?
     @State private var problem: String?
     @State private var palette: PlayerPalette?
@@ -49,7 +50,7 @@ struct PlayerAlbumPage: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 if let list = loaded?.page.listID, let link = URL(string: "https://music.youtube.com/playlist?list=" + list) {
-                    ShareLink(item: link) { Label("Share", systemImage: "square.and.arrow.up") }
+                    ShareLink(item: link) { Label("Share", systemImage: "square.and.arrow.up") }.tint(.primary)
                 }
             }
         }
@@ -100,7 +101,7 @@ struct PlayerAlbumPage: View {
             name.foregroundStyle(.secondary)
         } else {
             NavigationLink(value: NavigationDestination.artist(PlayerMusicArtist(id: shown.artistID ?? "", name: shown.artist))) {
-                name.foregroundStyle(.tint).contentShape(Rectangle())
+                name.foregroundStyle(PlayerAccent(palette ?? PlayerAmbience.shared.palette, colorScheme).link).contentShape(Rectangle())
             }
             .buttonStyle(PlayerPressStyle())
             .accessibilityIdentifier("album.artist")

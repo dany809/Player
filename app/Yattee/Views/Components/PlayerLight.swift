@@ -22,6 +22,8 @@ struct PlayerAccent {
     let ink: Color
     /// The light it gives off.
     let glow: Color
+    /// Names that lead somewhere.
+    let link: Color
 
     init(_ palette: PlayerPalette, _ scheme: ColorScheme) {
         let main = palette.main
@@ -30,11 +32,13 @@ struct PlayerAccent {
             bottom = main.color(luminance: 0.50, gray: 0.22)
             ink = main.color(luminance: 0.012)
             glow = main.color(luminance: 0.40, gray: 0.22)
+            link = bottom
         } else {
             top = main.color(luminance: 0.16)
             bottom = main.color(luminance: 0.10)
             ink = .white
             glow = main.color(luminance: 0.22)
+            link = bottom
         }
     }
 

@@ -242,6 +242,19 @@ final class ScreenTests: PlayerTestCase {
         expect(app.navigationBars["The Lanterns"].waitForExistence(timeout: 8), "the name leads to the artist")
     }
 
+    func testGoToAlbum() {
+        start("search-results", opensPlayer: false)
+        guard expect(shows("Marigold", within: 20), "songs are found") else { return }
+        rest(1)
+        hold(find("Marigold"))
+        guard expect(app.buttons["Go to Album"].waitForExistence(timeout: 8), "a song's menu has Go to Album") else { return }
+        app.buttons["Go to Album"].tap()
+        expect(app.navigationBars["Greenhouse"].waitForExistence(timeout: 8), "it opens the album")
+        expect(shows("Album · 2021 · 1 song", within: 12), "with its songs")
+        rest(1)
+        picture("album-from-menu")
+    }
+
     /// A song has only its cover. In Video mode its music video plays.
     func testMusicVideoOfASong() {
         start("search-results", opensPlayer: false, plays: true, video: true)

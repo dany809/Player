@@ -173,6 +173,16 @@ enum PlayerMusic {
         }
     }
 
+    /// What YouTube Music calls the artist of a song, when the song credits them
+    /// by another name: "Eden Hason" for "עדן חסון". Known by the artist's ID, so
+    /// it is surely the same one.
+    static func otherName(ofArtistOf song: Video) async -> String? {
+        let id = song.author.id
+        guard id.hasPrefix("UC"), let name = try? await answer("name|" + id, { try await artistPage(id).artist.name }),
+              !PlayerLyricsMatcher.sharesArtist(name, song.author.name) else { return nil }
+        return name
+    }
+
     private static func artistPage(_ id: String) async throws -> PlayerMusicArtistPage {
         try await ask(PlayerMusicCatalog.page(PlayerMusicLink(id: id))) { PlayerMusicCatalog.artistPage(id, in: $0) }
     }

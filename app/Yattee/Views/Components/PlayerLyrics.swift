@@ -222,9 +222,24 @@ final class PlayerLyricsStore {
         var isHere = false
     }
 
-    /// Asks both databases at once.
+    /// Asks for the song as it is called here, and then by its artist's other name.
     private func find(_ video: Video, duration: Double) async throws -> PlayerFoundLyrics {
-        let title = video.title, channel = video.author.name
+        let known = try await find(video, title: video.title, channel: video.author.name, duration: duration)
+        switch known.lyrics {
+        case .synced, .instrumental: return known
+        case .plain, .missing: break
+        }
+        // The databases can know "עדן חסון" as "Eden Hason", or the other way round.
+        guard let song = PlayerLyricsMatcher.names(title: video.title, channel: video.author.name).first?.song,
+              PlayerLyricsMatcher.isVariant(song) == PlayerLyricsMatcher.isVariant(video.title),
+              let artist = await PlayerMusic.otherName(ofArtistOf: video),
+              let found = try? await find(video, title: song, channel: artist, duration: duration) else { return known }
+        if case .synced = found.lyrics { return found }
+        return known.lyrics == .missing ? found : known
+    }
+
+    /// Asks both databases at once.
+    private func find(_ video: Video, title: String, channel: String, duration: Double) async throws -> PlayerFoundLyrics {
         let lines = Answer<PlayerLyrics>()
         let timed = Answer<(lines: [PlayerLyricLine], hasWords: Bool)>()
         Task {
