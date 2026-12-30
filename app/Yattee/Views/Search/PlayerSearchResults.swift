@@ -7,6 +7,7 @@
 //
 
 #if os(iOS)
+import NukeUI
 import SwiftUI
 
 struct PlayerSearchResults<Songs: View>: View {

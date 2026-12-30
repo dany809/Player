@@ -244,7 +244,10 @@ enum PlayerMusic {
         if let known = pictures[id] { return known.isEmpty ? nil : known }
         let title = song.title, artist = song.author.name, length = song.duration
         let query = artist + " " + PlayerLyricsMatcher.searchTitle(title)
-        guard let found = try? await ask(PlayerMusicCatalog.search(query, .videos), { PlayerMusicCatalog.songs(in: $0).items }) else { return nil }
+        var request = PlayerMusicCatalog.search(query, .videos)
+        // The song waits for this.
+        request.timeoutInterval = 2.5
+        guard let found = try? await ask(request, { PlayerMusicCatalog.songs(in: $0).items }) else { return nil }
         let video = PlayerMusicCatalog.video(ofSong: title, by: artist, duration: length, in: found)
         LoggingService.shared.logPlayer("YouTube Music: the video of \(id) is \(video?.id ?? "not there")")
         if pictures.count > 500 { pictures.removeAll() }

@@ -1386,7 +1386,7 @@ final class PlayerService {
             // Fetch fresh streams; don't hand the backend its failed cached URL.
             #if os(iOS)
             if case .global(let provider) = video.id.source, provider == ContentSource.youtubeProvider {
-                LocalYouTubeKit.invalidate(videoID: video.id.videoID)
+                await LocalYouTubeKit.invalidate(video)
             }
             #endif
             let (_, streams, captions) = try await fetchVideoStreamsAndCaptions(for: video)
@@ -1731,7 +1731,10 @@ final class PlayerService {
     private func streamsWithVideo(for video: Video) async -> [Stream]? {
         guard case .global(let provider) = video.id.source,
               provider == ContentSource.youtubeProvider, !video.isLive else { return nil }
-        return try? await LocalYouTubeKit.resolve(videoID: video.id.videoID, foreground: true, canPlay: { candidates in
+        let id = await LocalYouTubeKit.source(of: video)
+        // The picture of a song under its cover is that cover, standing still.
+        guard !video.isArtTrack || id != video.id.videoID else { return nil }
+        return try? await LocalYouTubeKit.resolve(videoID: id, foreground: true, canPlay: { candidates in
             self.selectStreamAndBackend(from: candidates, sharp: true).stream?.isAudioOnly == false
         })
     }
@@ -1776,6 +1779,7 @@ final class PlayerService {
         settingsManager?.audioOnlyModeEnabled = enabled
         LoggingService.shared.logPlayer("Audio mode \(enabled ? "enabled" : "disabled")")
         #if os(iOS)
+        LocalYouTubeKit.wantsPicture = !enabled
         if enabled {
             pictureTask?.cancel()
             state.isAwaitingVideo = false
@@ -1840,6 +1844,9 @@ final class PlayerService {
 
         if !stream.isAudioOnly, settingsManager?.audioOnlyModeEnabled == true {
             settingsManager?.audioOnlyModeEnabled = false
+            #if os(iOS)
+            LocalYouTubeKit.wantsPicture = true
+            #endif
             LoggingService.shared.logPlayer("Audio mode disabled by explicit quality selection")
         }
 
@@ -2157,6 +2164,33 @@ final class PlayerService {
     }
     #endif
 
+    #if os(iOS)
+    /// What YouTube has to play for a song, straight from there.
+    private func localStreams(of video: Video) async throws -> [Stream] {
+        let wantsVideo = settingsManager?.audioOnlyModeEnabled != true
+        LocalYouTubeKit.wantsPicture = wantsVideo
+        let withPicture: ([Stream]) -> Bool = { streams in streams.contains { !$0.isAudioOnly } }
+        let canPlay: ([Stream]) -> Bool = { streams in self.selectStreamAndBackend(from: streams).stream != nil }
+
+        let id = await LocalYouTubeKit.source(of: video)
+        try Task.checkCancellation()
+        if id != video.id.videoID {
+            // The music video. When it can't play here, the song still can.
+            if let streams = try? await LocalYouTubeKit.resolve(videoID: id, foreground: true, canPlay: canPlay, prefers: withPicture) {
+                return streams
+            }
+            try Task.checkCancellation()
+        }
+        let streams = try await LocalYouTubeKit.resolve(
+            videoID: video.id.videoID, foreground: true, canPlay: canPlay,
+            prefers: wantsVideo && !video.isArtTrack ? withPicture : nil
+        )
+        // The picture of a song under its cover is that cover, standing still.
+        let sound = video.isArtTrack ? streams.filter(\.isAudioOnly) : []
+        return sound.isEmpty ? streams : sound
+    }
+    #endif
+
     private func fetchVideoStreamsAndCaptions(for video: Video) async throws -> (Video, [Stream], [Caption]) {
         let result = try await fetchVideoStreamsAndCaptionsAndStoryboards(for: video)
         return (result.0, result.1, result.2)
@@ -2193,10 +2227,7 @@ final class PlayerService {
             let generation = playbackGeneration
             let started = Date()
             do {
-                let wantsVideo = settingsManager?.audioOnlyModeEnabled != true
-                let streams = try await LocalYouTubeKit.resolve(videoID: video.id.videoID, foreground: true, canPlay: { candidates in
-                    self.selectStreamAndBackend(from: candidates).stream != nil
-                }, prefers: wantsVideo ? { candidates in candidates.contains { !$0.isAudioOnly } } : nil)
+                let streams = try await localStreams(of: video)
                 try Task.checkCancellation()
                 guard generation == playbackGeneration else { throw CancellationError() }
                 guard selectStreamAndBackend(from: streams).stream != nil else {

@@ -270,11 +270,9 @@ struct SearchView: View {
                 .focusSection()
         }
         #else
-        #if os(iOS)
-        searchContent
-            .background { PlayerPageBackground() }
-        #else
         VStack(spacing: 8) { searchContent }
+        #if os(iOS)
+        .background { PlayerPageBackground() }
         #endif
         // Opened for an artist, the page carries the name.
         .navigationTitle(initialQuery ?? String(localized: "tabs.search"))
