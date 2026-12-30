@@ -1,0 +1,128 @@
+Optional(Attributes: Application, 0x1150ac500, pid: 16047, label: 'Player'
+Element subtree:
+ →Application, 0x1150ac500, pid: 16047, label: 'Player'
+    Window (Main), 0x1150ac640, {{0.0, 0.0}, {375.0, 667.0}}
+      Other, 0x1150ac780, {{0.0, 0.0}, {375.0, 667.0}}
+        Other, 0x1150ac8c0, {{0.0, 0.0}, {375.0, 667.0}}
+          Other, 0x1150aca00, {{0.0, 0.0}, {375.0, 667.0}}
+            Other, 0x1150acb40, {{0.0, 0.0}, {375.0, 667.0}}
+              Other, 0x1150acc80, {{0.0, 0.0}, {375.0, 667.0}}
+                Other, 0x1150acdc0, {{0.0, 0.0}, {375.0, 667.0}}
+                  Other, 0x1150acf00, {{0.0, 0.0}, {375.0, 667.0}}
+                    Other, 0x1150ad040, {{0.0, 0.0}, {375.0, 667.0}}
+                      Other, 0x1150ad180, {{0.0, 0.0}, {375.0, 667.0}}
+                        Other, 0x1150ad2c0, {{0.0, 0.0}, {375.0, 667.0}}
+                          Other, 0x1150ad400, {{0.0, 0.0}, {375.0, 667.0}}
+                            NavigationBar, 0x1150ad540, {{0.0, 20.0}, {375.0, 114.0}}, identifier: 'Playlists'
+                              StaticText, 0x1150ad680, {{16.0, 24.5}, {144.5, 35.0}}, label: 'Playlists'
+                              Other, 0x1150ad7c0, {{261.0, 24.0}, {41.0, 36.0}}, label: 'View Options'
+                                Other, 0x1150ad900, {{261.0, 24.0}, {41.0, 36.0}}
+                                  Button, 0x1150ada40, {{261.0, 24.0}, {41.0, 36.0}}, label: 'View Options'
+                              Other, 0x1150adb80, {{318.0, 24.0}, {37.0, 36.0}}, identifier: 'plus', label: 'New playlist'
+                                Other, 0x1150adcc0, {{318.0, 24.0}, {37.0, 36.0}}
+                                  Button, 0x1150ade00, {{318.0, 24.0}, {37.0, 36.0}}, identifier: 'plus', label: 'New playlist'
+                              SearchField, 0x116069e00, {{16.0, 75.0}, {343.0, 44.0}}, label: 'Search playlists', placeholderValue: 'Search playlists'
+                                Image, 0x1160688c0, {{28.0, 87.5}, {20.5, 18.5}}, identifier: 'magnifyingglass', label: 'Search'
+                            Other, 0x115144000, {{0.0, 0.0}, {375.0, 667.0}}
+                              Other, 0x115144140, {{0.0, 0.0}, {375.0, 667.0}}
+                                Other, 0x115144280, {{0.0, 0.0}, {375.0, 667.0}}
+                                  Other, 0x1151443c0, {{0.0, 0.0}, {375.0, 667.0}}
+                                    Other, 0x115144500, {{0.0, 0.0}, {375.0, 667.0}}
+                                    Image, 0x115144640, {{0.0, 0.0}, {375.0, 667.0}}
+                                    Other, 0x115144780, {{0.0, 0.0}, {375.0, 667.0}}
+                                    Image, 0x1151448c0, {{0.0, 0.0}, {375.0, 667.0}}
+                                    ScrollView, 0x115144a00, {{0.0, 0.0}, {375.0, 667.0}}
+                                      Other, 0x115144b40, {{0.0, 0.0}, {375.0, 667.0}}
+                                        Other, 0x115144c80, {{0.0, 0.0}, {375.0, 183.8}}
+                                        Other, 0x115144dc0, {{0.0, 463.2}, {375.0, 203.8}}
+                                      Other, 0x115144f00, {{0.0, 0.0}, {375.0, 667.0}}
+                                      Other, 0x115145040, {{0.0, 134.0}, {375.0, 266.0}}
+                                        Other, 0x115145180, {{16.0, 157.0}, {404.0, 220.0}}
+                                          Other, 0x1151452c0, {{16.0, 157.0}, {404.0, 220.0}}
+                                            Button, 0x115145400, {{16.0, 157.0}, {343.0, 64.0}}, label: 'Focus, 5 songs • 17 min'
+                                              Image, 0x115145540, {{-9.0, 157.0}, {114.0, 64.0}}
+                                              StaticText, 0x115145680, {{94.0, 169.2}, {45.0, 19.5}}, label: 'Focus'
+                                              StaticText, 0x1151457c0, {{94.0, 192.8}, {103.5, 16.0}}, label: '5 songs • 17 min'
+                                              Image, 0x115145900, {{351.0, 183.5}, {7.0, 11.5}}, identifier: 'chevron.right', label: 'Forward'
+                                            Button, 0x115145a40, {{375.0, 166.5}, {45.0, 45.0}}, identifier: 'pencil', label: 'Edit'
+                                            Button, 0x115145b80, {{375.0, 166.5}, {45.0, 45.0}}, identifier: 'trash.fill', label: 'Trash'
+                                            Button, 0x115145cc0, {{16.0, 235.0}, {343.0, 64.0}}, label: 'Late drives, 4 songs • 14 min'
+                                              Image, 0x115145e00, {{-9.0, 235.0}, {114.0, 64.0}}
+                                              StaticText, 0x115145f40, {{94.0, 247.2}, {82.0, 19.5}}, label: 'Late drives'
+                                              StaticText, 0x115146080, {{94.0, 270.8}, {103.5, 16.0}}, label: '4 songs • 14 min'
+                                              Image, 0x1151461c0, {{351.0, 261.5}, {7.0, 11.5}}, identifier: 'chevron.right', label: 'Forward'
+                                            Button, 0x115146300, {{375.0, 244.5}, {45.0, 45.0}}, identifier: 'pencil', label: 'Edit'
+                                            Button, 0x115146440, {{375.0, 244.5}, {45.0, 45.0}}, identifier: 'trash.fill', label: 'Trash'
+                                            Button, 0x115146580, {{16.0, 313.0}, {343.0, 64.0}}, label: 'Sunday kitchen, 3 songs • 9 min'
+                                              Image, 0x1151466c0, {{-9.0, 313.0}, {114.0, 64.0}}
+                                              StaticText, 0x115146800, {{94.0, 325.2}, {114.5, 19.5}}, label: 'Sunday kitchen'
+                                              StaticText, 0x115146940, {{94.0, 348.8}, {95.0, 16.0}}, label: '3 songs • 9 min'
+                                              Image, 0x115146a80, {{351.0, 339.5}, {7.0, 11.5}}, identifier: 'chevron.right', label: 'Forward'
+                                            Button, 0x115146bc0, {{375.0, 322.5}, {45.0, 45.0}}, identifier: 'pencil', label: 'Edit'
+                                            Button, 0x115146d00, {{375.0, 322.5}, {45.0, 45.0}}, identifier: 'trash.fill', label: 'Trash'
+                                      Other, 0x115146e40, {{342.0, 134.0}, {30.0, 394.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                        Other, 0x115146f80, {{369.0, 265.0}, {3.0, 260.0}}
+                                      Other, 0x1151470c0, {{342.0, 134.0}, {30.0, 394.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                        Other, 0x115147200, {{369.0, 265.0}, {3.0, 260.0}}
+                            Other, 0x115147340, {{0.0, 0.0}, {375.0, 667.0}}
+                              Other, 0x115147480, {{0.0, 0.0}, {375.0, 667.0}}
+                Other, 0x1151475c0, {{0.0, 528.0}, {375.0, 139.0}}
+                  Other, 0x115147700, {{0.0, 0.0}, {375.0, 667.0}}
+                    Other, 0x115147840, {{21.0, 528.0}, {333.0, 48.0}}
+                      Other, 0x115147980, {{21.0, 528.0}, {333.0, 48.0}}
+                        Other, 0x115147ac0, {{21.0, 528.0}, {333.0, 48.0}}
+                          Other, 0x115147c00, {{29.0, 530.0}, {315.0, 44.0}}, identifier: 'player.miniPlayer', label: 'Mini player'
+                            Button, 0x115147d40, {{29.0, 530.0}, {159.0, 44.0}}, label: 'Open now playing'
+                              Other, 0x115147e80, {{29.0, 535.0}, {60.0, 34.0}}
+                                Other, 0x116050000, {{29.0, 535.0}, {60.0, 34.0}}
+                              Image, 0x116050140, {{29.0, 535.0}, {60.0, 34.0}}
+                              StaticText, 0x116050280, {{99.0, 535.2}, {80.5, 18.0}}, label: 'Violet Hour'
+                              StaticText, 0x1160503c0, {{99.0, 554.2}, {74.0, 14.5}}, label: 'Kestrel & Co.'
+                            Button, 0x116050500, {{194.0, 536.0}, {32.0, 32.0}}, identifier: 'heart.fill', label: 'Remove favorite'
+                            Button, 0x116050640, {{232.0, 534.0}, {36.0, 36.0}}, label: 'Pause'
+                              Other, 0x116050780, {{232.0, 534.0}, {36.0, 36.0}}
+                              Image, 0x1160508c0, {{232.0, 534.0}, {36.0, 36.0}}, identifier: 'pause.fill', label: 'Pause'
+                            Button, 0x116050a00, {{274.0, 536.0}, {32.0, 32.0}}, identifier: 'forward.fill', label: 'Next'
+                            Button, 0x116050b40, {{312.0, 536.0}, {32.0, 32.0}}, identifier: 'xmark', label: 'Close'
+                    TabBar, 0x116050c80, {{0.0, 584.0}, {375.0, 83.0}}, label: 'Tab Bar'
+                      Other, 0x116050dc0, {{21.0, 584.0}, {263.0, 62.0}}
+                        Other, 0x116050f00, {{21.0, 584.0}, {74.0, 54.0}}
+                        Other, 0x116051040, {{21.0, 584.0}, {263.0, 62.0}}
+                          Button, 0x116051180, {{25.0, 588.0}, {74.0, 54.0}}, label: 'Home'
+                            Image, 0x1160512c0, {{49.0, 594.0}, {27.0, 28.0}}, identifier: 'waveform', label: 'waveform'
+                          Button, 0x116051400, {{80.0, 588.0}, {77.5, 54.0}}, label: 'Favorites'
+                            Image, 0x116051540, {{104.0, 596.0}, {29.0, 25.0}}, identifier: 'heart.fill', label: 'love'
+                          Button, 0x116051680, {{138.5, 588.0}, {74.0, 54.0}}, label: 'Playlists', Selected
+                            Image, 0x1160517c0, {{159.5, 595.5}, {33.0, 25.0}}, identifier: 'list.bullet.rectangle.fill', label: 'list.bullet.rectangle.fill'
+                          Button, 0x116051900, {{193.5, 588.0}, {86.5, 54.0}}, label: 'Downloads'
+                            Image, 0x116051a40, {{223.5, 594.0}, {27.5, 27.5}}, identifier: 'arrow.down.circle.fill', label: 'Arrow Down Circle'
+                        Other, 0x116051b80, {{138.5, 588.0}, {74.0, 54.0}}
+                          Other, 0x116051cc0, {{138.5, 588.0}, {74.0, 54.0}}
+                            Other, 0x116051e00, {{138.5, 588.0}, {74.0, 54.0}}
+                            Other, 0x116051f40, {{138.5, 588.0}, {74.0, 54.0}}
+                              Other, 0x116052080, {{138.5, 588.0}, {74.0, 54.0}}
+                                Other, 0x1160521c0, {{138.5, 588.0}, {74.0, 54.0}}
+                                  Other, 0x116052300, {{138.5, 588.0}, {74.0, 54.0}}
+                                Other, 0x116052440, {{138.5, 588.0}, {74.0, 54.0}}
+                              Other, 0x116052580, {{138.5, 588.0}, {74.0, 54.0}}
+                      Other, 0x1160526c0, {{292.0, 584.0}, {62.0, 62.0}}
+                        Other, 0x116052800, {{292.0, 584.0}, {62.0, 62.0}}
+                          Other, 0x116052940, {{292.0, 584.0}, {62.0, 62.0}}
+                            Button, 0x116052a80, {{292.0, 584.0}, {62.0, 62.0}}, label: 'Search'
+                              Image, 0x116052bc0, {{309.5, 602.0}, {27.5, 26.5}}, identifier: 'magnifyingglass', label: 'Search'
+                  Other, 0x116052d00, {{0.0, 528.0}, {375.0, 139.0}}
+                    Other, 0x116052e40, {{0.0, 528.0}, {375.0, 139.0}}
+                      Other, 0x116052f80, {{0.0, 528.0}, {375.0, 139.0}}
+                        Other, 0x1160530c0, {{0.0, 528.0}, {375.0, 139.0}}
+                          Other, 0x116053200, {{0.0, 528.0}, {375.0, 139.0}}
+                            Other, 0x116053340, {{0.0, 528.0}, {375.0, 83.0}}
+                        Other, 0x116053480, {{0.0, 528.0}, {375.0, 139.0}}
+                          Other, 0x1160535c0, {{0.0, 528.0}, {375.0, 83.0}}
+Path to element:
+ →Application, 0x1150ac500, pid: 16047, label: 'Player'
+Query chain:
+ →Find: Application 'stream.yattee.app'
+  Output: {
+    Application, 0x116053700, pid: 16047, label: 'Player'
+  }
+)

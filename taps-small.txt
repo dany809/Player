@@ -1,0 +1,507 @@
+iOS 26.2 (26.2 - 23C54) - com.apple.CoreSimulator.SimRuntime.iOS-26-2
+iOS 26.4 (26.4.1 - 23E254a) - com.apple.CoreSimulator.SimRuntime.iOS-26-4
+iOS 26.5 (26.5 - 23F77) - com.apple.CoreSimulator.SimRuntime.iOS-26-5
+    t =    43.48s         Failed: Failed to scroll to visible (by AX action) Button, {{0.0, 667.0}, {375.0, 647.0}}, identifier: 'xmark', label: 'Close', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 24565, elementOrHash.elementID: 445185
+    t =    45.23s             Failed: Failed to scroll to visible (by AX action) Button, {{0.0, 667.0}, {375.0, 647.0}}, identifier: 'xmark', label: 'Close', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 24565, elementOrHash.elementID: 44
+    t =    46.80s             Failed: Failed to scroll to visible (by AX action) Button, {{0.0, 667.0}, {375.0, 647.0}}, identifier: 'xmark', label: 'Close', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 24565, elementOrHash.elementID: 44
+** TEST FAILED **
+/Users/runner/work/Player/Player/preview/taps/Tests/PlayerTestCase.swift:99: error: -[TapTests.ScreenTests testPlayerGoesOn] : failed - no button Play
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:175: error: -[TapTests.ScreenTests testSearch] : Failed to tap "View Options" Button: No matches found for first query match sequence: `Descendants matching type Button` -> `Elements matching predicate '"View Options" IN identifie
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:233: error: -[TapTests.ScreenTests testFavorites] : failed - a long press opens a song's menu
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:244: error: -[TapTests.ScreenTests testFavorites] : failed - the menu has Go to Artist
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:346: error: -[TapTests.ScreenTests testPlayerGoesOn] : failed - Pause pauses
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:350: error: -[TapTests.ScreenTests testPlayerGoesOn] : failed - the plus offers the playlists
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:353: error: -[TapTests.ScreenTests testPlayerGoesOn] : Failed to failed to scroll to visible (by AX action) Button, {{0.0, 667.0}, {375.0, 647.0}}, identifier: 'xmark', label: 'Close', error: Error kAXErrorCannotComplete performin
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:401: error: -[TapTests.ScreenTests testSongsStartFast] : failed - a prepared song is heard after 2.39 s
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:63: error: -[TapTests.ScreenTests testFavorites] : failed - Violet Hour from Favorites plays
+Test Case '-[TapTests.ScreenTests testArtistFromThePlayer]' passed (34.653 seconds).
+Test Case '-[TapTests.ScreenTests testComingBackToAVideo]' passed (63.930 seconds).
+Test Case '-[TapTests.ScreenTests testDownloads]' passed (10.702 seconds).
+Test Case '-[TapTests.ScreenTests testFavorites]' failed (109.699 seconds).
+Test Case '-[TapTests.ScreenTests testHebrewTitles]' passed (64.966 seconds).
+Test Case '-[TapTests.ScreenTests testHistory]' passed (20.464 seconds).
+Test Case '-[TapTests.ScreenTests testHome]' passed (55.983 seconds).
+Test Case '-[TapTests.ScreenTests testHomeOpensHistoryAndSettings]' passed (26.986 seconds).
+Test Case '-[TapTests.ScreenTests testNewPlaylist]' passed (21.829 seconds).
+Test Case '-[TapTests.ScreenTests testPlayerGoesOn]' failed (50.921 seconds).
+Test Case '-[TapTests.ScreenTests testPlayerKeepsItsButtonsWhileScrolling]' passed (28.575 seconds).
+Test Case '-[TapTests.ScreenTests testPlaylists]' passed (25.046 seconds).
+Test Case '-[TapTests.ScreenTests testSearch]' failed (39.817 seconds).
+Test Case '-[TapTests.ScreenTests testSearchFindsNothing]' passed (10.532 seconds).
+Test Case '-[TapTests.ScreenTests testSearchIsRefused]' passed (14.645 seconds).
+Test Case '-[TapTests.ScreenTests testSearchSaysThatItRuns]' passed (23.328 seconds).
+Test Case '-[TapTests.ScreenTests testSearchWithoutAKey]' passed (17.203 seconds).
+Test Case '-[TapTests.ScreenTests testSettings]' passed (59.205 seconds).
+Test Case '-[TapTests.ScreenTests testSongsStartFast]' failed (38.135 seconds).
+
+== iPhone SE (3rd generation)
+[small] ok      the artist under the song is a button
+[small] ok      it opens a page with the name
+[small] ok      and songs
+[small] ok      and the player steps aside
+[small] ok      the video plays
+[small] ok      the sound goes on while the app is away: from 10 to 26 s
+[small]         0.4 s after coming back: playing video 1280x720 at 29 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+[small]         1.0 s after coming back: playing video 1280x720 at 30 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+[small]         2.0 s after coming back: playing video 1280x720 at 31 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+[small]         4.0 s after coming back: playing video 1280x720 at 33 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+[small]         8.0 s after coming back: playing video 1280x720 at 37 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+[small] ok      it goes on from the same place: 26 to 37 s
+[small] ok      Downloads say that there are none
+[small] ok      Downloads has clean texts []
+[small] ok      Favorites open
+[small] ok      with their number
+[small] ok      with the length of each song
+[small] ok      Favorites has clean texts []
+[small] ok      Favorites shows Violet Hour
+[small] FAILED  Violet Hour from Favorites plays
+[small] ok      the other favorites follow: 6
+[small] ok      a pull closes the player
+[small] FAILED  a long press opens a song's menu
+[small] ok      the menu speaks of songs []
+[small] FAILED  the menu has Go to Artist
+[small] ok      home-playing shows Hebrew names
+[small] ok      favorites shows Hebrew names
+[small] ok      search shows Hebrew names
+[small] ok      History opens
+[small] ok      with the last song
+[small] ok      a finished song doesn't say 0:00 remaining
+[small] ok      History has clean texts []
+[small] ok      History shows Cassette Summer
+[small] ok      Cassette Summer from History plays
+[small]         heard after 2.17 s
+[small] ok      within 3.0 seconds
+[small] ok      Home opens
+[small] ok      the card shows the last song
+[small] ok      Home has History
+[small] ok      Home has Favorites
+[small] ok      Home has You May Like
+[small] ok      Home has clean texts []
+[small] ok      a song from the card plays
+[small]         heard after 1.53 s
+[small] ok      within 3.0 seconds
+[small] ok      the player opens
+[small] ok      in Audio mode
+[small] ok      a pull closes the player
+[small] ok      the mini player is there
+[small] ok      and names its buttons
+[small]         mini player {{29, 530}, {315, 44}}, after scrolling down {{92, 593}, {189, 44}}
+[small] ok      it pauses
+[small] ok      and opens the player
+[small] ok      Home has a History button
+[small] ok      it opens History
+[small] ok      back on Home
+[small] ok      the gear opens Settings
+[small] ok      there is a button for a new playlist
+[small] ok      it asks for a name
+[small] ok      the form closes
+[small] ok      the new playlist is in the list
+[small] ok      it plays
+[small] FAILED  Pause pauses
+[small] ok      Play goes on
+[small] FAILED  the plus offers the playlists
+[small] ok      at the top the buttons are in their place
+[small] ok      further down they stay in reach
+[small] ok      with the song's name
+[small] ok      in sight: {{34, 332}, {319, 44}}
+[small] ok      a tap on the name goes back up
+[small] ok      Playlists show Late drives
+[small] ok      Playlists show Sunday kitchen
+[small] ok      Playlists show Focus
+[small] ok      Playlists has clean texts []
+[small] ok      a playlist opens with its songs
+[small] ok      the playlist shows Low Winter Sun
+[small] ok      Low Winter Sun from the playlist plays
+[small]         heard after 1.28 s
+[small] ok      within 3.0 seconds
+[small] ok      recent searches show
+[small] ok      with what was searched
+[small] ok      nothing asks for a key that is there
+[small] ok      there is a search field
+[small] ok      typing offers the recent searches that fit: ["nova lane"]
+[small] ok      songs are found
+[small] ok      names come without HTML codes
+[small] ok      no hour-long mixes
+[small] ok      with their lengths
+[small] ok      no tab for Artists, which are never found
+[small] ok      no tab for Playlists, which are never found
+[small] ok      no tab for All, which are never found
+[small] ok      no tab for Channels, which are never found
+[small] ok      Search has clean texts []
+[small] ok      it says that nothing was found
+[small] ok      it says why the search failed
+[small] ok      and offers to try again
+[small] ok      a search that takes long says that it runs
+[small] ok      and then shows what it found
+[small] ok      and stops saying so
+[small] ok      search asks for its key
+[small] ok      the row is not squeezed behind the search field: {{16, 44}, {343, 79.5}}, {{8, 351}, {303, 48}}
+[small] ok      a tap asks for the key
+[small] ok      Settings open
+[small] ok      there is Player controls
+[small] ok      Player controls has clean texts []
+[small]         words of a video app on Player controls: ["Swipe sideways to move in the video", "Full-screen video", "Moving picture in Video mode"]
+[small] ok      it says what the lock screen buttons do
+[small] ok      and offers no seeking there
+[small] ok      there is Playback & audio
+[small] ok      Playback & audio has clean texts []
+[small]         words of a video app on Playback & audio: ["Video"]
+[small] ok      there is Appearance & app icons
+[small] ok      Appearance & app icons has clean texts []
+[small] ok      there is Downloads & mobile data
+[small] ok      Downloads & mobile data has clean texts []
+[small] ok      Home opens
+[small] ok      songs are looked up ahead: 4
+[small]         looked up ahead:
+[small] FAILED  a prepared song is heard after 2.39 s
+[small]         not looked up, which takes 1.2 s here:
+[small] ok      History shows Slow Harbour
+[small] ok      Slow Harbour from History plays
+[small]         heard after 1.90 s
+[small] ok      within 3.0 seconds
+
+== busy-225702.txt
+Call graph:
+
+Total number in stack (recursive counted multiple, when >=5):
+
+== busy-230532.txt
+Call graph:
+    727 Thread_79984   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 716 start  (in dyld) + 6992  [0x104fb04e4]
+    + ! 716 start_sim  (in dyld_sim) + 20  [0x104eaf0e4]
+    + !   716 __debug_main_executable_dylib_entry_point  (in Yattee.debug.dylib) + 12  [0x11032e9a0]  YatteeApp.swift:0
+    + !     716 static YatteeApp.$main()  (in Yattee.debug.dylib) + 40  [0x11032e960]  /<compiler-generated>:0
+    + !       716 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
+    + !         716 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
+    + !           716 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
+    + !             716 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
+    + !               716 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
+    + !                 716 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
+    + !                   716 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
+    + !                     690 __CFRunLoopRun  (in CoreFoundation) + 1128  [0x180421978]
+    + !                     : 690 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]
+    + !                     :   690 mach_msg  (in libsystem_kernel.dylib) + 20  [0x1050e8ef0]
+    + !                     :     690 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x1050f0c44]
+    + !                     :       690 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x1050f9e84]
+    + !                     :         690 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x1050e8b70]
+    + !                     11 __CFRunLoopRun  (in CoreFoundation) + 2280  [0x180421df8]
+    + !                     : 11 __CFRunLoopDoBlocks  (in CoreFoundation) + 340  [0x1804224b4]
+    + !                     :   11 __CFRUNLOOP_IS_CALLING_OUT_TO_A_BLOCK__  (in CoreFoundation) + 20  [0x180422d28]
+    + !                     :     11 __XCTPerformOnMainRunLoop_block_invoke  (in XCTAutomationSupport) + 392  [0x105f73ca4]
+    + !                     :       11 __90-[XCTElementQuery matchingSnapshotsInSnapshotTree:relatedElements:noMatchesMessage:error:]_block_invoke  (in XCTAutomationSupport) + 156  [0x105f56
+    + !                     :         11 +[XCTRuntimeIssueContext captureIssuesWithContext:inScope:]  (in XCTAutomationSupport) + 196  [0x105f607ec]
+    + !                     :           11 __90-[XCTElementQuery matchingSnapshotsInSnapshotTree:relatedElements:noMatchesMessage:error:]_block_invoke_2  (in XCTAutomationSupport) + 328  [0x
+    + !                     :             11 -[XCTElementQuery _firstMatchingSnapshotForInput:transformersSubarrays:relatedElements:noMatchesMessage:error:]  (in XCTAutomationSupport) + 256 
+    + !                     :               11 -[XCTElementQuery _firstMatchingSnapshotForInput:transformers:relatedElements:noMatchesMessage:error:]  (in XCTAutomationSupport) + 848  [0x105
+    + !                     :                 8 -[XCTFilteringTransformerIterator nextMatch]  (in XCTAutomationSupport) + 100  [0x105f50758]
+    + !                     :                 | 5 -[NSComparisonPredicate evaluateWithObject:substitutionVariables:]  (in Foundation) + 300  [0x18104d1d4]
+    + !                     :                 | + 5 -[NSKeyPathExpression expressionValueWithObject:context:]  (in Foundation) + 216  [0x18109e7bc]
+    + !                     :                 | +   5 -[NSFunctionExpression expressionValueWithObject:context:]  (in Foundation) + 2388  [0x181085144]
+    + !                     :                 | +     5 -[NSObject(NSKeyValueCoding) valueForKey:]  (in Foundation) + 260  [0x1810aad78]
+    + !                     :                 | +       3 -[XCElementSnapshot identifiers]  (in XCTAutomationSupport) + 168  [0x105f67ef8]
+    + !                     :                 | +       ! 3 -[XCElementSnapshot label]  (in XCTAutomationSupport) + 80  [0x105f6c98c]
+    + !                     :                 | +       !   3 -[XCElementSnapshot _fetchSimpleValueForKey:]  (in XCTAutomationSupport) + 264  [0x105f6a270]
+    + !                     :                 | +       !     3 -[XCTAutomationSession attributesForElement:attributes:error:]  (in XCTAutomationSupport) + 76  [0x105f7aca4]
+    + !                     :                 | +       !       2 -[XCTAccessibilityFramework attributesForElement:attributes:error:]  (in XCTAutomationSupport) + 360  [0x105f52d28]
+    + !                     :                 | +       !       : 2 -[XCTAccessibilityFramework attributes:forElement:error:]  (in XCTAutomationSupport) + 128  [0x105f53f2c]
+    + !                     :                 | +       !       :   2 AXUIElementCopyMultipleAttributeValues  (in AXRuntime) + 584  [0x1938ee088]
+    + !                     :                 | +       !       :     2 _AXXMIGCopyMultipleAttributeValues  (in AXRuntime) + 596  [0x1938f3960]
+    + !                     :                 | +       !       :       2 _handleNonMainThreadCallback  (in AXRuntime) + 52  [0x1938f35e0]
+    + !                     :                 | +       !       :         2 ___AXXMIGCopyMultipleAttributeValues_block_invoke  (in AXRuntime) + 60  [0x1938f3a60]
+    + !                     :                 | +       !       :           2 _copyMultipleAttributeValuesCallback  (in UIAccessibility) + 552  [0x1952685b4]
+    + !                     :                 | +       !       :             2 -[NSObject(AXPrivCategory) _iosAccessibilityAttributeValue:]  (in UIAccessibility) + 4644  [0x19528c7f0]
+    + !                     :                 | +       !       :               2 -[NSObject(AXPrivCategory) _accessibilityProcessedLabelAttribute]  (in UIAccessibility) + 28  [0x1952864f0]
+    + !                     :                 | +       !       :                 2 -[UINavigationBarAccessibility_UIViewAccessibilityAdditions _accessibilityAXAttributedLabel]  (in UIKit) +
+    + !                     :                 | +       !       :                   2 -[NSObject(AXPrivCategory) _accessibilityAXAttributedLabel]  (in UIAccessibility) + 204  [0x195286f90]
+    + !                     :                 | +       !       :                     2 -[NSObject(AXPrivCategory) _accessibilityPotentiallyAttributedValueForNonAttributedSelector:attributed
+    + !                     :                 | +       !       :                       2 -[UIButtonAccessibility__AnnotationKit__UIKit accessibilityLabel]  (in AnnotationKit) + 60  [0x12c4e
+    + !                     :                 | +       !       :                         2 -[UIButtonAccessibility__MapKit__UIKit accessibilityLabel]  (in MapKitFramework) + 280  [0x10bf983
+    + !                     :                 | +       !       :                           2 -[UIButtonAccessibility accessibilityLabel]  (in UIKit) + 1252  [0x10a04f144]
+    + !                     :                 | +       !       :                             2 _UIImageWithName  (in UIKitCore) + 44  [0x186b9b570]
+    + !                     :                 | +       !       :                               2 _UIImageWithNameAndTraitCollection  (in UIKitCore) + 312  [0x186b9b6d0]
+    + !                     :                 | +       !       :                                 2 -[_UIAssetManager imageNamed:configuration:]  (in UIKitCore) + 224  [0x186921668]
+    + !                     :                 | +       !       :                                   2 -[_UIAssetManager imageNamed:configuration:cachingOptions:attachCatalogImage:]  (in UIKi
+    + !                     :                 | +       !       :                                     2 __78-[_UIAssetManager imageNamed:configuration:cachingOptions:attachCatalogImage:]_blo
+    + !                     :                 | +       !       :                                       2 -[_UIAssetManager _lookUpObjectForTraitCollection:objectAccessor:]  (in UIKitCore) +
+    + !                     :                 | +       !       :                                         2 -[_UIAssetManager _performLookUpObjectForTraitCollection:outNamedLookup:objectAcce
+    + !                     :                 | +       !       :                                           2 -[UITraitCollection _enumerateThemeAppearanceNamesForLookup:]  (in UIKitCore) + 
+    + !                     :                 | +       !       :                                             2 __88-[_UIAssetManager _performLookUpObjectForTraitCollection:outNamedLookup:ob
+    + !                     :                 | +       !       :                                               2 __78-[_UIAssetManager imageNamed:configuration:cachingOptions:attachCatalogI
+    + !                     :                 | +       !       :                                                 1 -[CUICatalog namedVectorGlyphWithName:scaleFactor:deviceIdiom:layoutDirect
+    + !                     :                 | +       !       :                                                 | 1 _CUILog  (in CoreUI) + 0  [0x1979880c0]
+    + !                     :                 | +       !       :                                                 1 -[CUICatalog namedVectorGlyphWithName:scaleFactor:deviceIdiom:layoutDirect
+    + !                     :                 | +       !       :                                                   1 -[CUICommonAssetStorage renditionInfoForIdentifier:]  (in CoreUI) + 48  
+    + !                     :                 | +       !       :                                                     1 -[CUICommonAssetStorage renditionInfoCacheLock]  (in CoreUI) + 0  [0x1
+    + !                     :                 | +       !       1 -[XCTAccessibilityFramework attributesForElement:attributes:error:]  (in XCTAutomationSupport) + 264  [0x105f52cc8]
+    + !                     :                 | +       !         1 _os_log_impl  (in libsystem_trace.dylib) + 20  [0x1800b74e4]
+    + !                     :                 | +       !           1 _os_log  (in libsystem_trace.dylib) + 156  [0x1800b4280]
+    + !                     :                 | +       !             1 _os_log_impl_flatten_and_send  (in libsystem_trace.dylib) + 9820  [0x1800b68f4]
+    + !                     :                 | +       !               1 _os_log_impl_stream  (in libsystem_trace.dylib) + 524  [0x1800b6e94]
+    + !                     :                 | +       !                 1 _os_activity_stream_reflect  (in libsystem_trace.dylib) + 540  [0x1800a6128]
+    + !                     :                 | +       !                   1 dispatch_block_perform  (in libdispatch.dylib) + 112  [0x18018b474]
+    + !                     :                 | +       !                     1 _dispatch_block_invoke_direct  (in libdispatch.dylib) + 376  [0x18018b5fc]
+    + !                     :                 | +       !                       1 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+    + !                     :                 | +       !                         1 ___os_activity_stream_reflect_block_invoke_2  (in libsystem_trace.dylib) + 36  [0x1800a6884]
+    + !                     :                 | +       !                           1 _xpc_pipe_simpleroutine  (in libxpc.dylib) + 136  [0x1800e72fc]
+    + !                     :                 | +       !                             1 _xpc_send_serializer  (in libxpc.dylib) + 104  [0x1800e7570]
+    + !                     :                 | +       !                               1 _xpc_pipe_mach_msg  (in libxpc.dylib) + 52  [0x1800e7b68]
+    + !                     :                 | +       !                                 1 mach_msg  (in libsystem_kernel.dylib) + 20  [0x1050e8ef0]
+    + !                     :                 | +       !                                   1 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x1050f0c44]
+    + !                     :                 | +       !                                     1 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x1050f9e84]
+    + !                     :                 | +       !                                       1 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x1050e8b70]
+    + !                     :                 | +       2 -[XCElementSnapshot identifiers]  (in XCTAutomationSupport) + 344  [0x105f67fa8]
+    + !                     :                 | +         1 -[XCElementSnapshot placeholderValue]  (in XCTAutomationSupport) + 56  [0x105f6c6f4]
+    + !                     :                 | +         : 1 -[XCElementSnapshot value]  (in XCTAutomationSupport) + 204  [0x105f6c398]
+    + !                     :                 | +         :   1 -[XCElementSnapshot _fetchSimpleValueForKey:]  (in XCTAutomationSupport) + 264  [0x105f6a270]
+    + !                     :                 | +         :     1 -[XCTAutomationSession attributesForElement:attributes:error:]  (in XCTAutomationSupport) + 76  [0x105f7aca4]
+    + !                     :                 | +         :       1 -[XCTAccessibilityFramework attributesForElement:attributes:error:]  (in XCTAutomationSupport) + 360  [0x105f52d28]
+    + !                     :                 | +         :         1 -[XCTAccessibilityFramework attributes:forElement:error:]  (in XCTAutomationSupport) + 128  [0x105f53f2c]
+    + !                     :                 | +         :           1 AXUIElementCopyMultipleAttributeValues  (in AXRuntime) + 584  [0x1938ee088]
+    + !                     :                 | +         :             1 _AXXMIGCopyMultipleAttributeValues  (in AXRuntime) + 596  [0x1938f3960]
+    + !                     :                 | +         :               1 _handleNonMainThreadCallback  (in AXRuntime) + 52  [0x1938f35e0]
+    + !                     :                 | +         :                 1 ___AXXMIGCopyMultipleAttributeValues_block_invoke  (in AXRuntime) + 60  [0x1938f3a60]
+    + !                     :                 | +         :                   1 _copyMultipleAttributeValuesCallback  (in UIAccessibility) + 552  [0x1952685b4]
+    + !                     :                 | +         :                     1 -[NSObject(AXPrivCategory) _iosAccessibilityAttributeValue:]  (in UIAccessibility) + 4536  [0x19528c784]
+    + !                     :                 | +         :                       1 -[NSObject(AXPrivCategory) _accessibilityAXAttributedValue]  (in UIAccessibility) + 208  [0x195287104]
+    + !                     :                 | +         :                         1 -[NSObject(AXPrivCategory) _accessibilityPotentiallyAttributedValueForNonAttributedSelector:attributedSe
+    + !                     :                 | +         :                           1 -[_UITabButtonAccessibility accessibilityValue]  (in UIKit) + 116  [0x10a0b1888]
+    + !                     :                 | +         :                             1 _AXSafeSwiftValueForKeyTm  (in AXCoreUtilities) + 76  [0x192b13b28]
+    + !                     :                 | +         :                               1 ???  (in AXCoreUtilities)  load address 0x192aa5000 + 0x6e9ac  [0x192b139ac]
+    + !                     :                 | +         :                                 1 ???  (in AXCoreUtilities)  load address 0x192aa5000 + 0x69370  [0x192b0e370]
+    + !                     :                 | +         :                                   1 AGTypeApplyFields2  (in AttributeGraph) + 152  [0x1c42ce80c]
+    + !                     :                 | +         :                                     1 AG::swift::metadata::visit_heap_class(AG::swift::metadata_visitor&) const  (in AttributeGrap
+    + !                     :                 | +         :                                       1 AGTypeApplyFields2::Visitor::visit_field(AG::swift::metadata const*, AG::swift::field_reco
+    + !                     :                 | +         :                                         1 ???  (in AXCoreUtilities)  load address 0x192aa5000 + 0x782ac  [0x192b1d2ac]
+    + !                     :                 | +         :                                           1 ???  (in AXCoreUtilities)  load address 0x192aa5000 + 0x79768  [0x192b1e768]
+    + !                     :                 | +         :                                             1 ???  (in AXCoreUtilities)  load address 0x192aa5000 + 0x780a8  [0x192b1d0a8]
+    + !                     :                 | +         :                                               1 ???  (in AXCoreUtilities)  load address 0x192aa5000 + 0x790cc  [0x192b1e0cc]
+
+== busy-230638.txt
+Call graph:
+    975 Thread_86898: Main Thread   DispatchQueue_<multiple>
+    + 850 start  (in dyld) + 6992  [0x1050844e4]
+    + ! 850 start_sim  (in dyld_sim) + 20  [0x104f5b0e4]
+    + !   850 __debug_main_executable_dylib_entry_point  (in Yattee.debug.dylib) + 12  [0x1104029a0]  YatteeApp.swift:0
+    + !     850 static YatteeApp.$main()  (in Yattee.debug.dylib) + 40  [0x110402960]  /<compiler-generated>:0
+    + !       850 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
+    + !         850 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
+    + !           850 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
+    + !             850 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
+    + !               850 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
+    + !                 850 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
+    + !                   850 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
+    + !                     712 __CFRunLoopRun  (in CoreFoundation) + 1884  [0x180421c6c]
+    + !                     : 712 __CFRUNLOOP_IS_SERVICING_THE_MAIN_DISPATCH_QUEUE__  (in CoreFoundation) + 12  [0x180422a94]
+    + !                     :   712 _dispatch_main_queue_callback_4CF  (in libdispatch.dylib) + 40  [0x180195890]
+    + !                     :     701 _dispatch_main_queue_drain  (in libdispatch.dylib) + 1172  [0x180195d34]
+    + !                     :     | 701 <deduplicated_symbol>  (in libdispatch.dylib) + 24  [0x1801bd748]
+    + !                     :     |   701 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+    + !                     :     |     539 _dispatch_call_block_and_release  (in libdispatch.dylib) + 24  [0x1801866a0]
+    + !                     :     |     + 445 __104+[UIAccessibilityLoader _performInitialAccessibilityBundleLoad:monitorForFutureLoadEvents:trackingMode:]_block_invoke_3  (in UIAccessibilit
+    + !                     :     |     + ! 157 +[AXRemoteUIGlue accessibilityInitializeBundle]  (in RemoteUIFramework) + 92  [0x12a9b0d8c]
+    + !                     :     |     + ! : 157 -[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]  (in AXCoreUtiliti
+    + !                     :     |     + ! :   157 -[AXAccessQueue performSynchronousWritingBlock:]  (in AXCoreUtilities) + 48  [0x192acfc90]
+    + !                     :     |     + ! :     157 AXPerformBlockSynchronouslyOnMainThread  (in AXCoreUtilities) + 56  [0x192ac8b90]
+    + !                     :     |     + ! :       157 __121-[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]_block_i
+    + !                     :     |     + ! :         157 __47+[AXRemoteUIGlue accessibilityInitializeBundle]_block_invoke_3  (in RemoteUIFramework) + 104  [0x12a9b0f20]
+    + !                     :     |     + ! :           157 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 1128  [0x192ac534c]
+    + !                     :     |     + ! :             157 +[UIAccessibilitySafeCategory _initializeSafeCategoryFromValidationManager]  (in libAXSafeCategoryBundle.dylib) + 48  [0x19394fb
+    + !                     :     |     + ! :               157 +[UIAccessibilitySafeCategory _installSafeCategoryOnClass:isManaged:]  (in libAXSafeCategoryBundle.dylib) + 196  [0x1939501a4]
+    + !                     :     |     + ! :                 157 +[UIAccessibilitySafeCategory _addCategoryMethods:count:excluding:toClass:isClass:useReplace:]  (in libAXSafeCategoryBundle.
+    + !                     :     |     + ! :                   157 class_getInstanceMethod  (in libobjc.A.dylib) + 56  [0x18005326c]
+    + !                     :     |     + ! :                     157 resolveMethod_locked(objc_object*, objc_selector*, objc_class*, int)  (in libobjc.A.dylib) + 272  [0x180053684]
+    + !                     :     |     + ! :                       157 _objc_msgSend_uncached  (in libobjc.A.dylib) + 64  [0x18003af00]
+    + !                     :     |     + ! :                         157 lookUpImpOrForward  (in libobjc.A.dylib) + 208  [0x1800533a4]
+    + !                     :     |     + ! :                           157 initializeAndMaybeRelock(objc_class*, objc_object*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool) 
+    + !                     :     |     + ! :                             157 initializeNonMetaClass  (in libobjc.A.dylib) + 532  [0x18003fe70]
+    + !                     :     |     + ! :                               157 CALLING_SOME_+initialize_METHOD  (in libobjc.A.dylib) + 20  [0x18003f1ec]
+    + !                     :     |     + ! :                                 157 +[UIView initialize]  (in UIKitCore) + 100  [0x186a80e6c]
+    + !                     :     |     + ! :                                   157 dyld4::APIs::dyld_image_header_containing_address(void const*)  (in dyld_sim) + 60  [0x104f53104]
+    + !                     :     |     + ! :                                     157 dyld4::APIs::findImageMappedAt(void const*, dyld3::MachOLoaded const**, bool*, char const**, void const*
+    + !                     :     |     + ! :                                       157 dyld4::RuntimeLocks::withLoadersReadLock(void () block_pointer)  (in dyld_sim) + 48  [0x104f61390]
+    + !                     :     |     + ! :                                         157 _os_unfair_lock_lock_slow  (in libsystem_platform.dylib) + 168  [0x10523d258]
+    + !                     :     |     + ! :                                           157 __ulock_wait2  (in libsystem_kernel.dylib) + 8  [0x1051c9b04]
+    + !                     :     |     + ! 156 +[AXEventKitUIGlue accessibilityInitializeBundle]  (in EventKitUIFramework) + 92  [0x12a88d104]
+    + !                     :     |     + ! : 156 -[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]  (in AXCoreUtiliti
+    + !                     :     |     + ! :   156 -[AXAccessQueue performSynchronousWritingBlock:]  (in AXCoreUtilities) + 48  [0x192acfc90]
+    + !                     :     |     + ! :     156 AXPerformBlockSynchronouslyOnMainThread  (in AXCoreUtilities) + 56  [0x192ac8b90]
+    + !                     :     |     + ! :       156 __121-[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]_block_i
+    + !                     :     |     + ! :         156 __49+[AXEventKitUIGlue accessibilityInitializeBundle]_block_invoke_3  (in EventKitUIFramework) + 1064  [0x12a88d82c]
+    + !                     :     |     + ! :           156 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 1128  [0x192ac534c]
+    + !                     :     |     + ! :             156 +[UIAccessibilitySafeCategory _initializeSafeCategoryFromValidationManager]  (in libAXSafeCategoryBundle.dylib) + 48  [0x19394fb
+    + !                     :     |     + ! :               156 +[UIAccessibilitySafeCategory _installSafeCategoryOnClass:isManaged:]  (in libAXSafeCategoryBundle.dylib) + 196  [0x1939501a4]
+    + !                     :     |     + ! :                 156 +[UIAccessibilitySafeCategory _addCategoryMethods:count:excluding:toClass:isClass:useReplace:]  (in libAXSafeCategoryBundle.
+    + !                     :     |     + ! :                   156 class_getInstanceMethod  (in libobjc.A.dylib) + 56  [0x18005326c]
+    + !                     :     |     + ! :                     156 resolveMethod_locked(objc_object*, objc_selector*, objc_class*, int)  (in libobjc.A.dylib) + 272  [0x180053684]
+    + !                     :     |     + ! :                       156 _objc_msgSend_uncached  (in libobjc.A.dylib) + 64  [0x18003af00]
+    + !                     :     |     + ! :                         156 lookUpImpOrForward  (in libobjc.A.dylib) + 208  [0x1800533a4]
+    + !                     :     |     + ! :                           156 initializeAndMaybeRelock(objc_class*, objc_object*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool) 
+    + !                     :     |     + ! :                             156 initializeNonMetaClass  (in libobjc.A.dylib) + 96  [0x18003fcbc]
+    + !                     :     |     + ! :                               156 initializeNonMetaClass  (in libobjc.A.dylib) + 532  [0x18003fe70]
+    + !                     :     |     + ! :                                 156 CALLING_SOME_+initialize_METHOD  (in libobjc.A.dylib) + 20  [0x18003f1ec]
+    + !                     :     |     + ! :                                   156 +[UIView initialize]  (in UIKitCore) + 100  [0x186a80e6c]
+    + !                     :     |     + ! :                                     156 dyld4::APIs::dyld_image_header_containing_address(void const*)  (in dyld_sim) + 60  [0x104f53104]
+    + !                     :     |     + ! :                                       156 dyld4::APIs::findImageMappedAt(void const*, dyld3::MachOLoaded const**, bool*, char const**, void cons
+    + !                     :     |     + ! :                                         156 dyld4::RuntimeLocks::withLoadersReadLock(void () block_pointer)  (in dyld_sim) + 48  [0x104f61390]
+    + !                     :     |     + ! :                                           156 _os_unfair_lock_lock_slow  (in libsystem_platform.dylib) + 168  [0x10523d258]
+    + !                     :     |     + ! :                                             156 __ulock_wait2  (in libsystem_kernel.dylib) + 8  [0x1051c9b04]
+    + !                     :     |     + ! 53 +[AXMobileSafariFrameworkGlue accessibilityInitializeBundle]  (in MobileSafariFramework) + 32  [0x12ada9990]
+    + !                     :     |     + ! : 53 _dispatch_once_callout  (in libdispatch.dylib) + 28  [0x180188fa4]
+    + !                     :     |     + ! :   53 _dispatch_client_callout  (in libdispatch.dylib) + 12  [0x1801a0e98]
+    + !                     :     |     + ! :     53 __60+[AXMobileSafariFrameworkGlue accessibilityInitializeBundle]_block_invoke  (in MobileSafariFramework) + 68  [0x12ada99dc]
+    + !                     :     |     + ! :       53 -[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]  (in AXCoreUt
+    + !                     :     |     + ! :         53 -[AXAccessQueue performSynchronousWritingBlock:]  (in AXCoreUtilities) + 48  [0x192acfc90]
+    + !                     :     |     + ! :           53 AXPerformBlockSynchronouslyOnMainThread  (in AXCoreUtilities) + 56  [0x192ac8b90]
+    + !                     :     |     + ! :             53 __121-[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]_bl
+    + !                     :     |     + ! :               53 __60+[AXMobileSafariFrameworkGlue accessibilityInitializeBundle]_block_invoke_4  (in MobileSafariFramework) + 164  [0x12ada9ae8
+    + !                     :     |     + ! :                 53 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 1128  [0x192ac534c]
+    + !                     :     |     + ! :                   53 +[UIAccessibilitySafeCategory _initializeSafeCategoryFromValidationManager]  (in libAXSafeCategoryBundle.dylib) + 48  [0x19
+    + !                     :     |     + ! :                     53 +[UIAccessibilitySafeCategory _installSafeCategoryOnClass:isManaged:]  (in libAXSafeCategoryBundle.dylib) + 196  [0x19395
+    + !                     :     |     + ! :                       53 +[UIAccessibilitySafeCategory _addCategoryMethods:count:excluding:toClass:isClass:useReplace:]  (in libAXSafeCategoryBu
+    + !                     :     |     + ! :                         53 class_getInstanceMethod  (in libobjc.A.dylib) + 56  [0x18005326c]
+    + !                     :     |     + ! :                           53 resolveMethod_locked(objc_object*, objc_selector*, objc_class*, int)  (in libobjc.A.dylib) + 272  [0x180053684]
+    + !                     :     |     + ! :                             53 _objc_msgSend_uncached  (in libobjc.A.dylib) + 64  [0x18003af00]
+    + !                     :     |     + ! :                               53 lookUpImpOrForward  (in libobjc.A.dylib) + 208  [0x1800533a4]
+    + !                     :     |     + ! :                                 53 initializeAndMaybeRelock(objc_class*, objc_object*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, b
+    + !                     :     |     + ! :                                   53 initializeNonMetaClass  (in libobjc.A.dylib) + 532  [0x18003fe70]
+    + !                     :     |     + ! :                                     53 CALLING_SOME_+initialize_METHOD  (in libobjc.A.dylib) + 20  [0x18003f1ec]
+    + !                     :     |     + ! :                                       53 +[UIView initialize]  (in UIKitCore) + 100  [0x186a80e6c]
+    + !                     :     |     + ! :                                         53 dyld4::APIs::dyld_image_header_containing_address(void const*)  (in dyld_sim) + 60  [0x104f53104]
+    + !                     :     |     + ! :                                           53 dyld4::APIs::findImageMappedAt(void const*, dyld3::MachOLoaded const**, bool*, char const**, void c
+    + !                     :     |     + ! :                                             53 dyld4::RuntimeLocks::withLoadersReadLock(void () block_pointer)  (in dyld_sim) + 48  [0x104f61390
+    + !                     :     |     + ! :                                               53 _os_unfair_lock_lock_slow  (in libsystem_platform.dylib) + 168  [0x10523d258]
+    + !                     :     |     + ! :                                                 53 __ulock_wait2  (in libsystem_kernel.dylib) + 8  [0x1051c9b04]
+    + !                     :     |     + ! 43 +[AXSpringBoardFoundationGlue accessibilityInitializeBundle]  (in SpringBoardFoundation) + 92  [0x12aef9020]
+    + !                     :     |     + ! : 43 -[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]  (in AXCoreUtilitie
+    + !                     :     |     + ! :   43 -[AXAccessQueue performSynchronousWritingBlock:]  (in AXCoreUtilities) + 48  [0x192acfc90]
+    + !                     :     |     + ! :     43 AXPerformBlockSynchronouslyOnMainThread  (in AXCoreUtilities) + 56  [0x192ac8b90]
+    + !                     :     |     + ! :       43 __121-[AXValidationManager performValidations:withPreValidationHandler:postValidationHandler:safeCategoryInstallationHandler:]_block_in
+    + !                     :     |     + ! :         43 __60+[AXSpringBoardFoundationGlue accessibilityInitializeBundle]_block_invoke_3  (in SpringBoardFoundation) + 64  [0x12aef90dc]
+    + !                     :     |     + ! :           43 -[AXValidationManager installSafeCategory:canInteractWithTargetClass:]  (in AXCoreUtilities) + 1128  [0x192ac534c]
+    + !                     :     |     + ! :             43 +[UIAccessibilitySafeCategory _initializeSafeCategoryFromValidationManager]  (in libAXSafeCategoryBundle.dylib) + 48  [0x19394fb4
+    + !                     :     |     + ! :               43 +[UIAccessibilitySafeCategory _installSafeCategoryOnClass:isManaged:]  (in libAXSafeCategoryBundle.dylib) + 196  [0x1939501a4]
+    + !                     :     |     + ! :                 43 +[UIAccessibilitySafeCategory _addCategoryMethods:count:excluding:toClass:isClass:useReplace:]  (in libAXSafeCategoryBundle.d
+    + !                     :     |     + ! :                   42 class_getInstanceMethod  (in libobjc.A.dylib) + 56  [0x18005326c]
+    + !                     :     |     + ! :                   | 42 resolveMethod_locked(objc_object*, objc_selector*, objc_class*, int)  (in libobjc.A.dylib) + 272  [0x180053684]
+    + !                     :     |     + ! :                   |   42 _objc_msgSend_uncached  (in libobjc.A.dylib) + 64  [0x18003af00]
+    + !                     :     |     + ! :                   |     42 lookUpImpOrForward  (in libobjc.A.dylib) + 208  [0x1800533a4]
+    + !                     :     |     + ! :                   |       42 initializeAndMaybeRelock(objc_class*, objc_object*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool)  
+    + !                     :     |     + ! :                   |         42 initializeNonMetaClass  (in libobjc.A.dylib) + 532  [0x18003fe70]
+
+== busy-230708.txt
+Call graph:
+
+Total number in stack (recursive counted multiple, when >=5):
+
+== busy-230752.txt
+Call graph:
+    349 Thread_89770: Main Thread   DispatchQueue_<multiple>
+    + 338 start  (in dyld) + 6992  [0x1024344e4]
+    + ! 338 start_sim  (in dyld_sim) + 20  [0x1026bb0e4]
+    + !   338 __debug_main_executable_dylib_entry_point  (in Yattee.debug.dylib) + 12  [0x10d9b29a0]  YatteeApp.swift:0
+    + !     338 static YatteeApp.$main()  (in Yattee.debug.dylib) + 40  [0x10d9b2960]  /<compiler-generated>:0
+    + !       338 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
+    + !         338 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
+    + !           338 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
+    + !             338 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
+    + !               338 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
+    + !                 338 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
+    + !                   338 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
+    + !                     248 __CFRunLoopRun  (in CoreFoundation) + 1128  [0x180421978]
+    + !                     : 248 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]
+    + !                     :   248 mach_msg  (in libsystem_kernel.dylib) + 20  [0x10256cef0]
+    + !                     :     248 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x102574c44]
+    + !                     :       248 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x10257de84]
+    + !                     :         248 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x10256cb70]
+    + !                     75 __CFRunLoopRun  (in CoreFoundation) + 2100  [0x180421d44]
+    + !                     : 75 __CFRunLoopDoSource1  (in CoreFoundation) + 476  [0x180422c78]
+    + !                     :   75 __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE1_PERFORM_FUNCTION__  (in CoreFoundation) + 56  [0x180423628]
+    + !                     :     75 __CFMachPortPerform  (in CoreFoundation) + 164  [0x1803e6c50]
+    + !                     :       75 UC::DriverCore::continueProcessing()  (in UpdateCycle) + 80  [0x2343d22c0]
+    + !                     :         75 schedulerStepScheduledMainSectionContinue  (in UIKitCore) + 56  [0x1863b6064]
+    + !                     :           75 _UIUpdateSequenceRunNext  (in UIKitCore) + 120  [0x18590339c]
+    + !                     :             75 __setupUpdateSequence_block_invoke_2  (in UIKitCore) + 372  [0x1863b5c0c]
+    + !                     :               75 _UIApplicationFlushCATransaction  (in UIKitCore) + 48  [0x1864a3b50]
+    + !                     :                 75 CA::Transaction::flush_as_runloop_observer(bool)  (in QuartzCore) + 68  [0x18cefa1a4]
+    + !                     :                   75 CA::Transaction::commit()  (in QuartzCore) + 632  [0x18cef88f0]
+    + !                     :                     75 CA::Context::commit_transaction(CA::Transaction*, double, double*)  (in QuartzCore) + 560  [0x18cecacc8]
+    + !                     :                       74 CA::Layer::layout_and_display_if_needed(CA::Transaction*)  (in QuartzCore) + 156  [0x18cfb2978]
+    + !                     :                       | 74 CA::Layer::update_if_needed_(CA::Transaction*, CA::LayerUpdateReason)  (in QuartzCore) + 600  [0x18cfa6d94]
+    + !                     :                       |   73 CA::Layer::perform_update_(CA::Layer*, CALayer*, unsigned int, CA::LayerUpdateReason, CA::Transaction*)  (in QuartzCore) + 456  [0x
+    + !                     :                       |   + 71 -[UIView(CALayerDelegate) layoutSublayersOfLayer:]  (in UIKitCore) + 2648  [0x186ab0548]
+    + !                     :                       |   + ! 71 ???  (in UIKitCore)  load address 0x185289000 + 0x3c511c  [0x18564e11c]
+    + !                     :                       |   + !   70 ???  (in UIKitCore)  load address 0x185289000 + 0x3c4d74  [0x18564dd74]
+    + !                     :                       |   + !   : 58 -[UILayoutContainerViewAccessibility layoutSubviews]  (in UIKit) + 56  [0x1074993c8]
+    + !                     :                       |   + !   : | 56 -[UILayoutContainerView layoutSubviews]  (in UIKitCore) + 180  [0x185b7f02c]
+    + !                     :                       |   + !   : | + 56 -[UINavigationController __viewWillLayoutSubviews]  (in UIKitCore) + 84  [0x185b9a104]
+    + !                     :                       |   + !   : | +   47 -[_UIViewControllerTransitionConductor startDeferredTransitionIfNeeded]  (in UIKitCore) + 576  [0x186645c70]
+    + !                     :                       |   + !   : | +   ! 47 -[_UIViewControllerTransitionConductor _startCustomTransition:]  (in UIKitCore) + 984  [0x1866468b8]
+    + !                     :                       |   + !   : | +   !   47 _UIViewControllerTransitioningRunCustomTransitionWithRequest  (in UIKitCore) + 496  [0x185c7447c]
+    + !                     :                       |   + !   : | +   !     47 +[UIView(Animation) _setAlongsideAnimations:toRunByEndOfBlock:animated:]  (in UIKitCore) + 148  [0x186aa5d5c]
+    + !                     :                       |   + !   : | +   !       47 ___UIViewControllerTransitioningRunCustomTransitionWithRequest_block_invoke_2  (in UIKitCore) + 184  [0x185c7
+    + !                     :                       |   + !   : | +   !         47 +[UIKeyboardSceneDelegate _pinInputViewsForKeyboardSceneDelegate:onBehalfOfResponder:duringBlock:]  (in UIK
+    + !                     :                       |   + !   : | +   !           47 ___UIViewControllerTransitioningRunCustomTransitionWithRequest_block_invoke_3  (in UIKitCore) + 152  [0x1
+    + !                     :                       |   + !   : | +   !             47 -[UIPercentDrivenInteractiveTransition startInteractiveTransition:]  (in UIKitCore) + 192  [0x185c7236c
+    + !                     :                       |   + !   : | +   !               46 -[UIPercentDrivenInteractiveTransition _startInterruptibleTransition:]  (in UIKitCore) + 96  [0x185c7
+    + !                     :                       |   + !   : | +   !               : 46 -[_UINavigationParallaxTransition interruptibleAnimatorForTransition:]  (in UIKitCore) + 108  [0x18
+    + !                     :                       |   + !   : | +   !               :   46 -[_UINavigationParallaxTransition _animateOrCreatePropertyAnimatorForTransition:]  (in UIKitCore)
+    + !                     :                       |   + !   : | +   !               :     46 +[UIView _performBlockDelayingTriggeringResponderEvents:forScene:]  (in UIKitCore) + 176  [0x18
+    + !                     :                       |   + !   : | +   !               :       46 __81-[_UINavigationParallaxTransition _animateOrCreatePropertyAnimatorForTransition:]_block_i
+    + !                     :                       |   + !   : | +   !               :         46 +[UIView(Animation) performWithoutAnimation:]  (in UIKitCore) + 68  [0x186aa608c]
+    + !                     :                       |   + !   : | +   !               :           42 __81-[_UINavigationParallaxTransition _animateOrCreatePropertyAnimatorForTransition:]_blo
+    + !                     :                       |   + !   : | +   !               :           | 42 -[UIView(Hierarchy) layoutBelowIfNeeded]  (in UIKitCore) + 328  [0x186aa0114]
+    + !                     :                       |   + !   : | +   !               :           |   42 CA::Layer::update_if_needed_(CA::Transaction*, CA::LayerUpdateReason)  (in QuartzCore
+    + !                     :                       |   + !   : | +   !               :           |     42 CA::Layer::perform_update_(CA::Layer*, CALayer*, unsigned int, CA::LayerUpdateReaso
+    + !                     :                       |   + !   : | +   !               :           |       42 -[UIView(CALayerDelegate) layoutSublayersOfLayer:]  (in UIKitCore) + 2648  [0x186
+    + !                     :                       |   + !   : | +   !               :           |         42 ???  (in UIKitCore)  load address 0x185289000 + 0x3c511c  [0x18564e11c]
+    + !                     :                       |   + !   : | +   !               :           |           42 ???  (in UIKitCore)  load address 0x185289000 + 0x3c4d74  [0x18564dd74]
+    + !                     :                       |   + !   : | +   !               :           |             38 @objc UpdateCoalescingCollectionView.layoutSubviews()  (in SwiftUI) + 32  [
+    + !                     :                       |   + !   : | +   !               :           |             + 38 UpdateCoalescingCollectionView.layoutSubviews()  (in SwiftUI) + 56  [0x1d
+    + !                     :                       |   + !   : | +   !               :           |             +   38 -[UICollectionView layoutSubviews]  (in UIKitCore) + 276  [0x185aae7bc]
+    + !                     :                       |   + !   : | +   !               :           |             +     29 -[UICollectionView _updateVisibleCellsNow:]  (in UIKitCore) + 3248  [
+    + !                     :                       |   + !   : | +   !               :           |             +     ! 26 -[UICollectionView _createVisibleViewsForAttributes:fadeForBoundsCh
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : 21 -[UICollectionView _createVisibleViewsForSingleCategoryAttributes
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | 17 -[UICollectionView _createPreparedCellForItemAtIndexPath:withLa
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | + 17 +[UIView(Animation) performWithoutAnimation:]  (in UIKitCore)
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +   17 -[UICollectionView _checkForPreferredAttributesInView:origi
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     16 -[UICollectionViewListCell _preferredLayoutAttributesFitt
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     ! 16 -[UICollectionReusableView _preferredLayoutAttributesFi
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !   16 @objc ListCollectionViewCellBase.preferredLayoutAttri
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !     16 ListCollectionViewCellBase.preferredLayoutAttribute
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !       16 PlatformListViewBase<>.hostPreferredLayoutAttribu
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !         16 PlatformListViewBase<>.hostSizeThatFits(width:)
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !           16 ViewGraphRootValueUpdater._sizeThatFits(_:)  
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !             16 ViewGraphRootValueUpdater._updateViewGraph<
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !               16 partial apply for closure #1 in ViewGraph
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                 16 ViewGraph.sizeThatFits(_:)  (in SwiftUI
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                   16 specialized static ViewGraph.sizeThat
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                     16 LayoutEngineBox.sizeThatFits(_:)  (
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                       16 ???  (in SwiftUICore)  load addre
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                         16 UnaryLayoutEngine.sizeThatFits(
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                           16 protocol witness for UnaryLay
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                             16 _FlexFrameLayout.sizeThatFi
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                               16 LayoutProxy.size(in:)  (i
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                                 16 LayoutEngineBox.sizeTha
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                                   16 ViewLayoutEngine.size
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                                     16 closure #1 in ViewL
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                                       16 <deduplicated_sym
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                                         16 StackLayout.Unm
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                                           16 specialized S
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                                             16 specialized
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                                               16 StackLayo
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                                                 16 LayoutP
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                                                   16 Layou
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                                                     16 ???
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                                                       16 U
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                                                         16
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                                                           
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                                                           
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                                                           
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                                                           
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                                                           
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                                                           
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                                                           
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                                                           
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                                                           
+    + !                     :                       |   + !   : | +   !               :           |             +     ! : | +     !                                                           

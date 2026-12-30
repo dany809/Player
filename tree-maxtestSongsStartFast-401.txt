@@ -1,0 +1,343 @@
+Optional(Attributes: Application, 0x1170203c0, pid: 85470, label: 'Player'
+Element subtree:
+ →Application, 0x1170203c0, pid: 85470, label: 'Player'
+    Window, 0x117020500, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x117020b40, {{17.6, 73.4}, {404.8, 879.5}}
+        Other, 0x117020c80, {{17.6, 73.4}, {404.8, 879.5}}
+          Other, 0x117020dc0, {{17.6, 73.4}, {404.8, 879.5}}
+            Other, 0x117022d00, {{17.6, 73.4}, {404.8, 879.5}}
+              Other, 0x117021540, {{17.6, 73.4}, {404.8, 879.5}}
+                Other, 0x117022080, {{17.6, 73.4}, {404.8, 879.5}}
+                  Other, 0x117022a80, {{17.6, 73.4}, {404.8, 879.5}}
+                    Other, 0x117021680, {{17.6, 73.4}, {404.8, 879.5}}
+                      Other, 0x117022e40, {{17.6, 73.4}, {404.8, 879.5}}
+                        Other, 0x1170230c0, {{17.6, 73.4}, {404.8, 879.5}}
+                          Other, 0x117021b80, {{17.6, 73.4}, {404.8, 879.5}}
+                            NavigationBar, 0x1170208c0, {{17.6, 130.5}, {404.8, 49.7}}, identifier: 'Listen now'
+                              StaticText, 0x117023480, {{36.0, 134.8}, {171.4, 31.9}}, label: 'Listen now'
+                              Other, 0x117021040, {{367.2, 134.1}, {33.1, 33.1}}, identifier: 'home.settingsButton', label: 'Settings'
+                                Other, 0x1170217c0, {{367.2, 134.1}, {33.1, 33.1}}
+                                  Button, 0x117021a40, {{369.0, 134.1}, {29.4, 33.1}}, identifier: 'home.settingsButton', label: 'Settings'
+                            Other, 0x117021900, {{17.6, 73.4}, {404.8, 879.5}}
+                              Other, 0x117020640, {{17.6, 73.4}, {404.8, 879.5}}
+                                Other, 0x1170221c0, {{17.6, 73.4}, {404.8, 879.5}}
+                                  Other, 0x117022bc0, {{17.6, 73.4}, {404.8, 879.5}}
+                                    Other, 0x117022300, {{17.6, 73.4}, {404.8, 879.5}}
+                                    Image, 0x117021e00, {{17.6, 73.4}, {404.8, 879.5}}
+                                    ScrollView, 0x117022800, {{17.6, 73.4}, {404.8, 879.5}}
+                                      Other, 0x117023200, {{17.6, 73.4}, {404.8, 879.5}}
+                                        Other, 0x117021f40, {{17.6, 73.4}, {404.8, 157.1}}
+                                        Other, 0x117021cc0, {{17.6, 765.4}, {404.8, 187.5}}
+                                      Other, 0x117023c00, {{17.6, 73.4}, {404.8, 879.5}}
+                                        Other, 0x117022580, {{17.6, 765.4}, {404.8, 187.5}}
+                                          Image, 0x117023d40, {{-92.8, 769.9}, {625.6, 366.2}}, identifier: 'AdditionalDimmingOverlay'
+                                          Other, 0x117023700, {{17.6, 765.4}, {404.8, 187.5}}
+                                            Other, 0x117021400, {{17.6, 765.4}, {404.8, 187.5}}
+                                          Other, 0x1170226c0, {{17.6, 765.4}, {404.8, 187.5}}
+                                            Other, 0x117023e80, {{17.6, 765.4}, {404.8, 187.5}}
+                                            Other, 0x117023ac0, {{17.6, 765.4}, {404.8, 187.5}}
+                                      Other, 0x117022940, {{17.6, 180.1}, {404.8, 1496.8}}
+                                        Other, 0x117023980, {{17.6, 183.8}, {441.6, 1449.6}}
+                                          Button, 0x117022440, {{36.0, 183.8}, {368.0, 198.7}}, label: 'Open now playing'
+                                            Other, 0x117023840, {{36.0, 183.8}, {368.0, 198.7}}
+                                            Image, 0x1170235c0, {{36.0, 183.8}, {368.0, 198.7}}
+                                          Image, 0x117020780, {{192.7, 216.0}, {238.6, 134.3}}
+                                          Other, 0x117022f80, {{244.8, 216.0}, {134.3, 134.3}}
+                                          Other, 0x1170212c0, {{244.8, 216.0}, {134.3, 134.3}}
+                                          Other, 0x117021180, {{54.4, 202.5}, {17.3, 13.8}}, label: 'Paused'
+                                          StaticText, 0x117020f00, {{79.3, 202.2}, {42.6, 14.4}}, label: 'Playing'
+                                          StaticText, 0x117020a00, {{54.4, 237.5}, {129.4, 45.1}}, label: 'Low Winter Sun'
+                                          StaticText, 0x106a830c0, {{54.4, 286.2}, {57.7, 16.6}}, label: 'Idris Vale'
+                                          Button, 0x106a83200, {{54.4, 323.7}, {97.2, 40.5}}, label: 'Pause'
+                                            Image, 0x106a83340, {{71.0, 337.8}, {9.5, 12.3}}, identifier: 'pause.fill', label: 'Pause'
+                                            StaticText, 0x106a82f80, {{89.7, 335.0}, {43.5, 17.8}}, label: 'Pause'
+                                          Button, 0x106a82e40, {{160.8, 323.7}, {40.5, 40.5}}, identifier: 'heart', label: 'Add favorite'
+                                          Button, 0x106a83e80, {{36.0, 413.8}, {85.9, 18.7}}, label: 'History'
+                                            StaticText, 0x1171c4000, {{36.0, 413.8}, {70.8, 18.7}}, label: 'History'
+                                            Image, 0x1171c4140, {{114.8, 417.8}, {6.4, 10.7}}, identifier: 'chevron.right', label: 'Forward'
+                                          ScrollView, 0x1171c4280, {{17.6, 445.4}, {404.8, 189.5}}
+                                            Other, 0x1171c43c0, {{36.0, 445.4}, {723.1, 189.5}}
+                                              Other, 0x1171c4500, {{36.0, 445.4}, {723.1, 189.5}}
+                                                Button, 0x1171c4640, {{36.0, 445.4}, {173.9, 57.0}}, label: 'Playing, Low Winter Sun, Idris Vale'
+                                                  Image, 0x1171c4780, {{13.9, 445.4}, {101.2, 57.0}}
+                                                  Other, 0x1171c48c0, {{51.3, 466.2}, {26.2, 15.5}}, label: 'Playing'
+                                                  StaticText, 0x1171c4a00, {{103.2, 451.8}, {68.4, 31.0}}, label: 'Low Winter Sun'
+                                                  StaticText, 0x1171c4b40, {{103.2, 483.7}, {45.7, 12.3}}, label: 'Idris Vale'
+                                                Button, 0x1171c4c80, {{36.0, 511.6}, {173.9, 57.0}}, label: 'עומר אדם – קאקדילה, עומר אדם - הערוץ הרשמי'
+                                                  Image, 0x1171c4dc0, {{13.9, 511.6}, {101.2, 57.0}}
+                                                  StaticText, 0x1171c4f00, {{103.2, 518.1}, {59.8, 31.0}}, label: 'עומר אדם – קאקדילה'
+                                                  StaticText, 0x1171c5040, {{103.2, 550.0}, {86.2, 12.3}}, label: 'עומר אדם - הערוץ הרשמי'
+                                                Button, 0x1171c5180, {{36.0, 577.9}, {173.9, 57.0}}, label: 'Ember, Sana Oduya'
+                                                  Image, 0x1171c52c0, {{13.9, 577.9}, {101.2, 57.0}}
+                                                  StaticText, 0x1171c5400, {{103.2, 592.6}, {37.7, 14.4}}, label: 'Ember'
+                                                  StaticText, 0x1171c5540, {{103.2, 607.9}, {59.2, 12.3}}, label: 'Sana Oduya'
+                                                Button, 0x1171c5680, {{219.1, 445.4}, {173.9, 57.0}}, label: 'ירח מלא, נועה לב'
+                                                  Image, 0x1171c57c0, {{197.0, 445.4}, {101.2, 57.0}}
+                                                  StaticText, 0x1171c5900, {{286.2, 460.1}, {44.2, 14.4}}, label: 'ירח מלא'
+                                                  StaticText, 0x1171c5a40, {{286.2, 475.5}, {34.3, 12.3}}, label: 'נועה לב'
+                                                Button, 0x1171c5b80, {{219.1, 511.6}, {173.9, 57.0}}, label: 'Tidewater (Live at the Old Mill), The Lanterns'
+                                                  Image, 0x1171c5cc0, {{197.0, 511.6}, {101.2, 57.0}}
+                                                  StaticText, 0x1171c5e00, {{286.2, 518.1}, {88.3, 31.0}}, label: 'Tidewater (Live at the Old Mill)'
+                                                  StaticText, 0x1171c5f40, {{286.2, 550.0}, {65.0, 12.3}}, label: 'The Lanterns'
+                                                Button, 0x1171c6080, {{219.1, 577.9}, {173.9, 57.0}}, label: 'Night Bus Home, Otto Reyes'
+                                                  Image, 0x1171c61c0, {{197.0, 577.9}, {101.2, 57.0}}
+                                                  StaticText, 0x1171c6300, {{286.2, 584.3}, {59.8, 31.0}}, label: 'Night Bus Home'
+                                                  StaticText, 0x1171c6440, {{286.2, 616.2}, {54.3, 12.3}}, label: 'Otto Reyes'
+                                                Button, 0x1171c6580, {{402.2, 445.4}, {173.9, 57.0}}, label: 'Cassette Summer, Polar Arcade'
+                                                  Image, 0x1171c66c0, {{380.0, 435.9}, {101.4, 76.1}}
+                                                  StaticText, 0x1171c6800, {{469.3, 451.8}, {54.9, 31.0}}, label: 'Cassette Summer'
+                                                  StaticText, 0x1171c6940, {{469.3, 483.7}, {63.2, 12.3}}, label: 'Polar Arcade'
+                                                Button, 0x1171c6a80, {{402.2, 511.6}, {173.9, 57.0}}, label: 'Copper Sky, MiraSol'
+                                                  Image, 0x1171c6bc0, {{380.1, 511.6}, {101.2, 57.0}}
+                                                  StaticText, 0x1171c6d00, {{469.3, 526.4}, {67.5, 14.4}}, label: 'Copper Sky'
+                                                  StaticText, 0x1171c6e40, {{469.3, 541.7}, {37.4, 12.3}}, label: 'MiraSol'
+                                                Button, 0x1171c6f80, {{402.2, 577.9}, {173.9, 57.0}}, label: 'Slow Harbour, The Lanterns'
+                                                  Image, 0x1171c70c0, {{380.1, 577.9}, {101.2, 57.0}}
+                                                  StaticText, 0x1171c7200, {{469.3, 592.6}, {78.8, 14.4}}, label: 'Slow Harbour'
+                                                  StaticText, 0x1171c7340, {{469.3, 607.9}, {65.0, 12.3}}, label: 'The Lanterns'
+                                                Button, 0x1171c7480, {{585.2, 445.4}, {173.9, 57.0}}, label: 'Paper Moon, Nova Lane'
+                                                  Image, 0x1171c75c0, {{563.2, 445.4}, {101.2, 57.0}}
+                                                  StaticText, 0x1171c7700, {{652.4, 460.1}, {69.3, 14.4}}, label: 'Paper Moon'
+                                                  StaticText, 0x1171c7840, {{652.4, 475.5}, {51.5, 12.3}}, label: 'Nova Lane'
+                                          Button, 0x1171c7980, {{36.0, 666.2}, {104.6, 18.7}}, label: 'Favorites'
+                                            StaticText, 0x1171c7ac0, {{36.0, 666.2}, {89.5, 18.7}}, label: 'Favorites'
+                                            Image, 0x1171c7c00, {{133.5, 670.2}, {6.4, 10.7}}, identifier: 'chevron.right', label: 'Forward'
+                                          ScrollView, 0x1171c7d40, {{17.6, 697.8}, {404.8, 196.6}}
+                                            Other, 0x1171c7e80, {{36.0, 697.8}, {1326.6, 196.6}}
+                                              Other, 0x1171c8000, {{36.0, 697.8}, {824.3, 196.6}}
+                                                Button, 0x1171c8140, {{36.0, 697.8}, {154.6, 196.6}}, label: 'Say It Plain, Ama Bright'
+                                                  Image, 0x1171c8280, {{-24.1, 697.8}, {274.8, 154.6}}
+                                                  StaticText, 0x1171c83c0, {{36.0, 861.6}, {72.4, 16.6}}, label: 'Say It Plain'
+                                                  StaticText, 0x1171c8500, {{36.0, 880.0}, {61.9, 14.4}}, label: 'Ama Bright'
+                                                Button, 0x1171c8640, {{203.4, 697.8}, {154.6, 196.6}}, label: 'Violet Hour, Kestrel & Co.'
+                                                  Image, 0x1171c8780, {{143.3, 697.8}, {274.8, 154.6}}
+                                                  StaticText, 0x1171c88c0, {{203.4, 861.6}, {73.9, 16.6}}, label: 'Violet Hour'
+                                                  StaticText, 0x1171c8a00, {{203.4, 880.0}, {72.7, 14.4}}, label: 'Kestrel & Co.'
+                                                Button, 0x1171c8b40, {{370.9, 697.8}, {154.6, 196.6}}, label: 'Half a World Away From the Place We Used to Call Home, Marlowe'
+                                                  Image, 0x1171c8c80, {{310.8, 697.8}, {274.8, 154.6}}
+                                                  StaticText, 0x1171c8dc0, {{370.9, 861.6}, {147.5, 16.6}}, label: 'Half a World Away From the Place We Used to Call Home'
+                                                  StaticText, 0x1171c8f00, {{370.9, 880.0}, {46.9, 14.4}}, label: 'Marlowe'
+                                                Button, 0x1171c9040, {{538.3, 697.8}, {154.6, 196.6}}, label: 'Glass Garden, Halden'
+                                                  Image, 0x1171c9180, {{478.2, 672.0}, {274.8, 206.1}}
+                                                  StaticText, 0x1171c92c0, {{538.3, 861.6}, {87.7, 16.6}}, label: 'Glass Garden'
+                                                  StaticText, 0x1171c9400, {{538.3, 880.0}, {39.3, 14.4}}, label: 'Halden'
+                                                Button, 0x1171c9540, {{705.8, 697.8}, {154.6, 196.6}}, label: 'Marigold, Juno Park'
+                                                  Image, 0x1171c9680, {{645.7, 697.8}, {274.8, 154.6}}
+                                                  StaticText, 0x1171c97c0, {{705.8, 861.6}, {58.0, 16.6}}, label: 'Marigold'
+                                                  StaticText, 0x1171c9900, {{705.8, 880.0}, {55.5, 14.4}}, label: 'Juno Park'
+                                          StaticText, 0x1171c9a40, {{36.0, 925.6}, {123.3, 18.7}}, label: 'You May Like'
+                                          Other, 0x1171c9b80, {{36.0, 958.2}, {368.0, 675.3}}
+                                            Button, 0x1171c9cc0, {{36.0, 958.2}, {368.0, 49.7}}, identifier: 'video.row.find0000000-video.row.find0000000-video.row.find0000000-video.row.find0000000', label: 'Paper Moon, Nova Lane, 3:34, Paper Moon, Nova Lane, 3:34, Paper Moon, Nova Lane, 3:34, Paper Moon, Nova Lane, 3:34'
+                                              Image, 0x1171c9e00, {{36.0, 958.2}, {49.7, 49.7}}, identifier: 'video.row.find0000000', label: 'Paper Moon, Nova Lane, 3:34'
+                                              StaticText, 0x1171c9f40, {{98.6, 966.0}, {82.2, 17.8}}, identifier: 'video.row.find0000000', label: 'Paper Moon, Nova Lane, 3:34'
+                                              StaticText, 0x1171ca080, {{98.6, 985.6}, {58.6, 14.4}}, identifier: 'video.row.find0000000', label: 'Paper Moon, Nova Lane, 3:34'
+                                              StaticText, 0x1171ca1c0, {{377.9, 975.8}, {26.1, 14.4}}, identifier: 'video.row.find0000000', label: 'Paper Moon, Nova Lane, 3:34'
+                                            Button, 0x1171ca300, {{36.0, 1020.7}, {368.0, 49.7}}, identifier: 'video.row.find0000001-video.row.find0000001-video.row.find0000001-video.row.find0000001', label: 'Rock & Roll Lullaby (Don't Stop), Kestrel & Co., 3:21, Rock & Roll Lullaby (Don't Stop), Kestrel & Co., 3:21, Rock & Roll Lullaby (Don't Stop), Kestrel & Co., 3:21, Rock & Roll Lullaby (Don't Stop), Kestrel & Co., 3:21'
+                                              Image, 0x1171ca440, {{36.0, 1020.7}, {49.7, 49.7}}, identifier: 'video.row.find0000001', label: 'Rock & Roll Lullaby (Don't Stop), Kestrel & Co., 3:21'
+                                              StaticText, 0x1171ca580, {{98.6, 1028.5}, {217.4, 17.8}}, identifier: 'video.row.find0000001', label: 'Rock & Roll Lullaby (Don't Stop), Kestrel & Co., 3:21'
+                                              StaticText, 0x1171ca6c0, {{98.6, 1048.2}, {72.7, 14.4}}, identifier: 'video.row.find0000001', label: 'Rock & Roll Lullaby (Don't Stop), Kestrel & Co., 3:21'
+                                              StaticText, 0x1171ca800, {{377.9, 1038.3}, {26.1, 14.4}}, identifier: 'video.row.find0000001', label: 'Rock & Roll Lullaby (Don't Stop), Kestrel & Co., 3:21'
+                                            Button, 0x1171ca940, {{36.0, 1083.3}, {368.0, 49.7}}, identifier: 'video.row.find0000002-video.row.find0000002-video.row.find0000002-video.row.find0000002', label: 'כל הדרכים מובילות אלייך הביתה כשהלילה יורד על העיר, נועה לב, 3:44, כל הדרכים מובילות אלייך הביתה כשהלילה יורד על העיר, נועה לב, 3:44, כל הדרכים מובילות אלייך הביתה כשהלילה יורד על העיר, נועה לב, 3:44, כל הדרכים מובילות אלייך הביתה כשהלילה יורד על העיר, נועה לב, 3:44'
+                                              Image, 0x1171caa80, {{36.0, 1083.3}, {49.7, 49.7}}, identifier: 'video.row.find0000002', label: 'כל הדרכים מובילות אלייך הביתה כשהלילה יורד על העיר, נועה לב, 3:44'
+                                              StaticText, 0x1171cabc0, {{98.6, 1091.1}, {265.0, 17.8}}, identifier: 'video.row.find0000002', label: 'כל הדרכים מובילות אלייך הביתה כשהלילה יורד על העיר, נועה לב, 3:44'
+                                              StaticText, 0x1171cad00, {{98.6, 1110.7}, {38.6, 14.4}}, identifier: 'video.row.find0000002', label: 'כל הדרכים מובילות אלייך הביתה כשהלילה יורד על העיר, נועה לב, 3:44'
+                                              StaticText, 0x1171cae40, {{377.9, 1100.9}, {26.1, 14.4}}, identifier: 'video.row.find0000002', label: 'כל הדרכים מובילות אלייך הביתה כשהלילה יורד על העיר, נועה לב, 3:44'
+                                            Button, 0x1171caf80, {{36.0, 1145.8}, {368.0, 49.7}}, identifier: 'video.row.find0000004-video.row.find0000004-video.row.find0000004-video.row.find0000004', label: 'Slow Harbour, The Lanterns, 3:07, Slow Harbour, The Lanterns, 3:07, Slow Harbour, The Lanterns, 3:07, Slow Harbour, The Lanterns, 3:07'
+                                              Image, 0x1171cb0c0, {{36.0, 1145.8}, {49.7, 49.7}}, identifier: 'video.row.find0000004', label: 'Slow Harbour, The Lanterns, 3:07'
+                                              StaticText, 0x1171cb200, {{98.6, 1153.7}, {92.9, 17.8}}, identifier: 'video.row.find0000004', label: 'Slow Harbour, The Lanterns, 3:07'
+                                              StaticText, 0x1171cb340, {{98.6, 1173.3}, {73.6, 14.4}}, identifier: 'video.row.find0000004', label: 'Slow Harbour, The Lanterns, 3:07'
+                                              StaticText, 0x1171cb480, {{377.9, 1163.5}, {26.1, 14.4}}, identifier: 'video.row.find0000004', label: 'Slow Harbour, The Lanterns, 3:07'
+                                            Button, 0x1171cb5c0, {{36.0, 1208.4}, {368.0, 49.7}}, identifier: 'video.row.find0000005-video.row.find0000005-video.row.find0000005-video.row.find0000005', label: 'Copper Sky, MiraSol, 3:56, Copper Sky, MiraSol, 3:56, Copper Sky, MiraSol, 3:56, Copper Sky, MiraSol, 3:56'
+                                              Image, 0x1171cb700, {{36.0, 1208.4}, {49.7, 49.7}}, identifier: 'video.row.find0000005', label: 'Copper Sky, MiraSol, 3:56'
+                                              StaticText, 0x1171cb840, {{98.6, 1216.2}, {79.7, 17.8}}, identifier: 'video.row.find0000005', label: 'Copper Sky, MiraSol, 3:56'
+                                              StaticText, 0x1171cb980, {{98.6, 1235.8}, {42.0, 14.4}}, identifier: 'video.row.find0000005', label: 'Copper Sky, MiraSol, 3:56'
+                                              StaticText, 0x1171cbac0, {{377.9, 1226.0}, {26.1, 14.4}}, identifier: 'video.row.find0000005', label: 'Copper Sky, MiraSol, 3:56'
+                                            Button, 0x1171cbc00, {{36.0, 1271.0}, {368.0, 49.7}}, identifier: 'video.row.find0000006-video.row.find0000006-video.row.find0000006-video.row.find0000006', label: 'יואב שחר ולהקת הגשר - אם תחזרי אליי לפני שהחורף ייגמר, אולי עוד נספיק לרקוד, יואב שחר - הערוץ הרשמי, 3:07, יואב שחר ולהקת הגשר - אם תחזרי אליי לפני שהחורף ייגמר, אולי עוד נספיק לרקוד, יואב שחר - הערוץ הרשמי, 3:07, יואב שחר ולהקת הגשר - אם תחזרי אליי לפני שהחורף ייגמר, אולי עוד נספיק לרקוד, יואב שחר - הערוץ הרשמי, 3:07, יואב שחר ולהקת הגשר - אם תחזרי אליי לפני שהחורף ייגמר, אולי עוד נספיק לרקוד, יואב שחר - הערוץ הרשמי, 3:07'
+                                              Image, 0x1171cbd40, {{36.0, 1271.0}, {49.7, 49.7}}, identifier: 'video.row.find0000006', label: 'יואב שחר ולהקת הגשר - אם תחזרי אליי לפני שהחורף ייגמר, אולי עוד נספיק לרקוד, יואב שחר - הערוץ הרשמי, 3:07'
+                                              StaticText, 0x1171cbe80, {{98.6, 1278.8}, {258.2, 17.8}}, identifier: 'video.row.find0000006', label: 'יואב שחר ולהקת הגשר - אם תחזרי אליי לפני שהחורף ייגמר, אולי עוד נספיק לרקוד, יואב שחר - הערוץ הרשמי, 3:07'
+                                              StaticText, 0x1171f4000, {{98.6, 1298.4}, {129.1, 14.4}}, identifier: 'video.row.find0000006', label: 'יואב שחר ולהקת הגשר - אם תחזרי אליי לפני שהחורף ייגמר, אולי עוד נספיק לרקוד, יואב שחר - הערוץ הרשמי, 3:07'
+                                              StaticText, 0x1171f4140, {{377.9, 1288.6}, {26.1, 14.4}}, identifier: 'video.row.find0000006', label: 'יואב שחר ולהקת הגשר - אם תחזרי אליי לפני שהחורף ייגמר, אולי עוד נספיק לרקוד, יואב שחר - הערוץ הרשמי, 3:07'
+                                            Button, 0x1171f4280, {{36.0, 1333.5}, {368.0, 49.7}}, identifier: 'video.row.find0000007-video.row.find0000007-video.row.find0000007-video.row.find0000007', label: 'Marigold, Juno Park, 3:13, Marigold, Juno Park, 3:13, Marigold, Juno Park, 3:13, Marigold, Juno Park, 3:13'
+                                              Image, 0x1171f43c0, {{36.0, 1333.5}, {49.7, 49.7}}, identifier: 'video.row.find0000007', label: 'Marigold, Juno Park, 3:13'
+                                              StaticText, 0x1171f4500, {{98.6, 1341.3}, {60.1, 17.8}}, identifier: 'video.row.find0000007', label: 'Marigold, Juno Park, 3:13'
+                                              StaticText, 0x1171f4640, {{98.6, 1361.0}, {55.5, 14.4}}, identifier: 'video.row.find0000007', label: 'Marigold, Juno Park, 3:13'
+                                              StaticText, 0x1171f4780, {{377.9, 1351.1}, {26.1, 14.4}}, identifier: 'video.row.find0000007', label: 'Marigold, Juno Park, 3:13'
+                                            Button, 0x1171f48c0, {{36.0, 1396.1}, {368.0, 49.7}}, identifier: 'video.row.find0000008-video.row.find0000008-video.row.find0000008-video.row.find0000008', label: 'Say It Plain, Ama Bright, 2:49, Say It Plain, Ama Bright, 2:49, Say It Plain, Ama Bright, 2:49, Say It Plain, Ama Bright, 2:49'
+                                              Image, 0x1171f4a00, {{36.0, 1396.1}, {49.7, 49.7}}, identifier: 'video.row.find0000008', label: 'Say It Plain, Ama Bright, 2:49'
+                                              StaticText, 0x1171f4b40, {{98.6, 1403.9}, {74.8, 17.8}}, identifier: 'video.row.find0000008', label: 'Say It Plain, Ama Bright, 2:49'
+                                              StaticText, 0x1171f4c80, {{98.6, 1423.5}, {61.9, 14.4}}, identifier: 'video.row.find0000008', label: 'Say It Plain, Ama Bright, 2:49'
+                                              StaticText, 0x1171f4dc0, {{377.9, 1413.7}, {26.1, 14.4}}, identifier: 'video.row.find0000008', label: 'Say It Plain, Ama Bright, 2:49'
+                                            Button, 0x1171f4f00, {{36.0, 1458.6}, {368.0, 49.7}}, identifier: 'video.row.find0000009-video.row.find0000009-video.row.find0000009-video.row.find0000009', label: 'Low Winter Sun, Idris Vale, 4:36, Low Winter Sun, Idris Vale, 4:36, Low Winter Sun, Idris Vale, 4:36, Low Winter Sun, Idris Vale, 4:36'
+                                              Image, 0x1171f5040, {{36.0, 1458.6}, {49.7, 49.7}}, identifier: 'video.row.find0000009', label: 'Low Winter Sun, Idris Vale, 4:36'
+                                              StaticText, 0x1171f5180, {{98.6, 1466.5}, {107.0, 17.8}}, identifier: 'video.row.find0000009', label: 'Low Winter Sun, Idris Vale, 4:36'
+                                              StaticText, 0x1171f52c0, {{98.6, 1486.1}, {51.2, 14.4}}, identifier: 'video.row.find0000009', label: 'Low Winter Sun, Idris Vale, 4:36'
+                                              StaticText, 0x1171f5400, {{377.9, 1476.3}, {26.1, 14.4}}, identifier: 'video.row.find0000009', label: 'Low Winter Sun, Idris Vale, 4:36'
+                                            Button, 0x1171f5540, {{36.0, 1521.2}, {368.0, 49.7}}, identifier: 'video.row.find0000010-video.row.find0000010-video.row.find0000010-video.row.find0000010', label: 'Half a World Away From the Place We Used to Call Home, Marlowe, 4:03, Half a World Away From the Place We Used to Call Home, Marlowe, 4:03, Half a World Away From the Place We Used to Call Home, Marlowe, 4:03, Half a World Away From the Place We Used to Call Home, Marlowe, 4:03'
+                                              Image, 0x1171f5680, {{36.0, 1521.2}, {49.7, 49.7}}, identifier: 'video.row.find0000010', label: 'Half a World Away From the Place We Used to Call Home, Marlowe, 4:03'
+                                              StaticText, 0x1171f57c0, {{98.6, 1529.0}, {258.8, 17.8}}, identifier: 'video.row.find0000010', label: 'Half a World Away From the Place We Used to Call Home, Marlowe, 4:03'
+                                              StaticText, 0x1171f5900, {{98.6, 1548.6}, {46.9, 14.4}}, identifier: 'video.row.find0000010', label: 'Half a World Away From the Place We Used to Call Home, Marlowe, 4:03'
+                                              StaticText, 0x1171f5a40, {{377.9, 1538.8}, {26.1, 14.4}}, identifier: 'video.row.find0000010', label: 'Half a World Away From the Place We Used to Call Home, Marlowe, 4:03'
+                                            Button, 0x1171f5b80, {{36.0, 1583.8}, {368.0, 49.7}}, identifier: 'video.row.find0000011-video.row.find0000011-video.row.find0000011-video.row.find0000011', label: 'Tidewater (Live at the Old Mill), The Lanterns, 5:05, Tidewater (Live at the Old Mill), The Lanterns, 5:05, Tidewater (Live at the Old Mill), The Lanterns, 5:05, Tidewater (Live at the Old Mill), The Lanterns, 5:05'
+                                              Image, 0x1171f5cc0, {{36.0, 1583.8}, {49.7, 49.7}}, identifier: 'video.row.find0000011', label: 'Tidewater (Live at the Old Mill), The Lanterns, 5:05'
+                                              StaticText, 0x1171f5e00, {{98.6, 1591.6}, {208.8, 17.8}}, identifier: 'video.row.find0000011', label: 'Tidewater (Live at the Old Mill), The Lanterns, 5:05'
+                                              StaticText, 0x1171f5f40, {{98.6, 1611.2}, {73.6, 14.4}}, identifier: 'video.row.find0000011', label: 'Tidewater (Live at the Old Mill), The Lanterns, 5:05'
+                                              StaticText, 0x1171f6080, {{377.9, 1601.4}, {26.1, 14.4}}, identifier: 'video.row.find0000011', label: 'Tidewater (Live at the Old Mill), The Lanterns, 5:05'
+                                      Other, 0x1171f61c0, {{392.0, 180.1}, {27.6, 644.9}}, label: 'Vertical scroll bar, 3 pages', value: 0%
+                                        Other, 0x1171f6300, {{416.9, 182.9}, {2.8, 324.8}}
+                                      Other, 0x1171f6440, {{392.0, 180.1}, {27.6, 644.9}}, label: 'Vertical scroll bar, 3 pages', value: 0%
+                                        Other, 0x1171f6580, {{416.9, 182.9}, {2.8, 324.8}}
+                            Other, 0x1171f66c0, {{17.6, 73.4}, {404.8, 879.5}}
+                              Other, 0x1171f6800, {{17.6, 73.4}, {404.8, 879.5}}
+                Other, 0x1171f6940, {{17.6, 825.1}, {404.8, 127.9}}
+                  Other, 0x1171f6a80, {{17.6, 73.4}, {404.8, 879.5}}
+                    Other, 0x1171f6bc0, {{36.9, 825.1}, {366.2, 44.2}}
+                      Other, 0x1171f6d00, {{36.9, 825.1}, {366.2, 44.2}}
+                        Other, 0x1171f6e40, {{36.9, 825.1}, {366.2, 44.2}}
+                          Other, 0x1171f6f80, {{44.3, 826.9}, {349.6, 40.5}}, identifier: 'player.miniPlayer', label: 'Mini player'
+                            Button, 0x1171f70c0, {{44.3, 826.9}, {206.1, 40.5}}, label: 'Open now playing'
+                              Image, 0x1171f7200, {{31.4, 830.6}, {58.9, 33.1}}
+                              StaticText, 0x1171f7340, {{86.6, 831.8}, {102.7, 16.6}}, label: 'Low Winter Sun'
+                              StaticText, 0x1171f7480, {{86.6, 849.3}, {47.8, 13.2}}, label: 'Idris Vale'
+                            Button, 0x1171f75c0, {{255.9, 832.4}, {29.4, 29.4}}, identifier: 'heart', label: 'Add favorite'
+                            Button, 0x1171f7700, {{290.8, 830.6}, {33.1, 33.1}}, label: 'Pause'
+                              Other, 0x1171f7840, {{290.8, 830.6}, {33.1, 33.1}}
+                              Image, 0x1171f7980, {{290.8, 830.6}, {33.1, 33.1}}, identifier: 'pause.fill', label: 'Pause'
+                            Button, 0x1171f7ac0, {{329.5, 832.4}, {29.4, 29.4}}, identifier: 'forward.fill', label: 'Next'
+                            Button, 0x1171f7c00, {{364.4, 832.4}, {29.4, 29.4}}, identifier: 'xmark', label: 'Close'
+                    TabBar, 0x1171f7d40, {{17.6, 876.6}, {404.8, 76.4}}, label: 'Tab Bar'
+                      Other, 0x1171f7e80, {{36.9, 876.6}, {301.8, 57.0}}
+                        Other, 0x117208000, {{36.9, 876.6}, {81.3, 49.7}}
+                        Other, 0x117208140, {{36.9, 876.6}, {301.8, 57.0}}
+                          Button, 0x117208280, {{40.6, 880.3}, {81.3, 49.7}}, label: 'Home', Selected
+                            Image, 0x1172083c0, {{69.1, 885.8}, {24.8, 25.8}}, identifier: 'waveform', label: 'waveform'
+                          Button, 0x117208500, {{111.6, 880.3}, {81.3, 49.7}}, label: 'Favorites'
+                            Image, 0x117208640, {{139.2, 887.3}, {26.4, 23.0}}, identifier: 'heart.fill', label: 'love'
+                          Button, 0x117208780, {{182.7, 880.3}, {81.3, 49.7}}, label: 'Playlists'
+                            Image, 0x1172088c0, {{208.4, 887.0}, {30.4, 23.0}}, identifier: 'list.bullet.rectangle.fill', label: 'list.bullet.rectangle.fill'
+                          Button, 0x117208a00, {{253.7, 880.3}, {81.3, 49.7}}, label: 'Downloads'
+                            Image, 0x117208b40, {{282.3, 886.1}, {25.1, 25.1}}, identifier: 'arrow.down.circle.fill', label: 'Arrow Down Circle'
+                        Other, 0x117208c80, {{40.6, 880.3}, {81.3, 49.7}}
+                          Other, 0x117208dc0, {{40.6, 880.3}, {81.3, 49.7}}
+                            Other, 0x117208f00, {{40.6, 880.3}, {81.3, 49.7}}
+                            Other, 0x117209040, {{40.6, 880.3}, {81.3, 49.7}}
+                              Other, 0x117209180, {{40.6, 880.3}, {81.3, 49.7}}
+                                Other, 0x1172092c0, {{40.6, 880.3}, {81.3, 49.7}}
+                                  Other, 0x117209400, {{40.6, 880.3}, {81.3, 49.7}}
+                                Other, 0x117209540, {{40.6, 880.3}, {81.3, 49.7}}
+                              Other, 0x117209680, {{40.6, 880.3}, {81.3, 49.7}}
+                      Other, 0x1172097c0, {{346.0, 876.6}, {57.0, 57.0}}
+                        Other, 0x117209900, {{346.0, 876.6}, {57.0, 57.0}}
+                          Other, 0x117209a40, {{346.0, 876.6}, {57.0, 57.0}}
+                            Button, 0x117209b80, {{346.0, 876.6}, {57.0, 57.0}}, label: 'Search'
+                              Image, 0x117209cc0, {{361.7, 892.8}, {25.8, 24.5}}, identifier: 'magnifyingglass', label: 'Search'
+                  Other, 0x117209e00, {{17.6, 825.1}, {404.8, 127.9}}
+                    Other, 0x117209f40, {{17.6, 825.1}, {404.8, 127.9}}
+                      Other, 0x11720a080, {{17.6, 825.1}, {404.8, 127.9}}
+                        Other, 0x11720a1c0, {{17.6, 825.1}, {404.8, 127.9}}
+                          Other, 0x11720a300, {{17.6, 825.1}, {404.8, 127.9}}
+                            Other, 0x11720a440, {{17.6, 825.1}, {404.8, 76.4}}
+                        Other, 0x11720a580, {{17.6, 825.1}, {404.8, 127.9}}
+                          Other, 0x11720a6c0, {{17.6, 825.1}, {404.8, 76.4}}
+    Window (Main), 0x11720a800, {{0.0, 0.0}, {440.0, 956.0}}
+      Other, 0x11720a940, {{0.0, 0.0}, {440.0, 956.0}}
+        Other, 0x11720aa80, {{0.0, 0.0}, {440.0, 956.0}}
+          Other, 0x11720abc0, {{0.0, 0.0}, {440.0, 956.0}}
+            Other, 0x11720ad00, {{0.0, 0.0}, {440.0, 956.0}}
+              Other, 0x11720ae40, {{-125.0, 0.0}, {690.0, 956.0}}, identifier: 'player.expandedSheet'
+                Other, 0x11720af80, {{0.0, 0.0}, {440.0, 956.0}}
+                Image, 0x11720b0c0, {{0.0, 0.0}, {440.0, 956.0}}
+                Button, 0x11720b200, {{202.0, 68.7}, {36.0, 5.0}}, label: 'Close player'
+                Image, 0x11720b340, {{-125.0, 88.0}, {690.0, 388.0}}
+                Other, 0x11720b480, {{188.0, 486.0}, {64.0, 6.0}}, label: 'Player look', value: Cover
+                Other, 0x11720b5c0, {{0.0, 62.0}, {440.0, 440.0}}
+                  Other, 0x11720b700, {{0.0, 62.0}, {440.0, 440.0}}
+                StaticText, 0x11720b840, {{20.0, 84.0}, {31.0, 12.0}}, label: 'Debug'
+                Button, 0x11720b980, {{268.7, 83.0}, {14.0, 14.0}}, identifier: 'xmark.circle.fill', label: 'Close'
+                StaticText, 0x11720bac0, {{20.0, 106.0}, {28.0, 11.0}}, label: 'Video'
+                StaticText, 0x11720bc00, {{20.0, 123.0}, {28.0, 11.0}}, label: 'Audio'
+                StaticText, 0x11720bd40, {{60.0, 106.0}, {44.7, 11.0}}, label: 'Playback'
+                StaticText, 0x11720be80, {{60.0, 123.0}, {28.0, 11.0}}, label: 'Cache'
+                Other, 0x117214000, {{0.0, 62.0}, {440.0, 440.0}}
+                Button, 0x117214140, {{10.0, 72.0}, {44.0, 44.0}}, identifier: 'arrow.up.left.and.arrow.down.right', label: 'Fullscreen'
+                Button, 0x117214280, {{64.0, 72.0}, {44.0, 44.0}}, identifier: 'pip.enter', label: 'Picture in Picture'
+                Button, 0x1172143c0, {{332.0, 72.0}, {44.0, 44.0}}, identifier: 'gearshape', label: 'Video quality and tracks'
+                Button, 0x117214500, {{386.0, 72.0}, {44.0, 44.0}}, identifier: 'xmark', label: 'Close playback'
+                ScrollView, 0x117214640, {{0.0, 502.0}, {440.0, 454.0}}
+                  Other, 0x117214780, {{0.0, 502.0}, {440.0, 1085.0}}
+                    StaticText, 0x1172148c0, {{26.0, 512.0}, {187.7, 24.0}}, label: 'Low Winter Sun'
+                    Button, 0x117214a00, {{26.0, 539.0}, {69.3, 20.3}}, label: 'Idris Vale'
+                    Button, 0x117214b40, {{322.0, 513.7}, {44.0, 44.0}}, identifier: 'plus', label: 'Add to playlist'
+                    Button, 0x117214c80, {{370.0, 513.7}, {44.0, 44.0}}, identifier: 'heart', label: 'Add favorite'
+                    Other, 0x117214dc0, {{26.0, 565.3}, {388.0, 45.3}}, label: 'Playback position', value: 0:00 of 3:00
+                      StaticText, 0x117214f00, {{26.0, 597.3}, {25.3, 13.3}}, label: '0:00'
+                      StaticText, 0x117215040, {{383.7, 597.3}, {30.3, 13.3}}, label: '-2:59'
+                    Button, 0x117215180, {{36.3, 633.7}, {44.0, 44.0}}, identifier: 'shuffle', label: 'Shuffle'
+                    Button, 0x1172152c0, {{111.3, 627.7}, {56.0, 56.0}}, identifier: 'backward.fill', label: 'Previous'
+                    Button, 0x117215400, {{183.0, 618.7}, {74.0, 74.0}}, identifier: 'pause.fill', label: 'Pause'
+                    Button, 0x117215540, {{272.7, 627.7}, {56.0, 56.0}}, identifier: 'forward.fill', label: 'Next'
+                    Button, 0x117215680, {{359.7, 633.7}, {44.0, 44.0}}, identifier: 'repeat', label: 'Repeat mode: Normal'
+                    Image, 0x1172157c0, {{27.7, 713.0}, {6.7, 9.7}}, identifier: 'speaker.fill', label: 'Volume Lower'
+                    Other, 0x117215900, {{47.3, 702.7}, {338.7, 30.0}}
+                    Image, 0x117215a40, {{397.7, 712.3}, {14.7, 10.7}}, identifier: 'speaker.wave.3.fill', label: 'Volume Higher'
+                    Button, 0x117215b80, {{32.0, 746.7}, {122.0, 42.0}}, label: 'Show video'
+                      Image, 0x117215cc0, {{46.7, 760.3}, {14.3, 15.0}}, identifier: 'headphones', label: 'Audiobook'
+                      StaticText, 0x117215e00, {{67.7, 759.8}, {37.3, 15.7}}, label: 'Audio'
+                      Image, 0x117215f40, {{125.0, 762.0}, {17.3, 11.7}}, identifier: 'video.fill', label: 'Facetime Video Call'
+                    Other, 0x117216080, {{161.3, 745.7}, {40.0, 44.0}}, label: 'AirPlay'
+                      Button, 0x1172161c0, {{161.3, 745.7}, {40.0, 44.0}}, identifier: 'AirPlay', label: 'AirPlay'
+                        StaticText, 0x117216300, {{161.3, 745.7}, {0.0, 0.0}}
+                    Button, 0x117216440, {{206.3, 745.7}, {50.3, 44.0}}, identifier: 'quote.bubble', label: 'Lyrics'
+                    Button, 0x117216580, {{256.7, 745.7}, {50.7, 44.0}}, identifier: 'list.bullet', label: 'Queue'
+                    Button, 0x1172166c0, {{307.3, 745.7}, {50.3, 44.0}}, identifier: 'moon', label: 'Sleep timer'
+                    Button, 0x117216800, {{357.7, 745.7}, {50.3, 44.0}}, identifier: 'square.and.arrow.up', label: 'Share'
+                    Button, 0x117216940, {{26.0, 806.7}, {388.0, 50.0}}, label: 'Lyrics'
+                    StaticText, 0x117216a80, {{26.0, 894.7}, {83.7, 20.3}}, label: 'Up Next'
+                    Other, 0x117216bc0, {{26.0, 933.0}, {388.0, 1417.0}}
+                      Button, 0x117216d00, {{26.0, 933.0}, {388.0, 54.0}}, identifier: 'video.row.fXFLjct5agw-video.row.fXFLjct5agw-video.row.fXFLjct5agw-video.row.fXFLjct5agw', label: 'עומר אדם – קאקדילה, עומר אדם - הערוץ הרשמי, 2:45, עומר אדם – קאקדילה, עומר אדם - הערוץ הרשמי, 2:45, עומר אדם – קאקדילה, עומר אדם - הערוץ הרשמי, 2:45, עומר אדם – קאקדילה, עומר אדם - הערוץ הרשמי, 2:45'
+                        Image, 0x117216e40, {{26.0, 933.0}, {54.0, 54.0}}, identifier: 'video.row.fXFLjct5agw', label: 'עומר אדם – קאקדילה, עומר אדם - הערוץ הרשמי, 2:45'
+                        StaticText, 0x117216f80, {{94.0, 941.5}, {148.0, 19.3}}, identifier: 'video.row.fXFLjct5agw', label: 'עומר אדם – קאקדילה, עומר אדם - הערוץ הרשמי, 2:45'
+                        StaticText, 0x1172170c0, {{94.0, 962.8}, {143.7, 15.7}}, identifier: 'video.row.fXFLjct5agw', label: 'עומר אדם – קאקדילה, עומר אדם - הערוץ הרשמי, 2:45'
+                        StaticText, 0x117217200, {{385.7, 952.2}, {28.3, 15.7}}, identifier: 'video.row.fXFLjct5agw', label: 'עומר אדם – קאקדילה, עומר אדם - הערוץ הרשמי, 2:45'
+                      Button, 0x117217340, {{26.0, 2296.0}, {388.0, 54.0}}, identifier: 'video.row.demo0000013-video.row.demo0000013-video.row.demo0000013-video.row.demo0000013', label: 'Ember, Sana Oduya, 2:38, Ember, Sana Oduya, 2:38, Ember, Sana Oduya, 2:38, Ember, Sana Oduya, 2:38'
+                        Image, 0x117217480, {{26.0, 2296.0}, {54.0, 54.0}}, identifier: 'video.row.demo0000013', label: 'Ember, Sana Oduya, 2:38'
+                        StaticText, 0x1172175c0, {{94.0, 2304.5}, {48.3, 19.3}}, identifier: 'video.row.demo0000013', label: 'Ember, Sana Oduya, 2:38'
+                        StaticText, 0x117217700, {{94.0, 2325.8}, {73.0, 15.7}}, identifier: 'video.row.demo0000013', label: 'Ember, Sana Oduya, 2:38'
+                        StaticText, 0x117217840, {{385.7, 2315.2}, {28.3, 15.7}}, identifier: 'video.row.demo0000013', label: 'Ember, Sana Oduya, 2:38'
+                      Button, 0x117217980, {{26.0, 2296.0}, {388.0, 54.0}}, identifier: 'video.row.demo0000005-video.row.demo0000005-video.row.demo0000005-video.row.demo0000005', label: 'ירח מלא, נועה לב, 3:44, ירח מלא, נועה לב, 3:44, ירח מלא, נועה לב, 3:44, ירח מלא, נועה לב, 3:44'
+                        Image, 0x117217ac0, {{26.0, 2296.0}, {54.0, 54.0}}, identifier: 'video.row.demo0000005', label: 'ירח מלא, נועה לב, 3:44'
+                        StaticText, 0x117217c00, {{94.0, 2304.5}, {56.3, 19.3}}, identifier: 'video.row.demo0000005', label: 'ירח מלא, נועה לב, 3:44'
+                        StaticText, 0x117217d40, {{94.0, 2325.8}, {42.0, 15.7}}, identifier: 'video.row.demo0000005', label: 'ירח מלא, נועה לב, 3:44'
+                        StaticText, 0x117217e80, {{385.7, 2315.2}, {28.3, 15.7}}, identifier: 'video.row.demo0000005', label: 'ירח מלא, נועה לב, 3:44'
+                      Button, 0x117224000, {{26.0, 2296.0}, {388.0, 54.0}}, identifier: 'video.row.demo0000008-video.row.demo0000008-video.row.demo0000008-video.row.demo0000008', label: 'Tidewater (Live at the Old Mill), The Lanterns, 5:05, Tidewater (Live at the Old Mill), The Lanterns, 5:05, Tidewater (Live at the Old Mill), The Lanterns, 5:05, Tidewater (Live at the Old Mill), The Lanterns, 5:05'
+                        Image, 0x117224140, {{26.0, 2296.0}, {54.0, 54.0}}, identifier: 'video.row.demo0000008', label: 'Tidewater (Live at the Old Mill), The Lanterns, 5:05'
+                        StaticText, 0x117224280, {{94.0, 2304.5}, {227.0, 19.3}}, identifier: 'video.row.demo0000008', label: 'Tidewater (Live at the Old Mill), The Lanterns, 5:05'
+                        StaticText, 0x1172243c0, {{94.0, 2325.8}, {80.0, 15.7}}, identifier: 'video.row.demo0000008', label: 'Tidewater (Live at the Old Mill), The Lanterns, 5:05'
+                        StaticText, 0x117224500, {{385.7, 2315.2}, {28.3, 15.7}}, identifier: 'video.row.demo0000008', label: 'Tidewater (Live at the Old Mill), The Lanterns, 5:05'
+                      Button, 0x117224640, {{26.0, 2296.0}, {388.0, 54.0}}, identifier: 'video.row.demo0000003-video.row.demo0000003-video.row.demo0000003-video.row.demo0000003', label: 'Night Bus Home, Otto Reyes, 3:21, Night Bus Home, Otto Reyes, 3:21, Night Bus Home, Otto Reyes, 3:21, Night Bus Home, Otto Reyes, 3:21'
+                        Image, 0x117224780, {{26.0, 2296.0}, {54.0, 54.0}}, identifier: 'video.row.demo0000003', label: 'Night Bus Home, Otto Reyes, 3:21'
+                        StaticText, 0x1172248c0, {{94.0, 2304.5}, {120.7, 19.3}}, identifier: 'video.row.demo0000003', label: 'Night Bus Home, Otto Reyes, 3:21'
+                        StaticText, 0x117224a00, {{94.0, 2325.8}, {66.7, 15.7}}, identifier: 'video.row.demo0000003', label: 'Night Bus Home, Otto Reyes, 3:21'
+                        StaticText, 0x117224b40, {{385.7, 2315.2}, {28.3, 15.7}}, identifier: 'video.row.demo0000003', label: 'Night Bus Home, Otto Reyes, 3:21'
+                      Button, 0x117224c80, {{26.0, 2296.0}, {388.0, 54.0}}, identifier: 'video.row.demo0000010-video.row.demo0000010-video.row.demo0000010-video.row.demo0000010', label: 'Cassette Summer, Polar Arcade, 3:41, Cassette Summer, Polar Arcade, 3:41, Cassette Summer, Polar Arcade, 3:41, Cassette Summer, Polar Arcade, 3:41'
+                        Image, 0x117224dc0, {{26.0, 2296.0}, {54.0, 54.0}}, identifier: 'video.row.demo0000010', label: 'Cassette Summer, Polar Arcade, 3:41'
+                        StaticText, 0x117224f00, {{94.0, 2304.5}, {132.7, 19.3}}, identifier: 'video.row.demo0000010', label: 'Cassette Summer, Polar Arcade, 3:41'
+                        StaticText, 0x117225040, {{94.0, 2325.8}, {77.3, 15.7}}, identifier: 'video.row.demo0000010', label: 'Cassette Summer, Polar Arcade, 3:41'
+                        StaticText, 0x117225180, {{385.7, 2315.2}, {28.3, 15.7}}, identifier: 'video.row.demo0000010', label: 'Cassette Summer, Polar Arcade, 3:41'
+                      Button, 0x1172252c0, {{26.0, 2296.0}, {388.0, 54.0}}, identifier: 'video.row.demo0000002-video.row.demo0000002-video.row.demo0000002-video.row.demo0000002', label: 'Copper Sky, MiraSol, 3:56, Copper Sky, MiraSol, 3:56, Copper Sky, MiraSol, 3:56, Copper Sky, MiraSol, 3:56'
+                        Image, 0x117225400, {{26.0, 2296.0}, {54.0, 54.0}}, identifier: 'video.row.demo0000002', label: 'Copper Sky, MiraSol, 3:56'
+                        StaticText, 0x117225540, {{94.0, 2304.5}, {86.7, 19.3}}, identifier: 'video.row.demo0000002', label: 'Copper Sky, MiraSol, 3:56'
+                        StaticText, 0x117225680, {{94.0, 2325.8}, {45.7, 15.7}}, identifier: 'video.row.demo0000002', label: 'Copper Sky, MiraSol, 3:56'
+                        StaticText, 0x1172257c0, {{385.7, 2315.2}, {28.3, 15.7}}, identifier: 'video.row.demo0000002', label: 'Copper Sky, MiraSol, 3:56'
+              ScrollView, 0x117225900, {{0.0, 956.0}, {440.0, 894.0}}
+                Other, 0x117225a40, {{0.0, 956.0}, {440.0, 152.0}}
+                Other, 0x117225b80, {{407.0, 956.0}, {30.0, 894.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                Other, 0x117225cc0, {{407.0, 956.0}, {30.0, 894.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+              Button, 0x117225e00, {{372.0, 972.0}, {52.0, 52.0}}, identifier: 'xmark', label: 'Close'
+Path to element:
+ →Application, 0x1170203c0, pid: 85470, label: 'Player'
+Query chain:
+ →Find: Application 'stream.yattee.app'
+  Output: {
+    Application, 0x117225f40, pid: 85470, label: 'Player'
+  }
+)

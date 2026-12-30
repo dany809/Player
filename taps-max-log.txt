@@ -1,0 +1,896 @@
+ation 'stream.yattee.app'
+    t =    37.35s     Check for interrupting elements affecting "Player" Application
+    t =    37.43s     Synthesize event
+    t =    37.83s     Wait for stream.yattee.app to idle
+    t =    39.35s Tap Button (First Match)
+    t =    39.35s     Wait for stream.yattee.app to idle
+    t =    39.61s     Find the Button (First Match)
+    t =    39.73s     Check for interrupting elements affecting "Play" Button
+    t =    39.83s     Synthesize event
+    t =    45.10s     Wait for stream.yattee.app to idle
+NOTE [max] ok      a song from the card plays
+NOTE [max]         heard after 3.01 s
+NOTE [max] FAILED  within 3.0 seconds
+    t =    62.76s Requesting snapshot of accessibility hierarchy for app with pid 38976
+    t =    66.90s Requesting snapshot of accessibility hierarchy for app with pid 38976
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:66: error: -[TapTests.ScreenTests testHome] : failed - within 3.0 seconds
+    t =    68.37s Waiting 8.0s for "Queue" Button to exist
+    t =    69.44s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =    69.44s         Checking existence of `"Queue" Button`
+NOTE [max] ok      the player opens
+NOTE [max] ok      in Audio mode
+    t =    71.42s Find the Application 'stream.yattee.app'
+    t =    71.61s Press Application 'stream.yattee.app'[0.00, 0.00] -> (220.0, 114.7) for 0.0 seconds, then drag to Application 'stream.yattee.app'[0.00, 0.00] -> (220.0, 812.6) with velocity of 750.00 pixels per second, and then hold for 0.0 seconds 
+    t =    71.61s     Wait for stream.yattee.app to idle
+    t =    71.62s     Find the Application 'stream.yattee.app'
+    t =    71.82s     Check for interrupting elements affecting "Player" Application
+    t =    72.06s     Synthesize event
+    t =    72.07s         Find the Application 'stream.yattee.app'
+    t =    72.23s         Find the Application 'stream.yattee.app'
+    t =    72.74s         Find the Application 'stream.yattee.app'
+    t =    73.09s         Find the Application 'stream.yattee.app'
+    t =    73.26s         Find the Application 'stream.yattee.app'
+    t =    74.64s     Wait for stream.yattee.app to idle
+NOTE [max] ok      a pull closes the player
+    t =    76.75s Waiting 5.0s for "player.miniPlayer" Any to exist
+    t =    77.78s     Checking `Expect predicate `existsNoRetry == 1` for object "player.miniPlayer" Any`
+    t =    77.79s         Checking existence of `"player.miniPlayer" Any`
+NOTE [max] ok      the mini player is there
+    t =    77.88s Checking existence of `"Pause" Button`
+    t =    77.98s Checking existence of `"Next" Button`
+NOTE [max] ok      and names its buttons
+    t =    78.74s Find the "player.miniPlayer" Any
+    t =    78.85s Swipe up Application 'stream.yattee.app'
+    t =    78.85s     Wait for stream.yattee.app to idle
+    t =    78.86s     Find the Application 'stream.yattee.app'
+    t =    79.14s     Check for interrupting elements affecting "Player" Application
+    t =    79.31s     Synthesize event
+    t =    79.77s     Wait for stream.yattee.app to idle
+    t =    84.24s Find the "player.miniPlayer" Any
+NOTE [max]         mini player {{29, 819}, {380, 44}}, after scrolling down {{92, 882}, {254, 44}}
+    t =    84.30s Swipe down Application 'stream.yattee.app'
+    t =    84.30s     Wait for stream.yattee.app to idle
+    t =    84.31s     Find the Application 'stream.yattee.app'
+    t =    84.37s     Check for interrupting elements affecting "Player" Application
+    t =    84.45s     Synthesize event
+    t =    84.87s     Wait for stream.yattee.app to idle
+    t =    88.54s Tap "Pause" Button
+    t =    88.54s     Wait for stream.yattee.app to idle
+    t =    88.60s     Find the "Pause" Button
+    t =    88.76s     Check for interrupting elements affecting "Pause" Button
+    t =    88.99s     Synthesize event
+    t =    89.38s     Wait for stream.yattee.app to idle
+NOTE [max] ok      it pauses
+    t =    91.24s Tap "Open now playing" Button
+    t =    91.24s     Wait for stream.yattee.app to idle
+    t =    91.25s     Find the "Open now playing" Button
+    t =    91.38s     Check for interrupting elements affecting "Open now playing" Button
+    t =    91.61s     Synthesize event
+    t =    91.96s     Wait for stream.yattee.app to idle
+NOTE [max] ok      and opens the player
+    t =    93.77s Tear Down
+    t =    93.77s     Terminate stream.yattee.app:38976
+Test Case '-[TapTests.ScreenTests testHome]' failed (96.851 seconds).
+Test Case '-[TapTests.ScreenTests testHomeOpensHistoryAndSettings]' started.
+    t =     0.00s Start Test at 2026-12-29 23:40:27.108
+    t =     0.29s Set Up
+    t =     0.30s Open stream.yattee.app
+    t =     0.30s     Launch stream.yattee.app
+    t =     5.21s         Setting up automation session
+    t =     8.89s         Wait for stream.yattee.app to idle
+    t =    24.14s Waiting 20.0s for Button (First Match) to exist
+    t =    25.16s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    25.16s         Checking existence of `Button (First Match)`
+NOTE [max] ok      Home has a History button
+    t =    25.85s Tap Button (First Match)
+    t =    25.85s     Wait for stream.yattee.app to idle
+    t =    25.91s     Find the Button (First Match)
+    t =    26.15s     Check for interrupting elements affecting "History" Button
+    t =    26.30s     Synthesize event
+    t =    26.66s     Wait for stream.yattee.app to idle
+    t =    28.44s Waiting 8.0s for "History" NavigationBar to exist
+    t =    29.49s     Checking `Expect predicate `existsNoRetry == 1` for object "History" NavigationBar`
+    t =    29.50s         Checking existence of `"History" NavigationBar`
+NOTE [max] ok      it opens History
+    t =    29.93s Tap Button (Element at index 0)
+    t =    29.93s     Wait for stream.yattee.app to idle
+    t =    29.94s     Find the Button (Element at index 0)
+    t =    30.08s     Check for interrupting elements affecting "BackButton" Button
+    t =    30.20s     Synthesize event
+    t =    30.58s     Wait for stream.yattee.app to idle
+    t =    31.56s Waiting 8.0s for "home.settingsButton" Button to exist
+    t =    32.59s     Checking `Expect predicate `existsNoRetry == 1` for object "home.settingsButton" Button`
+    t =    32.60s         Checking existence of `"home.settingsButton" Button`
+NOTE [max] ok      back on Home
+    t =    32.68s Tap "home.settingsButton" Button
+    t =    32.68s     Wait for stream.yattee.app to idle
+    t =    32.69s     Find the "home.settingsButton" Button
+    t =    32.77s     Check for interrupting elements affecting "home.settingsButton" Button
+    t =    32.84s     Synthesize event
+    t =    33.31s     Wait for stream.yattee.app to idle
+    t =    35.92s Waiting 8.0s for Any (First Match) to exist
+    t =    36.96s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    36.96s         Checking existence of `Any (First Match)`
+NOTE [max] ok      the gear opens Settings
+    t =    37.47s Tear Down
+    t =    37.47s     Terminate stream.yattee.app:42266
+Test Case '-[TapTests.ScreenTests testHomeOpensHistoryAndSettings]' passed (38.673 seconds).
+Test Case '-[TapTests.ScreenTests testNewPlaylist]' started.
+    t =     0.00s Start Test at 2026-12-29 23:41:05.784
+    t =     0.06s Set Up
+    t =     0.07s Open stream.yattee.app
+    t =     0.07s     Launch stream.yattee.app
+    t =     0.50s         Setting up automation session
+    t =     2.85s         Wait for stream.yattee.app to idle
+    t =     8.98s Waiting 20.0s for "New playlist" Button to exist
+    t =    10.02s     Checking `Expect predicate `existsNoRetry == 1` for object "New playlist" Button`
+    t =    10.02s         Checking existence of `"New playlist" Button`
+NOTE [max] ok      there is a button for a new playlist
+    t =    10.74s Tap "New playlist" Button
+    t =    10.74s     Wait for stream.yattee.app to idle
+    t =    10.75s     Find the "New playlist" Button
+    t =    10.87s     Check for interrupting elements affecting "plus" Button
+    t =    10.97s     Synthesize event
+    t =    11.32s     Wait for stream.yattee.app to idle
+    t =    12.54s Waiting 8.0s for TextField (First Match) to exist
+    t =    13.58s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    13.59s         Checking existence of `TextField (First Match)`
+NOTE [max] ok      it asks for a name
+    t =    13.79s Tap TextField (First Match)
+    t =    13.79s     Wait for stream.yattee.app to idle
+    t =    13.81s     Find the TextField (First Match)
+    t =    13.88s     Check for interrupting elements affecting "Playlist Name" TextField
+    t =    14.15s     Synthesize event
+    t =    14.46s     Wait for stream.yattee.app to idle
+    t =    16.93s Type 'Rainy mornings' into "Playlist Name" TextField
+    t =    16.93s     Wait for stream.yattee.app to idle
+    t =    17.76s     Find the "Playlist Name" TextField
+    t =    18.08s     Check for interrupting elements affecting "Playlist Name" TextField
+    t =    18.21s     Synthesize event
+    t =    18.65s     Wait for stream.yattee.app to idle
+    t =    20.12s Checking existence of `"Create" Button`
+    t =    20.34s Tap "Create" Button
+    t =    20.34s     Wait for stream.yattee.app to idle
+    t =    20.35s     Find the "Create" Button
+    t =    20.45s     Check for interrupting elements affecting "Create" Button
+    t =    20.57s     Synthesize event
+    t =    20.91s     Wait for stream.yattee.app to idle
+    t =    22.19s Checking existence of `"Playlist Name" TextField`
+NOTE [max] ok      the form closes
+    t =    22.39s Waiting 8.0s for Any (First Match) to exist
+    t =    23.45s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    23.45s         Checking existence of `Any (First Match)`
+NOTE [max] ok      the new playlist is in the list
+    t =    23.55s Tear Down
+    t =    23.55s     Terminate stream.yattee.app:43543
+Test Case '-[TapTests.ScreenTests testNewPlaylist]' passed (24.804 seconds).
+Test Case '-[TapTests.ScreenTests testPlayerGoesOn]' started.
+    t =     0.00s Start Test at 2026-12-29 23:41:30.590
+    t =     0.04s Set Up
+    t =     0.05s Open stream.yattee.app
+    t =     0.05s     Launch stream.yattee.app
+    t =     0.67s         Setting up automation session
+    t =     2.70s         Wait for stream.yattee.app to idle
+    t =     7.27s Waiting 40.0s for "Queue" Button to exist
+    t =     8.33s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     8.33s         Checking existence of `"Queue" Button`
+NOTE [max] ok      it plays
+    t =    24.16s Get all elements bound by index for: Elements matching predicate 'label == "Pause"'
+    t =    24.44s Find the Button (Element at index 0)
+    t =    24.77s Find the Button (Element at index 1)
+    t =    25.26s Find the Button (Element at index 2)
+    t =    25.69s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (103.0, 343.9)
+    t =    25.69s     Wait for stream.yattee.app to idle
+    t =    25.71s     Find the Application 'stream.yattee.app'
+    t =    25.96s     Check for interrupting elements affecting "Player" Application
+    t =    26.21s     Synthesize event
+    t =    26.21s         Find the Application 'stream.yattee.app'
+    t =    26.37s         Find the Application 'stream.yattee.app'
+    t =    26.67s         Find the Application 'stream.yattee.app'
+    t =    27.25s     Wait for stream.yattee.app to idle
+NOTE [max] FAILED  Pause pauses
+    t =    32.48s Requesting snapshot of accessibility hierarchy for app with pid 44321
+    t =    34.69s Requesting snapshot of accessibility hierarchy for app with pid 44321
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:346: error: -[TapTests.ScreenTests testPlayerGoesOn] : failed - Pause pauses
+    t =    35.99s Get all elements bound by index for: Elements matching predicate 'label == "Play"'
+/Users/runner/work/Player/Player/preview/taps/Tests/PlayerTestCase.swift:99: error: -[TapTests.ScreenTests testPlayerGoesOn] : failed - no button Play
+NOTE [max] ok      Play goes on
+    t =    36.27s Get all elements bound by index for: Elements matching predicate 'label == "Add to playlist"'
+    t =    36.54s Find the Button (Element at index 0)
+    t =    36.83s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (344.0, 535.7)
+    t =    36.83s     Wait for stream.yattee.app to idle
+    t =    36.84s     Find the Application 'stream.yattee.app'
+    t =    37.06s     Check for interrupting elements affecting "Player" Application
+    t =    37.31s     Synthesize event
+    t =    37.32s         Find the Application 'stream.yattee.app'
+    t =    37.52s         Find the Application 'stream.yattee.app'
+    t =    37.73s         Find the Application 'stream.yattee.app'
+    t =    38.22s     Wait for stream.yattee.app to idle
+    t =    39.49s Waiting 8.0s for Any (First Match) to exist
+    t =    40.51s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    40.51s         Checking existence of `Any (First Match)`
+NOTE [max] ok      the plus offers the playlists
+    t =    42.73s Tap "Close" Button
+    t =    42.73s     Wait for stream.yattee.app to idle
+    t =    42.74s     Find the "Close" Button
+    t =    42.80s     Check for interrupting elements affecting "Close" Button
+    t =    43.13s     Synthesize event
+    t =    43.17s         Scroll element to visible
+    t =    43.18s         Find the "Close" Button
+    t =    43.27s         Computed hit point {-1, -1} after scrolling to visible
+    t =    43.28s         Failed: Failed to scroll to visible (by AX action) Button, {{0.0, 956.0}, {440.0, 894.0}}, label: 'Close', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 44321, elementOrHash.elementID: 5099794240.398
+    t =    44.29s     Retrying `Tap "Close" Button` (attempt #2)
+    t =    44.30s         Wait for stream.yattee.app to idle
+    t =    44.30s         Find the "Close" Button
+    t =    44.35s         Check for interrupting elements affecting "Close" Button
+    t =    44.60s         Synthesize event
+    t =    44.63s             Scroll element to visible
+    t =    44.64s             Find the "Close" Button
+    t =    44.71s             Computed hit point {-1, -1} after scrolling to visible
+    t =    44.73s             Failed: Failed to scroll to visible (by AX action) Button, {{0.0, 956.0}, {440.0, 894.0}}, label: 'Close', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 44321, elementOrHash.elementID: 5099794240.398
+    t =    45.75s     Retrying `Tap "Close" Button` (attempt #3)
+    t =    45.75s         Wait for stream.yattee.app to idle
+    t =    45.76s         Find the "Close" Button
+    t =    45.81s         Check for interrupting elements affecting "Close" Button
+    t =    46.03s         Synthesize event
+    t =    46.07s             Scroll element to visible
+    t =    46.07s             Find the "Close" Button
+    t =    46.14s             Computed hit point {-1, -1} after scrolling to visible
+    t =    46.15s             Failed: Failed to scroll to visible (by AX action) Button, {{0.0, 956.0}, {440.0, 894.0}}, label: 'Close', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 44321, elementOrHash.elementID: 5099794240.398
+    t =    46.15s Requesting snapshot of accessibility hierarchy for app with pid 44321
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:353: error: -[TapTests.ScreenTests testPlayerGoesOn] : Failed to failed to scroll to visible (by AX action) Button, {{0.0, 956.0}, {440.0, 894.0}}, label: 'Close', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 44321, elementOrHash.elementID: 5099794240.398. (Underlying Error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 44321, elementOrHash.elementID: 5099794240.398)
+    t =    46.86s Tear Down
+    t =    46.86s     Terminate stream.yattee.app:44321
+Test Case '-[TapTests.ScreenTests testPlayerGoesOn]' failed (48.977 seconds).
+2026-12-29 23:42:19.566368+0000 TapTests-Runner[26150:74264] [Default] Flushing outgoing messages to the IDE with timeout 600.00s
+2026-12-29 23:42:20.972827+0000 TapTests-Runner[26150:118006] [Default] Received confirmation that IDE processed remaining outgoing messages
+2026-12-29 23:42:25.490977+0000 TapTests-Runner[45655:124110] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+
+Test Suite 'Selected tests' started at 2026-12-29 23:42:27.524.
+Test Suite 'TapTests.xctest' started at 2026-12-29 23:42:27.524.
+Test Suite 'ScreenTests' started at 2026-12-29 23:42:27.524.
+Test Case '-[TapTests.ScreenTests testPlayerKeepsItsButtonsWhileScrolling]' started.
+    t =     0.01s Start Test at 2026-12-29 23:42:27.537
+    t =     0.18s Set Up
+    t =     0.36s Open stream.yattee.app
+    t =     0.36s     Launch stream.yattee.app
+    t =     2.90s         Setting up automation session
+objc[45655]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10be4c310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10b1b4398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     3.46s         Wait for stream.yattee.app to idle
+    t =     8.19s Waiting 40.0s for "Queue" Button to exist
+    t =     9.24s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     9.24s         Checking existence of `"Queue" Button`
+    t =    13.60s Checking existence of `"player.pinnedControls" Any`
+NOTE [max] ok      at the top the buttons are in their place
+    t =    13.98s Find the Application 'stream.yattee.app'
+    t =    14.37s Press Application 'stream.yattee.app'[0.00, 0.00] -> (220.0, 860.4) for 0.0 seconds, then drag to Application 'stream.yattee.app'[0.00, 0.00] -> (220.0, 525.8) with velocity of 750.00 pixels per second, and then hold for 0.0 seconds 
+    t =    14.37s     Wait for stream.yattee.app to idle
+    t =    14.44s     Find the Application 'stream.yattee.app'
+    t =    14.92s     Check for interrupting elements affecting "Player" Application
+    t =    15.15s     Synthesize event
+    t =    15.32s         Find the Application 'stream.yattee.app'
+    t =    15.49s         Find the Application 'stream.yattee.app'
+    t =    16.01s         Find the Application 'stream.yattee.app'
+    t =    16.34s         Find the Application 'stream.yattee.app'
+    t =    16.65s         Find the Application 'stream.yattee.app'
+    t =    17.81s     Wait for stream.yattee.app to idle
+    t =    18.53s Find the Application 'stream.yattee.app'
+    t =    18.87s Press Application 'stream.yattee.app'[0.00, 0.00] -> (220.0, 860.4) for 0.0 seconds, then drag to Application 'stream.yattee.app'[0.00, 0.00] -> (220.0, 525.8) with velocity of 750.00 pixels per second, and then hold for 0.0 seconds 
+    t =    18.87s     Wait for stream.yattee.app to idle
+    t =    19.06s     Find the Application 'stream.yattee.app'
+    t =    19.34s     Check for interrupting elements affecting "Player" Application
+    t =    19.98s     Synthesize event
+    t =    20.06s         Find the Application 'stream.yattee.app'
+    t =    20.29s         Find the Application 'stream.yattee.app'
+    t =    20.46s         Find the Application 'stream.yattee.app'
+    t =    20.63s         Find the Application 'stream.yattee.app'
+    t =    20.92s         Find the Application 'stream.yattee.app'
+    t =    22.22s     Wait for stream.yattee.app to idle
+    t =    25.02s Waiting 4.0s for "player.pinnedControls" Any to exist
+    t =    26.04s     Checking `Expect predicate `existsNoRetry == 1` for object "player.pinnedControls" Any`
+    t =    26.04s         Checking existence of `"player.pinnedControls" Any`
+NOTE [max] ok      further down they stay in reach
+    t =    26.25s Checking existence of `"Pause" Button`
+    t =    26.39s Checking existence of `"Next" Button`
+    t =    26.48s Checking existence of `Any (First Match)`
+NOTE [max] ok      with the song's name
+    t =    26.52s Find the "player.pinnedControls" Any
+    t =    26.65s Find the "player.pinnedControls" Other
+    t =    26.80s Find the Application 'stream.yattee.app'
+    t =    27.01s Find the "player.pinnedControls" Other
+NOTE [max] ok      in sight: {{34, 513}, {384, 44}}
+    t =    27.14s Tap Button (Element at index 0)
+    t =    27.14s     Wait for stream.yattee.app to idle
+    t =    27.15s     Find the Button (Element at index 0)
+    t =    27.35s     Check for interrupting elements affecting "Paper Moon, Nova Lane" Button
+    t =    27.80s     Synthesize event
+    t =    28.30s     Wait for stream.yattee.app to idle
+    t =    28.31s Checking existence of `"player.pinnedControls" Other`
+NOTE [max] ok      a tap on the name goes back up
+    t =    29.14s Tear Down
+    t =    29.14s     Terminate stream.yattee.app:45763
+Test Case '-[TapTests.ScreenTests testPlayerKeepsItsButtonsWhileScrolling]' passed (30.933 seconds).
+Test Case '-[TapTests.ScreenTests testPlaylists]' started.
+    t =     0.00s Start Test at 2026-12-29 23:42:58.468
+    t =     0.09s Set Up
+    t =     0.09s Open stream.yattee.app
+    t =     0.09s     Launch stream.yattee.app
+    t =     0.64s         Setting up automation session
+    t =     3.63s         Wait for stream.yattee.app to idle
+    t =    10.34s Waiting 20.0s for Any (First Match) to exist
+    t =    11.39s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    11.39s         Checking existence of `Any (First Match)`
+NOTE [max] ok      Playlists show Late drives
+    t =    11.68s Waiting 20.0s for Any (First Match) to exist
+    t =    12.73s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    12.73s         Checking existence of `Any (First Match)`
+NOTE [max] ok      Playlists show Sunday kitchen
+    t =    12.83s Waiting 20.0s for Any (First Match) to exist
+    t =    13.87s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    13.87s         Checking existence of `Any (First Match)`
+NOTE [max] ok      Playlists show Focus
+    t =    14.02s Find the Application 'stream.yattee.app'
+NOTE [max] ok      Playlists has clean texts []
+    t =    14.65s Tap Any (First Match)
+    t =    14.65s     Wait for stream.yattee.app to idle
+    t =    14.66s     Find the Any (First Match)
+    t =    14.76s     Check for interrupting elements affecting "Late drives, 4 songs • 14 min" Button
+    t =    14.88s     Synthesize event
+    t =    15.19s     Wait for stream.yattee.app to idle
+    t =    15.62s Waiting 8.0s for Any (First Match) to exist
+    t =    16.71s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    16.71s         Checking existence of `Any (First Match)`
+NOTE [max] ok      a playlist opens with its songs
+    t =    18.23s Waiting 8.0s for Any (First Match) to exist
+    t =    19.27s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    19.27s         Checking existence of `Any (First Match)`
+NOTE [max] ok      the playlist shows Low Winter Sun
+    t =    19.34s Find the Any (First Match)
+    t =    19.42s Find the "video.row.demo0000011-video.row.demo0000011-video.row.demo0000011-video.row.demo0000011-video.row.demo0000011" Button
+    t =    19.49s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (196.0, 398.0)
+    t =    19.49s     Wait for stream.yattee.app to idle
+    t =    19.49s     Find the Application 'stream.yattee.app'
+    t =    19.59s     Check for interrupting elements affecting "Player" Application
+    t =    19.64s     Synthesize event
+    t =    19.65s         Find the Application 'stream.yattee.app'
+    t =    19.70s         Find the Application 'stream.yattee.app'
+    t =    19.74s         Find the Application 'stream.yattee.app'
+    t =    20.08s     Wait for stream.yattee.app to idle
+NOTE [max] ok      Low Winter Sun from the playlist plays
+NOTE [max]         heard after 5.18 s
+NOTE [max] FAILED  within 3.0 seconds
+    t =    28.93s Requesting snapshot of accessibility hierarchy for app with pid 46199
+    t =    31.32s Requesting snapshot of accessibility hierarchy for app with pid 46199
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:66: error: -[TapTests.ScreenTests testPlaylists] : failed - within 3.0 seconds
+    t =    32.64s Tear Down
+    t =    32.64s     Terminate stream.yattee.app:46199
+Test Case '-[TapTests.ScreenTests testPlaylists]' failed (34.411 seconds).
+Test Case '-[TapTests.ScreenTests testSearch]' started.
+    t =     0.00s Start Test at 2026-12-29 23:43:32.878
+    t =     0.10s Set Up
+    t =     0.10s Open stream.yattee.app
+    t =     0.10s     Launch stream.yattee.app
+    t =     0.61s         Setting up automation session
+    t =     3.00s         Wait for stream.yattee.app to idle
+    t =    12.15s Waiting 20.0s for Any (First Match) to exist
+    t =    13.21s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    13.21s         Checking existence of `Any (First Match)`
+NOTE [max] ok      recent searches show
+    t =    13.45s Waiting 8.0s for Any (First Match) to exist
+    t =    14.49s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    14.49s         Checking existence of `Any (First Match)`
+NOTE [max] ok      with what was searched
+    t =    14.58s Checking existence of `Any (First Match)`
+NOTE [max] ok      nothing asks for a key that is there
+    t =    14.71s Waiting 8.0s for SearchField (First Match) to exist
+    t =    15.74s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
+    t =    15.74s         Checking existence of `SearchField (First Match)`
+NOTE [max] ok      there is a search field
+    t =    15.84s Tap SearchField (First Match)
+    t =    15.84s     Wait for stream.yattee.app to idle
+    t =    75.88s App animations complete notification not received, will attempt to continue.
+    t =    75.89s     Find the SearchField (First Match)
+    t =    75.98s     Check for interrupting elements affecting "Songs and artists" SearchField
+    t =    97.69s     Synthesize event
+    t =   111.76s     Wait for stream.yattee.app to idle
+    t =   171.99s App animations complete notification not received, will attempt to continue.
+    t =   173.01s Type 'nova' into "Songs and artists" SearchField
+    t =   173.01s     Wait for stream.yattee.app to idle
+    t =   233.05s App animations complete notification not received, will attempt to continue.
+    t =   233.05s     Find the "Songs and artists" SearchField
+    t =   233.18s     Check for interrupting elements affecting "Songs and artists" SearchField
+    t =   233.27s     Synthesize event
+    t =   236.57s     Wait for stream.yattee.app to idle
+    t =   296.60s App animations complete notification not received, will attempt to continue.
+    t =   298.11s Get all elements bound by index for: Elements matching predicate '"search.recent" IN identifiers'
+    t =   309.52s Find the "search.recent" Button
+NOTE [max] ok      typing offers the recent searches that fit: ["nova lane"]
+    t =   313.42s Type ' paper
+' into "Songs and artists" SearchField
+    t =   313.42s     Wait for stream.yattee.app to idle
+    t =   373.46s App animations complete notification not received, will attempt to continue.
+    t =   373.46s     Find the "Songs and artists" SearchField
+    t =   373.51s     Check for interrupting elements affecting "Songs and artists" SearchField
+    t =   373.64s     Synthesize event
+    t =   373.64s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =   373.66s         Requesting snapshot of accessibility hierarchy for app with pid 47318
+    t =   373.88s         Requesting snapshot of accessibility hierarchy for app with pid 47318
+    t =   373.93s         Requesting snapshot of accessibility hierarchy for app with pid 47318
+    t =   373.98s         Find: Descendants matching type SearchField
+    t =   373.99s         Requesting snapshot of accessibility hierarchy for app with pid 47318
+    t =   374.03s         Requesting snapshot of accessibility hierarchy for app with pid 47318
+    t =   374.18s         Requesting snapshot of accessibility hierarchy for app with pid 47318
+    t =   374.25s         Requesting snapshot of accessibility hierarchy for app with pid 47318
+    t =   374.30s         Find: Descendants matching type SearchField
+    t =   374.31s         Requesting snapshot of accessibility hierarchy for app with pid 47318
+    t =   374.37s         Failed: Neither element nor any descendant has keyboard focus. Event dispatch snapshot: SearchField, {{88.0, 880.0}, {264.0, 48.0}}, label: 'Songs and artists', placeholderValue: 'Songs and artists', value: nova
+Element debug description:
+Attributes: SearchField, 0x118a31540, {{88.0, 880.0}, {264.0, 48.0}}, label: 'Songs and artists', placeholderValue: 'Songs and artists', value: nova
+Element subtree:
+ →SearchField, 0x118a31540, {{88.0, 880.0}, {264.0, 48.0}}, label: 'Songs and artists', placeholderValue: 'Songs and artists', value: nova
+    Image, 0x118a31680, {{101.0, 894.3}, {20.3, 18.7}}, identifier: 'magnifyingglass', label: 'Search'
+    Button, 0x118a317c0, {{317.7, 894.7}, {19.7, 19.0}}, label: 'Clear text'
+Path to element:
+ →Application, 0x117c19040, pid: 47318, label: 'Player'
+  ↳Window (Main), 0x117c19f40, {{0.0, 0.0}, {440.0, 956.0}}
+   ↳Other, 0x117c1a080, {{0.0, 0.0}, {440.0, 956.0}}
+    ↳Other, 0x117c1a1c0, {{0.0, 0.0}, {440.0, 956.0}}
+     ↳Other, 0x117c1a300, {{0.0, 0.0}, {440.0, 956.0}}
+      ↳Other, 0x117c1a940, {{0.0, 0.0}, {440.0, 956.0}}
+       ↳Other, 0x117c1bc00, {{0.0, 0.0}, {440.0, 956.0}}
+        ↳Other, 0x118a30780, {{0.0, 873.0}, {440.0, 83.0}}
+         ↳Other, 0x118a308c0, {{0.0, 0.0}, {440.0, 956.0}}
+          ↳Other, 0x118a31180, {{88.0, 880.0}, {324.0, 48.0}}
+           ↳Other, 0x118a312c0, {{88.0, 880.0}, {264.0, 48.0}}
+            ↳SearchField, 0x118a31540, {{88.0, 880.0}, {264.0, 48.0}}, label: 'Songs and artists', placeholderValue: 'Songs and artists', value: nova
+Query chain:
+ →Find: Application 'stream.yattee.app'
+  Output: {
+    Application, 0x118a5a580, pid: 47318, label: 'Player'
+  }
+  ↪︎Find: Descendants matching type SearchField
+    Output: {
+      SearchField, 0x118a59040, {{88.0, 880.0}, {264.0, 48.0}}, label: 'Songs and artists', placeholderValue: 'Songs and artists', value: nova
+    }
+    ↪︎Find: First Match
+      Output: {
+        SearchField, 0x118a36bc0, {{88.0, 880.0}, {264.0, 48.0}}, label: 'Songs and artists', placeholderValue: 'Songs and artists', value: nova
+      }
+
+    t =   374.39s     Wait for stream.yattee.app to idle
+    t =   434.44s App animations complete notification not received, will attempt to continue.
+    t =   435.45s     Retrying `Type ' paper
+' into "Songs and artists" SearchField` (attempt #2)
+    t =   435.45s         Wait for stream.yattee.app to idle
+    t =   495.50s App animations complete notification not received, will attempt to continue.
+    t =   495.51s         Find the "Songs and artists" SearchField
+    t =   495.56s         Check for interrupting elements affecting "Songs and artists" SearchField
+    t =   495.63s         Synthesize event
+    t =   495.63s             Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =   495.65s             Requesting snapshot of accessibility hierarchy for app with pid 47318
+    t =   496.02s             Requesting snapshot of accessibility hierarchy for app with pid 47318
+    t =   496.08s             Requesting snapshot of accessibility hierarchy for app with pid 47318
+    t =   496.12s             Find: Descendants matching type SearchField
+    t =   496.13s             Requesting snapshot of accessibility hierarchy for app with pid 47318
+    t =   496.19s             Requesting snapshot of accessibility hierarchy for app with pid 47318
+    t =   496.30s             Requesting snapshot of accessibility hierarchy for app with pid 47318
+    t =   496.34s             Requesting snapshot of accessibility hierarchy for app with pid 47318
+    t =   496.38s             Find: Descendants matching type SearchField
+    t =   496.39s             Requesting snapshot of accessibility hierarchy for app with pid 47318
+    t =   496.44s             Failed: Neither element nor any descendant has keyboard focus. Event dispatch snapshot: SearchField, {{88.0, 880.0}, {264.0, 48.0}}, label: 'Songs and artists', placeholderValue: 'Songs and artists', value: nova
+Element debug description:
+Attributes: SearchField, 0x1188966c0, {{88.0, 880.0}, {264.0, 48.0}}, label: 'Songs and artists', placeholderValue: 'Songs and artists', value: nova
+Element subtree:
+ →SearchField, 0x1188966c0, {{88.0, 880.0}, {264.0, 48.0}}, label: 'Songs and artists', placeholderValue: 'Songs and artists', value: nova
+    Image, 0x118896800, {{101.0, 894.3}, {20.3, 18.7}}, identifier: 'magnifyingglass', label: 'Search'
+    Button, 0x118896940, {{317.7, 894.7}, {19.7, 19.0}}, label: 'Clear text'
+Path to element:
+ →Application, 0x118a65a40, pid: 47318, label: 'Player'
+  ↳Window (Main), 0x118a65b80, {{0.0, 0.0}, {440.0, 956.0}}
+   ↳Other, 0x118a65cc0, {{0.0, 0.0}, {440.0, 956.0}}
+    ↳Other, 0x118a65e00, {{0.0, 0.0}, {440.0, 956.0}}
+     ↳Other, 0x118a65f40, {{0.0, 0.0}, {440.0, 956.0}}
+      ↳Other, 0x118a66080, {{0.0, 0.0}, {440.0, 956.0}}
+       ↳Other, 0x118a661c0, {{0.0, 0.0}, {440.0, 956.0}}
+        ↳Other, 0x118897340, {{0.0, 873.0}, {440.0, 83.0}}
+         ↳Other, 0x118897480, {{0.0, 0.0}, {440.0, 956.0}}
+          ↳Other, 0x118897200, {{88.0, 880.0}, {324.0, 48.0}}
+           ↳Other, 0x118896080, {{88.0, 880.0}, {264.0, 48.0}}
+            ↳SearchField, 0x1188966c0, {{88.0, 880.0}, {264.0, 48.0}}, label: 'Songs and artists', placeholderValue: 'Songs and artists', value: nova
+Query chain:
+ →Find: Application 'stream.yattee.app'
+  Output: {
+    Application, 0x118a5a800, pid: 47318, label: 'Player'
+  }
+  ↪︎Find: Descendants matching type SearchField
+    Output: {
+      SearchField, 0x118a58500, {{88.0, 880.0}, {264.0, 48.0}}, label: 'Songs and artists', placeholderValue: 'Songs and artists', value: nova
+    }
+    ↪︎Find: First Match
+      Output: {
+        SearchField, 0x118a6abc0, {{88.0, 880.0}, {264.0, 48.0}}, label: 'Songs and artists', placeholderValue: 'Songs and artists', value: nova
+      }
+
+    t =   496.45s         Wait for stream.yattee.app to idle
+    t =   556.50s App animations complete notification not received, will attempt to continue.
+    t =   557.51s     Retrying `Type ' paper
+' into "Songs and artists" SearchField` (attempt #3)
+    t =   557.51s         Wait for stream.yattee.app to idle
+    t =   617.55s App animations complete notification not received, will attempt to continue.
+    t =   617.55s         Find the "Songs and artists" SearchField
+    t =   617.59s         Check for interrupting elements affecting "Songs and artists" SearchField
+    t =   617.66s         Synthesize event
+    t =   617.66s             Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =   617.68s             Requesting snapshot of accessibility hierarchy for app with pid 47318
+    t =   618.02s             Requesting snapshot of accessibility hierarchy for app with pid 47318
+    t =   618.08s             Requesting snapshot of accessibility hierarchy for app with pid 47318
+    t =   618.16s             Find: Descendants matching type SearchField
+    t =   618.16s             Requesting snapshot of accessibility hierarchy for app with pid 47318
+    t =   618.22s             Requesting snapshot of accessibility hierarchy for app with pid 47318
+    t =   618.36s             Requesting snapshot of accessibility hierarchy for app with pid 47318
+    t =   618.41s             Requesting snapshot of accessibility hierarchy for app with pid 47318
+    t =   618.45s             Find: Descendants matching type SearchField
+    t =   618.45s             Requesting snapshot of accessibility hierarchy for app with pid 47318
+    t =   618.52s             Failed: Neither element nor any descendant has keyboard focus. Event dispatch snapshot: SearchField, {{88.0, 880.0}, {264.0, 48.0}}, label: 'Songs and artists', placeholderValue: 'Songs and artists', value: nova
+Element debug description:
+Attributes: SearchField, 0x117c19400, {{88.0, 880.0}, {264.0, 48.0}}, label: 'Songs and artists', placeholderValue: 'Songs and artists', value: nova
+Element subtree:
+ →SearchField, 0x117c19400, {{88.0, 880.0}, {264.0, 48.0}}, label: 'Songs and artists', placeholderValue: 'Songs and artists', value: nova
+    Image, 0x117c18140, {{101.0, 894.3}, {20.3, 18.7}}, identifier: 'magnifyingglass', label: 'Search'
+    Button, 0x117c19f40, {{317.7, 894.7}, {19.7, 19.0}}, label: 'Clear text'
+Path to element:
+ →Application, 0x118897480, pid: 47318, label: 'Player'
+  ↳Window (Main), 0x118897200, {{0.0, 0.0}, {440.0, 956.0}}
+   ↳Other, 0x1188961c0, {{0.0, 0.0}, {440.0, 956.0}}
+    ↳Other, 0x118896440, {{0.0, 0.0}, {440.0, 956.0}}
+     ↳Other, 0x118896300, {{0.0, 0.0}, {440.0, 956.0}}
+      ↳Other, 0x118896080, {{0.0, 0.0}, {440.0, 956.0}}
+       ↳Other, 0x1188966c0, {{0.0, 0.0}, {440.0, 956.0}}
+        ↳Other, 0x117c1be80, {{0.0, 873.0}, {440.0, 83.0}}
+         ↳Other, 0x117c1ae40, {{0.0, 0.0}, {440.0, 956.0}}
+          ↳Other, 0x117c188c0, {{88.0, 880.0}, {324.0, 48.0}}
+           ↳Other, 0x117c18a00, {{88.0, 880.0}, {264.0, 48.0}}
+            ↳SearchField, 0x117c19400, {{88.0, 880.0}, {264.0, 48.0}}, label: 'Songs and artists', placeholderValue: 'Songs and artists', value: nova
+Query chain:
+ →Find: Application 'stream.yattee.app'
+  Output: {
+    Application, 0x118a597c0, pid: 47318, label: 'Player'
+  }
+  ↪︎Find: Descendants matching type SearchField
+    Output: {
+      SearchField, 0x118a58140, {{88.0, 880.0}, {264.0, 48.0}}, label: 'Songs and artists', placeholderValue: 'Songs and artists', value: nova
+    }
+    ↪︎Find: First Match
+      Output: {
+        SearchField, 0x118a67480, {{88.0, 880.0}, {264.0, 48.0}}, label: 'Songs and artists', placeholderValue: 'Songs and artists', value: nova
+      }
+
+    t =   618.54s         Wait for stream.yattee.app to idle
+    t =   678.60s App animations complete notification not received, will attempt to continue.
+    t =   678.64s     Requesting snapshot of accessibility hierarchy for app with pid 47318
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:164: error: -[TapTests.ScreenTests testSearch] : Failed to synthesize event: Neither element nor any descendant has keyboard focus. Event dispatch snapshot: SearchField, {{88.0, 880.0}, {264.0, 48.0}}, label: 'Songs and artists', placeholderValue: 'Songs and artists', value: nova
+Element debug description:
+Attributes: SearchField, 0x117c19400, {{88.0, 880.0}, {264.0, 48.0}}, label: 'Songs and artists', placeholderValue: 'Songs and artists', value: nova
+Element subtree:
+ →SearchField, 0x117c19400, {{88.0, 880.0}, {264.0, 48.0}}, label: 'Songs and artists', placeholderValue: 'Songs and artists', value: nova
+    Image, 0x117c18140, {{101.0, 894.3}, {20.3, 18.7}}, identifier: 'magnifyingglass', label: 'Search'
+    Button, 0x117c19f40, {{317.7, 894.7}, {19.7, 19.0}}, label: 'Clear text'
+Path to element:
+ →Application, 0x118897480, pid: 47318, label: 'Player'
+  ↳Window (Main), 0x118897200, {{0.0, 0.0}, {440.0, 956.0}}
+   ↳Other, 0x1188961c0, {{0.0, 0.0}, {440.0, 956.0}}
+    ↳Other, 0x118896440, {{0.0, 0.0}, {440.0, 956.0}}
+     ↳Other, 0x118896300, {{0.0, 0.0}, {440.0, 956.0}}
+      ↳Other, 0x118896080, {{0.0, 0.0}, {440.0, 956.0}}
+       ↳Other, 0x1188966c0, {{0.0, 0.0}, {440.0, 956.0}}
+        ↳Other, 0x117c1be80, {{0.0, 873.0}, {440.0, 83.0}}
+         ↳Other, 0x117c1ae40, {{0.0, 0.0}, {440.0, 956.0}}
+          ↳Other, 0x117c188c0, {{88.0, 880.0}, {324.0, 48.0}}
+           ↳Other, 0x117c18a00, {{88.0, 880.0}, {264.0, 48.0}}
+            ↳SearchField, 0x117c19400, {{88.0, 880.0}, {264.0, 48.0}}, label: 'Songs and artists', placeholderValue: 'Songs and artists', value: nova
+Query chain:
+ →Find: Application 'stream.yattee.app'
+  Output: {
+    Application, 0x118a597c0, pid: 47318, label: 'Player'
+  }
+  ↪︎Find: Descendants matching type SearchField
+    Output: {
+      SearchField, 0x118a58140, {{88.0, 880.0}, {264.0, 48.0}}, label: 'Songs and artists', placeholderValue: 'Songs and artists', value: nova
+    }
+    ↪︎Find: First Match
+      Output: {
+        SearchField, 0x118a67480, {{88.0, 880.0}, {264.0, 48.0}}, label: 'Songs and artists', placeholderValue: 'Songs and artists', value: nova
+      }
+
+    t =   679.07s Tear Down
+    t =   679.08s         Terminate stream.yattee.app:47318
+    t =   681.16s     Unable to monitor animations
+Test Case '-[TapTests.ScreenTests testSearch]' failed (681.652 seconds).
+2026-12-29 23:54:54.531005+0000 TapTests-Runner[45655:124110] [Default] Flushing outgoing messages to the IDE with timeout 600.00s
+2026-12-29 23:54:54.554333+0000 TapTests-Runner[45655:183186] [Default] Received confirmation that IDE processed remaining outgoing messages
+2026-12-29 23:55:00.606705+0000 TapTests-Runner[81858:208368] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+
+Test Suite 'Selected tests' started at 2026-12-29 23:55:02.617.
+Test Suite 'TapTests.xctest' started at 2026-12-29 23:55:02.619.
+Test Suite 'ScreenTests' started at 2026-12-29 23:55:02.620.
+Test Case '-[TapTests.ScreenTests testSearchFindsNothing]' started.
+    t =     0.01s Start Test at 2026-12-29 23:55:02.631
+    t =     0.20s Set Up
+    t =     0.24s Open stream.yattee.app
+    t =     0.24s     Launch stream.yattee.app
+    t =     1.51s         Setting up automation session
+objc[81858]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10a678310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10a720398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     4.53s         Wait for stream.yattee.app to idle
+    t =    13.08s Waiting 12.0s for Any (First Match) to exist
+    t =    14.15s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    14.15s         Checking existence of `Any (First Match)`
+NOTE [max] ok      it says that nothing was found
+    t =    17.75s Tear Down
+    t =    17.76s     Terminate stream.yattee.app:82324
+Test Case '-[TapTests.ScreenTests testSearchFindsNothing]' passed (18.883 seconds).
+Test Case '-[TapTests.ScreenTests testSearchIsRefused]' started.
+    t =     0.00s Start Test at 2026-12-29 23:55:21.520
+    t =     0.08s Set Up
+    t =     0.08s Open stream.yattee.app
+    t =     0.08s     Launch stream.yattee.app
+    t =     0.87s         Setting up automation session
+    t =     2.71s         Wait for stream.yattee.app to idle
+    t =     9.71s Waiting 12.0s for Any (First Match) to exist
+    t =    10.76s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    10.76s         Checking existence of `Any (First Match)`
+NOTE [max] ok      it says why the search failed
+    t =    10.86s Checking existence of `"Retry" Button`
+NOTE [max] ok      and offers to try again
+    t =    11.29s Tear Down
+    t =    11.29s     Terminate stream.yattee.app:82607
+Test Case '-[TapTests.ScreenTests testSearchIsRefused]' passed (12.354 seconds).
+Test Case '-[TapTests.ScreenTests testSearchSaysThatItRuns]' started.
+    t =     0.00s Start Test at 2026-12-29 23:55:33.872
+    t =     0.06s Set Up
+    t =     0.06s Open stream.yattee.app
+    t =     0.06s     Launch stream.yattee.app
+    t =     1.31s         Setting up automation session
+    t =     2.54s         Wait for stream.yattee.app to idle
+    t =    10.23s Waiting 6.0s for Any (First Match) to exist
+    t =    11.31s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    11.32s         Checking existence of `Any (First Match)`
+NOTE [max] ok      a search that takes long says that it runs
+    t =    12.13s Waiting 15.0s for Any (First Match) to exist
+    t =    13.16s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    13.16s         Checking existence of `Any (First Match)`
+    t =    13.29s         Capturing element debug description
+    t =    14.14s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    14.15s         Checking existence of `Any (First Match)`
+    t =    14.28s         Capturing element debug description
+    t =    15.14s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    15.14s         Checking existence of `Any (First Match)`
+    t =    15.26s         Capturing element debug description
+    t =    16.22s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    16.22s         Checking existence of `Any (First Match)`
+    t =    16.38s         Capturing element debug description
+    t =    17.22s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    17.22s         Checking existence of `Any (First Match)`
+    t =    17.38s         Capturing element debug description
+    t =    18.22s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    18.22s         Checking existence of `Any (First Match)`
+    t =    18.38s         Capturing element debug description
+    t =    19.14s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    19.15s         Checking existence of `Any (First Match)`
+NOTE [max] ok      and then shows what it found
+    t =    19.33s Checking existence of `Any (First Match)`
+NOTE [max] ok      and stops saying so
+    t =    19.59s Tear Down
+    t =    19.59s     Terminate stream.yattee.app:82874
+Test Case '-[TapTests.ScreenTests testSearchSaysThatItRuns]' passed (21.531 seconds).
+Test Case '-[TapTests.ScreenTests testSearchWithoutAKey]' started.
+    t =     0.00s Start Test at 2026-12-29 23:55:55.405
+    t =     0.05s Set Up
+    t =     0.06s Open stream.yattee.app
+    t =     0.06s     Launch stream.yattee.app
+    t =     0.56s         Setting up automation session
+    t =     2.19s         Wait for stream.yattee.app to idle
+    t =    11.23s Waiting 20.0s for Button (First Match) to exist
+    t =    12.27s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    12.27s         Checking existence of `Button (First Match)`
+NOTE [max] ok      search asks for its key
+    t =    12.47s Find the SearchField (First Match)
+    t =    12.99s Find the Button (First Match)
+    t =    13.10s Find the "Set up full music search, Add a YouTube API key to search every song." Button
+    t =    13.20s Find the "Set up full music search, Add a YouTube API key to search every song." Button
+NOTE [max] ok      the row is not squeezed behind the search field: {{20, 86}, {400, 64}}, {{8, 555}, {368, 48}}
+    t =    13.31s Tap "Set up full music search, Add a YouTube API key to search every song." Button
+    t =    13.31s     Wait for stream.yattee.app to idle
+    t =    13.31s     Find the "Set up full music search, Add a YouTube API key to search every song." Button
+    t =    13.42s     Check for interrupting elements affecting "Set up full music search, Add a YouTube API key to search every song." Button
+    t =    13.51s     Synthesize event
+    t =    13.85s     Wait for stream.yattee.app to idle
+    t =    14.94s Waiting 6.0s for "YouTube search API key" Alert to exist
+    t =    16.01s     Checking `Expect predicate `existsNoRetry == 1` for object "YouTube search API key" Alert`
+    t =    16.01s         Checking existence of `"YouTube search API key" Alert`
+NOTE [max] ok      a tap asks for the key
+    t =    16.19s Tap "Cancel" Button
+    t =    16.19s     Wait for stream.yattee.app to idle
+    t =    16.19s     Find the "Cancel" Button
+    t =    16.30s     Check for interrupting elements affecting "Cancel" Button
+    t =    16.40s     Synthesize event
+    t =    16.89s     Wait for stream.yattee.app to idle
+    t =    17.89s Tear Down
+    t =    17.89s     Terminate stream.yattee.app:83433
+Test Case '-[TapTests.ScreenTests testSearchWithoutAKey]' passed (19.065 seconds).
+Test Case '-[TapTests.ScreenTests testSettings]' started.
+    t =     0.00s Start Test at 2026-12-29 23:56:14.471
+    t =     0.10s Set Up
+    t =     0.10s Open stream.yattee.app
+    t =     0.10s     Launch stream.yattee.app
+    t =     1.56s         Setting up automation session
+    t =     2.47s         Wait for stream.yattee.app to idle
+    t =     8.34s Waiting 20.0s for Any (First Match) to exist
+    t =     9.36s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =     9.36s         Checking existence of `Any (First Match)`
+NOTE [max] ok      Settings open
+    t =    10.32s Waiting 8.0s for Button (First Match) to exist
+    t =    11.36s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    11.37s         Checking existence of `Button (First Match)`
+NOTE [max] ok      there is Player controls
+    t =    11.64s Tap Button (First Match)
+    t =    11.64s     Wait for stream.yattee.app to idle
+    t =    11.65s     Find the Button (First Match)
+    t =    11.79s     Check for interrupting elements affecting "Player controls" Button
+    t =    11.95s     Synthesize event
+    t =    12.25s     Wait for stream.yattee.app to idle
+    t =    14.86s Find the Application 'stream.yattee.app'
+NOTE [max] ok      Player controls has clean texts []
+NOTE [max]         words of a video app on Player controls: ["Swipe sideways to move in the video", "Full-screen video", "Moving picture in Video mode"]
+    t =    15.04s Checking existence of `Any (First Match)`
+    t =    15.16s Find the Any (First Match)
+    t =    15.28s Find the Application 'stream.yattee.app'
+    t =    15.38s Find the "Buttons, Previous and next song" StaticText
+NOTE [max] ok      it says what the lock screen buttons do
+    t =    15.46s Checking existence of `Any (First Match)`
+NOTE [max] ok      and offers no seeking there
+    t =    16.01s Tap Button (Element at index 0)
+    t =    16.01s     Wait for stream.yattee.app to idle
+    t =    16.02s     Find the Button (Element at index 0)
+    t =    16.11s     Check for interrupting elements affecting "BackButton" Button
+    t =    16.23s     Synthesize event
+    t =    16.54s     Wait for stream.yattee.app to idle
+    t =    18.56s Waiting 8.0s for Button (First Match) to exist
+    t =    19.62s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    19.62s         Checking existence of `Button (First Match)`
+NOTE [max] ok      there is Playback & audio
+    t =    19.83s Tap Button (First Match)
+    t =    19.83s     Wait for stream.yattee.app to idle
+    t =    19.84s     Find the Button (First Match)
+    t =    20.07s     Check for interrupting elements affecting "Playback & audio" Button
+    t =    20.24s     Synthesize event
+    t =    20.56s     Wait for stream.yattee.app to idle
+    t =    22.60s Find the Application 'stream.yattee.app'
+NOTE [max] ok      Playback & audio has clean texts []
+NOTE [max]         words of a video app on Playback & audio: ["Video"]
+    t =    23.33s Tap Button (Element at index 0)
+    t =    23.33s     Wait for stream.yattee.app to idle
+    t =    23.34s     Find the Button (Element at index 0)
+    t =    23.44s     Check for interrupting elements affecting "BackButton" Button
+    t =    23.57s     Synthesize event
+    t =    23.88s     Wait for stream.yattee.app to idle
+    t =    25.83s Waiting 8.0s for Button (First Match) to exist
+    t =    26.89s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    26.89s         Checking existence of `Button (First Match)`
+NOTE [max] ok      there is Appearance & app icons
+    t =    26.99s Tap Button (First Match)
+    t =    26.99s     Wait for stream.yattee.app to idle
+    t =    27.00s     Find the Button (First Match)
+    t =    27.08s     Check for interrupting elements affecting "Appearance & app icons" Button
+    t =    27.18s     Synthesize event
+    t =    27.48s     Wait for stream.yattee.app to idle
+    t =    29.16s Find the Application 'stream.yattee.app'
+NOTE [max] ok      Appearance & app icons has clean texts []
+    t =    30.36s Tap Button (Element at index 0)
+    t =    30.36s     Wait for stream.yattee.app to idle
+    t =    30.37s     Find the Button (Element at index 0)
+    t =    30.46s     Check for interrupting elements affecting "BackButton" Button
+    t =    30.65s     Synthesize event
+    t =    30.97s     Wait for stream.yattee.app to idle
+    t =    32.86s Waiting 8.0s for Button (First Match) to exist
+    t =    33.93s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    33.93s         Checking existence of `Button (First Match)`
+NOTE [max] ok      there is Downloads & mobile data
+    t =    34.07s Tap Button (First Match)
+    t =    34.07s     Wait for stream.yattee.app to idle
+    t =    34.07s     Find the Button (First Match)
+    t =    34.20s     Check for interrupting elements affecting "Downloads & mobile data" Button
+    t =    34.35s     Synthesize event
+    t =    34.66s     Wait for stream.yattee.app to idle
+    t =    36.55s Find the Application 'stream.yattee.app'
+NOTE [max] ok      Downloads & mobile data has clean texts []
+    t =    37.18s Tap Button (Element at index 0)
+    t =    37.18s     Wait for stream.yattee.app to idle
+    t =    37.18s     Find the Button (Element at index 0)
+    t =    37.26s     Check for interrupting elements affecting "BackButton" Button
+    t =    37.36s     Synthesize event
+    t =    37.69s     Wait for stream.yattee.app to idle
+    t =    39.66s Tear Down
+    t =    39.66s     Terminate stream.yattee.app:83831
+Test Case '-[TapTests.ScreenTests testSettings]' passed (41.032 seconds).
+Test Case '-[TapTests.ScreenTests testSongsStartFast]' started.
+    t =     0.00s Start Test at 2026-12-29 23:56:55.505
+    t =     0.05s Set Up
+    t =     0.06s Open stream.yattee.app
+    t =     0.06s     Launch stream.yattee.app
+    t =     0.91s         Setting up automation session
+    t =     2.38s         Wait for stream.yattee.app to idle
+    t =     8.29s Waiting 20.0s for Any (First Match) to exist
+    t =     9.35s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =     9.35s         Checking existence of `Any (First Match)`
+NOTE [max] ok      Home opens
+NOTE [max] ok      songs are looked up ahead: 4
+NOTE [max]         looked up ahead:
+    t =    11.86s Tap Button (First Match)
+    t =    11.86s     Wait for stream.yattee.app to idle
+    t =    11.87s     Find the Button (First Match)
+    t =    11.98s     Check for interrupting elements affecting "Play" Button
+    t =    12.09s     Synthesize event
+    t =    12.39s     Wait for stream.yattee.app to idle
+NOTE [max] FAILED  a prepared song is heard after 3.26 s
+    t =    18.34s Requesting snapshot of accessibility hierarchy for app with pid 85470
+    t =    21.48s Requesting snapshot of accessibility hierarchy for app with pid 85470
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:401: error: -[TapTests.ScreenTests testSongsStartFast] : failed - a prepared song is heard after 3.26 s
+    t =    23.03s Terminate stream.yattee.app:85470
+    t =    26.08s Open stream.yattee.app
+    t =    26.09s     Launch stream.yattee.app
+    t =    26.91s         Setting up automation session
+    t =    28.47s         Wait for stream.yattee.app to idle
+NOTE [max]         not looked up, which takes 1.2 s here:
+    t =    34.72s Waiting 8.0s for Any (First Match) to exist
+    t =    35.75s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    35.75s         Checking existence of `Any (First Match)`
+NOTE [max] ok      History shows Slow Harbour
+    t =    35.95s Find the Any (First Match)
+    t =    36.11s Find the "video.row.demo0000001-video.row.demo0000001-video.row.demo0000001-video.row.demo0000001" Button
+    t =    36.28s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (220.0, 710.0)
+    t =    36.28s     Wait for stream.yattee.app to idle
+    t =    36.28s     Find the Application 'stream.yattee.app'
+    t =    36.42s     Check for interrupting elements affecting "Player" Application
+    t =    36.51s     Synthesize event
+    t =    36.51s         Find the Application 'stream.yattee.app'
+    t =    36.58s         Find the Application 'stream.yattee.app'
+    t =    36.64s         Find the Application 'stream.yattee.app'
+    t =    37.02s     Wait for stream.yattee.app to idle
+NOTE [max] ok      Slow Harbour from History plays
+NOTE [max]         heard after 2.68 s
+NOTE [max] ok      within 3.0 seconds
+    t =    43.19s Tear Down
+    t =    43.19s     Terminate stream.yattee.app:85982
+Test Case '-[TapTests.ScreenTests testSongsStartFast]' failed (47.442 seconds).
+Test Suite 'ScreenTests' failed at 2026-12-29 23:57:42.949.
+	 Executed 6 tests, with 1 failure (0 unexpected) in 160.307 (160.330) seconds
+Test Suite 'TapTests.xctest' failed at 2026-12-29 23:57:42.951.
+	 Executed 6 tests, with 1 failure (0 unexpected) in 160.307 (160.332) seconds
+Test Suite 'Selected tests' failed at 2026-12-29 23:57:42.952.
+	 Executed 6 tests, with 1 failure (0 unexpected) in 160.307 (160.335) seconds
+2026-12-29 23:58:22.709 xcodebuild[18070:53409] [MT] IDETestOperationsObserverDebug: 1740.959 elapsed -- Testing started completed.
+2026-12-29 23:58:22.710 xcodebuild[18070:53409] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-29 23:58:22.710 xcodebuild[18070:53409] [MT] IDETestOperationsObserverDebug: 1740.959 sec, +1740.959 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/_temp/taps/Logs/Test/Test-Taps-2026.12.29_23-28-38-+0000.xcresult
+
+Failing tests:
+	ScreenTests.testComingBackToAVideo()
+	ScreenTests.testHome()
+	ScreenTests.testPlayerGoesOn()
+	ScreenTests.testPlayerGoesOn()
+	ScreenTests.testPlayerGoesOn()
+	ScreenTests.testPlaylists()
+	ScreenTests.testSearch()
+	ScreenTests.testSongsStartFast()
+
+** TEST FAILED **
+
+Testing started

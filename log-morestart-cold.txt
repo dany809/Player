@@ -1,0 +1,145 @@
+10:49:03.213 Player Remote commands configured: mode=skipTrack, seekDuration=10s
+10:49:03.216 Player Remote commands configured: mode=skipTrack, seekDuration=10s
+10:49:06.996 MPV BackendFactory: pre-warming all backends
+10:49:07.724 Player Media activation: application did become active; bundle=stream.yattee.app
+10:49:07.879 MPV BackendFactory: pre-warming MPV
+10:49:08.244 Player Remote commands configured: mode=skipTrack, seekDuration=10s
+10:49:08.430 MPV Creating handle...
+10:49:08.430 MPV Handle created, configuring options...
+10:49:08.430 MPV Failed to set option sw-fast=yes | option not found
+10:49:08.430 MPV Failed to set option vf=scale=w=min(iw\,1280):h=min(ih\,720) | error setting option
+10:49:08.430 MPV Applying subtitle option | sub-bold=no
+10:49:08.430 MPV Applying subtitle option | sub-margin-y=30
+10:49:08.430 MPV Applying subtitle option | sub-font-size=60
+10:49:08.430 MPV Applying subtitle option | sub-font=sans-serif
+10:49:08.430 MPV Applying subtitle option | sub-color=#FFFFFFFF
+10:49:08.431 MPV Applying subtitle option | sub-italic=no
+10:49:08.431 MPV Applying subtitle option | sub-border-size=2.5
+10:49:08.431 MPV Applying subtitle option | sub-back-color=#00000000
+10:49:08.431 MPV Applying subtitle option | sub-border-color=#FF000000
+10:49:08.431 MPV Applying subtitle option | sub-border-style=outline-and-shadow
+10:49:08.431 MPV Options configured, initializing...
+10:49:08.431 MPV Initialized, setting up property observers...
+10:49:08.431 MPV Starting event loop...
+10:49:08.431 MPV Fully initialized
+10:49:08.451 MPV MPV version info | MPV: mpv v0.41.0-dirty
+FFmpeg: n8.1.2
+API: 2.5
+10:49:08.451 MPV Creating software render context...
+10:49:08.451 MPV Software render context created successfully
+10:49:08.452 MPV MPV backend initialized | setup=0.050s, sinceInit=0.224s, gl=0.026s
+10:49:08.456 MPV MPV: pause = true, isReady = false, hasReachedEOF = false
+10:49:08.456 MPV BackendFactory: MPV pre-warmed in 0.577s
+10:49:08.458 MPV BackendFactory: all backends pre-warmed in 1.462s
+10:49:08.789 Player Songs like fXFLjct5agw: no answer
+10:49:10.373 Player Local lookup: joined pending preload
+10:49:10.373 Player Preload: metadata ready for 2 candidates in 0.00s
+10:49:13.870 Player Setting Now Playing info with 11 keys: MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyExternalContentIdentifier, MPNowPlayingInfoPropertyPlaybackQueueCount, MPNowPlayingInfoPropertyPlaybackRate, playbackDuration, MPNowPlayingInfoPropertyPlaybackQueueIndex, title, MPNowPlayingInfoPropertyDefaultPlaybackRate, artist
+10:49:13.870 Player Updated Now Playing: global:youtube:demo0000001 - title: Slow Harbour, duration: 187.0, time: 0.0, playing: false, live: false
+10:49:13.870 Player Remote UI: published selected track before stream load
+10:49:13.870 Player NavigationCoordinator: expandPlayer(animated=true) - isPlayerExpanded was false, trigger=0
+10:49:13.871 Player NavigationCoordinator: expandPlayer complete - isPlayerExpanded=true, trigger=1
+10:49:13.992 Player Registering audio session interruption observer
+10:49:14.257 Player [ExpandedPlayerWindowManager] show called, expandedWindow=false, animated=true, retryCount=0
+10:49:14.274 Player [ExpandedPlayerWindowManager] show: initialPortraitPanelVisible=true, portraitDefaultVisibility=visible
+10:49:15.002 Player [WindowScale] Captured presentingView: Optional(<UITransitionView: 0x101557a20; frame = (0 0; 430 932); autoresize = W+H; layer = <CALayer: 0x600000c556b0>>), bounds: (0.0, 0.0, 430.0, 932.0)
+10:49:15.003 Player PlayerService: playerSheetDidAppear - backend=none, playbackState=loading
+10:49:15.003 Player PlayerService: sheetDidAppear checks - isPiPActive=false
+10:49:15.009 Player [ExpandedPlayerWindowManager] show complete
+10:49:15.040 Player [ExpandedPlayerSheet] onAppear provisional apply: visible=true, state=true, wideScreen=false
+10:49:15.311 Player [ExpandedPlayerSheet] authoritative apply: visible=true, state=true, wideScreen=false
+10:49:15.312 Player Stream selection: Audio mode enabled, selecting audio-only stream
+10:49:15.312 Player Stream selection: Audio mode enabled, selecting audio-only stream
+10:49:15.313 Player Local lookup: 1 ready candidates out of 2
+10:49:15.313 Player Stream selection: Audio mode enabled, selecting audio-only stream
+10:49:15.313 Player YouTubeKit local lookup took 1.32s
+10:49:15.313 Player Stream lookup took 1.32s
+10:49:15.314 Player Loaded 0 storyboards, preferred: 0x0
+10:49:15.314 Player Stream selection: Audio mode enabled, selecting audio-only stream
+10:49:15.322 Player Replay check: savedProgress=187.0, startTime=0.0, duration=187.0, threshold=168.3
+10:49:15.322 MPV BackendFactory: pool hit for MPV (hits=1, misses=0)
+10:49:15.322 MPV MPV loading stream | Audio - m4a
+http://127.0.0.1:8123/tone.m4a?id=demo0000001
+EDL: false (requested: false, isLive: false)
+Stream info: videoCodec=nil, audioCodec=mp4a
+10:49:15.323 MPV MPV: Waiting for stream ready (timeout: 5s, attempt 1/2)
+10:49:15.326 Player Setting Now Playing info with 12 keys: MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyPlaybackQueueCount, MPNowPlayingInfoPropertyExternalContentIdentifier, playbackDuration, artwork, MPNowPlayingInfoPropertyIsLiveStream, title, MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyDefaultPlaybackRate, artist, MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyMediaType
+10:49:15.326 Player Updated Now Playing: global:youtube:demo0000001 - title: Slow Harbour, duration: 187.0, time: 0.0, playing: false, live: false
+10:49:15.326 MPV Async command | sub-remove
+10:49:15.326 MPV loadFile | http://127.0.0.1:8123/tone.m4a?id=demo0000001
+10:49:15.326 MPV Command | loadfile http://127.0.0.1:8123/tone.m4a?id=demo0000001
+10:49:15.326 MPV Command | loadfile http://127.0.0.1:8123/tone.m4a?id=demo0000001
+10:49:15.678 Player [ExpandedPlayerWindowManager] show animation complete, isPlayerWindowVisible=true
+10:49:15.722 MPV MPV: File loaded
+10:49:15.723 MPV MPV: Audio session reactivated for Now Playing
+10:49:15.725 MPV MPV: Marking ready for audio-only stream (no video track detected)
+10:49:15.725 Player Backend state changed to: ready
+10:49:15.725 MPV MPV: seeking = true, hasDisplayedVideo = false, isReady = true
+10:49:15.725 MPV MPV: paused-for-cache = false, cache-time = 0.0s
+10:49:15.725 MPV MPV: cache-buffering-state = 100%
+10:49:15.867 MPV MPVPiPBridge: Setup complete
+10:49:15.867 MPV MPV: PiP setup complete
+10:49:15.903 Player Backend state changed to: ready
+10:49:15.903 MPV MPV stream loaded successfully
+10:49:15.903 Player Startup: native backend load 0.58s
+10:49:15.903 Player Ensuring audio session active before Now Playing setup
+10:49:15.904 MPV MPV: Audio session reactivated for Now Playing
+10:49:15.904 Player Setting up Now Playing info before backend.play()
+10:49:15.904 Player Setting Now Playing info with 12 keys: artist, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyPlaybackQueueCount, MPNowPlayingInfoPropertyPlaybackRate, title, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyExternalContentIdentifier, playbackDuration, artwork
+10:49:15.904 Player Updated Now Playing: global:youtube:demo0000001 - title: Slow Harbour, duration: 187.0, time: 0.0, playing: true, live: false
+10:49:15.904 Player Calling backend.play(), playbackState: ready
+10:49:15.904 MPV MPV: play() called, isReady=true, cacheTime=0.0s
+10:49:15.904 Player Backend state changed to: playing
+10:49:15.904 Player Startup: play command after 1.91s
+10:49:15.907 Player Playback started: global:youtube:demo0000001 | Stream: Audio
+10:49:15.908 Player Playback startup took 1.92s
+10:49:16.078 MPV MPV: Playback restart event (waitingForAudio=false)
+10:49:16.078 MPV MPV: Audio session reactivated for Now Playing
+10:49:16.078 MPV MPV: seeking = false, hasDisplayedVideo = false, isReady = true
+10:49:16.138 Player Startup: first position advance generation 2 after 2.15s
+10:49:16.138 MPV MPV: pause = false, isReady = true, hasReachedEOF = false
+10:49:16.138 Player Backend state changed to: playing
+10:49:17.567 Player Preload: metadata ready for 2 candidates in 1.22s
+10:49:18.150 Player Songs like demo0000001: no answer
+
+== stalls
+10:48:34.351 favorites 287 ms
+10:48:40.922 home 553 ms
+10:48:41.496 home 196 ms
+10:48:42.181 home 166 ms
+10:48:45.134 home 150 ms
+10:48:45.300 home 235 ms
+10:48:47.642 home 199 ms
+10:48:47.910 home 117 ms
+10:48:48.209 home 2074 ms
+10:48:50.329 home 219 ms
+10:48:52.632 home 106 ms
+10:48:52.759 home 226 ms
+10:48:53.003 home 104 ms
+10:48:53.179 home 388 ms
+10:48:53.622 home 217 ms
+10:48:53.913 home 192 ms
+10:48:54.162 home 231 ms
+10:48:54.413 home 200 ms
+10:48:54.652 home 192 ms
+10:48:55.004 home 647 ms
+10:48:55.674 home 351 ms
+10:48:56.217 home 100 ms
+10:48:56.405 home 179 ms
+10:48:57.403 home 116 ms
+10:48:58.241 home 486 ms
+10:49:07.375 history 557 ms
+10:49:07.951 history 321 ms
+10:49:08.291 history 107 ms
+10:49:09.031 history 1301 ms
+10:49:10.783 history 115 ms
+10:49:12.772 history 452 ms
+10:49:13.261 history 110 ms
+10:49:13.879 history 1424 ms
+10:49:15.380 history 276 ms
+10:49:15.729 history 173 ms
+10:49:15.947 history 154 ms
+10:49:16.784 history 595 ms
+10:49:17.756 history 210 ms
+10:49:18.196 history 409 ms
+10:49:18.746 history 174 ms

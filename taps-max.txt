@@ -1,0 +1,387 @@
+iOS 26.2 (26.2 - 23C54) - com.apple.CoreSimulator.SimRuntime.iOS-26-2
+iOS 26.4 (26.4.1 - 23E254a) - com.apple.CoreSimulator.SimRuntime.iOS-26-4
+iOS 26.5 (26.5 - 23F77) - com.apple.CoreSimulator.SimRuntime.iOS-26-5
+    t =    43.28s         Failed: Failed to scroll to visible (by AX action) Button, {{0.0, 956.0}, {440.0, 894.0}}, label: 'Close', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 44321, elementOrHash.elementID: 5099794240.398
+    t =    44.73s             Failed: Failed to scroll to visible (by AX action) Button, {{0.0, 956.0}, {440.0, 894.0}}, label: 'Close', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 44321, elementOrHash.elementID: 5099794240.398
+    t =    46.15s             Failed: Failed to scroll to visible (by AX action) Button, {{0.0, 956.0}, {440.0, 894.0}}, label: 'Close', error: Error kAXErrorCannotComplete performing AXAction kAXScrollToVisibleAction on element AX element pid: 44321, elementOrHash.elementID: 5099794240.398
+** TEST FAILED **
+/Users/runner/work/Player/Player/preview/taps/Tests/PlayerTestCase.swift:99: error: -[TapTests.ScreenTests testPlayerGoesOn] : failed - no button Play
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:164: error: -[TapTests.ScreenTests testSearch] : Failed to synthesize event: Neither element nor any descendant has keyboard focus. Event dispatch snapshot: SearchField, {{88.0, 880.0}, {264.0, 48.0}}, label: 'Songs and artists', 
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:346: error: -[TapTests.ScreenTests testPlayerGoesOn] : failed - Pause pauses
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:353: error: -[TapTests.ScreenTests testPlayerGoesOn] : Failed to failed to scroll to visible (by AX action) Button, {{0.0, 956.0}, {440.0, 894.0}}, label: 'Close', error: Error kAXErrorCannotComplete performing AXAction kAXScrollT
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:379: error: -[TapTests.ScreenTests testComingBackToAVideo] : Failed to launch stream.yattee.app: Timed out attempting to launch app.
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:401: error: -[TapTests.ScreenTests testSongsStartFast] : failed - a prepared song is heard after 3.26 s
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:66: error: -[TapTests.ScreenTests testHome] : failed - within 3.0 seconds
+/Users/runner/work/Player/Player/preview/taps/Tests/ScreenTests.swift:66: error: -[TapTests.ScreenTests testPlaylists] : failed - within 3.0 seconds
+Test Case '-[TapTests.ScreenTests testArtistFromThePlayer]' passed (32.629 seconds).
+Test Case '-[TapTests.ScreenTests testComingBackToAVideo]' failed (143.442 seconds).
+Test Case '-[TapTests.ScreenTests testDownloads]' passed (16.939 seconds).
+Test Case '-[TapTests.ScreenTests testFavorites]' passed (125.167 seconds).
+Test Case '-[TapTests.ScreenTests testHebrewTitles]' passed (105.755 seconds).
+Test Case '-[TapTests.ScreenTests testHistory]' passed (109.016 seconds).
+Test Case '-[TapTests.ScreenTests testHome]' failed (96.851 seconds).
+Test Case '-[TapTests.ScreenTests testHomeOpensHistoryAndSettings]' passed (38.673 seconds).
+Test Case '-[TapTests.ScreenTests testNewPlaylist]' passed (24.804 seconds).
+Test Case '-[TapTests.ScreenTests testPlayerGoesOn]' failed (48.977 seconds).
+Test Case '-[TapTests.ScreenTests testPlayerKeepsItsButtonsWhileScrolling]' passed (30.933 seconds).
+Test Case '-[TapTests.ScreenTests testPlaylists]' failed (34.411 seconds).
+Test Case '-[TapTests.ScreenTests testSearch]' failed (681.652 seconds).
+Test Case '-[TapTests.ScreenTests testSearchFindsNothing]' passed (18.883 seconds).
+Test Case '-[TapTests.ScreenTests testSearchIsRefused]' passed (12.354 seconds).
+Test Case '-[TapTests.ScreenTests testSearchSaysThatItRuns]' passed (21.531 seconds).
+Test Case '-[TapTests.ScreenTests testSearchWithoutAKey]' passed (19.065 seconds).
+Test Case '-[TapTests.ScreenTests testSettings]' passed (41.032 seconds).
+Test Case '-[TapTests.ScreenTests testSongsStartFast]' failed (47.442 seconds).
+
+== iPhone 17 Pro Max
+[max] ok      the artist under the song is a button
+[max] ok      it opens a page with the name
+[max] ok      and songs
+[max] ok      and the player steps aside
+[max] ok      the video plays
+[max] ok      the sound goes on while the app is away: from 10 to 24 s
+[max] ok      Downloads say that there are none
+[max] ok      Downloads has clean texts []
+[max] ok      Favorites open
+[max] ok      with their number
+[max] ok      with the length of each song
+[max] ok      Favorites has clean texts []
+[max] ok      Favorites shows Violet Hour
+[max] ok      Violet Hour from Favorites plays
+[max]         heard after 3.00 s
+[max] ok      within 3.0 seconds
+[max] ok      the other favorites follow: 6
+[max] ok      a pull closes the player
+[max] ok      a long press opens a song's menu
+[max] ok      the menu speaks of songs []
+[max] ok      Go to Artist opens a page with the name
+[max] ok      and songs
+[max] ok      home-playing shows Hebrew names
+[max] ok      favorites shows Hebrew names
+[max] ok      search shows Hebrew names
+[max] ok      History opens
+[max] ok      with the last song
+[max] ok      a finished song doesn't say 0:00 remaining
+[max] ok      History has clean texts []
+[max] ok      History shows Cassette Summer
+[max] ok      Cassette Summer from History plays
+[max]         heard after 1.46 s
+[max] ok      within 3.0 seconds
+[max] ok      Home opens
+[max] ok      the card shows the last song
+[max] ok      Home has History
+[max] ok      Home has Favorites
+[max] ok      Home has You May Like
+[max] ok      Home has clean texts []
+[max] ok      a song from the card plays
+[max]         heard after 3.01 s
+[max] FAILED  within 3.0 seconds
+[max] ok      the player opens
+[max] ok      in Audio mode
+[max] ok      a pull closes the player
+[max] ok      the mini player is there
+[max] ok      and names its buttons
+[max]         mini player {{29, 819}, {380, 44}}, after scrolling down {{92, 882}, {254, 44}}
+[max] ok      it pauses
+[max] ok      and opens the player
+[max] ok      Home has a History button
+[max] ok      it opens History
+[max] ok      back on Home
+[max] ok      the gear opens Settings
+[max] ok      there is a button for a new playlist
+[max] ok      it asks for a name
+[max] ok      the form closes
+[max] ok      the new playlist is in the list
+[max] ok      it plays
+[max] FAILED  Pause pauses
+[max] ok      Play goes on
+[max] ok      the plus offers the playlists
+[max] ok      at the top the buttons are in their place
+[max] ok      further down they stay in reach
+[max] ok      with the song's name
+[max] ok      in sight: {{34, 513}, {384, 44}}
+[max] ok      a tap on the name goes back up
+[max] ok      Playlists show Late drives
+[max] ok      Playlists show Sunday kitchen
+[max] ok      Playlists show Focus
+[max] ok      Playlists has clean texts []
+[max] ok      a playlist opens with its songs
+[max] ok      the playlist shows Low Winter Sun
+[max] ok      Low Winter Sun from the playlist plays
+[max]         heard after 5.18 s
+[max] FAILED  within 3.0 seconds
+[max] ok      recent searches show
+[max] ok      with what was searched
+[max] ok      nothing asks for a key that is there
+[max] ok      there is a search field
+[max] ok      typing offers the recent searches that fit: ["nova lane"]
+[max] ok      it says that nothing was found
+[max] ok      it says why the search failed
+[max] ok      and offers to try again
+[max] ok      a search that takes long says that it runs
+[max] ok      and then shows what it found
+[max] ok      and stops saying so
+[max] ok      search asks for its key
+[max] ok      the row is not squeezed behind the search field: {{20, 86}, {400, 64}}, {{8, 555}, {368, 48}}
+[max] ok      a tap asks for the key
+[max] ok      Settings open
+[max] ok      there is Player controls
+[max] ok      Player controls has clean texts []
+[max]         words of a video app on Player controls: ["Swipe sideways to move in the video", "Full-screen video", "Moving picture in Video mode"]
+[max] ok      it says what the lock screen buttons do
+[max] ok      and offers no seeking there
+[max] ok      there is Playback & audio
+[max] ok      Playback & audio has clean texts []
+[max]         words of a video app on Playback & audio: ["Video"]
+[max] ok      there is Appearance & app icons
+[max] ok      Appearance & app icons has clean texts []
+[max] ok      there is Downloads & mobile data
+[max] ok      Downloads & mobile data has clean texts []
+[max] ok      Home opens
+[max] ok      songs are looked up ahead: 4
+[max]         looked up ahead:
+[max] FAILED  a prepared song is heard after 3.26 s
+[max]         not looked up, which takes 1.2 s here:
+[max] ok      History shows Slow Harbour
+[max] ok      Slow Harbour from History plays
+[max]         heard after 2.68 s
+[max] ok      within 3.0 seconds
+
+== busy-233026.txt
+Call graph:
+
+Total number in stack (recursive counted multiple, when >=5):
+
+== busy-234133.txt
+Call graph:
+    924 Thread_120356: Main Thread   DispatchQueue_<multiple>
+    + 797 start  (in dyld) + 6992  [0x10074c4e4]
+    + ! 797 start_sim  (in dyld_sim) + 20  [0x1009d30e4]
+    + !   797 __debug_main_executable_dylib_entry_point  (in Yattee.debug.dylib) + 12  [0x10bcca9a0]  YatteeApp.swift:0
+    + !     797 static YatteeApp.$main()  (in Yattee.debug.dylib) + 40  [0x10bcca960]  /<compiler-generated>:0
+    + !       797 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
+    + !         797 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
+    + !           797 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
+    + !             797 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
+    + !               797 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
+    + !                 797 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
+    + !                   797 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
+    + !                     796 __CFRunLoopRun  (in CoreFoundation) + 2280  [0x180421df8]
+    + !                     : 796 __CFRunLoopDoBlocks  (in CoreFoundation) + 340  [0x1804224b4]
+    + !                     :   796 __CFRUNLOOP_IS_CALLING_OUT_TO_A_BLOCK__  (in CoreFoundation) + 20  [0x180422d28]
+    + !                     :     796 __XCTPerformOnMainRunLoop_block_invoke  (in XCTAutomationSupport) + 392  [0x104b27ca4]
+    + !                     :       796 __56-[XCTElementSnapshotRequest loadSnapshotAndReturnError:]_block_invoke_2  (in XCTAutomationSupport) + 52  [0x104b0e7e0]
+    + !                     :         796 -[XCTElementSnapshotRequest(PlatformImplementation) accessibilitySnapshotOrError:]  (in XCTAutomationSupport) + 940  [0x104b10ad4]
+    + !                     :           796 -[XCTAccessibilityFramework userTestingSnapshotForElement:options:error:]  (in XCTAutomationSupport) + 376  [0x104b07444]
+    + !                     :             796 AXUIElementCopyParameterizedAttributeValue  (in AXRuntime) + 92  [0x1938ed258]
+    + !                     :               786 AXUIElementCopyParameterizedAttributeValueRecursive  (in AXRuntime) + 616  [0x1938ed554]
+    + !                     :               | 784 _AXXMIGCopyParameterizedAttributeValue  (in AXRuntime) + 432  [0x1938f3c28]
+    + !                     :               | + 784 _handleNonMainThreadCallback  (in AXRuntime) + 52  [0x1938f35e0]
+    + !                     :               | +   784 ___AXXMIGCopyParameterizedAttributeValue_block_invoke  (in AXRuntime) + 60  [0x1938f3de0]
+    + !                     :               | +     784 _copyParameterizedAttributeValueCallback  (in UIAccessibility) + 360  [0x195268268]
+    + !                     :               | +       784 -[UIApplicationAccessibility _iosAccessibilityAttributeValue:forParameter:]  (in UIKit) + 1596  [0x1058406c4]
+    + !                     :               | +         784 -[NSObject(AXPrivCategory) _iosAccessibilityAttributeValue:forParameter:]  (in UIAccessibility) + 1440  [0x1952885b0]
+    + !                     :               | +           784 -[NSObject(UIAccessibilityAutomation) _accessibilityUserTestingSnapshotWithOptions:]  (in UIAccessibility) + 884  [0x1952b95d4]
+    + !                     :               | +             780 -[NSObject(UIAccessibilityAutomation) _accessibilityUserTestingSnapshotDescendantsWithAttributes:maxDepth:maxChildren:maxArray
+    + !                     :               | +             ! 713 _accessibilityAttributesForObject  (in UIAccessibility) + 252  [0x1952b867c]
+    + !                     :               | +             ! : 707 -[NSObject(AXPrivCategory) _iosAccessibilityAttributeValue:]  (in UIAccessibility) + 9164  [0x19528d998]
+    + !                     :               | +             ! : | 707 -[NSObject(UIAccessibilityAutomation) _accessibilityUserTestingElementBaseType]  (in UIAccessibility) + 92  [0x1952b6f7c
+    + !                     :               | +             ! : |   707 +[NSBundle bundleForClass:]  (in Foundation) + 136  [0x18103e0d8]
+    + !                     :               | +             ! : |     707 class_getImageName  (in libobjc.A.dylib) + 40  [0x180058f5c]
+    + !                     :               | +             ! : |       650 internal_class_getImageName(objc_class*, char const**)  (in libobjc.A.dylib) + 20  [0x180058f1c]
+    + !                     :               | +             ! : |       + 650 dyld4::APIs::dyld_image_path_containing_address(void const*)  (in dyld_sim) + 68  [0x1009cb184]
+    + !                     :               | +             ! : |       +   650 dyld4::APIs::findImageMappedAt(void const*, dyld3::MachOLoaded const**, bool*, char const**, void const**, uns
+    + !                     :               | +             ! : |       +     650 dyld4::RuntimeLocks::withLoadersReadLock(void () block_pointer)  (in dyld_sim) + 48  [0x1009d9390]
+    + !                     :               | +             ! : |       +       650 _os_unfair_lock_lock_slow  (in libsystem_platform.dylib) + 168  [0x100905258]
+    + !                     :               | +             ! : |       +         650 __ulock_wait2  (in libsystem_kernel.dylib) + 8  [0x100891b04]
+    + !                     :               | +             ! : |       57 replacementGetImageNameFromClass(objc_class*, char const**)  (in libswiftCore.dylib) + 48  [0x1981e01e0]
+    + !                     :               | +             ! : |         57 dyld4::APIs::dyld_image_path_containing_address(void const*)  (in dyld_sim) + 68  [0x1009cb184]
+    + !                     :               | +             ! : |           57 dyld4::APIs::findImageMappedAt(void const*, dyld3::MachOLoaded const**, bool*, char const**, void const**, unsi
+    + !                     :               | +             ! : |             57 dyld4::RuntimeLocks::withLoadersReadLock(void () block_pointer)  (in dyld_sim) + 48  [0x1009d9390]
+    + !                     :               | +             ! : |               57 _os_unfair_lock_lock_slow  (in libsystem_platform.dylib) + 168  [0x100905258]
+    + !                     :               | +             ! : |                 57 __ulock_wait2  (in libsystem_kernel.dylib) + 8  [0x100891b04]
+    + !                     :               | +             ! : 4 -[NSObject(AXPrivCategory) _iosAccessibilityAttributeValue:]  (in UIAccessibility) + 10112  [0x19528dd4c]
+    + !                     :               | +             ! : | 4 -[NSObject(AXPrivCategory) _accessibilityIsInTabBar]  (in UIAccessibility) + 64  [0x19527c874]
+    + !                     :               | +             ! : |   3 -[NSObject(AXPrivCategory) _accessibilityFindAncestor:startWithSelf:findTopmostAncestor:]  (in UIAccessibility) + 96  [0
+    + !                     :               | +             ! : |   + 3 __56-[NSObject(AXPrivCategory) _accessibilityTabBarAncestor]_block_invoke  (in UIAccessibility) + 16  [0x19527c8fc]
+    + !                     :               | +             ! : |   +   1 -[UINavigationBarAccessibility_UIViewAccessibilityAdditions accessibilityTraits]  (in UIKit) + 840  [0x1058a5ef8]
+    + !                     :               | +             ! : |   +   ! 1 -[UIViewAccessibility accessibilityTraits]  (in UIKit) + 56  [0x1059412d8]
+    + !                     :               | +             ! : |   +   !   1 -[UIKeyInputUIResponderAccessibility accessibilityTraits]  (in UIKit) + 56  [0x1058b05d8]
+    + !                     :               | +             ! : |   +   !     1 -[UITextInputUIResponderAccessibility accessibilityTraits]  (in UIKit) + 0  [0x10592d1a8]
+    + !                     :               | +             ! : |   +   1 @objc AccessibilityNode.accessibilityTraits.getter  (in SwiftUI) + 24  [0x1d2defd1c]
+    + !                     :               | +             ! : |   +   ! 1 AccessibilityNode.accessibilityTraits.getter  (in SwiftUI) + 80  [0x1d2defd84]
+    + !                     :               | +             ! : |   +   !   1 AccessibilityNode.resolvedTraits.getter  (in SwiftUI) + 3204  [0x1d3040a74]
+    + !                     :               | +             ! : |   +   !     1 AccessibilityProperties.subscript.getter  (in SwiftUICore) + 340  [0x1d4317ec4]
+    + !                     :               | +             ! : |   +   !       1 getEnumTagSinglePayload for Optional  (in libswiftCore.dylib) + 0  [0x19852af38]
+    + !                     :               | +             ! : |   +   1 objc_msgSend  (in libobjc.A.dylib) + 52  [0x18003ac34]
+    + !                     :               | +             ! : |   1 -[NSObject(AXPrivCategory) _accessibilityFindAncestor:startWithSelf:findTopmostAncestor:]  (in UIAccessibility) + 124  [
+    + !                     :               | +             ! : |     1 -[UIViewAccessibility accessibilityContainer]  (in UIKit) + 56  [0x105949818]
+    + !                     :               | +             ! : |       1 objc_msgSend$referencedContainer  (in UIKitCore) + 0  [0x1874e50c0]
+    + !                     :               | +             ! : 2 -[NSObject(AXPrivCategory) _iosAccessibilityAttributeValue:]  (in UIAccessibility) + 4644  [0x19528c7f0]
+    + !                     :               | +             ! :   2 -[NSObject(AXPrivCategory) _accessibilityProcessedLabelAttribute]  (in UIAccessibility) + 28  [0x1952864f0]
+    + !                     :               | +             ! :     2 -[NSObject(AXPrivCategory) _accessibilityAXAttributedLabel]  (in UIAccessibility) + 204  [0x195286f90]
+    + !                     :               | +             ! :       2 -[NSObject(AXPrivCategory) _accessibilityPotentiallyAttributedValueForNonAttributedSelector:attributedSelector:]  (in 
+    + !                     :               | +             ! :         2 @objc AccessibilityNode.accessibilityAttributedLabel.getter  (in SwiftUI) + 312  [0x1d2df109c]
+    + !                     :               | +             ! :           2 specialized AccessibilityNode.resolvedAttributedTexts(_:options:separator:)  (in SwiftUI) + 1396  [0x1d304ee14]
+    + !                     :               | +             ! :             2 static AccessibilityCore.textsResolvedToAttributedText(_:in:options:idiom:separator:)  (in SwiftUICore) + 220  [
+    + !                     :               | +             ! :               2 static AccessibilityCore.textResolvedToAttributedText(_:in:options:idiom:)  (in SwiftUICore) + 256  [0x1d398e8
+    + !                     :               | +             ! :                 2 Text.resolveAttributedString(in:includeDefaultAttributes:options:idiom:)  (in SwiftUICore) + 512  [0x1d3c0ac
+    + !                     :               | +             ! :                   1 specialized Text.resolve<A>(into:in:with:)  (in SwiftUICore) + 348  [0x1d3990d90]
+    + !                     :               | +             ! :                   + 1 AccessibilityImageLabel.SystemSymbolTextStorage.resolve<A>(into:in:with:)  (in SwiftUICore) + 88  [0x1d4
+    + !                     :               | +             ! :                   +   1 specialized static AccessibilityCore.description(for:in:)  (in SwiftUICore) + 624  [0x1d41aba04]
+    + !                     :               | +             ! :                   +     1 StringProtocol.capitalized(with:)  (in Foundation) + 176  [0x180d9423c]
+    + !                     :               | +             ! :                   +       1 specialized static ICU.CaseMap.caseMappingForLocale(_:)  (in Foundation) + 108  [0x180d4ccf4]
+    + !                     :               | +             ! :                   +         1 closure #1 in static ICU.CaseMap.caseMappingForLocale(_:)  (in Foundation) + 64  [0x180d4c510]
+    + !                     :               | +             ! :                   +           1 swift_retain  (in libswiftCore.dylib) + 48  [0x19818cb14]
+    + !                     :               | +             ! :                   1 specialized Text.resolve<A>(into:in:with:)  (in SwiftUICore) + 396  [0x1d3990dc0]
+    + !                     :               | +             ! :                     1 specialized ResolvedTextContainer.append<A>(_:in:with:)  (in SwiftUICore) + 424  [0x1d41b3300]
+    + !                     :               | +             ! :                       1 Text.Resolved.append(_:with:in:)  (in SwiftUICore) + 616  [0x1d41b4e88]
+    + !                     :               | +             ! :                         1 _NativeDictionary.bridged()  (in libswiftCore.dylib) + 272  [0x1982e3908]
+    + !                     :               | +             ! :                           1 __swift_instantiateGenericMetadata  (in libswiftCore.dylib) + 32  [0x1985279c0]
+    + !                     :               | +             ! :                             1 _swift_getGenericMetadata(swift::MetadataRequest, void const* const*, swift::TargetTypeContextDe
+    + !                     :               | +             ! :                               1 swift::LockingConcurrentMap<swift::GenericCacheEntry, swift::LockingConcurrentMapStorage<swift
+    + !                     :               | +             ! :                                 1 swift::StableAddressConcurrentReadableHashMap<swift::GenericCacheEntry, swift::TaggedMetadat
+    + !                     :               | +             ! :                                   1 swift::MetadataCacheKey::operator==(swift::MetadataCacheKey const&) const  (in libswiftCor
+    + !                     :               | +             ! :                                     1 swift::MetadataCacheKey::areWitnessTablesEqual(swift::TargetWitnessTable<swift::InProces
+    + !                     :               | +             ! :                                       1 swift::TargetProtocolConformanceDescriptor<swift::InProcess>::getCanonicalTypeMetadata
+    + !                     :               | +             ! :                                         1 type metadata accessor for NSAttributedStringKey  (in Yattee.debug.dylib) + 128  [0x
+    + !                     :               | +             ! 63 _accessibilityAttributesForObject  (in UIAccessibility) + 956  [0x1952b893c]
+    + !                     :               | +             ! : 63 _fetchAttributesIfNecessary  (in UIAccessibility) + 124  [0x1952b9824]
+    + !                     :               | +             ! :   63 _accessibilityAttributesForObject  (in UIAccessibility) + 252  [0x1952b867c]
+    + !                     :               | +             ! :     50 -[NSObject(AXPrivCategory) _iosAccessibilityAttributeValue:]  (in UIAccessibility) + 9164  [0x19528d998]
+    + !                     :               | +             ! :     | 50 -[NSObject(UIAccessibilityAutomation) _accessibilityUserTestingElementBaseType]  (in UIAccessibility) + 92  [0x1952b6
+    + !                     :               | +             ! :     |   50 +[NSBundle bundleForClass:]  (in Foundation) + 136  [0x18103e0d8]
+    + !                     :               | +             ! :     |     50 class_getImageName  (in libobjc.A.dylib) + 40  [0x180058f5c]
+    + !                     :               | +             ! :     |       50 replacementGetImageNameFromClass(objc_class*, char const**)  (in libswiftCore.dylib) + 48  [0x1981e01e0]
+    + !                     :               | +             ! :     |         50 dyld4::APIs::dyld_image_path_containing_address(void const*)  (in dyld_sim) + 68  [0x1009cb184]
+    + !                     :               | +             ! :     |           50 dyld4::APIs::findImageMappedAt(void const*, dyld3::MachOLoaded const**, bool*, char const**, void const**, 
+    + !                     :               | +             ! :     |             50 dyld4::RuntimeLocks::withLoadersReadLock(void () block_pointer)  (in dyld_sim) + 48  [0x1009d9390]
+    + !                     :               | +             ! :     |               50 _os_unfair_lock_lock_slow  (in libsystem_platform.dylib) + 168  [0x100905258]
+    + !                     :               | +             ! :     |                 50 __ulock_wait2  (in libsystem_kernel.dylib) + 8  [0x100891b04]
+    + !                     :               | +             ! :     12 -[NSObject(AXPrivCategory) _iosAccessibilityAttributeValue:]  (in UIAccessibility) + 4644  [0x19528c7f0]
+    + !                     :               | +             ! :     | 12 -[NSObject(AXPrivCategory) _accessibilityProcessedLabelAttribute]  (in UIAccessibility) + 28  [0x1952864f0]
+    + !                     :               | +             ! :     |   11 -[NSObject(AXPrivCategory) _accessibilityAXAttributedLabel]  (in UIAccessibility) + 204  [0x195286f90]
+    + !                     :               | +             ! :     |   + 11 -[NSObject(AXPrivCategory) _accessibilityPotentiallyAttributedValueForNonAttributedSelector:attributedSelector:] 
+    + !                     :               | +             ! :     |   +   10 @objc AccessibilityNode.accessibilityAttributedLabel.getter  (in SwiftUI) + 312  [0x1d2df109c]
+
+== busy-234305.txt
+Call graph:
+
+Total number in stack (recursive counted multiple, when >=5):
+
+== busy-235515.txt
+Call graph:
+
+Total number in stack (recursive counted multiple, when >=5):
+
+== busy-235702.txt
+Call graph:
+    774 Thread_217639   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 763 start  (in dyld) + 6992  [0x10299c4e4]
+    + ! 763 start_sim  (in dyld_sim) + 20  [0x1028af0e4]
+    + !   763 __debug_main_executable_dylib_entry_point  (in Yattee.debug.dylib) + 12  [0x10dd1a9a0]  YatteeApp.swift:0
+    + !     763 static YatteeApp.$main()  (in Yattee.debug.dylib) + 40  [0x10dd1a960]  /<compiler-generated>:0
+    + !       763 static App.main()  (in SwiftUI) + 148  [0x1d2c5f094]
+    + !         763 runApp<A>(_:)  (in SwiftUI) + 180  [0x1d2ecdd18]
+    + !           763 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 164  [0x1d2ecdfa4]
+    + !             763 UIApplicationMain  (in UIKitCore) + 120  [0x186b9f910]
+    + !               763 -[UIApplication _run]  (in UIKitCore) + 776  [0x1864a54cc]
+    + !                 763 GSEventRunModal  (in GraphicsServices) + 116  [0x1933599c0]
+    + !                   763 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x18041c904]
+    + !                     659 __CFRunLoopRun  (in CoreFoundation) + 1128  [0x180421978]
+    + !                     : 659 __CFRunLoopServiceMachPort  (in CoreFoundation) + 156  [0x1804227c0]
+    + !                     :   659 mach_msg  (in libsystem_kernel.dylib) + 20  [0x102ad4ef0]
+    + !                     :     659 mach_msg_overwrite  (in libsystem_kernel.dylib) + 484  [0x102adcc44]
+    + !                     :       659 mach_msg2_internal  (in libsystem_kernel.dylib) + 72  [0x102ae5e84]
+    + !                     :         659 mach_msg2_trap  (in libsystem_kernel.dylib) + 8  [0x102ad4b70]
+    + !                     70 __CFRunLoopRun  (in CoreFoundation) + 2280  [0x180421df8]
+    + !                     : 70 __CFRunLoopDoBlocks  (in CoreFoundation) + 340  [0x1804224b4]
+    + !                     :   70 __CFRUNLOOP_IS_CALLING_OUT_TO_A_BLOCK__  (in CoreFoundation) + 20  [0x180422d28]
+    + !                     :     70 __XCTPerformOnMainRunLoop_block_invoke  (in XCTAutomationSupport) + 392  [0x10721bca4]
+    + !                     :       70 __90-[XCTElementQuery matchingSnapshotsInSnapshotTree:relatedElements:noMatchesMessage:error:]_block_invoke  (in XCTAutomationSupport) + 156  [0x1071fe
+    + !                     :         70 +[XCTRuntimeIssueContext captureIssuesWithContext:inScope:]  (in XCTAutomationSupport) + 196  [0x1072087ec]
+    + !                     :           70 __90-[XCTElementQuery matchingSnapshotsInSnapshotTree:relatedElements:noMatchesMessage:error:]_block_invoke_2  (in XCTAutomationSupport) + 328  [0x
+    + !                     :             70 -[XCTElementQuery _firstMatchingSnapshotForInput:transformersSubarrays:relatedElements:noMatchesMessage:error:]  (in XCTAutomationSupport) + 256 
+    + !                     :               50 -[XCTElementQuery _firstMatchingSnapshotForInput:transformers:relatedElements:noMatchesMessage:error:]  (in XCTAutomationSupport) + 848  [0x107
+    + !                     :               | 34 -[XCTFilteringTransformerIterator nextMatch]  (in XCTAutomationSupport) + 40  [0x1071f871c]
+    + !                     :               | + 34 -[XCTElementSnapshotDescendantsEnumerator nextObject]  (in XCTAutomationSupport) + 140  [0x10721a334]
+    + !                     :               | +   34 -[XCElementSnapshot childEnumerator]  (in XCTAutomationSupport) + 16  [0x107217254]
+    + !                     :               | +     34 -[XCElementSnapshot children]  (in XCTAutomationSupport) + 124  [0x1072152f8]
+    + !                     :               | +       33 -[XCElementSnapshot _fetchSimpleValueForKey:]  (in XCTAutomationSupport) + 264  [0x107212270]
+    + !                     :               | +       ! 33 -[XCTAutomationSession attributesForElement:attributes:error:]  (in XCTAutomationSupport) + 76  [0x107222ca4]
+    + !                     :               | +       !   32 -[XCTAccessibilityFramework attributesForElement:attributes:error:]  (in XCTAutomationSupport) + 360  [0x1071fad28]
+    + !                     :               | +       !   : 32 -[XCTAccessibilityFramework attributes:forElement:error:]  (in XCTAutomationSupport) + 128  [0x1071fbf2c]
+    + !                     :               | +       !   :   31 AXUIElementCopyMultipleAttributeValues  (in AXRuntime) + 584  [0x1938ee088]
+    + !                     :               | +       !   :   | 31 _AXXMIGCopyMultipleAttributeValues  (in AXRuntime) + 596  [0x1938f3960]
+    + !                     :               | +       !   :   |   31 _handleNonMainThreadCallback  (in AXRuntime) + 52  [0x1938f35e0]
+    + !                     :               | +       !   :   |     31 ___AXXMIGCopyMultipleAttributeValues_block_invoke  (in AXRuntime) + 60  [0x1938f3a60]
+    + !                     :               | +       !   :   |       30 _copyMultipleAttributeValuesCallback  (in UIAccessibility) + 552  [0x1952685b4]
+    + !                     :               | +       !   :   |       + 30 -[NSObject(AXPrivCategory) _iosAccessibilityAttributeValue:]  (in UIAccessibility) + 200  [0x19528b694]
+    + !                     :               | +       !   :   |       +   19 @objc _UIHostingView.accessibilityElements.getter  (in SwiftUI) + 32  [0x1d3476098]
+    + !                     :               | +       !   :   |       +   ! 19 _UIHostingView.accessibilityElements.getter  (in SwiftUI) + 16  [0x1d34760ec]
+    + !                     :               | +       !   :   |       +   !   18 _UIHostingView.uiKitAccessibilityElements(options:)  (in SwiftUI) + 312  [0x1d3470f40]
+    + !                     :               | +       !   :   |       +   !   : 18 ViewRendererHost.accessibilityNodes.getter  (in SwiftUI) + 92  [0x1d2e88f50]
+    + !                     :               | +       !   :   |       +   !   :   14 ViewRendererHost.updateViewGraph<A>(body:)  (in SwiftUICore) + 100  [0x1d43bf4e8]
+    + !                     :               | +       !   :   |       +   !   :   | 14 closure #1 in ViewRendererHost.accessibilityNodes.getter  (in SwiftUI) + 24  [0x1d2e8b064]
+    + !                     :               | +       !   :   |       +   !   :   |   14 ViewGraph.accessibilityNodes.getter  (in SwiftUI) + 156  [0x1d2e8af2c]
+    + !                     :               | +       !   :   |       +   !   :   |     14 AGGraphGetWeakValue  (in AttributeGraph) + 368  [0x1c42eade4]
+    + !                     :               | +       !   :   |       +   !   :   |       14 AG::Graph::value_ref(AG::AttributeID, unsigned int, AGSwiftMetadata const*, unsigned char&)  (in 
+    + !                     :               | +       !   :   |       +   !   :   |         14 AG::Graph::update_attribute(AG::data::ptr<AG::Node>, unsigned int)  (in AttributeGraph) + 352  
+    + !                     :               | +       !   :   |       +   !   :   |           14 AG::Graph::UpdateStack::update()  (in AttributeGraph) + 488  [0x1c42cb6c0]
+    + !                     :               | +       !   :   |       +   !   :   |             14 specialized implicit closure #1 in closure #1 in closure #1 in Attribute.init<A>(_:)  (in S
+    + !                     :               | +       !   :   |       +   !   :   |               14 PropertiesTransform.updateValue()  (in SwiftUI) + 2168  [0x1d2d151e8]
+    + !                     :               | +       !   :   |       +   !   :   |                 14 AGGraphGetValue  (in AttributeGraph) + 236  [0x1c42eaaa4]
+    + !                     :               | +       !   :   |       +   !   :   |                   14 AG::Graph::input_value_ref_slow(AG::data::ptr<AG::Node>, AG::AttributeID, unsigned in
+    + !                     :               | +       !   :   |       +   !   :   |                     14 AG::Graph::update_attribute(AG::data::ptr<AG::Node>, unsigned int)  (in AttributeGr
+    + !                     :               | +       !   :   |       +   !   :   |                       14 AG::Graph::UpdateStack::update()  (in AttributeGraph) + 488  [0x1c42cb6c0]
+    + !                     :               | +       !   :   |       +   !   :   |                         14 implicit closure #1 in closure #1 in closure #1 in Attribute.init<A>(_:)  (in S
+    + !                     :               | +       !   :   |       +   !   :   |                           14 PairPreferenceCombiner.value.getter  (in SwiftUICore) + 96  [0x1d3a4dd58]
+    + !                     :               | +       !   :   |       +   !   :   |                             14 AGGraphGetValue  (in AttributeGraph) + 236  [0x1c42eaaa4]
+    + !                     :               | +       !   :   |       +   !   :   |                               14 AG::Graph::input_value_ref_slow(AG::data::ptr<AG::Node>, AG::AttributeID,
+    + !                     :               | +       !   :   |       +   !   :   |                                 14 AG::Graph::update_attribute(AG::data::ptr<AG::Node>, unsigned int)  (in
+    + !                     :               | +       !   :   |       +   !   :   |                                   14 AG::Graph::UpdateStack::update()  (in AttributeGraph) + 488  [0x1c42c
+    + !                     :               | +       !   :   |       +   !   :   |                                     14 implicit closure #1 in closure #1 in closure #1 in Attribute.init<A
+    + !                     :               | +       !   :   |       +   !   :   |                                       14 DynamicPreferenceCombiner.value.getter  (in SwiftUICore) + 792  [
+    + !                     :               | +       !   :   |       +   !   :   |                                         14 AGGraphGetValue  (in AttributeGraph) + 236  [0x1c42eaaa4]
+    + !                     :               | +       !   :   |       +   !   :   |                                           14 AG::Graph::input_value_ref_slow(AG::data::ptr<AG::Node>, AG::
+    + !                     :               | +       !   :   |       +   !   :   |                                             14 AG::Graph::update_attribute(AG::data::ptr<AG::Node>, unsign
+    + !                     :               | +       !   :   |       +   !   :   |                                               14 AG::Graph::UpdateStack::update()  (in AttributeGraph) + 4
+    + !                     :               | +       !   :   |       +   !   :   |                                                 14 implicit closure #1 in closure #1 in closure #1 in Attr
+    + !                     :               | +       !   :   |       +   !   :   |                                                   14 DynamicPreferenceCombiner.value.getter  (in SwiftUICo
+    + !                     :               | +       !   :   |       +   !   :   |                                                     14 AGGraphGetValue  (in AttributeGraph) + 236  [0x1c42
+    + !                     :               | +       !   :   |       +   !   :   |                                                       14 AG::Graph::input_value_ref_slow(AG::data::ptr<AG:
+    + !                     :               | +       !   :   |       +   !   :   |                                                         14 AG::Graph::update_attribute(AG::data::ptr<AG::N
+    + !                     :               | +       !   :   |       +   !   :   |                                                           14 AG::Graph::UpdateStack::update()  (in Attribu
+    + !                     :               | +       !   :   |       +   !   :   |                                                             14 AccessibilityHostedViewBridgeTransform.upda
+    + !                     :               | +       !   :   |       +   !   :   |                                                               14 AGGraphGetValue  (in AttributeGraph) + 23
+    + !                     :               | +       !   :   |       +   !   :   |                                                                 14 AG::Graph::input_value_ref_slow(AG::dat
+    + !                     :               | +       !   :   |       +   !   :   |                                                                   14 AG::Graph::update_attribute(AG::data:
+    + !                     :               | +       !   :   |       +   !   :   |                                                                     14 AG::Graph::UpdateStack::update()  (
+    + !                     :               | +       !   :   |       +   !   :   |                                                                       14 specialized implicit closure #1 i
+    + !                     :               | +       !   :   |       +   !   :   |                                                                         14 PropertiesTransform.updateValue
+    + !                     :               | +       !   :   |       +   !   :   |                                                                           14 static AccessibilityViewModif
+    + !                     :               | +       !   :   |       +   !   :   |                                                                             14 AGGraphGetValue  (in Attrib
+    + !                     :               | +       !   :   |       +   !   :   |                                                                               14 AG::Graph::input_value_re
+    + !                     :               | +       !   :   |       +   !   :   |                                                                                 14 AG::Graph::update_attri
+    + !                     :               | +       !   :   |       +   !   :   |                                                                                   14 AG::Graph::UpdateStac
+    + !                     :               | +       !   :   |       +   !   :   |                                                                                     14 partial apply for i
+    + !                     :               | +       !   :   |       +   !   :   |                                                                                       14 AccessibilityBrid
+    + !                     :               | +       !   :   |       +   !   :   |                                                                                         14 AGGraphGetValue
+    + !                     :               | +       !   :   |       +   !   :   |                                                                                           14 AG::Graph::in
+    + !                     :               | +       !   :   |       +   !   :   |                                                                                             14 AG::Graph::
+    + !                     :               | +       !   :   |       +   !   :   |                                                                                               14 AG::Graph
+    + !                     :               | +       !   :   |       +   !   :   |                                                                                                 14 partial
+    + !                     :               | +       !   :   |       +   !   :   |                                                                                                   13 closu
+    + !                     :               | +       !   :   |       +   !   :   |                                                                                                   + 13 clo
+    + !                     :               | +       !   :   |       +   !   :   |                                                                                                   +   13 V
+    + !                     :               | +       !   :   |       +   !   :   |                                                                                                   +     13
+    + !                     :               | +       !   :   |       +   !   :   |                                                                                                   +       
+    + !                     :               | +       !   :   |       +   !   :   |                                                                                                   +       
+    + !                     :               | +       !   :   |       +   !   :   |                                                                                                   +       
+    + !                     :               | +       !   :   |       +   !   :   |                                                                                                   +       
+    + !                     :               | +       !   :   |       +   !   :   |                                                                                                   +       
+    + !                     :               | +       !   :   |       +   !   :   |                                                                                                   +       
+    + !                     :               | +       !   :   |       +   !   :   |                                                                                                   +       
+    + !                     :               | +       !   :   |       +   !   :   |                                                                                                   +       
+    + !                     :               | +       !   :   |       +   !   :   |                                                                                                   +       
+    + !                     :               | +       !   :   |       +   !   :   |                                                                                                   +       
