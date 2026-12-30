@@ -1,0 +1,1 @@
+cd server; npm install --silent --no-audit --no-fund; npx wrangler --version; (npx wrangler dev --port 8787 > dev.log 2>&1 &); for i in $(seq 40); do curl -s -o /dev/null http://127.0.0.1:8787/ && break; sleep 1; done; node test/ask.mjs || { tail -30 dev.log; exit 1; }; npx wrangler deploy --dry-run --outdir out | tail -15
