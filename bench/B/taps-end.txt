@@ -1,0 +1,617 @@
+ze event
+    t =    23.09s     Wait for stream.yattee.app to idle
+    t =    23.16s Checking existence of `"Booklet" Button`
+    t =    23.80s Checking existence of `"Booklet" Button`
+    t =    24.37s Checking existence of `"Booklet" Button`
+    t =    25.33s Tap "Close lyrics" Button
+    t =    25.33s     Wait for stream.yattee.app to idle
+    t =    25.40s     Find the "Close lyrics" Button
+    t =    25.79s     Check for interrupting elements affecting "chevron.down" Button
+    t =    26.26s     Synthesize event
+    t =    26.62s     Wait for stream.yattee.app to idle
+    t =    27.12s Checking existence of `"Close lyrics" Button`
+    t =    27.43s Tear Down
+    t =    27.44s     Terminate stream.yattee.app:65343
+Test Case '-[TapTests.TapTests testLyricsCardAndStyles]' passed (30.138 seconds).
+Test Case '-[TapTests.TapTests testMenuOfASong]' started.
+    t =     0.00s Start Test at 2026-12-30 17:00:56.593
+    t =     0.06s Set Up
+    t =     0.07s Open stream.yattee.app
+    t =     0.07s     Launch stream.yattee.app
+    t =     3.29s         Setting up automation session
+    t =     3.33s         Wait for stream.yattee.app to idle
+    t =     6.20s Waiting 40.0s for "Queue" Button to exist
+    t =     7.28s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     7.28s         Checking existence of `"Queue" Button`
+    t =    11.26s Waiting 10.0s for Button (First Match) to exist
+    t =    12.35s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    12.35s         Checking existence of `Button (First Match)`
+    t =    12.44s Find the Button (First Match)
+    t =    12.59s Find the "video.row.demo0000001-video.row.demo0000001-video.row.demo0000001" Button
+    t =    12.71s Press Application 'stream.yattee.app'[0.00, 0.00] -> (215.0, 765.0) for 2.5 seconds
+    t =    12.71s     Wait for stream.yattee.app to idle
+    t =    12.73s     Find the Application 'stream.yattee.app'
+    t =    12.94s     Check for interrupting elements affecting "Player" Application
+    t =    13.13s     Synthesize event
+    t =    13.14s         Find the Application 'stream.yattee.app'
+    t =    13.30s         Find the Application 'stream.yattee.app'
+    t =    13.47s         Find the Application 'stream.yattee.app'
+    t =    16.37s     Wait for stream.yattee.app to idle
+    t =    17.08s Waiting 10.0s for "Play Next" Button to exist
+    t =    18.15s     Checking `Expect predicate `existsNoRetry == 1` for object "Play Next" Button`
+    t =    18.15s         Checking existence of `"Play Next" Button`
+NOTE menu of a song: opens
+    t =    19.32s Tear Down
+    t =    19.33s     Terminate stream.yattee.app:65705
+Test Case '-[TapTests.TapTests testMenuOfASong]' passed (20.779 seconds).
+Test Case '-[TapTests.TapTests testRow1Lyrics]' started.
+    t =     0.00s Start Test at 2026-12-30 17:01:17.378
+    t =     0.07s Set Up
+    t =     0.07s Open stream.yattee.app
+    t =     0.07s     Launch stream.yattee.app
+    t =     2.97s         Setting up automation session
+    t =     3.00s         Wait for stream.yattee.app to idle
+    t =     5.94s Waiting 40.0s for "Queue" Button to exist
+    t =     7.00s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     7.00s         Checking existence of `"Queue" Button`
+    t =    10.74s Get all elements bound by index for: Elements matching predicate 'label == "Lyrics"'
+    t =    10.98s Find the Button (Element at index 0)
+    t =    11.28s Find the Button (Element at index 1)
+    t =    11.57s Checking existence of `"player.expandedSheet" Any`
+    t =    11.61s Get all elements bound by index for: Elements matching predicate 'label == "Lyrics"'
+    t =    11.78s Find the Button (Element at index 0)
+    t =    11.86s Find the Button (Element at index 1)
+    t =    12.17s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (228.8, 757.7)
+    t =    12.17s     Wait for stream.yattee.app to idle
+    t =    12.28s     Find the Application 'stream.yattee.app'
+    t =    12.54s     Check for interrupting elements affecting "Player" Application
+    t =    12.74s     Synthesize event
+    t =    12.81s         Find the Application 'stream.yattee.app'
+    t =    13.02s         Find the Application 'stream.yattee.app'
+    t =    13.19s         Find the Application 'stream.yattee.app'
+    t =    13.72s     Wait for stream.yattee.app to idle
+    t =    14.06s Checking existence of `"Close lyrics" Button`
+    t =    15.47s Checking existence of `"Close lyrics" Button`
+NOTE Lyrics {{204.66666666666666, 732.66666666666663}, {48.333333333333343, 50}} middle: opens, lyrics: true
+    t =    16.68s Terminate stream.yattee.app:65853
+    t =    19.71s Open stream.yattee.app
+    t =    19.71s     Launch stream.yattee.app
+    t =    21.44s         Setting up automation session
+    t =    21.65s         Wait for stream.yattee.app to idle
+    t =    25.08s Waiting 40.0s for "Queue" Button to exist
+    t =    26.13s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =    26.13s         Checking existence of `"Queue" Button`
+    t =    29.36s Get all elements bound by index for: Elements matching predicate 'label == "Lyrics"'
+    t =    29.69s Find the Button (Element at index 0)
+    t =    30.36s Find the Button (Element at index 1)
+    t =    30.63s Checking existence of `"player.expandedSheet" Any`
+    t =    30.86s Get all elements bound by index for: Elements matching predicate 'label == "Lyrics"'
+    t =    30.94s Find the Button (Element at index 0)
+    t =    31.11s Find the Button (Element at index 1)
+    t =    32.00s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (208.5, 736.7)
+    t =    32.00s     Wait for stream.yattee.app to idle
+    t =    32.14s     Find the Application 'stream.yattee.app'
+    t =    32.56s     Check for interrupting elements affecting "Player" Application
+    t =    33.11s     Synthesize event
+    t =    33.12s         Find the Application 'stream.yattee.app'
+    t =    33.27s         Find the Application 'stream.yattee.app'
+    t =    33.48s         Find the Application 'stream.yattee.app'
+    t =    34.05s     Wait for stream.yattee.app to idle
+    t =    34.47s Checking existence of `"Close lyrics" Button`
+    t =    35.94s Checking existence of `"Close lyrics" Button`
+NOTE Lyrics {{204.66666666666666, 732.66666666666663}, {48.333333333333343, 50}} top left: opens, lyrics: true
+    t =    36.24s Terminate stream.yattee.app:66151
+    t =    39.26s Open stream.yattee.app
+    t =    39.26s     Launch stream.yattee.app
+    t =    41.54s         Setting up automation session
+    t =    41.64s         Wait for stream.yattee.app to idle
+    t =    45.20s Waiting 40.0s for "Queue" Button to exist
+    t =    46.26s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =    46.26s         Checking existence of `"Queue" Button`
+    t =    50.43s Get all elements bound by index for: Elements matching predicate 'label == "Lyrics"'
+    t =    50.63s Find the Button (Element at index 0)
+    t =    50.97s Find the Button (Element at index 1)
+    t =    51.45s Checking existence of `"player.expandedSheet" Any`
+    t =    51.69s Get all elements bound by index for: Elements matching predicate 'label == "Lyrics"'
+    t =    51.78s Find the Button (Element at index 0)
+    t =    51.85s Find the Button (Element at index 1)
+    t =    52.14s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (249.1, 778.7)
+    t =    52.14s     Wait for stream.yattee.app to idle
+    t =    52.18s     Find the Application 'stream.yattee.app'
+    t =    52.59s     Check for interrupting elements affecting "Player" Application
+    t =    52.93s     Synthesize event
+    t =    52.94s         Find the Application 'stream.yattee.app'
+    t =    53.06s         Find the Application 'stream.yattee.app'
+    t =    53.63s         Find the Application 'stream.yattee.app'
+    t =    54.26s     Wait for stream.yattee.app to idle
+    t =    54.92s Checking existence of `"Close lyrics" Button`
+    t =    56.40s Checking existence of `"Close lyrics" Button`
+NOTE Lyrics {{204.66666666666666, 732.66666666666663}, {48.333333333333343, 50}} bottom right: opens, lyrics: true
+    t =    56.81s Terminate stream.yattee.app:66344
+    t =    57.94s Tear Down
+    t =    57.95s     Terminate stream.yattee.app:0
+Test Case '-[TapTests.TapTests testRow1Lyrics]' passed (59.783 seconds).
+Test Case '-[TapTests.TapTests testRow2Queue]' started.
+    t =     0.00s Start Test at 2026-12-30 17:02:17.166
+    t =     0.07s Set Up
+    t =     0.08s Open stream.yattee.app
+    t =     0.08s     Launch stream.yattee.app
+    t =     1.79s         Setting up automation session
+    t =     2.52s         Wait for stream.yattee.app to idle
+    t =     6.62s Waiting 40.0s for "Queue" Button to exist
+    t =     7.63s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     7.63s         Checking existence of `"Queue" Button`
+    t =    10.95s Get all elements bound by index for: Elements matching predicate 'label == "Queue"'
+    t =    11.13s Find the Button (Element at index 0)
+    t =    11.66s Checking existence of `"player.expandedSheet" Any`
+    t =    11.88s Get all elements bound by index for: Elements matching predicate 'label == "Queue"'
+    t =    11.98s Find the Button (Element at index 0)
+    t =    12.30s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (277.2, 757.7)
+    t =    12.30s     Wait for stream.yattee.app to idle
+    t =    12.31s     Find the Application 'stream.yattee.app'
+    t =    12.62s     Check for interrupting elements affecting "Player" Application
+    t =    12.77s     Synthesize event
+    t =    12.78s         Find the Application 'stream.yattee.app'
+    t =    12.91s         Find the Application 'stream.yattee.app'
+    t =    13.04s         Find the Application 'stream.yattee.app'
+    t =    13.46s     Wait for stream.yattee.app to idle
+    t =    14.65s Checking existence of `"Shuffle and repeat" Button`
+    t =    16.39s Checking existence of `"Close lyrics" Button`
+NOTE Queue {{253, 732.66666666666663}, {48.333333333333314, 50}} middle: opens, lyrics: false
+    t =    17.61s Terminate stream.yattee.app:66505
+    t =    18.63s Open stream.yattee.app
+    t =    18.63s     Launch stream.yattee.app
+    t =    20.76s         Setting up automation session
+    t =    21.14s         Wait for stream.yattee.app to idle
+    t =    25.12s Waiting 40.0s for "Queue" Button to exist
+    t =    26.19s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =    26.19s         Checking existence of `"Queue" Button`
+    t =    29.60s Get all elements bound by index for: Elements matching predicate 'label == "Queue"'
+    t =    29.85s Find the Button (Element at index 0)
+    t =    30.25s Checking existence of `"player.expandedSheet" Any`
+    t =    30.38s Get all elements bound by index for: Elements matching predicate 'label == "Queue"'
+    t =    30.47s Find the Button (Element at index 0)
+    t =    30.56s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (256.9, 736.7)
+    t =    30.56s     Wait for stream.yattee.app to idle
+    t =    30.57s     Find the Application 'stream.yattee.app'
+    t =    30.72s     Check for interrupting elements affecting "Player" Application
+    t =    30.95s     Synthesize event
+    t =    30.98s         Find the Application 'stream.yattee.app'
+    t =    31.11s         Find the Application 'stream.yattee.app'
+    t =    31.34s         Find the Application 'stream.yattee.app'
+    t =    31.83s     Wait for stream.yattee.app to idle
+    t =    32.78s Checking existence of `"Shuffle and repeat" Button`
+    t =    34.47s Checking existence of `"Close lyrics" Button`
+NOTE Queue {{253, 732.66666666666663}, {48.333333333333314, 50}} top left: opens, lyrics: false
+    t =    34.83s Terminate stream.yattee.app:66793
+    t =    39.84s Open stream.yattee.app
+    t =    39.84s     Launch stream.yattee.app
+    t =    40.61s         Setting up automation session
+    t =    41.97s         Wait for stream.yattee.app to idle
+    t =    45.86s Waiting 40.0s for "Queue" Button to exist
+    t =    46.92s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =    46.92s         Checking existence of `"Queue" Button`
+    t =    50.36s Get all elements bound by index for: Elements matching predicate 'label == "Queue"'
+    t =    50.71s Find the Button (Element at index 0)
+    t =    50.96s Checking existence of `"player.expandedSheet" Any`
+    t =    51.02s Get all elements bound by index for: Elements matching predicate 'label == "Queue"'
+    t =    51.11s Find the Button (Element at index 0)
+    t =    51.21s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (297.5, 778.7)
+    t =    51.21s     Wait for stream.yattee.app to idle
+    t =    51.23s     Find the Application 'stream.yattee.app'
+    t =    51.63s     Check for interrupting elements affecting "Player" Application
+    t =    51.88s     Synthesize event
+    t =    51.90s         Find the Application 'stream.yattee.app'
+    t =    52.22s         Find the Application 'stream.yattee.app'
+    t =    52.46s         Find the Application 'stream.yattee.app'
+    t =    52.97s     Wait for stream.yattee.app to idle
+    t =    53.98s Checking existence of `"Shuffle and repeat" Button`
+    t =    55.53s Checking existence of `"Close lyrics" Button`
+NOTE Queue {{253, 732.66666666666663}, {48.333333333333314, 50}} bottom right: opens, lyrics: false
+    t =    56.01s Terminate stream.yattee.app:67170
+    t =    59.04s Tear Down
+    t =    59.04s     Terminate stream.yattee.app:0
+Test Case '-[TapTests.TapTests testRow2Queue]' passed (59.312 seconds).
+Test Case '-[TapTests.TapTests testRow3SleepTimer]' started.
+    t =     0.00s Start Test at 2026-12-30 17:03:16.478
+    t =     0.05s Set Up
+    t =     0.05s Open stream.yattee.app
+    t =     0.05s     Launch stream.yattee.app
+    t =     1.33s         Setting up automation session
+    t =     2.20s         Wait for stream.yattee.app to idle
+    t =     5.84s Waiting 40.0s for "Queue" Button to exist
+    t =     6.88s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     6.88s         Checking existence of `"Queue" Button`
+    t =     8.72s         Capturing element debug description
+    t =     8.93s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     8.93s         Checking existence of `"Queue" Button`
+    t =    11.41s Get all elements bound by index for: Elements matching predicate 'label == "Sleep timer"'
+    t =    11.73s Find the Button (Element at index 0)
+    t =    12.12s Checking existence of `"player.expandedSheet" Any`
+    t =    12.22s Get all elements bound by index for: Elements matching predicate 'label == "Sleep timer"'
+    t =    12.47s Find the Button (Element at index 0)
+    t =    12.65s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (325.5, 757.7)
+    t =    12.65s     Wait for stream.yattee.app to idle
+    t =    12.66s     Find the Application 'stream.yattee.app'
+    t =    13.23s     Check for interrupting elements affecting "Player" Application
+    t =    13.57s     Synthesize event
+    t =    13.57s         Find the Application 'stream.yattee.app'
+    t =    13.81s         Find the Application 'stream.yattee.app'
+    t =    14.03s         Find the Application 'stream.yattee.app'
+    t =    14.67s     Wait for stream.yattee.app to idle
+    t =    14.87s Checking existence of `"15 minutes" Button`
+    t =    16.33s Checking existence of `"Close lyrics" Button`
+NOTE Sleep timer {{301.33333333333331, 732.66666666666663}, {48.333333333333371, 50}} middle: opens, lyrics: false
+    t =    17.61s Terminate stream.yattee.app:67554
+    t =    19.66s Open stream.yattee.app
+    t =    19.66s     Launch stream.yattee.app
+    t =    23.22s         Setting up automation session
+    t =    23.41s         Wait for stream.yattee.app to idle
+    t =    25.72s Waiting 40.0s for "Queue" Button to exist
+    t =    26.80s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =    26.80s         Checking existence of `"Queue" Button`
+    t =    27.78s         Capturing element debug description
+    t =    28.73s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =    28.73s         Checking existence of `"Queue" Button`
+    t =    33.31s Get all elements bound by index for: Elements matching predicate 'label == "Sleep timer"'
+    t =    33.66s Find the Button (Element at index 0)
+    t =    34.02s Checking existence of `"player.expandedSheet" Any`
+    t =    34.09s Get all elements bound by index for: Elements matching predicate 'label == "Sleep timer"'
+    t =    34.23s Find the Button (Element at index 0)
+    t =    34.33s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (305.2, 736.7)
+    t =    34.33s     Wait for stream.yattee.app to idle
+    t =    34.39s     Find the Application 'stream.yattee.app'
+    t =    34.89s     Check for interrupting elements affecting "Player" Application
+    t =    35.13s     Synthesize event
+    t =    35.15s         Find the Application 'stream.yattee.app'
+    t =    35.31s         Find the Application 'stream.yattee.app'
+    t =    35.55s         Find the Application 'stream.yattee.app'
+    t =    36.44s     Wait for stream.yattee.app to idle
+    t =    36.66s Checking existence of `"15 minutes" Button`
+    t =    38.04s Checking existence of `"Close lyrics" Button`
+NOTE Sleep timer {{301.33333333333331, 732.66666666666663}, {48.333333333333371, 50}} top left: opens, lyrics: false
+    t =    38.37s Terminate stream.yattee.app:67749
+    t =    39.47s Open stream.yattee.app
+    t =    39.47s     Launch stream.yattee.app
+    t =    39.97s         Setting up automation session
+    t =    41.90s         Wait for stream.yattee.app to idle
+    t =    45.74s Waiting 40.0s for "Queue" Button to exist
+    t =    46.81s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =    46.81s         Checking existence of `"Queue" Button`
+    t =    50.45s Get all elements bound by index for: Elements matching predicate 'label == "Sleep timer"'
+    t =    50.79s Find the Button (Element at index 0)
+    t =    51.17s Checking existence of `"player.expandedSheet" Any`
+    t =    51.27s Get all elements bound by index for: Elements matching predicate 'label == "Sleep timer"'
+    t =    51.53s Find the Button (Element at index 0)
+    t =    51.70s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (345.8, 778.7)
+    t =    51.71s     Wait for stream.yattee.app to idle
+    t =    51.72s     Find the Application 'stream.yattee.app'
+    t =    52.00s     Check for interrupting elements affecting "Player" Application
+    t =    52.35s     Synthesize event
+    t =    52.40s         Find the Application 'stream.yattee.app'
+    t =    52.80s         Find the Application 'stream.yattee.app'
+    t =    53.07s         Find the Application 'stream.yattee.app'
+    t =    53.72s     Wait for stream.yattee.app to idle
+    t =    53.86s Checking existence of `"15 minutes" Button`
+    t =    55.32s Checking existence of `"Close lyrics" Button`
+NOTE Sleep timer {{301.33333333333331, 732.66666666666663}, {48.333333333333371, 50}} bottom right: opens, lyrics: false
+    t =    55.73s Terminate stream.yattee.app:67904
+    t =    57.74s Tear Down
+    t =    57.74s     Terminate stream.yattee.app:0
+Test Case '-[TapTests.TapTests testRow3SleepTimer]' passed (58.014 seconds).
+Test Case '-[TapTests.TapTests testRow4Share]' started.
+    t =     0.00s Start Test at 2026-12-30 17:04:14.493
+    t =     0.04s Set Up
+    t =     0.04s Open stream.yattee.app
+    t =     0.05s     Launch stream.yattee.app
+    t =     1.11s         Setting up automation session
+    t =     1.96s         Wait for stream.yattee.app to idle
+    t =    11.74s Waiting 40.0s for "Queue" Button to exist
+    t =    12.75s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =    12.75s         Checking existence of `"Queue" Button`
+    t =    15.99s Get all elements bound by index for: Elements matching predicate 'label == "Share"'
+    t =    16.26s Find the Button (Element at index 0)
+    t =    16.49s Checking existence of `"player.expandedSheet" Any`
+    t =    16.63s Get all elements bound by index for: Elements matching predicate 'label == "Share"'
+    t =    16.71s Find the Button (Element at index 0)
+    t =    16.81s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (373.8, 757.7)
+    t =    16.81s     Wait for stream.yattee.app to idle
+    t =    16.85s     Find the Application 'stream.yattee.app'
+    t =    17.15s     Check for interrupting elements affecting "Player" Application
+    t =    17.49s     Synthesize event
+    t =    17.52s         Find the Application 'stream.yattee.app'
+    t =    17.64s         Find the Application 'stream.yattee.app'
+    t =    18.16s         Find the Application 'stream.yattee.app'
+    t =    18.66s     Wait for stream.yattee.app to idle
+    t =    19.37s Checking existence of `"ActivityListView" Other`
+    t =    19.76s Checking existence of `"Copy" Cell`
+    t =    21.48s Checking existence of `"Close lyrics" Button`
+NOTE Share {{349.66666666666669, 732.66666666666663}, {48.333333333333258, 50}} middle: opens, lyrics: false
+    t =    23.54s Terminate stream.yattee.app:67999
+    t =    25.56s Open stream.yattee.app
+    t =    25.57s     Launch stream.yattee.app
+    t =    27.96s         Setting up automation session
+    t =    28.13s         Wait for stream.yattee.app to idle
+    t =    32.55s Waiting 40.0s for "Queue" Button to exist
+    t =    33.62s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =    33.62s         Checking existence of `"Queue" Button`
+    t =    36.68s Get all elements bound by index for: Elements matching predicate 'label == "Share"'
+    t =    36.98s Find the Button (Element at index 0)
+    t =    37.34s Checking existence of `"player.expandedSheet" Any`
+    t =    37.38s Get all elements bound by index for: Elements matching predicate 'label == "Share"'
+    t =    37.65s Find the Button (Element at index 0)
+    t =    37.78s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (353.5, 736.7)
+    t =    37.78s     Wait for stream.yattee.app to idle
+    t =    38.00s     Find the Application 'stream.yattee.app'
+    t =    38.14s     Check for interrupting elements affecting "Player" Application
+    t =    38.32s     Synthesize event
+    t =    38.51s         Find the Application 'stream.yattee.app'
+    t =    38.69s         Find the Application 'stream.yattee.app'
+    t =    38.85s         Find the Application 'stream.yattee.app'
+    t =    39.36s     Wait for stream.yattee.app to idle
+    t =    39.71s Checking existence of `"ActivityListView" Other`
+    t =    40.10s Checking existence of `"Copy" Cell`
+    t =    41.68s Checking existence of `"Close lyrics" Button`
+NOTE Share {{349.66666666666669, 732.66666666666663}, {48.333333333333258, 50}} top left: opens, lyrics: false
+    t =    42.04s Terminate stream.yattee.app:68389
+    t =    77.10s Open stream.yattee.app
+    t =    77.10s     Launch stream.yattee.app
+    t =    77.73s         Setting up automation session
+    t =    79.47s         Wait for stream.yattee.app to idle
+    t =    83.18s Waiting 40.0s for "Queue" Button to exist
+    t =    84.26s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =    84.26s         Checking existence of `"Queue" Button`
+    t =    87.14s Get all elements bound by index for: Elements matching predicate 'label == "Share"'
+    t =    87.47s Find the Button (Element at index 0)
+    t =    88.15s Checking existence of `"player.expandedSheet" Any`
+    t =    88.30s Get all elements bound by index for: Elements matching predicate 'label == "Share"'
+    t =    88.41s Find the Button (Element at index 0)
+    t =    88.52s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (394.1, 778.7)
+    t =    88.52s     Wait for stream.yattee.app to idle
+    t =    88.53s     Find the Application 'stream.yattee.app'
+    t =    88.72s     Check for interrupting elements affecting "Player" Application
+    t =    89.00s     Synthesize event
+    t =    89.01s         Find the Application 'stream.yattee.app'
+    t =    89.20s         Find the Application 'stream.yattee.app'
+    t =    89.57s         Find the Application 'stream.yattee.app'
+    t =    90.18s     Wait for stream.yattee.app to idle
+    t =    90.61s Checking existence of `"ActivityListView" Other`
+    t =    90.85s Checking existence of `"Copy" Cell`
+    t =    92.52s Checking existence of `"Close lyrics" Button`
+NOTE Share {{349.66666666666669, 732.66666666666663}, {48.333333333333258, 50}} bottom right: opens, lyrics: false
+    t =    92.90s Terminate stream.yattee.app:69495
+    t =    94.00s Open stream.yattee.app
+    t =    94.00s     Launch stream.yattee.app
+    t =    95.79s         Setting up automation session
+    t =    96.43s         Wait for stream.yattee.app to idle
+    t =    99.91s Waiting 40.0s for "Queue" Button to exist
+    t =   100.97s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =   100.97s         Checking existence of `"Queue" Button`
+    t =   105.21s Checking existence of `"player.expandedSheet" Any`
+    t =   105.42s Get all elements bound by index for: Elements matching predicate 'label == "Share"'
+    t =   105.54s Find the Button (Element at index 0)
+    t =   105.68s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (373.8, 757.7)
+    t =   105.68s     Wait for stream.yattee.app to idle
+    t =   105.69s     Find the Application 'stream.yattee.app'
+    t =   106.05s     Check for interrupting elements affecting "Player" Application
+    t =   106.21s     Synthesize event
+    t =   106.23s         Find the Application 'stream.yattee.app'
+    t =   106.46s         Find the Application 'stream.yattee.app'
+    t =   106.73s         Find the Application 'stream.yattee.app'
+    t =   107.55s     Wait for stream.yattee.app to idle
+    t =   107.84s Waiting 12.0s for Any (First Match) to exist
+    t =   108.86s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   108.86s         Checking existence of `Any (First Match)`
+    t =   113.17s Requesting snapshot of accessibility hierarchy for app with pid 69602
+    t =   115.87s Requesting snapshot of accessibility hierarchy for app with pid 69602
+    t =   116.68s Tear Down
+    t =   116.69s     Terminate stream.yattee.app:69602
+Test Case '-[TapTests.TapTests testRow4Share]' passed (118.972 seconds).
+Test Case '-[TapTests.TapTests testRow5AirPlay]' started.
+    t =     0.00s Start Test at 2026-12-30 17:06:13.466
+    t =     0.07s Set Up
+    t =     0.07s Open stream.yattee.app
+    t =     0.07s     Launch stream.yattee.app
+    t =     1.43s         Setting up automation session
+    t =     2.65s         Wait for stream.yattee.app to idle
+    t =     6.24s Waiting 40.0s for "Queue" Button to exist
+    t =     7.27s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     7.27s         Checking existence of `"Queue" Button`
+    t =    10.61s Checking existence of `"player.expandedSheet" Any`
+    t =    10.71s Get all elements bound by index for: Elements matching predicate 'label == "AirPlay"'
+    t =    10.82s Find the Button (Element at index 0)
+    t =    11.00s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (180.5, 757.7)
+    t =    11.00s     Wait for stream.yattee.app to idle
+    t =    11.02s     Find the Application 'stream.yattee.app'
+    t =    11.31s     Check for interrupting elements affecting "Player" Application
+    t =    11.59s     Synthesize event
+    t =    11.61s         Find the Application 'stream.yattee.app'
+    t =    11.83s         Find the Application 'stream.yattee.app'
+    t =    12.04s         Find the Application 'stream.yattee.app'
+    t =    12.55s     Wait for stream.yattee.app to idle
+    t =    15.77s Checking existence of `"Close lyrics" Button`
+    t =    16.05s Tear Down
+    t =    16.05s     Terminate stream.yattee.app:69857
+Test Case '-[TapTests.TapTests testRow5AirPlay]' passed (21.762 seconds).
+Test Case '-[TapTests.TapTests testSleepTimerIsSet]' started.
+    t =     0.00s Start Test at 2026-12-30 17:06:35.231
+    t =     0.07s Set Up
+    t =     0.08s Open stream.yattee.app
+    t =     0.08s     Launch stream.yattee.app
+    t =     2.19s         Setting up automation session
+    t =     3.04s         Wait for stream.yattee.app to idle
+    t =     6.15s Waiting 40.0s for "Queue" Button to exist
+    t =     7.23s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     7.23s         Checking existence of `"Queue" Button`
+    t =    10.86s Checking existence of `"player.expandedSheet" Any`
+    t =    10.93s Get all elements bound by index for: Elements matching predicate 'label == "Sleep timer"'
+    t =    11.04s Find the Button (Element at index 0)
+    t =    11.24s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (325.5, 757.7)
+    t =    11.24s     Wait for stream.yattee.app to idle
+    t =    11.26s     Find the Application 'stream.yattee.app'
+    t =    11.45s     Check for interrupting elements affecting "Player" Application
+    t =    11.67s     Synthesize event
+    t =    11.69s         Find the Application 'stream.yattee.app'
+    t =    11.87s         Find the Application 'stream.yattee.app'
+    t =    12.05s         Find the Application 'stream.yattee.app'
+    t =    12.57s     Wait for stream.yattee.app to idle
+    t =    12.67s Waiting 6.0s for "15 minutes" Button to exist
+    t =    13.72s     Checking `Expect predicate `existsNoRetry == 1` for object "15 minutes" Button`
+    t =    13.73s         Checking existence of `"15 minutes" Button`
+    t =    14.07s Tap "15 minutes" Button
+    t =    14.07s     Wait for stream.yattee.app to idle
+    t =    14.09s     Find the "15 minutes" Button
+    t =    14.53s     Check for interrupting elements affecting "15 minutes" Button
+    t =    14.85s     Synthesize event
+    t =    15.21s     Wait for stream.yattee.app to idle
+    t =    15.96s Checking existence of `"15 minutes" Button`
+    t =    16.19s Checking existence of `"player.expandedSheet" Any`
+    t =    16.21s Get all elements bound by index for: Elements matching predicate 'label == "Sleep timer"'
+    t =    16.45s Find the Button (Element at index 0)
+    t =    16.57s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (325.5, 757.7)
+    t =    16.57s     Wait for stream.yattee.app to idle
+    t =    16.71s     Find the Application 'stream.yattee.app'
+    t =    16.91s     Check for interrupting elements affecting "Player" Application
+    t =    17.29s     Synthesize event
+    t =    17.31s         Find the Application 'stream.yattee.app'
+    t =    17.49s         Find the Application 'stream.yattee.app'
+    t =    17.83s         Find the Application 'stream.yattee.app'
+    t =    18.30s     Wait for stream.yattee.app to idle
+    t =    18.37s Waiting 6.0s for "Turn off the timer" Button to exist
+    t =    19.41s     Checking `Expect predicate `existsNoRetry == 1` for object "Turn off the timer" Button`
+    t =    19.41s         Checking existence of `"Turn off the timer" Button`
+    t =    21.60s Tap "Stop after this song" Button
+    t =    21.60s     Wait for stream.yattee.app to idle
+    t =    21.70s     Find the "Stop after this song" Button
+    t =    22.13s     Check for interrupting elements affecting "Stop after this song" Button
+    t =    22.43s     Synthesize event
+    t =    22.88s     Wait for stream.yattee.app to idle
+    t =    25.22s Checking existence of `"player.expandedSheet" Any`
+    t =    25.32s Get all elements bound by index for: Elements matching predicate 'label == "Sleep timer"'
+    t =    25.46s Find the Button (Element at index 0)
+    t =    25.57s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (325.5, 757.7)
+    t =    25.58s     Wait for stream.yattee.app to idle
+    t =    25.63s     Find the Application 'stream.yattee.app'
+    t =    25.95s     Check for interrupting elements affecting "Player" Application
+    t =    26.21s     Synthesize event
+    t =    26.33s         Find the Application 'stream.yattee.app'
+    t =    26.55s         Find the Application 'stream.yattee.app'
+    t =    26.73s         Find the Application 'stream.yattee.app'
+    t =    27.27s     Wait for stream.yattee.app to idle
+    t =    29.10s Checking existence of `"Stop after this song" Button`
+    t =    29.41s Tear Down
+    t =    29.42s     Terminate stream.yattee.app:70067
+Test Case '-[TapTests.TapTests testSleepTimerIsSet]' passed (33.167 seconds).
+Test Case '-[TapTests.TapTests testSongsFollowEachOther]' started.
+    t =     0.00s Start Test at 2026-12-30 17:07:08.398
+    t =     0.05s Set Up
+    t =     0.06s Open stream.yattee.app
+    t =     0.06s     Launch stream.yattee.app
+    t =     1.71s         Setting up automation session
+    t =     3.00s         Wait for stream.yattee.app to idle
+    t =     6.83s Waiting 40.0s for "Queue" Button to exist
+    t =     7.87s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     7.87s         Checking existence of `"Queue" Button`
+NOTE from 7.5 s into a 9 s song to the next one playing: 0.3 s
+    t =    22.42s Checking existence of `StaticText (First Match)`
+    t =    22.93s Tear Down
+    t =    22.93s     Terminate stream.yattee.app:70777
+Test Case '-[TapTests.TapTests testSongsFollowEachOther]' passed (25.155 seconds).
+Test Case '-[TapTests.TapTests testStopsAfterThisSong]' started.
+    t =     0.00s Start Test at 2026-12-30 17:07:33.555
+    t =     0.08s Set Up
+    t =     0.08s Open stream.yattee.app
+    t =     0.08s     Launch stream.yattee.app
+    t =     1.29s         Setting up automation session
+    t =     2.77s         Wait for stream.yattee.app to idle
+    t =     6.65s Waiting 40.0s for "Queue" Button to exist
+    t =     7.66s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     7.67s         Checking existence of `"Queue" Button`
+    t =    11.67s Checking existence of `"player.expandedSheet" Any`
+    t =    12.28s Get all elements bound by index for: Elements matching predicate 'label == "Sleep timer"'
+    t =    12.40s Find the Button (Element at index 0)
+    t =    12.52s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (325.5, 757.7)
+    t =    12.52s     Wait for stream.yattee.app to idle
+    t =    12.52s     Find the Application 'stream.yattee.app'
+    t =    12.73s     Check for interrupting elements affecting "Player" Application
+    t =    12.95s     Synthesize event
+    t =    12.96s         Find the Application 'stream.yattee.app'
+    t =    13.15s         Find the Application 'stream.yattee.app'
+    t =    13.37s         Find the Application 'stream.yattee.app'
+    t =    13.88s     Wait for stream.yattee.app to idle
+    t =    13.99s Waiting 6.0s for "Stop after this song" Button to exist
+    t =    15.04s     Checking `Expect predicate `existsNoRetry == 1` for object "Stop after this song" Button`
+    t =    15.04s         Checking existence of `"Stop after this song" Button`
+    t =    18.45s Tap "Stop after this song" Button
+    t =    18.45s     Wait for stream.yattee.app to idle
+    t =    18.67s     Find the "Stop after this song" Button
+    t =    19.23s     Check for interrupting elements affecting "Stop after this song" Button
+    t =    19.62s     Synthesize event
+    t =    19.99s     Wait for stream.yattee.app to idle
+NOTE after the end of the song: ended audio  at 7 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+    t =    36.59s Tear Down
+    t =    36.59s     Terminate stream.yattee.app:71110
+Test Case '-[TapTests.TapTests testStopsAfterThisSong]' passed (38.883 seconds).
+Test Case '-[TapTests.TapTests testVideoComesWhenAskedFor]' started.
+    t =     0.00s Start Test at 2026-12-30 17:08:12.444
+    t =     0.06s Set Up
+    t =     0.07s Open stream.yattee.app
+    t =     0.07s     Launch stream.yattee.app
+    t =     1.87s         Setting up automation session
+    t =     3.02s         Wait for stream.yattee.app to idle
+    t =     7.03s Waiting 40.0s for "Queue" Button to exist
+    t =     8.03s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     8.03s         Checking existence of `"Queue" Button`
+NOTE audio mode: playing audio  at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+    t =    12.26s Tap "Show video" Button
+    t =    12.26s     Wait for stream.yattee.app to idle
+    t =    12.27s     Find the "Show video" Button
+    t =    12.57s     Check for interrupting elements affecting "Show video" Button
+    t =    12.80s     Synthesize event
+    t =    13.25s     Wait for stream.yattee.app to idle
+NOTE after a tap on Video: playing video 1280x720 at 9 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+    t =    20.80s Tap "Audio only" Button
+    t =    20.80s     Wait for stream.yattee.app to idle
+    t =    20.82s     Find the "Audio only" Button
+    t =    21.16s     Check for interrupting elements affecting "Audio only" Button
+    t =    21.41s     Synthesize event
+    t =    21.77s     Wait for stream.yattee.app to idle
+NOTE after a tap on Audio: playing audio  at 14 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+    t =    25.48s Tear Down
+    t =    25.48s     Terminate stream.yattee.app:72167
+Test Case '-[TapTests.TapTests testVideoComesWhenAskedFor]' passed (29.428 seconds).
+Test Case '-[TapTests.TapTests testVideoModeFromTheStart]' started.
+    t =     0.00s Start Test at 2026-12-30 17:08:41.879
+    t =     0.07s Set Up
+    t =     0.08s Open stream.yattee.app
+    t =     0.08s     Launch stream.yattee.app
+    t =     0.62s         Setting up automation session
+    t =     2.47s         Wait for stream.yattee.app to idle
+    t =     6.39s Waiting 40.0s for "Queue" Button to exist
+    t =     7.41s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     7.41s         Checking existence of `"Queue" Button`
+NOTE video mode, start: playing audio  at 2 s, waits for picture: 1, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+NOTE video mode, later: playing video 1280x720 at 9 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+    t =    20.30s Tear Down
+    t =    20.30s     Terminate stream.yattee.app:72710
+Test Case '-[TapTests.TapTests testVideoModeFromTheStart]' passed (23.516 seconds).
+Test Suite 'TapTests' passed at 2026-12-30 17:09:05.395.
+	 Executed 13 tests, with 0 failures (0 unexpected) in 546.247 (546.283) seconds
+Test Suite 'TapTests.xctest' failed at 2026-12-30 17:09:05.402.
+	 Executed 35 tests, with 2 failures (0 unexpected) in 1631.492 (1631.587) seconds
+Test Suite 'Selected tests' failed at 2026-12-30 17:09:05.404.
+	 Executed 35 tests, with 2 failures (0 unexpected) in 1631.492 (1631.606) seconds
+2026-12-30 17:09:49.663 xcodebuild[41582:614163] [MT] IDETestOperationsObserverDebug: 1693.359 elapsed -- Testing started completed.
+2026-12-30 17:09:49.664 xcodebuild[41582:614163] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-30 17:09:49.664 xcodebuild[41582:614163] [MT] IDETestOperationsObserverDebug: 1693.359 sec, +1693.359 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/_temp/bench/taps-build/Logs/Test/Test-Taps-2026.12.30_16-41-20-+0000.xcresult
+
+Failing tests:
+	ScreenTests.testBackupWithACode()
+	ScreenTests.testPlayerGoesOn()
+
+** TEST FAILED **
+
+Testing started

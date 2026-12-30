@@ -1,0 +1,119 @@
+16:50:05.833 MPV BackendFactory: pre-warming all backends
+16:50:06.123 Player Media activation: application did become active; bundle=stream.yattee.app
+16:50:06.124 MPV BackendFactory: pre-warming MPV
+16:50:06.475 MPV Creating handle...
+16:50:06.477 MPV Handle created, configuring options...
+16:50:06.478 MPV Failed to set option sw-fast=yes | option not found
+16:50:06.478 MPV Failed to set option vf=scale=w=min(iw\,1280):h=min(ih\,720) | error setting option
+16:50:06.478 MPV Applying subtitle option | sub-border-color=#FF000000
+16:50:06.478 MPV Applying subtitle option | sub-font=sans-serif
+16:50:06.478 MPV Applying subtitle option | sub-color=#FFFFFFFF
+16:50:06.478 MPV Applying subtitle option | sub-back-color=#00000000
+16:50:06.478 MPV Applying subtitle option | sub-border-size=2.5
+16:50:06.478 MPV Applying subtitle option | sub-font-size=60
+16:50:06.478 MPV Applying subtitle option | sub-bold=no
+16:50:06.478 MPV Applying subtitle option | sub-italic=no
+16:50:06.478 MPV Applying subtitle option | sub-margin-y=30
+16:50:06.479 MPV Applying subtitle option | sub-border-style=outline-and-shadow
+16:50:06.479 MPV Options configured, initializing...
+16:50:06.480 MPV Initialized, setting up property observers...
+16:50:06.480 MPV Starting event loop...
+16:50:06.480 MPV Fully initialized
+16:50:06.480 MPV MPV version info | MPV: mpv v0.41.0-dirty
+FFmpeg: n8.1.2
+API: 2.5
+16:50:06.480 MPV Creating software render context...
+16:50:06.480 MPV Software render context created successfully
+16:50:06.480 MPV MPV backend initialized | setup=0.083s, sinceInit=0.113s, gl=0.076s
+16:50:06.530 MPV BackendFactory: MPV pre-warmed in 0.406s
+16:50:06.530 MPV MPV: pause = true, isReady = false, hasReachedEOF = false
+16:50:06.620 MPV BackendFactory: all backends pre-warmed in 0.787s
+16:50:11.054 Player Songs like demo0000000: no answer
+16:50:11.129 Player YouTube Music: search got no answer, The network connection was lost.
+16:50:11.175 Player YouTube Music: search got no answer, The network connection was lost.
+16:50:11.234 Player Setting Now Playing info with 11 keys: MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyPlaybackQueueIndex, artist, title, MPNowPlayingInfoPropertyPlaybackQueueCount, MPNowPlayingInfoPropertyExternalContentIdentifier, MPNowPlayingInfoPropertyIsLiveStream, playbackDuration, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyMediaType
+16:50:11.234 Player Updated Now Playing: global:youtube:demo0000009 - title: Say It Plain, duration: 169.0, time: 0.0, playing: false, live: false
+16:50:11.234 Player Remote UI: published selected track before stream load
+16:50:11.234 Player NavigationCoordinator: expandPlayer(animated=true) - isPlayerExpanded was false, trigger=0
+16:50:11.234 Player NavigationCoordinator: expandPlayer complete - isPlayerExpanded=true, trigger=1
+16:50:11.352 Player Registering audio session interruption observer
+16:50:11.356 Player Local playback lookup failed | The operation couldn’t be completed. (NSURLErrorDomain error -1009.)
+16:50:11.360 Player Playback failed: global:youtube:demo0000009 | The operation couldn’t be completed. (NSURLErrorDomain error -1009.)
+16:50:11.533 Player [ExpandedPlayerWindowManager] show called, expandedWindow=false, animated=true, retryCount=0
+16:50:11.541 Player [ExpandedPlayerWindowManager] show: initialPortraitPanelVisible=true, portraitDefaultVisibility=visible
+16:50:11.960 Player [WindowScale] Captured presentingView: Optional(<UITransitionView: 0x104ddee00; frame = (0 0; 430 932); autoresize = W+H; layer = <CALayer: 0x10647e3a0>>), bounds: (0.0, 0.0, 430.0, 932.0)
+16:50:11.961 Player PlayerService: playerSheetDidAppear - backend=none, playbackState=failed(Error Domain=NSURLErrorDomain Code=-1009 "(null)")
+16:50:11.961 Player PlayerService: sheetDidAppear checks - isPiPActive=false
+16:50:11.964 Player [ExpandedPlayerWindowManager] show complete
+16:50:11.984 Player [ExpandedPlayerSheet] onAppear provisional apply: visible=true, state=true, wideScreen=false
+16:50:12.241 Player [ExpandedPlayerSheet] authoritative apply: visible=true, state=true, wideScreen=false
+16:50:12.354 Player Setting Now Playing info with 12 keys: artist, MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyPlaybackQueueCount, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyPlaybackRate, artwork, title, playbackDuration, MPNowPlayingInfoPropertyExternalContentIdentifier
+16:50:12.354 Player Updated Now Playing: global:youtube:demo0000009 - title: Say It Plain, duration: 169.0, time: 0.0, playing: false, live: false
+16:50:12.535 Player [ExpandedPlayerWindowManager] show animation complete, isPlayerWindowVisible=true
+16:50:15.001 Player Stream selection: Audio mode enabled, selecting audio-only stream
+16:50:15.002 Player Stream selection: Audio mode enabled, selecting audio-only stream
+16:50:15.002 Player Local lookup: 1 ready candidates out of 2
+16:50:15.002 Player Stream selection: Audio mode enabled, selecting audio-only stream
+16:50:15.002 Player YouTubeKit local lookup took 0.00s
+16:50:15.002 Player Stream lookup took 0.00s
+16:50:15.003 Player Loaded 0 storyboards, preferred: 0x0
+16:50:15.003 Player Stream selection: Audio mode enabled, selecting audio-only stream
+16:50:15.005 MPV BackendFactory: pool hit for MPV (hits=1, misses=0)
+16:50:15.006 MPV MPV loading stream | Audio - m4a
+http://127.0.0.1:8123/tone.m4a?id=demo0000009
+EDL: false (requested: false, isLive: false)
+Stream info: videoCodec=nil, audioCodec=mp4a
+16:50:15.008 MPV MPV: Waiting for stream ready (timeout: 5s, attempt 1/2)
+16:50:15.186 MPV Async command | sub-remove
+16:50:15.186 MPV loadFile | http://127.0.0.1:8123/tone.m4a?id=demo0000009
+16:50:15.186 MPV Command | loadfile http://127.0.0.1:8123/tone.m4a?id=demo0000009
+16:50:15.186 MPV Command | loadfile http://127.0.0.1:8123/tone.m4a?id=demo0000009
+16:50:15.217 MPV MPV: File loaded
+16:50:15.218 MPV MPV: Audio session reactivated for Now Playing
+16:50:15.218 MPV MPV: Marking ready for audio-only stream (no video track detected)
+16:50:15.218 Player Backend state changed to: ready
+16:50:15.218 MPV MPV: seeking = true, hasDisplayedVideo = false, isReady = true
+16:50:15.218 MPV MPV: paused-for-cache = false, cache-time = 0.0s
+16:50:15.218 MPV MPV: cache-buffering-state = 100%
+
+== stalls
+16:49:21.450 playlists 143 ms
+16:49:23.349 playlists 767 ms
+16:49:26.623 playlists 244 ms
+16:49:27.154 playlists 541 ms
+16:49:28.218 playlists 539 ms
+16:49:28.794 playlists 766 ms
+16:49:29.880 playlists 557 ms
+16:49:30.458 playlists 237 ms
+16:49:30.748 playlists 124 ms
+16:49:31.211 playlists 119 ms
+16:49:31.738 playlists 186 ms
+16:49:32.119 playlists 111 ms
+16:49:32.258 playlists 175 ms
+16:49:34.436 playlists 540 ms
+16:49:35.437 playlists 117 ms
+16:49:35.606 playlists 101 ms
+16:49:40.265 search-results 1252 ms
+16:49:41.563 search-results 320 ms
+16:49:41.901 search-results 169 ms
+16:49:43.141 search-results 970 ms
+16:49:44.525 search-results 444 ms
+16:49:44.994 search-results 111 ms
+16:49:46.604 search-results 105 ms
+16:49:49.377 search-results 356 ms
+16:49:53.012 artist 1160 ms
+16:49:54.192 artist 285 ms
+16:49:54.494 artist 153 ms
+16:49:56.190 artist 545 ms
+16:49:59.217 artist 250 ms
+16:49:59.857 artist 302 ms
+16:50:00.243 artist 118 ms
+16:50:00.710 artist 183 ms
+16:50:05.026 favorites 1016 ms
+16:50:06.145 favorites 235 ms
+16:50:07.249 favorites 865 ms
+16:50:10.666 favorites 242 ms
+16:50:11.234 favorites 998 ms
+16:50:15.001 favorites 186 ms
+16:50:15.240 favorites 241 ms
+16:50:15.550 favorites 207 ms
