@@ -1,6 +1,7 @@
 Test Case '-[TapTests.ScreenTests testArtistFromThePlayer]' passed (24.573 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:686: error: -[TapTests.ScreenTests testBackupWithACode] : failed - 8 favorites and 3 playlists are back: 8 5
 Test Case '-[TapTests.ScreenTests testBackupWithACode]' failed (94.780 seconds).
+Test Case '-[TapTests.ScreenTests testComingBackToAVideo]' passed (55.881 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -17,3 +18,16 @@ ok      it finds the backup
 FAILED  8 favorites and 3 playlists are back: 8 5
 ok      and the server forgets it
 ok      the video plays
+ok      the sound goes on while the app is away: from 10 to 26 s
+ok      the app is in front again
+        in front 1.2 s after the tap on its icon
+        0.4 s after coming back: playing video 1280x720 at 29 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        1.0 s after coming back: playing video 1280x720 at 29 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        2.0 s after coming back: playing video 1280x720 at 29 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        4.0 s after coming back: playing video 1280x720 at 30 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        8.0 s after coming back: playing video 1280x720 at 36 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      it goes on from the same place: 26 to 36 s
+ok      it plays
+ok      song 2 plays
+        the one before was at 5.3 s of 9
+ok      it started before the other one was over
