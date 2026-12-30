@@ -216,6 +216,17 @@ def hints(body):
     ]}
 
 
+def queued(n, id):
+    """A song as it stands in a queue."""
+    title, artist, album, seconds = SONGS[n]
+    return {"playlistPanelVideoRenderer": {
+        "videoId": id, "title": words(title), "lengthText": words(clock(seconds)),
+        "longBylineText": words(by(artist), DOT, link(ALBUMS[album][0], album), DOT, ALBUMS[album][2]),
+        "thumbnail": {"thumbnails": [{"url": f"{HOST}cover{ALBUMS[album][4]}=w544-h544-l90-rj", "width": 544, "height": 544}]},
+        "navigationEndpoint": play(id, "ATV" if id.startswith("find") else "OMV"),
+    }}
+
+
 def queue(body):
     """What is known about songs, by their IDs. One that is gone spoils it all."""
     items = []
@@ -223,14 +234,18 @@ def queue(body):
         n = int(id[4:]) if id[4:].isdigit() else -1
         if not id.startswith(("find", "clip")) or not 0 <= n < len(SONGS):
             return None
-        title, artist, album, seconds = SONGS[n]
-        items.append({"content": {"playlistPanelVideoRenderer": {
-            "videoId": id, "title": words(title), "lengthText": words(clock(seconds)),
-            "longBylineText": words(by(artist), DOT, link(ALBUMS[album][0], album), DOT, ALBUMS[album][2]),
-            "thumbnail": {"thumbnails": [{"url": f"{HOST}cover{ALBUMS[album][4]}=w544-h544-l90-rj", "width": 544, "height": 544}]},
-            "navigationEndpoint": play(id, "ATV" if id.startswith("find") else "OMV"),
-        }}})
+        items.append({"content": queued(n, id)})
     return {"queueDatas": items}
+
+
+def radio(body):
+    """Songs that go with one of the library, which comes first itself. One lasts an hour."""
+    id = body.get("videoId", "")
+    if not id.startswith("demo"):
+        return None
+    itself = {"playlistPanelVideoRenderer": {"videoId": id, "title": words("Itself"), "lengthText": words("3:20"), "longBylineText": words(by("UCnova")), "navigationEndpoint": play(id, "ATV")}}
+    first = sum(map(ord, id))
+    return {"contents": {"playlistPanelRenderer": {"contents": [itself] + [queued(n, song_id(n)) for n in ((first + i) % len(SONGS) for i in range(len(SONGS)))]}}}
 
 
 def artist_page(id):
@@ -291,4 +306,4 @@ def browse(body):
 def answer(path, body):
     """An answer, or None when there is no such thing."""
     asked = path.partition("/youtubei/v1/")[2]
-    return {"search": search, "browse": browse, "music/get_queue": queue, "music/get_search_suggestions": hints}.get(asked, lambda _: None)(body)
+    return {"search": search, "browse": browse, "music/get_queue": queue, "next": radio, "music/get_search_suggestions": hints}.get(asked, lambda _: None)(body)

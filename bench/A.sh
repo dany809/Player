@@ -1,1 +1,1 @@
-compile demo; bring; taps 'ScreenTests/testWidgetOnTheHomeScreen ScreenTests/testLandscape TapTests/testLyricLinesChange'; bring; WIDTH=480 TEXT_SIZE=accessibility-large pictures big- 'home-listener recap mix search favorites playlists settings player queue backup-empty'; WIDTH=480 THEME=light pictures light- 'home-listener recap mix settings favorites player'
+compile demo; bring; unit; bring; taps 'ScreenTests/testAccessibility ScreenTests/testLandscape ScreenTests/testWidgetOnTheHomeScreen'

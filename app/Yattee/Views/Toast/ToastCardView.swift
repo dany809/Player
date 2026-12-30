@@ -36,6 +36,7 @@ struct ToastCardView: View {
                         .lineLimit(1)
                 }
             }
+            .accessibilityElement(children: .combine)
 
             // Action button (if present)
             if let action = toast.action {
@@ -46,8 +47,8 @@ struct ToastCardView: View {
         }
         .padding(.horizontal, Self.horizontalPadding)
         .padding(.vertical, 12)
-        .frame(maxWidth: 400, alignment: .leading)
-        .glassBackground(.regular, in: .capsule, fallback: .regularMaterial)
+        // As wide as what it says. Dark enough to read it over a cover.
+        .glassBackground(.tinted(Color.playerPage.opacity(0.55)), in: .capsule, fallback: .regularMaterial)
         .shadow(color: .black.opacity(0.15), radius: 10, y: 4)
         .scaleEffect(isAnimating ? 1 : 0.9)
         .compositingGroup()
@@ -142,11 +143,13 @@ struct ToastCardView: View {
                     .font(.caption)
                     .fontWeight(.semibold)
             }
-            .foregroundStyle(.white)
-            .padding(.horizontal, 10)
+            .foregroundStyle(Color(uiColor: .systemBackground))
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(.primary, in: Capsule())
+            // The place to tap is larger than what shows
             .padding(.vertical, 6)
-            .background(Color.accentColor)
-            .clipShape(Capsule())
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }

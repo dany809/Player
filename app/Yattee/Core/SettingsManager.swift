@@ -30,7 +30,6 @@ final class SettingsManager {
     var _accentColorDark: AccentColor?
     var _customAccentColorDark: String?
     var _useSeparateDarkAccentColor: Bool?
-    var _showWatchedCheckmark: Bool?
 
     // Accounts
     var _showAccountPickers: Bool?
@@ -321,7 +320,6 @@ final class SettingsManager {
         _accentColorDark = nil
         _customAccentColorDark = nil
         _useSeparateDarkAccentColor = nil
-        _showWatchedCheckmark = nil
         _showAccountPickers = nil
         _preferredQuality = nil
         _cellularQuality = nil

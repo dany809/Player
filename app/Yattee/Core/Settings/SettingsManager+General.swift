@@ -155,17 +155,6 @@ extension SettingsManager {
         }
     }
 
-    /// Whether to show a checkmark badge on fully watched video thumbnails.
-    /// Default is true (enabled).
-    var showWatchedCheckmark: Bool {
-        get {
-            if let cached = _showWatchedCheckmark { return cached }
-            return bool(for: .showWatchedCheckmark, default: true)
-        }
-        set {
-            _showWatchedCheckmark = newValue
-            set(newValue, for: .showWatchedCheckmark)
-        }
     }
 
     /// Whether the account switcher is offered outside Settings — the toolbar
