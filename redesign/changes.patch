@@ -36219,7 +36219,7 @@ index b4e9f4a..0fd5edb 100644
      @ViewBuilder
      var loadingOverlay: some View {
 diff --git a/Yattee/Views/Player/ExpandedPlayerSheet.swift b/Yattee/Views/Player/ExpandedPlayerSheet.swift
-index 95ba43f..efe790c 100644
+index 95ba43f..2982e22 100644
 --- a/Yattee/Views/Player/ExpandedPlayerSheet.swift
 +++ b/Yattee/Views/Player/ExpandedPlayerSheet.swift
 @@ -88,6 +88,8 @@ struct ExpandedPlayerSheet: View {
@@ -36249,7 +36249,7 @@ index 95ba43f..efe790c 100644
                  nextQueuedVideo: nextQueuedVideo
              ))
              #if os(iOS)
-@@ -247,8 +251,9 @@ struct ExpandedPlayerSheet: View {
+@@ -247,11 +251,18 @@ struct ExpandedPlayerSheet: View {
      @ViewBuilder
      private var playerContentWithCommentsOverlay: some View {
          playerContent
@@ -36259,8 +36259,17 @@ index 95ba43f..efe790c 100644
 -            .accessibilityLabel("player.expandedSheet")
              .playerToastOverlay()
              .overlay(alignment: .bottom) {
++                #if os(iOS)
++                // Comments come from a server. Without one this page would wait
++                // below the screen for nothing, and VoiceOver would find it there.
++                if appEnvironment?.instancesManager.hasYouTubeInstances == true { expandedCommentsOverlay }
++                #else
                  expandedCommentsOverlay
-@@ -647,6 +652,7 @@ private struct PlayerEventHandlersModifier: ViewModifier {
++                #endif
+             }
+             .animation(.smooth(duration: 0.3), value: isCommentsExpanded)
+     }
+@@ -647,6 +658,7 @@ private struct PlayerEventHandlersModifier: ViewModifier {
      @Binding var isThumbnailFrozen: Bool
      @Binding var displayedThumbnailURL: URL?
      @Binding var displayedThumbnailImage: Image?
@@ -36268,7 +36277,7 @@ index 95ba43f..efe790c 100644
      @Binding var isAutoplayCancelled: Bool
      @Binding var pendingScrollToTopOnHeightChange: Bool
      @Binding var playerControlsLayout: PlayerControlsLayout
-@@ -718,6 +724,15 @@ private struct PlayerEventHandlersModifier: ViewModifier {
+@@ -718,6 +730,15 @@ private struct PlayerEventHandlersModifier: ViewModifier {
          stopAutoplayCountdown()
          isAutoplayCancelled = false
  
@@ -36284,7 +36293,7 @@ index 95ba43f..efe790c 100644
          // Clear loaded image so new video gets fresh thumbnail
          displayedThumbnailImage = nil
          // Capture thumbnail URL immediately and freeze to prevent flash during details load.
-@@ -725,6 +740,7 @@ private struct PlayerEventHandlersModifier: ViewModifier {
+@@ -725,6 +746,7 @@ private struct PlayerEventHandlersModifier: ViewModifier {
          // and the best advertised variant often 404s for older videos.
          displayedThumbnailURL = playerState?.currentVideo?.reliableThumbnailURL
          isThumbnailFrozen = true
