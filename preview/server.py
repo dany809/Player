@@ -1,5 +1,5 @@
 """Local stand-in for artwork and lyrics while screenshots are taken."""
-import http.server, json, pathlib, sys, urllib.parse
+import http.server, json, pathlib, sys, time, urllib.parse
 
 ART = pathlib.Path(sys.argv[1])
 
@@ -70,6 +70,53 @@ SONGS = {
 }
 
 
+# What search finds: name as YouTube sends it, channel, seconds, cover
+FOUND = [
+    ("Nova Lane - Paper Moon (Official Audio)", "Nova Lane", 214, 0),
+    ("Rock &amp; Roll Lullaby (Don&#39;t Stop) [Official Video]", "Kestrel &amp; Co.", 201, 6),
+    ("נועה לב - כל הדרכים מובילות אלייך הביתה כשהלילה יורד על העיר (הקליפ הרשמי)", "נועה לב", 224, 5),
+    ("1 HOUR of Paper Moon | Sleep Mix", "Sleepy Loops", 3605, 13),
+    ("Slow Harbour", "The Lanterns - Topic", 187, 1),
+    ("Mira Sol - Copper Sky", "MiraSolVEVO", 236, 2),
+    ("יואב שחר ולהקת הגשר - אם תחזרי אליי לפני שהחורף ייגמר, אולי עוד נספיק לרקוד", "יואב שחר - הערוץ הרשמי", 187, 8),
+    ("Marigold | Official Visualizer", "Juno Park", 193, 7),
+    ("Say It Plain", "Ama Bright - Topic", 169, 9),
+    ("Low Winter Sun", "Idris Vale - Topic", 276, 11),
+    ("Half a World Away From the Place We Used to Call Home", "Marlowe", 243, 12),
+    ("Tidewater (Live at the Old Mill)", "The Lanterns", 305, 8),
+]
+
+
+def snippet(n):
+    title, channel, _, cover = FOUND[n]
+    art = {"url": f"http://127.0.0.1:8123/art{cover}.jpg", "width": 480, "height": 360}
+    return {"title": title, "description": "", "channelId": f"channel{cover}", "channelTitle": channel,
+            "liveBroadcastContent": "none", "thumbnails": {"default": art, "medium": art, "high": art}}
+
+
+def youtube(path, query):
+    """The parts of the YouTube Data API that the app uses."""
+    if path.endswith("/videos"):
+        items = []
+        for id in query.get("id", "").split(","):
+            n = int(id[4:]) % len(FOUND) if id.startswith("find") else None
+            seconds = 200 if n is None else FOUND[n][2]
+            hours, rest = divmod(seconds, 3600)
+            item = {"id": id, "contentDetails": {"duration": "PT%s%dM%dS" % (f"{hours}H" if hours else "", rest // 60, rest % 60)}}
+            if n is not None and "snippet" in query.get("part", ""):
+                item["snippet"] = snippet(n)
+            items.append(item)
+        return 200, {"items": items}
+    words = query.get("q", "").lower()
+    if "refused" in words:
+        return 403, {"error": {"code": 403, "errors": [{"reason": "quotaExceeded"}]}}
+    if "slow" in words:
+        time.sleep(9)
+    if "nothing" in words:
+        return 200, {"items": []}
+    return 200, {"items": [{"id": {"kind": "youtube#video", "videoId": "find%07d" % n}, "snippet": snippet(n)} for n in range(len(FOUND))]}
+
+
 def key(text):
     return "".join(c for c in text.lower() if c.isalnum())
 
@@ -84,6 +131,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 close = song and abs(song["duration"] - float(query.get("duration", 0))) <= 2
                 return self.reply(200 if close else 404, json.dumps(song if close else {"code": 404, "name": "TrackNotFound"}).encode(), "application/json")
             return self.reply(200, json.dumps([song] if song else []).encode(), "application/json")
+        if url.path.startswith("/youtube/v3/"):
+            status, answer = youtube(url.path, query)
+            return self.reply(status, json.dumps(answer).encode(), "application/json")
         if url.path == "/v1/lyrics":
             song = SONGS.get((key(query.get("title", "")), key(query.get("artist", ""))))
             timed = song and song["syncedLyrics"] and song["trackName"] != "Long Way Round"

@@ -27,12 +27,19 @@ edit("Views/Components/VideoThumbnailView.swift", ('["ytimg.com", "googleusercon
 # The tap test plays sound and picture from this Mac
 edit("Services/Player/LocalYouTubeKit.swift", (
     "        let lookupStart = Date()\n        let source = YouTube(videoID: videoID, methods: [.local])",
-    """        if let demo = DemoHarness.streams(for: videoID) {
+    """        if let demo = try await DemoHarness.streams(for: videoID) {
             let now = Date()
             return demo.map { Candidate(stream: $0.stream, availableAt: now.addingTimeInterval($0.delay), expiresAt: now.addingTimeInterval(3600)) }
         }
         let lookupStart = Date()
         let source = YouTube(videoID: videoID, methods: [.local])"""))
+
+# Search asks this Mac
+catalog = root / "Services/API/PlayerDirectCatalog.swift"
+text = catalog.read_text()
+assert text.count('"https://www.googleapis.com/youtube/v3/') == 2 and 'credentials.value(forKey: "api-key")' in text
+catalog.write_text(text.replace('"https://www.googleapis.com/youtube/v3/', '"http://127.0.0.1:8123/youtube/v3/')
+                   .replace('credentials.value(forKey: "api-key")', "DemoHarness.searchKey"))
 
 runpy.run_path("redesign/xcode26.py")
 print("Preview build prepared.")

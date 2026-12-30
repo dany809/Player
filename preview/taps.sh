@@ -1,18 +1,13 @@
 #!/bin/bash
-# Taps through the app in a simulator, like a finger would. Usage: taps.sh APP OUT_DIR
+# Uses the app in a simulator like a finger would. Usage: taps.sh APP OUT_DIR [usual|more|small|max]
 set -uo pipefail
-app="$1"; mkdir -p "$2"; out="$(cd "$2" && pwd)"
+app="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"; mkdir -p "$2"; out="$(cd "$2" && pwd)"
 here="$(cd "$(dirname "$0")" && pwd)"
+. "$here/phones.sh"
 if [ -f "$here/screens.env" ]; then . "$here/screens.env"; fi
-limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
-device=$(xcrun simctl list devices available | grep -oE 'iPhone [12][0-9] Pro \(' | sed 's/ ($//' | sort -V | tail -1)
-udid=$(xcrun simctl list devices available -j | python3 -c '
-import json, sys
-found = [d["udid"] for k, v in sorted(json.load(sys.stdin)["devices"].items()) if "iOS" in k for d in v if d["name"] == sys.argv[1]]
-print(found[-1])' "$device")
-date +"%T $device"
-limit 600 xcrun simctl bootstatus "$udid" -b >/dev/null
-limit 300 xcrun simctl install "$udid" "$app"
+kind="${3:-usual}"; prefix=""; name=taps
+[ "$kind" = usual ] || { prefix="$kind"; name="taps-$kind"; }
+[ "$kind" = more ] && ONLY="${MORE:-}"
 folder="$HOME/Library/Caches/player-taps"; rm -rf "$folder"; mkdir -p "$folder"
 cd "$here/taps"
 # Looks at what the app is doing now and then, to explain a freeze.
@@ -22,6 +17,14 @@ cd "$here/taps"
     count=$(ls "$folder"/busy-*.txt 2>/dev/null | wc -l); [ "$count" -lt 14 ] || continue
     sample "$pid" 2 -mayDie -file "$folder/busy-$(date +%H%M%S).txt" >/dev/null 2>&1
   done ) & looker=$!
+# Looks at it too when it stopped answering, also when it only waits.
+( while sleep 2; do
+    [ -f "$folder/state.json" ] && [ $(($(date +%s) - $(stat -f %m "$folder/state.json"))) -ge 5 ] || continue
+    pid=$(pgrep -f 'Yattee.app/Yattee' | tail -1); [ -n "$pid" ] || continue
+    count=$(ls "$folder"/stuck-*.txt 2>/dev/null | wc -l); [ "$count" -lt 16 ] || continue
+    sample "$pid" 1 -mayDie -file "$folder/stuck-$(date +%H%M%S).txt" >/dev/null 2>&1
+    sleep 3
+  done ) & watcher=$!
 # For the smoothness tests: what the app does all the time, in pieces of three seconds.
 profiler=""
 case "${ONLY:-}" in *testSmooth*)
@@ -30,23 +33,32 @@ case "${ONLY:-}" in *testSmooth*)
       sample "$pid" 3 2 -mayDie -file "$folder/smooth-$(date +%H%M%S).txt" >/dev/null 2>&1
     done ) & profiler=$!;;
 esac
-only=""; for name in ${ONLY:-}; do only="$only -only-testing:TapTests/TapTests/$name"; done
-limit 1500 xcodebuild test -project Taps.xcodeproj -scheme Taps -destination "id=$udid" $only \
-  -derivedDataPath "${RUNNER_TEMP:-/tmp}/taps" > "$out/taps.log" 2>&1
-echo "xcodebuild: $?"
-kill $looker $profiler 2>/dev/null
+only=(); for test in ${ONLY:-}; do only+=("-only-testing:TapTests/$test"); done
+device=$(phone "$kind"); udid=$(phone_id "$device"); log="$out/$name.log"
+date +"%T $kind: $device"
+start_phone "$udid" "$app"
+# A new simulator is busy with itself for a while, and the first tests would wait.
+SIMCTL_CHILD_PLAYER_DEMO=home limit 120 xcrun simctl launch "$udid" stream.yattee.app >/dev/null || echo "The app does not start on $device"
+sleep 60; limit 60 xcrun simctl terminate "$udid" stream.yattee.app >/dev/null
+echo "== $device" >> "$folder/notes.txt"
+TEST_RUNNER_PLAYER_PHONE="$prefix" limit "${LIMIT:-2700}" xcodebuild test -project Taps.xcodeproj -scheme Taps -destination "id=$udid" \
+  ${only[@]+"${only[@]}"} -derivedDataPath "${RUNNER_TEMP:-/tmp}/taps" > "$log" 2>&1
+echo "xcodebuild on $device: $?"
+kill $looker $watcher $profiler 2>/dev/null
 [ -z "$profiler" ] || python3 "$here/hotspots.py" "$folder" > "$out/smooth.txt" 2>&1
 date +"%T done"
 for file in "$folder"/*.png; do
   [ -f "$file" ] && sips --resampleWidth 480 -s format jpeg -s formatOptions 80 "$file" --out "$out/$(basename "${file%.png}").jpg" >/dev/null
 done
+cp "$folder"/tree-*.txt "$folder"/log-*.txt "$out/" 2>/dev/null
 {
   xcrun simctl list runtimes | grep iOS
-  grep -E "^Test Case.*(passed|failed|skipped)|error:|Testing failed|TEST (SUCCEEDED|FAILED)" "$out/taps.log" | sort -u
+  grep -E "^Test Case.*(passed|failed|skipped)|error:|Testing failed|TEST (SUCCEEDED|FAILED|EXECUTE)" "$log" | cut -c1-300 | sort -u
   echo; cat "$folder/notes.txt" 2>/dev/null
-  for file in "$folder"/busy-*.txt; do
-    [ -f "$file" ] || continue
-    echo; echo "== $(basename "$file")"; sed -n '/Call graph/,/Total number/p' "$file" | head -110 | cut -c1-190
-  done
-} | tee "$out/taps.txt"
-rm -f "$out/taps.log.gz"; tail -c 60000 "$out/taps.log" > "$out/taps-log.txt"; rm "$out/taps.log"
+  ls "$folder"/busy-*.txt >/dev/null 2>&1 && python3 "$here/stacks.py" "$folder"/busy-*.txt
+  ls "$folder"/stuck-*.txt >/dev/null 2>&1 && python3 "$here/stacks.py" --all "$folder"/stuck-*.txt
+  grep -E "^Test Case.*started|^Test Suite 'ScreenTests'|^Test Suite 'TapTests'" "$log" | tail -40
+} | tee "$out/$name.txt"
+tail -c 60000 "$log" > "$out/$name-log.txt"; rm "$log"
+# Tests ran, and none failed
+grep -qE "^Test Case.*passed" "$out/$name.txt" && ! grep -qE "^Test Case.*failed" "$out/$name.txt"

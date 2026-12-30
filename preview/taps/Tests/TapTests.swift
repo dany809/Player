@@ -1,77 +1,9 @@
 import XCTest
 
-/// Uses the app like a finger does, and checks what each tap opens. Artwork,
-/// lyrics, sound and picture come from this Mac. Shuffle asks YouTube Music.
+/// The player's buttons, menus, sound and picture, and how smoothly pages
+/// scroll. Shuffle asks YouTube Music, everything else comes from this Mac.
 @MainActor
-final class TapTests: XCTestCase {
-    private var app: XCUIApplication!
-    /// On the Mac, not in the simulator, so that the workflow can pick it up.
-    private var folder: URL {
-        let home = ProcessInfo.processInfo.environment["SIMULATOR_HOST_HOME"] ?? NSHomeDirectory()
-        let url = URL(fileURLWithPath: home).appendingPathComponent("Library/Caches/player-taps")
-        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
-        return url
-    }
-
-    override func setUp() async throws { continueAfterFailure = false }
-    override func tearDown() async throws { app?.terminate() }
-
-    // MARK: Helpers
-
-    private func start(_ screen: String, opensPlayer: Bool = true) {
-        app = XCUIApplication(bundleIdentifier: "stream.yattee.app")
-        app.launchEnvironment = ["PLAYER_DEMO": screen, "PLAYER_THEME": "dark", "PLAYER_REPORT": folder.appendingPathComponent("state.json").path]
-        try? FileManager.default.removeItem(at: folder.appendingPathComponent("state.json"))
-        app.launch()
-        if opensPlayer { XCTAssertTrue(app.buttons["Queue"].waitForExistence(timeout: 40), "the player opens") }
-        rest(opensPlayer ? 2.2 : 7)
-    }
-
-    private func rest(_ seconds: Double) { RunLoop.current.run(until: Date().addingTimeInterval(seconds)) }
-
-    private func picture(_ name: String) {
-        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: folder.appendingPathComponent(name + ".png"))
-    }
-
-    private func note(_ text: String) {
-        print("NOTE " + text)
-        let file = folder.appendingPathComponent("notes.txt")
-        let old = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
-        try? (old + text + "\n").write(to: file, atomically: true, encoding: .utf8)
-    }
-
-    /// What the player says it is doing.
-    private var state: [String: Any] {
-        guard let data = try? Data(contentsOf: folder.appendingPathComponent("state.json")) else { return [:] }
-        return (try? JSONSerialization.jsonObject(with: data) as? [String: Any]) ?? [:]
-    }
-    private var stream: String { state["stream"] as? String ?? "" }
-    private var isPlaying: Bool { state["playback"] as? String == "playing" }
-    private var time: Double { state["time"] as? Double ?? 0 }
-    private var title: String { state["title"] as? String ?? "" }
-    private var queue: [String] { state["queue"] as? [String] ?? [] }
-    private var summary: String {
-        "\(state["playback"] ?? "") \(stream) \(state["size"] ?? "") at \(Int(time)) s, waits for picture: \(state["awaitsPicture"] ?? ""), \(title)"
-    }
-
-    private func wait(_ seconds: Double, until condition: () -> Bool) -> Bool {
-        let limit = Date().addingTimeInterval(seconds)
-        while Date() < limit {
-            if condition() { return true }
-            rest(0.25)
-        }
-        return condition()
-    }
-
-    /// Taps the place where a button is, as a finger would, whatever is on top of it.
-    private func tap(_ name: String, at share: Double = 0.5, across: Double = 0.5) {
-        // The lyrics card is called Lyrics too. The one in the row is the small one.
-        let found = app.buttons.matching(NSPredicate(format: "label == %@", name)).allElementsBoundByIndex
-        guard let frame = found.map(\.frame).min(by: { $0.width < $1.width }) else { return XCTFail("no button \(name)") }
-        app.coordinate(withNormalizedOffset: .zero)
-            .withOffset(CGVector(dx: frame.minX + frame.width * across, dy: frame.minY + frame.height * share)).tap()
-    }
-
+final class TapTests: PlayerTestCase {
     // MARK: The button row
 
     private func check(_ name: String, opens expected: @autoclosure () -> Bool, on screen: String = "player") {
@@ -152,7 +84,7 @@ final class TapTests: XCTestCase {
         start("home", opensPlayer: false)
         let song = app.staticTexts["Paper Moon"].firstMatch
         guard song.waitForExistence(timeout: 10) else { return note("no song on Home") }
-        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: song.frame.midX, dy: song.frame.midY)).press(forDuration: 1.3)
+        hold(song)
         let opens = app.buttons["Play Next"].waitForExistence(timeout: 8) || app.buttons["Add to Playlist"].exists || app.buttons["Download"].exists
         note("menu of a song on Home: \(opens ? "opens" : "DOES NOT OPEN")")
         picture("menu-home")
@@ -171,8 +103,7 @@ final class TapTests: XCTestCase {
 
     func testMenuOfASong() {
         start("player-video")
-        let song = app.staticTexts["Slow Harbour"].firstMatch.frame
-        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: song.midX, dy: song.midY)).press(forDuration: 1.3)
+        hold(app.staticTexts["Slow Harbour"].firstMatch)
         let opens = app.buttons["Play Next"].waitForExistence(timeout: 10)
         note("menu of a song: \(opens ? "opens" : "DOES NOT OPEN")")
         picture("menu-song")
@@ -258,8 +189,8 @@ final class TapTests: XCTestCase {
         XCTAssertTrue(wait(3) { state["awaitsPicture"] as? Bool == true }, "it says that the picture is on its way")
         picture("video-waiting")
         let before = time
-        rest(1.5)
-        XCTAssertTrue(isPlaying && time > before, "the sound goes on while it waits")
+        // On a slow Mac the picture can be there already, and is being loaded.
+        XCTAssertTrue(wait(6) { isPlaying && time > before + 1 }, "the sound goes on while it waits")
         XCTAssertTrue(wait(25) { stream == "video" && isPlaying }, "the picture comes")
         rest(4)
         note("after a tap on Video: \(summary)")
@@ -311,7 +242,7 @@ final class TapTests: XCTestCase {
         picture("shuffle-on")
         for _ in 1...2 {
             let next = queue.first
-            app.buttons["Next"].tap()
+            tap("Next")
             XCTAssertTrue(wait(30) { title == next && isPlaying }, "what the queue shows is what plays")
             note("playing: \(title)")
         }

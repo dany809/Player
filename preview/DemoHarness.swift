@@ -12,7 +12,14 @@ import SwiftUI
 enum DemoHarness {
     static let screen = ProcessInfo.processInfo.environment["PLAYER_DEMO"] ?? ""
     private static let theme = ProcessInfo.processInfo.environment["PLAYER_THEME"] ?? "dark"
-    private static let songs: [(title: String, channel: String, length: Double)] = [
+    /// Songs play from this Mac when set, however they are started.
+    private static let plays = ProcessInfo.processInfo.environment["PLAYER_PLAYS"] == "yes"
+    /// How many seconds it takes to look a song up, as YouTube does.
+    private static let lookup = Double(ProcessInfo.processInfo.environment["PLAYER_LOOKUP"] ?? "") ?? 0
+    /// Search has a key, except on the page that asks for one.
+    static var searchKey: String? { screen == "search-nokey" ? nil : "demo" }
+    private static let songs = ProcessInfo.processInfo.environment["PLAYER_TITLES"] == "hebrew" ? hebrewSongs : englishSongs
+    private static let englishSongs: [(title: String, channel: String, length: Double)] = [
         ("Nova Lane - Paper Moon (Official Audio)", "Nova Lane", 214),
         ("Slow Harbour", "The Lanterns - Topic", 187),
         ("Mira Sol - Copper Sky [Official Music Video]", "MiraSolVEVO", 236),
@@ -30,6 +37,25 @@ enum DemoHarness {
         ("Long Way Round", "Bram Osei - Topic", 214)
     ]
 
+    /// Names as long as they get, most of them in Hebrew.
+    private static let hebrewSongs: [(title: String, channel: String, length: Double)] = [
+        ("נועה לב - כל הדרכים מובילות אלייך הביתה כשהלילה יורד על העיר (הקליפ הרשמי)", "נועה לב", 214),
+        ("יואב שחר ולהקת הגשר - אם תחזרי אליי לפני שהחורף ייגמר, אולי עוד נספיק לרקוד", "יואב שחר - הערוץ הרשמי", 187),
+        ("רחובות ריקים", "להקת הגשר - Topic", 236),
+        ("Ama Bright & עידו רון - Say It Plain / תגיד את זה פשוט (Prod. By Halden)", "Ama Bright", 201),
+        ("מחרוזת חתונות 2026 של שירי אהבה מזרחיים שכולם מכירים ואוהבים לשיר יחד", "תמיר אלון", 178),
+        ("נועה לב - ירח מלא (הקליפ הרשמי)", "נועה לב", 224),
+        ("הבטחת לי ים - ליאור מזור מארח את הדר קסם בהופעה חיה בקיסריה (Live)", "ליאור מזור הערוץ הרשמי", 252),
+        ("סתיו", "מאיה גל - Topic", 193),
+        ("עד שהבוקר יעלה מעל ההרים ונשכח את כל מה שאמרנו אתמול בלילה", "להקת הגשר", 305),
+        ("Tidewater (Live at the Old Mill)", "The Lanterns", 169),
+        ("אל תלכי עכשיו / Don't Go Now", "עידו רון", 221),
+        ("שיר ערש לילד שלא רצה לישון ולאבא שלו שנרדם לפניו על הספה בסלון", "דנה ברק - Topic", 276),
+        ("Half a World Away From the Place We Used to Call Home", "Marlowe", 243),
+        ("ים", "מאיה גל - Topic", 158),
+        ("הדרך הארוכה סביב", "יואב שחר - Topic", 214)
+    ]
+
     /// Real songs as mixed as somebody's history, with hours-long mixes among them.
     private static let realSongs: [(id: String, title: String, channel: String, length: Double)] = [
         ("fXFLjct5agw", "עומר אדם – קאקדילה (Prod. By Moshe & Ofek)", "עומר אדם - הערוץ הרשמי", 165),
@@ -41,8 +67,10 @@ enum DemoHarness {
 
     /// Sound that is there at once and a picture that comes later, the way YouTube
     /// often serves them. YouTube itself turns down the machines that run this.
-    static func streams(for id: String) -> [(stream: Stream, delay: Double)]? {
-        guard screen.hasPrefix("local") else { return nil }
+    static func streams(for id: String) async throws -> [(stream: Stream, delay: Double)]? {
+        guard screen.hasPrefix("local") || plays else { return nil }
+        lookups += 1
+        if lookup > 0 { try await Task.sleep(for: .seconds(lookup)) }
         let base = "http://127.0.0.1:8123/"
         return [
             (Stream(url: URL(string: base + (screen == "local-short" ? "short.m4a" : "tone.m4a"))!, format: "m4a", audioCodec: "mp4a", bitrate: 128_000, isAudioOnly: true), 0),
@@ -50,25 +78,56 @@ enum DemoHarness {
         ]
     }
 
+    private static var lookups = 0
+    /// Whether the asked page is up.
+    private static var isReady = false
+    /// How long the last song took from being chosen to being heard, and
+    /// which one is being waited for.
+    private static var heardAfter = 0.0
+    private static var awaited: (song: String, since: Date?) = ("", nil)
+
     /// Tells the tap test what the player is doing.
     private static func report(_ env: AppEnvironment) {
         guard let path = ProcessInfo.processInfo.environment["PLAYER_REPORT"], !path.isEmpty else { return }
         Task { @MainActor in
+            var round = 0
             while !Task.isCancelled {
                 let state = env.playerService.state
+                let song = state.currentVideo?.id.videoID ?? ""
+                if song != awaited.song { awaited = (song, Date()) }
+                if let since = awaited.since, state.playbackState == .playing, state.currentTime > 0.05 {
+                    heardAfter = Date().timeIntervalSince(since)
+                    awaited.since = nil
+                }
+                round += 1
+                try? await Task.sleep(for: .milliseconds(25))
+                guard round % 4 == 0 else { continue }
                 let info: [String: Any] = [
                     "playback": "\(state.playbackState)", "time": state.currentTime, "title": state.currentVideo?.title ?? "",
                     "stream": state.currentStream.map { $0.isAudioOnly ? "audio" : "video" } ?? "none",
                     "size": state.currentStream?.resolution.map { "\($0.width)x\($0.height)" } ?? "",
                     "videoMode": !env.settingsManager.audioOnlyModeEnabled, "awaitsPicture": state.isAwaitingVideo,
-                    "queue": state.queue.map(\.video.title), "label": env.queueManager.currentQueueSourceLabel ?? ""
+                    "queue": state.queue.map(\.video.title), "label": env.queueManager.currentQueueSourceLabel ?? "",
+                    "lookups": lookups, "expanded": env.navigationCoordinator.isPlayerExpanded,
+                    "ready": isReady, "heardAfter": heardAfter, "inFront": UIApplication.shared.applicationState == .active
                 ]
                 if let data = try? JSONSerialization.data(withJSONObject: info) {
                     try? data.write(to: URL(fileURLWithPath: path), options: .atomic)
                 }
-                try? await Task.sleep(for: .milliseconds(300))
+                if round % 40 == 0 { writeLog(beside: path) }
             }
         }
+    }
+
+    /// The app's own log of what the player did, with times.
+    private static func writeLog(beside path: String) {
+        let clock = DateFormatter()
+        clock.dateFormat = "HH:mm:ss.SSS"
+        let lines = LoggingService.shared.entries.filter { $0.category == .player || $0.category == .mpv || $0.level == .error }
+            .sorted { $0.timestamp < $1.timestamp }.suffix(500)
+            .map { "\(clock.string(from: $0.timestamp)) \($0.category.rawValue) \($0.message)\($0.details.map { " | " + $0 } ?? "")" }
+        let file = URL(fileURLWithPath: path).deletingLastPathComponent().appendingPathComponent("applog.txt")
+        try? lines.joined(separator: "\n").write(to: file, atomically: true, encoding: .utf8)
     }
 
     static func video(_ index: Int, related: [Video]? = nil) -> Video {
@@ -129,7 +188,13 @@ enum DemoHarness {
 
     private static func seed(_ env: AppEnvironment) {
         let data = env.dataManager
-        guard data.bookmarksCount() == 0 else { return }
+        // The songs of another run may have other names.
+        if data.bookmarksCount() > 0 {
+            guard data.bookmarks(limit: 1).first?.title != songs[9].title else { return }
+            for bookmark in data.bookmarks(limit: 1000) { data.removeBookmark(for: bookmark.videoID) }
+            for playlist in data.playlists() { data.deletePlaylist(playlist) }
+            data.clearWatchHistory()
+        }
         for index in [9, 6, 12, 4, 7, 1, 2, 0].reversed() { data.addBookmark(for: video(index)) }
         for index in [13, 5, 8, 3, 11, 10, 2, 1, 0].reversed() {
             data.updateWatchProgressLocal(for: video(index), seconds: index == 8 ? 120 : songs[index].length, duration: songs[index].length)
@@ -166,8 +231,12 @@ enum DemoHarness {
     static func run(_ env: AppEnvironment, showLyrics: Binding<Bool>) async {
         guard !screen.isEmpty else { return }
         env.settingsManager.onboardingCompleted = true
+        LoggingService.shared.isEnabled = true
+        // Every run starts as the app comes, whatever the last one left.
+        env.settingsManager.audioOnlyModeEnabled = ProcessInfo.processInfo.environment["PLAYER_MODE"] != "video"
         report(env)
-        if screen.hasPrefix("big-") { watchForStalls(); seedMany(env) }
+        watchForStalls()
+        if screen.hasPrefix("big-") { seedMany(env) }
         env.settingsManager.theme = theme == "light" ? .light : .dark
         let nav = env.navigationCoordinator
         UserDefaults.standard.removeObject(forKey: PlayerLyricStyle.key)
@@ -185,7 +254,11 @@ enum DemoHarness {
             env.playerService.state.addToQueue((0..<60).map { many($0) }, queueSource: .manual)
             nav.expandPlayer(animated: false)
         case "home-playing": play(env, 2, audio: true)
-        case "search": nav.router.select(.search)
+        case "search", "search-nokey": nav.router.select(.search)
+        case "search-results": nav.navigate(to: .search("paper"))
+        case "search-slow": nav.navigate(to: .search("slow song"))
+        case "search-nothing": nav.navigate(to: .search("nothing"))
+        case "search-refused": nav.navigate(to: .search("refused"))
         case "favorites": nav.navigate(to: .bookmarks)
         case "playlists": nav.navigate(to: .playlists)
         case "playlist":
@@ -248,6 +321,7 @@ enum DemoHarness {
         case "lyrics-none": play(env, 3, audio: true); showLyrics.wrappedValue = true
         default: break
         }
+        isReady = true
     }
 }
 

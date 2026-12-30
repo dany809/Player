@@ -1,5 +1,5 @@
-# Photographs the redesign in an iPhone simulator with made-up songs, and puts
-# the pictures on the "previews" branch. Does not build or change the IPA.
+# Uses the app in iPhone simulators with made-up songs, photographs it, and puts
+# the pictures and the results on the "previews" branch. Makes no IPA.
 name: Preview screenshots
 on:
   workflow_dispatch:
@@ -14,24 +14,40 @@ permissions:
   contents: write
   actions: read
 jobs:
+  plan:
+    # Reads which parts are wanted, so that no Mac is asked for in vain.
+    runs-on: ubuntu-latest
+    outputs:
+      parts: ${{ steps.read.outputs.parts }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: read
+        run: |
+          . preview/screens.env
+          echo "parts=$(jq -cn --arg parts "$PARTS" '$parts|split(" ")')" | tee -a "$GITHUB_OUTPUT"
   preview:
-    # Asks for four kinds of Mac. The first one that is free does the work.
+    needs: plan
+    # Several parts at the same time: the tests on three sizes of iPhone, and the
+    # pictures. Each asks for several kinds of Mac, and the first one that is
+    # free does the work.
     strategy:
       fail-fast: false
       matrix:
-        label: [xcode-27, macos-26, macos-15, macos-latest]
+        label: [macos-26, xcode-27, macos-latest, macos-15]
+        part: ${{ fromJSON(needs.plan.outputs.parts) }}
     runs-on: ${{ matrix.label }}
     timeout-minutes: 90
     steps:
-      - name: Take the job unless the other Mac has it
+      - name: Take the job unless another Mac has it
         id: claim
         env:
           GH_TOKEN: ${{ github.token }}
+          NAME: preview (${{ matrix.label }}, ${{ matrix.part }})
         run: |
-          # The Mac that started first keeps the job, also when both start together.
+          # The Mac that started first keeps the job, also when two start together.
           first=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" \
-            --jq '[.jobs[]|select(.status=="in_progress" or .conclusion=="success")]|sort_by(.started_at,.name)|.[0].name')
-          case "$first" in "preview (${{ matrix.label }})"|""|null) mine=yes;; *) mine=no;; esac
+            --jq '[.jobs[]|select(.name|endswith(", ${{ matrix.part }})"))|select(.status=="in_progress" or .conclusion=="success" or .conclusion=="failure")]|sort_by(.started_at,.name)|.[0].name')
+          case "$first" in "$NAME"|""|null) mine=yes;; *) mine=no;; esac
           echo "first=$first"; echo "mine=$mine" | tee -a "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
         if: steps.claim.outputs.mine == 'yes'
@@ -65,29 +81,29 @@ jobs:
             CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO build > ../build.log 2>&1 \
             || { grep -E 'error:|fatal' ../build.log | sort -u | head -60; tail -5 ../build.log; exit 1; }
           grep -E 'warning:' ../build.log | grep -E 'Player(Lyrics|Karaoke|Ambience|Light|Looks|Visual|Home)' | sort -u | head -20 || true
-      - name: Tap through the app and take the pictures
+      - name: Use the app or photograph it
         if: steps.claim.outputs.mine == 'yes'
-        run: |
-          python3 -m pip install --quiet --break-system-packages pillow || python3 -m pip install --quiet pillow
-          python3 preview/make_art.py art
-          bash preview/make_media.sh art || echo "No sound and picture for the test"
-          python3 preview/server.py art > server.log 2>&1 &
-          sleep 1
-          ! grep -q "^TAPS=yes" preview/screens.env || bash preview/taps.sh Player-Yattee/build/Build/Products/Debug-iphonesimulator/Yattee.app shots
-          bash preview/shoot.sh Player-Yattee/build/Build/Products/Debug-iphonesimulator/Yattee.app shots
-          sort server.log | uniq -c | sort -rn | head -40
+        run: bash preview/part.sh ${{ matrix.part }} Player-Yattee/build/Build/Products/Debug-iphonesimulator/Yattee.app shots
       - name: Save the pictures
         if: always() && steps.claim.outputs.mine == 'yes'
         run: |
           [ -d shots ] || exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout --orphan previews-new
-          git rm -rfq --cached . || true
-          # Adds to the pictures that are there already.
-          mkdir -p "$RUNNER_TEMP/p"
-          git fetch -q --depth 1 origin previews && git archive FETCH_HEAD | tar x -C "$RUNNER_TEMP/p" || true
-          cp shots/*.jpg shots/*.txt "$RUNNER_TEMP/p/" || true
-          GIT_WORK_TREE="$RUNNER_TEMP/p" git add -A
-          GIT_WORK_TREE="$RUNNER_TEMP/p" git commit -qm "Screenshots of ${GITHUB_SHA::7}"
-          git push -f origin HEAD:previews
+          # Adds to what is there already. The other part may do the same meanwhile.
+          for try in 1 2 3 4 5 6; do
+            rm -rf "$RUNNER_TEMP/p"; mkdir -p "$RUNNER_TEMP/p"
+            git fetch -q --depth 1 origin previews && was=$(git rev-parse FETCH_HEAD) || was=""
+            [ -z "$was" ] || git archive "$was" | tar x -C "$RUNNER_TEMP/p"
+            case "${{ matrix.part }}" in
+              taps) rm -f "$RUNNER_TEMP/p"/tree-test*.txt "$RUNNER_TEMP/p"/log-[ts]*.txt "$RUNNER_TEMP/p"/failed-*.jpg;;
+              taps-*) size="${{ matrix.part }}"; size="${size#taps-}"; rm -f "$RUNNER_TEMP/p/tree-$size"*.txt "$RUNNER_TEMP/p/log-$size"*.txt "$RUNNER_TEMP/p/$size-failed-"*.jpg;;
+            esac
+            cp shots/*.jpg shots/*.txt "$RUNNER_TEMP/p/" || true
+            export GIT_INDEX_FILE="$RUNNER_TEMP/index"; rm -f "$GIT_INDEX_FILE"
+            GIT_WORK_TREE="$RUNNER_TEMP/p" git add -A
+            made=$(git commit-tree "$(git write-tree)" -m "Pictures and results of ${GITHUB_SHA::7}")
+            unset GIT_INDEX_FILE
+            git push -q --force-with-lease="previews:$was" origin "$made:refs/heads/previews" && break
+            sleep $((try * 3))
+          done

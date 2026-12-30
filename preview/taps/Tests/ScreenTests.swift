@@ -1,0 +1,520 @@
+import XCTest
+
+/// Opens every main screen, checks what it shows, and uses it: play from a
+/// list, search, make a playlist, go to an artist, come back to a video.
+///
+/// A check that fails is noted and the test goes on, so that one run tells all.
+@MainActor
+final class ScreenTests: PlayerTestCase {
+    override func setUp() async throws { continueAfterFailure = true }
+
+    // MARK: Helpers
+
+    private var failures = 0
+
+    @discardableResult
+    private func expect(_ condition: Bool, _ what: String, line: UInt = #line) -> Bool {
+        note("\(condition ? "ok     " : "FAILED ") \(what)")
+        if !condition {
+            failures += 1
+            let test = name.split(separator: " ").last.map { $0.dropLast() } ?? ""
+            writeTree("\(test)-\(line)")
+            keepLog("\(test)-\(line)")
+            picture("failed-\(test)-\(line)")
+            XCTFail(what, line: line)
+        }
+        return condition
+    }
+
+    /// The first thing on the screen whose name contains these words.
+    private func find(_ words: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
+    }
+
+    private func shows(_ words: String, within seconds: Double = 8) -> Bool { find(words).waitForExistence(timeout: seconds) }
+
+    /// A button by its name. Its symbol can add a word after a comma.
+    private func button(_ name: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", name, name + ",")).firstMatch
+    }
+
+    /// Scrolls down until something is on the screen and above the bars.
+    @discardableResult
+    private func scroll(to words: String, turns: Int = 6) -> Bool {
+        for _ in 0..<turns {
+            let element = find(words)
+            if element.exists, element.frame.midY < app.frame.height * 0.78, element.frame.midY > 0 { return true }
+            app.swipeUp(velocity: .slow)
+            rest(0.6)
+        }
+        return find(words).exists
+    }
+
+    /// Taps a song, and notes how long the app takes until it is heard.
+    @discardableResult
+    private func play(_ words: String, from place: String, limit: Double = 3) -> Bool {
+        let song = find(words)
+        guard expect(song.waitForExistence(timeout: 8), "\(place) shows \(words)") else { return false }
+        touch(CGPoint(x: song.frame.midX, y: song.frame.midY))
+        return hear(words, from: place, limit: limit)
+    }
+
+    @discardableResult
+    private func hear(_ words: String, from place: String, limit: Double = 3) -> Bool {
+        guard expect(wait(20) { (words.isEmpty || title.contains(words)) && isPlaying && time > 0.05 }, "\(words.isEmpty ? "a song" : words) from \(place) plays") else { return false }
+        rest(0.4)
+        note(String(format: "        heard after %.2f s", heardAfter))
+        return expect(heardAfter < limit, "within \(limit) seconds")
+    }
+
+    /// Pulls the open player down, back to the page it came from.
+    private func closePlayer() {
+        pull(from: 0.12, to: 0.85)
+        expect(wait(6) { state["expanded"] as? Bool == false }, "a pull closes the player")
+        rest(1.2)
+    }
+
+    private var miniPlayer: XCUIElement { app.descendants(matching: .any)["player.miniPlayer"].firstMatch }
+
+    /// The names of all elements of a kind, read in one go.
+    private func texts(_ kind: XCUIElement.ElementType) -> [String] {
+        guard let page = try? app.snapshot() else { return [] }
+        var found: [String] = []
+        var left: [XCUIElementSnapshot] = [page]
+        while let next = left.popLast() {
+            if next.elementType == kind { found.append(next.label) }
+            left.append(contentsOf: next.children)
+        }
+        return found
+    }
+
+    /// No HTML codes and no raw text keys, wherever we are.
+    private func expectCleanTexts(on place: String) {
+        let texts = self.texts(.staticText)
+        let bad = texts.filter { text in
+            text.contains("&amp;") || text.contains("&#") || text.contains("&quot;")
+                || text.range(of: #"^[a-z]+[A-Za-z]*(\.[A-Za-z]+){1,}$"#, options: .regularExpression) != nil
+        }
+        expect(bad.isEmpty, "\(place) has clean texts \(bad)")
+        let old = texts.filter { $0.range(of: #"\b([Vv]ideos?|[Cc]hannels?|[Ww]atch(ed)?|[Ss]ubscri\w+)\b"#, options: .regularExpression) != nil }
+        if !old.isEmpty { note("        words of a video app on \(place): \(old)") }
+    }
+
+    // MARK: Home
+
+    func testHome() {
+        start("home", opensPlayer: false, plays: true)
+        expect(shows("Listen now", within: 20), "Home opens")
+        expect(shows("Last played"), "the card shows the last song")
+        for section in ["History", "Favorites", "You May Like"] { expect(scroll(to: section), "Home has \(section)") }
+        expectCleanTexts(on: "Home")
+        picture("home-scrolled")
+        for _ in 0..<4 { app.swipeDown(velocity: .fast) }
+        rest(1)
+        button("Play").tap()
+        hear("", from: "the card")
+        expect(app.buttons["Queue"].waitForExistence(timeout: 8), "the player opens")
+        expect(stream == "audio", "in Audio mode")
+        rest(1)
+        picture("home-player")
+        closePlayer()
+        guard expect(miniPlayer.waitForExistence(timeout: 5), "the mini player is there") else { return }
+        expect(miniPlayer.buttons["Pause"].exists && miniPlayer.buttons["Next"].exists, "and names its buttons")
+        picture("home-playing")
+        let before = miniPlayer.frame
+        app.swipeUp()
+        rest(1.5)
+        picture("home-playing-scrolled")
+        note("        mini player \(NSCoder.string(for: before)), after scrolling down \(NSCoder.string(for: miniPlayer.frame))")
+        app.swipeDown()
+        rest(1.2)
+        miniPlayer.buttons["Pause"].tap()
+        expect(wait(4) { !isPlaying }, "it pauses")
+        miniPlayer.buttons["Open now playing"].tap()
+        expect(wait(6) { state["expanded"] as? Bool == true }, "and opens the player")
+    }
+
+    func testHomeOpensHistoryAndSettings() {
+        start("home", opensPlayer: false)
+        guard expect(button("History").waitForExistence(timeout: 20), "Home has a History button") else { return }
+        button("History").tap()
+        expect(app.navigationBars["History"].waitForExistence(timeout: 8), "it opens History")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        expect(app.buttons["home.settingsButton"].waitForExistence(timeout: 8), "back on Home")
+        app.buttons["home.settingsButton"].tap()
+        expect(shows("Quick settings"), "the gear opens Settings")
+        picture("settings-sheet")
+    }
+
+    // MARK: Search
+
+    func testSearch() {
+        start("search", opensPlayer: false, plays: true)
+        expect(shows("Recent Searches", within: 20), "recent searches show")
+        expect(shows("the lanterns live"), "with what was searched")
+        expect(!find("Set up full music search").exists, "nothing asks for a key that is there")
+        let field = app.searchFields.firstMatch
+        guard expect(field.waitForExistence(timeout: 8), "there is a search field") else { return }
+        field.tap()
+        guard expect(app.keyboards.firstMatch.waitForExistence(timeout: 10), "a tap on it opens the keyboard") else { return }
+        rest(1)
+        field.typeText("nova")
+        rest(1.5)
+        let recents = app.buttons.matching(identifier: "search.recent").allElementsBoundByIndex.map(\.label)
+        expect(recents.contains { $0.contains("nova lane") } && !recents.contains { $0.contains("rainy") }, "typing offers the recent searches that fit: \(recents)")
+        picture("search-typing")
+        field.typeText(" paper\n")
+        expect(shows("Slow Harbour", within: 12), "songs are found")
+        expect(shows("Rock & Roll Lullaby (Don't Stop)"), "names come without HTML codes")
+        expect(!find("1 HOUR").exists, "no hour-long mixes")
+        expect(find("3:07").exists, "with their lengths")
+        for tab in ["Artists", "Playlists", "All", "Channels"] {
+            expect(!app.segmentedControls.buttons[tab].exists, "no tab for \(tab), which are never found")
+        }
+        expectCleanTexts(on: "Search")
+        rest(2)
+        picture("search-results")
+        play("Slow Harbour", from: "Search")
+        rest(1)
+        picture("search-playing")
+    }
+
+    func testViewOptions() {
+        start("search-results", opensPlayer: false)
+        guard expect(app.buttons["View Options"].waitForExistence(timeout: 20), "a list has view options") else { return }
+        app.buttons["View Options"].firstMatch.tap()
+        rest(1.5)
+        picture("view-options")
+        expect(shows("Row Size") || shows("List"), "they open")
+        expect(!find("Shorts").exists, "without a switch for Shorts, which search can't tell apart")
+    }
+
+    func testSearchSaysThatItRuns() {
+        start("search-slow", opensPlayer: false)
+        let says = shows("Searching for", within: 6)
+        picture("search-running")
+        expect(says, "a search that takes long says that it runs")
+        expect(shows("Slow Harbour", within: 15), "and then shows what it found")
+        expect(!find("Searching for").exists, "and stops saying so")
+    }
+
+    func testSearchFindsNothing() {
+        start("search-nothing", opensPlayer: false)
+        expect(shows("No Results", within: 12), "it says that nothing was found")
+        picture("search-nothing")
+    }
+
+    func testSearchIsRefused() {
+        start("search-refused", opensPlayer: false)
+        expect(shows("quota", within: 12), "it says why the search failed")
+        expect(app.buttons["Retry"].exists, "and offers to try again")
+        picture("search-refused")
+    }
+
+    func testSearchWithoutAKey() {
+        start("search-nokey", opensPlayer: false)
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Set up full music search")).firstMatch
+        guard expect(row.waitForExistence(timeout: 20), "search asks for its key") else { return }
+        let field = app.searchFields.firstMatch.frame
+        picture("search-nokey")
+        expect(!row.frame.intersects(field) && row.frame.height > 50, "the row is not squeezed behind the search field: \(NSCoder.string(for: row.frame)), \(NSCoder.string(for: field))")
+        row.tap()
+        expect(app.alerts["YouTube search API key"].waitForExistence(timeout: 6), "a tap asks for the key")
+        app.alerts.buttons["Cancel"].tap()
+    }
+
+    /// A YouTube link from another app, the way the share menu hands it over.
+    func testSharedLink() {
+        start("home", opensPlayer: false, plays: true)
+        expect(shows("Listen now", within: 20), "Home opens")
+        app.open(URL(string: "yattee://open?url=https://www.youtube.com/watch?v=find0000004")!)
+        hear("Slow Harbour", from: "a shared link", limit: 4)
+        rest(1)
+        picture("shared-link")
+    }
+
+    // MARK: Library
+
+    func testFavorites() {
+        start("favorites", opensPlayer: false, plays: true)
+        expect(shows("Liked songs", within: 20), "Favorites open")
+        expect(shows("8 songs"), "with their number")
+        expect(find("2:49").exists, "with the length of each song")
+        expectCleanTexts(on: "Favorites")
+        picture("favorites")
+        play("Violet Hour", from: "Favorites")
+        expect(queue.count >= 5, "the other favorites follow: \(queue.count)")
+        closePlayer()
+        scroll(to: "Slow Harbour")
+        hold(find("Slow Harbour"))
+        expect(app.buttons["Play Next"].waitForExistence(timeout: 8), "a long press opens a song's menu")
+        rest(1)
+        picture("favorites-menu")
+        let words = texts(.button).filter { $0.contains("Video") || $0.contains("Channel") }
+        expect(words.isEmpty, "the menu speaks of songs \(words)")
+        if app.buttons["Go to Artist"].exists {
+            app.buttons["Go to Artist"].tap()
+            expect(app.navigationBars["The Lanterns"].waitForExistence(timeout: 8), "Go to Artist opens a page with the name")
+            expect(shows("Copper Sky", within: 12), "and songs")
+            rest(1)
+            picture("artist-search")
+        } else { expect(false, "the menu has Go to Artist") }
+    }
+
+    func testSwipePlaysNext() {
+        start("favorites", opensPlayer: false, plays: true)
+        guard expect(shows("Liked songs", within: 20), "Favorites open") else { return }
+        expect(!app.buttons["Play Next"].exists && !app.buttons["Download"].exists, "a row has no hidden buttons")
+        play("Say It Plain", from: "Favorites")
+        closePlayer()
+        scroll(to: "Marigold")
+        swipeOpen(find("Marigold"))
+        guard expect(app.buttons["Play Next"].waitForExistence(timeout: 4), "a swipe offers Play Next") else { return }
+        expect(!app.buttons["Download"].exists, "and no download, which can't work")
+        rest(0.6)
+        picture("row-swiped")
+        app.buttons["Play Next"].firstMatch.tap()
+        expect(shows("Playing next", within: 3), "it says so")
+        expect(wait(4) { queue.first?.contains("Marigold") == true }, "and the song is next: \(queue.first ?? "none")")
+    }
+
+    func testSongInfo() {
+        start("favorites", opensPlayer: false)
+        guard expect(shows("Violet Hour", within: 20), "Favorites open") else { return }
+        hold(find("Violet Hour"))
+        guard expect(app.buttons["Song Info"].waitForExistence(timeout: 8), "the menu has Song Info") else { return }
+        app.buttons["Song Info"].tap()
+        rest(3)
+        picture("song-info")
+        expect(find("Kestrel").exists, "it names the artist")
+        expect(!find("Comments").exists, "no comments, which it can't load")
+        expectCleanTexts(on: "Song Info")
+    }
+
+    func testPlaylists() {
+        start("playlists", opensPlayer: false, plays: true)
+        for name in ["Late drives", "Sunday kitchen", "Focus"] { expect(shows(name, within: 20), "Playlists show \(name)") }
+        expectCleanTexts(on: "Playlists")
+        picture("playlists")
+        find("Late drives").tap()
+        expect(shows("Low Winter Sun"), "a playlist opens with its songs")
+        rest(1)
+        picture("playlist")
+        play("Low Winter Sun", from: "the playlist")
+    }
+
+    func testNewPlaylist() {
+        start("playlists", opensPlayer: false)
+        guard expect(app.buttons["New playlist"].waitForExistence(timeout: 20), "there is a button for a new playlist") else { return }
+        app.buttons["New playlist"].tap()
+        let field = app.textFields.firstMatch
+        guard expect(field.waitForExistence(timeout: 8), "it asks for a name") else { return }
+        field.tap()
+        field.typeText("Rainy mornings")
+        rest(1)
+        picture("playlist-new")
+        for name in ["Create", "Save", "Done"] where app.buttons[name].exists { app.buttons[name].firstMatch.tap(); break }
+        expect(wait(8) { !field.exists }, "the form closes")
+        expect(shows("Rainy mornings"), "the new playlist is in the list")
+    }
+
+    func testHistory() {
+        start("history", opensPlayer: false, plays: true)
+        expect(app.navigationBars["History"].waitForExistence(timeout: 20), "History opens")
+        expect(shows("Ember"), "with the last song")
+        expect(!find("0:00 remaining").exists, "a finished song doesn't say 0:00 remaining")
+        expectCleanTexts(on: "History")
+        picture("history")
+        play("Cassette Summer", from: "History")
+    }
+
+    func testDownloads() {
+        start("downloads", opensPlayer: false)
+        expect(shows("No Downloads", within: 20), "Downloads say that there are none")
+        expectCleanTexts(on: "Downloads")
+        picture("downloads")
+    }
+
+    // MARK: Settings
+
+    func testSettings() {
+        start("settings", opensPlayer: false)
+        expect(shows("Quick settings", within: 20), "Settings open")
+        picture("settings")
+        for page in ["Player controls", "Playback & audio", "Appearance & app icons", "Downloads & mobile data"] {
+            guard expect(button(page).waitForExistence(timeout: 8), "there is \(page)") else { continue }
+            button(page).tap()
+            rest(1.5)
+            expectCleanTexts(on: page)
+            if page == "Player controls" {
+                expect(scroll(to: "Previous and next song"), "it says what the lock screen buttons do")
+                expect(!find("Seek").exists, "and offers no seeking there")
+            }
+            picture("settings-" + page.lowercased().replacingOccurrences(of: " ", with: "-").replacingOccurrences(of: "&", with: "and"))
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+            rest(1)
+        }
+    }
+
+    // MARK: Player
+
+    func testPlayerKeepsItsButtonsWhileScrolling() {
+        start("player")
+        expect(!app.descendants(matching: .any)["player.pinnedControls"].exists, "at the top the buttons are in their place")
+        pull(from: 0.9, to: 0.55)
+        pull(from: 0.9, to: 0.55)
+        rest(1.5)
+        picture("player-scrolled")
+        let row = app.descendants(matching: .any)["player.pinnedControls"].firstMatch
+        guard expect(row.waitForExistence(timeout: 4), "further down they stay in reach") else { return }
+        expect(row.buttons["Pause"].exists && row.buttons["Next"].exists && find("Paper Moon").exists, "with the song's name")
+        expect(row.frame.minY >= 0 && row.frame.maxY < app.frame.height * 0.75, "in sight: \(NSCoder.string(for: row.frame))")
+        row.buttons.element(boundBy: 0).tap()
+        expect(wait(5) { !row.exists }, "a tap on the name goes back up")
+    }
+
+    func testArtistFromThePlayer() {
+        start("player")
+        let artist = button("Nova Lane")
+        guard expect(artist.waitForExistence(timeout: 6), "the artist under the song is a button") else { return }
+        artist.tap()
+        expect(app.navigationBars["Nova Lane"].waitForExistence(timeout: 10), "it opens a page with the name")
+        expect(shows("Slow Harbour", within: 12), "and songs")
+        expect(state["expanded"] as? Bool == false, "and the player steps aside")
+        rest(1)
+        picture("artist-from-player")
+    }
+
+    func testPlayerGoesOn() {
+        start("local")
+        expect(wait(20) { isPlaying && time > 1 }, "it plays")
+        let first = title
+        tap("Pause")
+        expect(wait(5) { !isPlaying }, "Pause pauses")
+        tap("Play")
+        expect(wait(5) { isPlaying }, "Play goes on")
+        tap("Add to playlist")
+        expect(shows("Late drives"), "the plus offers the playlists")
+        rest(1)
+        picture("add-to-playlist")
+        app.buttons["Close"].firstMatch.tap()
+        rest(1)
+        tap("Next")
+        expect(wait(12) { title != first && isPlaying && time > 0.05 }, "Next plays the next song")
+        let second = title
+        tap("Queue")
+        expect(app.buttons["Shuffle and repeat"].waitForExistence(timeout: 8) || shows("Up Next"), "the queue opens")
+        rest(1)
+        picture("queue")
+        expectCleanTexts(on: "the queue")
+        let next = queue.first ?? "?"
+        note("        now \(second), next \(next)")
+    }
+
+    /// The picture goes while the app is away. The sound must go on, and the
+    /// page must not turn black when one comes back.
+    func testComingBackToAVideo() {
+        start("local-video")
+        guard expect(wait(40) { stream == "video" && isPlaying }, "the video plays") else { return }
+        rest(4)
+        picture("video-before")
+        let before = time
+        XCUIDevice.shared.press(.home)
+        rest(15)
+        let away = time
+        expect(away > before + 9, "the sound goes on while the app is away: from \(Int(before)) to \(Int(away)) s")
+        reopen()
+        let back = Date()
+        expect(wait(20) { state["inFront"] as? Bool == true }, "the app is in front again")
+        note(String(format: "        in front %.1f s after the tap on its icon", Date().timeIntervalSince(back)))
+        for moment in [0.4, 1.0, 2.0, 4.0, 8.0] {
+            rest(max(0, moment - Date().timeIntervalSince(back)))
+            picture("video-back-\(moment)")
+            note(String(format: "        %.1f s after coming back: ", moment) + summary)
+        }
+        expect(isPlaying && time > away + 4, "it goes on from the same place: \(Int(away)) to \(Int(time)) s")
+        keepLog("video-back")
+    }
+
+    /// Comes back to the app the way one does, with a tap on its icon.
+    private func reopen() {
+        let icon = XCUIApplication(bundleIdentifier: "com.apple.springboard").icons["Player"].firstMatch
+        for _ in 0..<4 {
+            if icon.exists, icon.isHittable { return icon.tap() }
+            XCUIApplication(bundleIdentifier: "com.apple.springboard").swipeLeft()
+            rest(1)
+        }
+        note("        no icon found, so the test opens the app itself")
+        app.activate()
+    }
+
+    /// In Video mode a song starts as fast. Its picture can come later.
+    func testVideoModeFromAList() {
+        start("favorites", opensPlayer: false, plays: true, video: true)
+        guard expect(shows("Liked songs", within: 20), "Favorites open") else { return }
+        play("Violet Hour", from: "Favorites in Video mode")
+        note("        " + summary)
+        keepLog("video-mode-first")
+        expect(wait(20) { stream == "video" && isPlaying }, "the picture joins: \(summary)")
+        let joined = time
+        rest(3)
+        picture("video-from-a-list")
+        expect(isPlaying && time > joined + 1.5, "and the song goes on: \(summary)")
+        tap("Next")
+        hear("", from: "Next in Video mode")
+        note("        " + summary)
+        keepLog("video-mode-next")
+    }
+
+    // MARK: How long a tap takes
+
+    /// Songs that Home shows first are looked up ahead, so a tap plays them at once.
+    func testSongsStartFast() {
+        start("home", opensPlayer: false, plays: true, lookup: 1.2)
+        expect(shows("Listen now", within: 20), "Home opens")
+        expect(wait(20) { (state["lookups"] as? Int ?? 0) >= 4 }, "songs are looked up ahead: \(state["lookups"] ?? 0)")
+        rest(1.5)
+        note("        looked up ahead:")
+        button("Play").tap()
+        _ = wait(12) { isPlaying && time > 0.05 }
+        rest(0.4)
+        expect(heardAfter > 0 && heardAfter < 1.2, String(format: "a prepared song is heard after %.2f s", heardAfter))
+        rest(1.2)
+        keepLog("start-prepared")
+        tap("Next")
+        rest(4)
+        note(String(format: "        the next song is heard after %.2f s", heardAfter))
+        keepLog("start-next")
+        app.terminate()
+        // The same with a song that nobody looked up.
+        start("history", opensPlayer: false, plays: true, lookup: 1.2)
+        note("        not looked up, which takes 1.2 s here:")
+        play("Slow Harbour", from: "History")
+        rest(1.2)
+        keepLog("start-cold")
+    }
+
+    // MARK: Hebrew
+
+    func testHebrewTitles() {
+        for screen in ["home-playing", "favorites"] {
+            start(screen, opensPlayer: false, titles: "hebrew")
+            expect(find("נועה לב").waitForExistence(timeout: 20) || find("מאיה גל").exists, "\(screen) shows Hebrew names")
+            picture("hebrew-\(screen)")
+            app.terminate()
+        }
+        start("search-results", opensPlayer: false, titles: "hebrew")
+        expect(shows("כל הדרכים מובילות", within: 12), "search shows Hebrew names")
+        picture("hebrew-search")
+        app.terminate()
+        start("player", titles: "hebrew")
+        picture("hebrew-player")
+        pull(from: 0.9, to: 0.55)
+        pull(from: 0.9, to: 0.55)
+        rest(1.5)
+        picture("hebrew-player-scrolled")
+        app.terminate()
+        start("queue", opensPlayer: false, titles: "hebrew")
+        picture("hebrew-queue")
+    }
+}
