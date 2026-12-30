@@ -107,7 +107,11 @@ final class TapTests: PlayerTestCase {
         let player = app.descendants(matching: .any)["player.expandedSheet"].firstMatch
         // The first of Up Next, or of the related songs once they are there.
         let songs = ["Slow Harbour", "Paper Moon"].map { player.staticTexts[$0].firstMatch }
-        guard wait(10, until: { songs.contains(where: \.exists) }), let song = songs.first(where: \.exists) else { return XCTFail("the player shows no other songs") }
+        guard wait(10, until: { songs.contains(where: \.exists) }), let song = songs.first(where: \.exists) else {
+            writeTree("menu-song")
+            picture("menu-song-missing")
+            return XCTFail("the player shows no other songs")
+        }
         hold(song)
         let opens = app.buttons["Play Next"].waitForExistence(timeout: 10)
         note("menu of a song: \(opens ? "opens" : "DOES NOT OPEN")")
