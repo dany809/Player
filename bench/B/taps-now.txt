@@ -15,6 +15,7 @@ Test Case '-[TapTests.ScreenTests testPlayerGoesOn]' passed (37.907 seconds).
 Test Case '-[TapTests.ScreenTests testPlayerKeepsItsButtonsWhileScrolling]' passed (27.693 seconds).
 Test Case '-[TapTests.ScreenTests testPlaylists]' passed (23.372 seconds).
 Test Case '-[TapTests.ScreenTests testQueue]' passed (34.525 seconds).
+Test Case '-[TapTests.ScreenTests testSettings]' passed (102.041 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -144,3 +145,9 @@ ok      Advanced has clean texts []
 ok      Advanced has nothing of the old app []
 ok      there is About
 ok      About has clean texts []
+ok      Home opens
+ok      songs are looked up ahead: 4
+        looked up ahead:
+        a prepared song is heard 2.01 s after the tap
+ok      it plays
+        the next song is heard after 0.35 s
