@@ -136,9 +136,25 @@ def ember():
     return im.filter(ImageFilter.GaussianBlur(10))
 
 
+def person(cover):
+    """Somebody on a stage, in the colors of a cover, as wide as an artist's picture."""
+    im = cover.resize((1440, 1440)).crop((0, 420, 1440, 1020)).filter(ImageFilter.GaussianBlur(70))
+    glow = Image.new("L", im.size); d = ImageDraw.Draw(glow)
+    d.ellipse((430, 10, 1010, 590), fill=150)
+    im = Image.composite(Image.blend(im, Image.new("RGB", im.size, (255, 244, 230)), 0.55), im, glow.filter(ImageFilter.GaussianBlur(90)))
+    body = Image.new("L", im.size); d = ImageDraw.Draw(body)
+    d.ellipse((640, 110, 800, 320), fill=255)
+    d.rounded_rectangle((684, 280, 756, 420), 30, fill=255)
+    d.polygon([(560, 600), (580, 450), (670, 385), (770, 385), (860, 450), (880, 600)], fill=255)
+    d.line([(860, 600), (905, 330), (800, 262)], fill=255, width=34, joint="curve")
+    return Image.composite(Image.new("RGB", im.size, (16, 12, 18)), im, body.filter(ImageFilter.GaussianBlur(2)))
+
+
 ALL = [moon, harbour, copper, windows, glass, full_moon, violet, marigold, tide, plain_red, arcade, winter, away, ember]
 for index, draw in enumerate(ALL):
     cover = grain(draw().convert("RGB"))
+    cover.save(OUT / f"cover{index}.jpg", quality=90)
+    person(cover).save(OUT / f"wide{index}.jpg", quality=88)
     if index in (4, 10):
         # Like YouTube's hqdefault: 4:3 with black bars above and below.
         still = Image.new("RGB", (640, 480)); wide = cover.resize((640, 640)).crop((0, 140, 640, 500)); still.paste(wide, (0, 60))

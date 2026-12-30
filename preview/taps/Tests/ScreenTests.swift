@@ -156,7 +156,7 @@ final class ScreenTests: PlayerTestCase {
         start("search", opensPlayer: false, plays: true)
         expect(shows("Recent Searches", within: 20), "recent searches show")
         expect(shows("the lanterns live"), "with what was searched")
-        expect(!find("Set up full music search").exists, "nothing asks for a key that is there")
+        expect(!find("API key").exists, "nothing asks for a key")
         let field = app.searchFields.firstMatch
         guard expect(field.waitForExistence(timeout: 8), "there is a search field") else { return }
         field.tap()
@@ -166,21 +166,111 @@ final class ScreenTests: PlayerTestCase {
         rest(1.5)
         let recents = app.buttons.matching(identifier: "search.recent").allElementsBoundByIndex.map(\.label)
         expect(recents.contains { $0.contains("nova lane") } && !recents.contains { $0.contains("rainy") }, "typing offers the recent searches that fit: \(recents)")
+        expect(app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Nova Lane", "monthly audience")).firstMatch.waitForExistence(timeout: 5), "and the artist")
         picture("search-typing")
         field.typeText(" paper\n")
         expect(shows("Slow Harbour", within: 12), "songs are found")
         expect(shows("Rock & Roll Lullaby (Don't Stop)"), "names come without HTML codes")
         expect(!find("1 HOUR").exists, "no hour-long mixes")
         expect(find("3:07").exists, "with their lengths")
-        for tab in ["Artists", "Playlists", "All", "Channels"] {
-            expect(!app.segmentedControls.buttons[tab].exists, "no tab for \(tab), which are never found")
-        }
         expectCleanTexts(on: "Search")
         rest(2)
         picture("search-results")
+        for (tab, name) in [("videos", "Copper Sky"), ("artists", "The Lanterns"), ("albums", "Harbour Lights")] {
+            guard expect(app.buttons["search.tab.\(tab)"].exists, "there is a tab for \(tab)") else { continue }
+            app.buttons["search.tab.\(tab)"].tap()
+            expect(shows(name), "\(tab) are found")
+            rest(1.5)
+            picture("search-\(tab)")
+            expectCleanTexts(on: tab)
+        }
+        app.buttons["search.tab.songs"].tap()
         play("Slow Harbour", from: "Search")
         rest(1)
         picture("search-playing")
+    }
+
+    /// The list goes on when one scrolls to its end.
+    func testSearchHasMore() {
+        start("search-results", opensPlayer: false)
+        guard expect(shows("Slow Harbour", within: 20), "songs are found") else { return }
+        expect(scroll(to: "Last Ferry Home", turns: 10), "and more of them come at the end")
+        rest(1)
+        picture("search-more")
+    }
+
+    /// From a search for an artist to their page, to an album, to a song on it.
+    func testArtistAndAlbum() {
+        start("search-artist", opensPlayer: false, plays: true)
+        let card = app.descendants(matching: .any)["search.topArtist"].firstMatch
+        guard expect(card.waitForExistence(timeout: 20), "the artist shows above the songs") else { return }
+        rest(1)
+        picture("search-artist")
+        card.tap()
+        expect(app.navigationBars["The Lanterns"].waitForExistence(timeout: 8), "a tap opens the artist's page")
+        expect(shows("Top songs", within: 12), "with the songs that are played most")
+        expect(shows("640K monthly audience"), "and how many listen")
+        rest(2)
+        picture("artist")
+        expectCleanTexts(on: "the artist's page")
+        button("Shuffle").tap()
+        hear("", from: "Shuffle on the artist's page")
+        expect(queue.count >= 8, "all of the songs follow: \(queue.count)")
+        closePlayer()
+        for section in ["Albums", "Singles & EPs", "Videos", "Fans also like"] { expect(scroll(to: section), "the page has \(section)") }
+        rest(1)
+        picture("artist-scrolled")
+        for _ in 0..<3 { app.swipeDown(velocity: .fast) }
+        scroll(to: "Harbour Lights")
+        find("Harbour Lights").tap()
+        expect(app.navigationBars["Harbour Lights"].waitForExistence(timeout: 8), "an album opens")
+        expect(shows("What the Fog Keeps", within: 12), "with its songs")
+        expect(shows("Album · 2024 · 8 songs"), "and what it is")
+        rest(2)
+        picture("album")
+        expectCleanTexts(on: "the album")
+        play("Rope and Tackle", from: "the album")
+        rest(1)
+        expect(queue.first == "Gulls", "the next one on the album follows: \(queue.first ?? "none")")
+        expect((state["source"] as? String)?.contains("find") == true, "the song itself plays, not its video: \(state["source"] ?? "")")
+        picture("album-song")
+        closePlayer()
+        picture("album-playing")
+        button("Save as Playlist").tap()
+        expect(shows("Saved to Playlists", within: 4), "an album is saved as a playlist")
+        app.buttons["album.artist"].firstMatch.tap()
+        expect(app.navigationBars["The Lanterns"].waitForExistence(timeout: 8), "the name leads to the artist")
+    }
+
+    func testGoToAlbum() {
+        start("search-results", opensPlayer: false)
+        guard expect(shows("Marigold", within: 20), "songs are found") else { return }
+        rest(1)
+        hold(find("Marigold"))
+        guard expect(app.buttons["Go to Album"].waitForExistence(timeout: 8), "a song's menu has Go to Album") else { return }
+        app.buttons["Go to Album"].tap()
+        expect(app.navigationBars["Greenhouse"].waitForExistence(timeout: 8), "it opens the album")
+        expect(shows("Album · 2021 · 1 song", within: 12), "with its songs")
+        rest(1)
+        picture("album-from-menu")
+    }
+
+    /// A song has only its cover. In Video mode its music video plays.
+    func testMusicVideoOfASong() {
+        start("search-results", opensPlayer: false, plays: true, video: true)
+        play("Slow Harbour", from: "Search in Video mode")
+        expect((state["source"] as? String)?.contains("clip0000004") == true, "from the start it is the music video's sound: \(state["source"] ?? "")")
+        expect(wait(25) { stream == "video" && isPlaying }, "and the picture joins: \(summary)")
+        expect((state["source"] as? String)?.contains("clip0000004") == true, "from the same video: \(state["source"] ?? "")")
+        rest(2)
+        picture("music-video")
+        keepLog("music-video")
+        closePlayer()
+        play("Say It Plain", from: "Search, which has no music video")
+        rest(12)
+        expect(stream == "audio" && (state["source"] as? String)?.contains("find0000008") == true, "stays with its cover: \(summary) \(state["source"] ?? "")")
+        expect(state["awaitsPicture"] as? Bool == false, "and waits for nothing")
+        picture("music-video-none")
     }
 
     func testViewOptions() {
@@ -210,21 +300,17 @@ final class ScreenTests: PlayerTestCase {
 
     func testSearchIsRefused() {
         start("search-refused", opensPlayer: false)
-        expect(shows("quota", within: 12), "it says why the search failed")
+        expect(shows("doesn't answer", within: 12), "it says why the search failed")
         expect(app.buttons["Retry"].exists, "and offers to try again")
         picture("search-refused")
     }
 
-    func testSearchWithoutAKey() {
-        start("search-nokey", opensPlayer: false)
-        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Set up full music search")).firstMatch
-        guard expect(row.waitForExistence(timeout: 20), "search asks for its key") else { return }
-        let field = app.searchFields.firstMatch.frame
-        picture("search-nokey")
-        expect(!row.frame.intersects(field) && row.frame.height > 50, "the row is not squeezed behind the search field: \(NSCoder.string(for: row.frame)), \(NSCoder.string(for: field))")
-        row.tap()
-        expect(app.alerts["YouTube search API key"].waitForExistence(timeout: 6), "a tap asks for the key")
-        app.alerts.buttons["Cancel"].tap()
+    /// YouTube Music is closed, and a key keeps the search going.
+    func testSearchHasABackup() {
+        start("search-backup", opensPlayer: false)
+        expect(shows("Slow Harbour", within: 20), "songs are found with the key")
+        expect(!find("1 HOUR").exists, "no hour-long mixes")
+        picture("search-backup")
     }
 
     /// A YouTube link from another app, the way the share menu hands it over.
@@ -235,6 +321,18 @@ final class ScreenTests: PlayerTestCase {
         hear("Slow Harbour", from: "a shared link", limit: 4)
         rest(1)
         picture("shared-link")
+    }
+
+    /// The song credits "נועה לב". The lyrics database knows her as "Noa Lev",
+    /// which is also what her page on YouTube Music says.
+    func testLyricsByTheOtherName() {
+        start("search-results", opensPlayer: false, plays: true)
+        play("כל הדרכים מובילות", from: "Search")
+        tap("Lyrics")
+        expect(shows("ירח מלא מעל העיר", within: 12), "its lyrics are found by the artist's other name")
+        rest(1)
+        picture("lyrics-other-name")
+        keepLog("lyrics-other-name")
     }
 
     // MARK: Library
@@ -258,10 +356,8 @@ final class ScreenTests: PlayerTestCase {
         expect(words.isEmpty, "the menu speaks of songs \(words)")
         if app.buttons["Go to Artist"].exists {
             app.buttons["Go to Artist"].tap()
-            expect(app.navigationBars["The Lanterns"].waitForExistence(timeout: 8), "Go to Artist opens a page with the name")
-            expect(shows("Copper Sky", within: 12), "and songs")
-            rest(1)
-            picture("artist-search")
+            expect(app.navigationBars["The Lanterns"].waitForExistence(timeout: 8), "Go to Artist opens their page")
+            expect(shows("Top songs", within: 12), "with songs")
         } else { expect(false, "the menu has Go to Artist") }
     }
 
@@ -375,8 +471,8 @@ final class ScreenTests: PlayerTestCase {
         let artist = button("Nova Lane")
         guard expect(artist.waitForExistence(timeout: 6), "the artist under the song is a button") else { return }
         artist.tap()
-        expect(app.navigationBars["Nova Lane"].waitForExistence(timeout: 10), "it opens a page with the name")
-        expect(shows("Slow Harbour", within: 12), "and songs")
+        expect(app.navigationBars["Nova Lane"].waitForExistence(timeout: 10), "it opens their page")
+        expect(shows("Top songs", within: 12), "with songs")
         expect(state["expanded"] as? Bool == false, "and the player steps aside")
         rest(1)
         picture("artist-from-player")

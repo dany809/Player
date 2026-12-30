@@ -16,8 +16,8 @@ enum DemoHarness {
     private static let plays = ProcessInfo.processInfo.environment["PLAYER_PLAYS"] == "yes"
     /// How many seconds it takes to look a song up, as YouTube does.
     private static let lookup = Double(ProcessInfo.processInfo.environment["PLAYER_LOOKUP"] ?? "") ?? 0
-    /// Search has a key, except on the page that asks for one.
-    static var searchKey: String? { screen == "search-nokey" ? nil : "demo" }
+    /// Search needs no key. With one it goes on when YouTube Music is closed.
+    static var searchKey: String? { screen == "search-backup" ? "demo" : nil }
     private static let songs = ProcessInfo.processInfo.environment["PLAYER_TITLES"] == "hebrew" ? hebrewSongs : englishSongs
     private static let englishSongs: [(title: String, channel: String, length: Double)] = [
         ("Nova Lane - Paper Moon (Official Audio)", "Nova Lane", 214),
@@ -73,8 +73,8 @@ enum DemoHarness {
         if lookup > 0 { try await Task.sleep(for: .seconds(lookup)) }
         let base = "http://127.0.0.1:8123/"
         return [
-            (Stream(url: URL(string: base + (screen == "local-short" ? "short.m4a" : "tone.m4a"))!, format: "m4a", audioCodec: "mp4a", bitrate: 128_000, isAudioOnly: true), 0),
-            (Stream(url: URL(string: base + "clip.mp4")!, resolution: StreamResolution(width: 1280, height: 720), format: "mp4", videoCodec: "avc1"), 9)
+            (Stream(url: URL(string: base + (screen == "local-short" ? "short.m4a" : "tone.m4a") + "?id=" + id)!, format: "m4a", audioCodec: "mp4a", bitrate: 128_000, isAudioOnly: true), 0),
+            (Stream(url: URL(string: base + "clip.mp4?id=" + id)!, resolution: StreamResolution(width: 1280, height: 720), format: "mp4", videoCodec: "avc1"), 9)
         ]
     }
 
@@ -106,6 +106,8 @@ enum DemoHarness {
                     "playback": "\(state.playbackState)", "time": state.currentTime, "title": state.currentVideo?.title ?? "",
                     "stream": state.currentStream.map { $0.isAudioOnly ? "audio" : "video" } ?? "none",
                     "size": state.currentStream?.resolution.map { "\($0.width)x\($0.height)" } ?? "",
+                    // Whose sound and picture it is, which can be a music video's
+                    "source": state.currentStream?.url.query() ?? "",
                     "videoMode": !env.settingsManager.audioOnlyModeEnabled, "awaitsPicture": state.isAwaitingVideo,
                     "queue": state.queue.map(\.video.title), "label": env.queueManager.currentQueueSourceLabel ?? "",
                     "lookups": lookups, "expanded": env.navigationCoordinator.isPlayerExpanded,
@@ -254,11 +256,16 @@ enum DemoHarness {
             env.playerService.state.addToQueue((0..<60).map { many($0) }, queueSource: .manual)
             nav.expandPlayer(animated: false)
         case "home-playing": play(env, 2, audio: true)
-        case "search", "search-nokey": nav.router.select(.search)
+        case "search": nav.router.select(.search)
         case "search-results": nav.navigate(to: .search("paper"))
+        case "search-artist": nav.navigate(to: .search("the lanterns"))
+        case "search-backup": nav.navigate(to: .search("backup"))
         case "search-slow": nav.navigate(to: .search("slow song"))
         case "search-nothing": nav.navigate(to: .search("nothing"))
         case "search-refused": nav.navigate(to: .search("refused"))
+        case "artist": nav.navigate(to: .artist(PlayerMusicArtist(id: "UClanterns", name: "The Lanterns")))
+        case "artist-named": nav.navigate(to: .artist(PlayerMusicArtist(id: "", name: "Juno Park")))
+        case "album": nav.navigate(to: .album(PlayerMusicAlbum(id: "MPREbharbour", title: "Harbour Lights", artist: "The Lanterns")))
         case "favorites": nav.navigate(to: .bookmarks)
         case "playlists": nav.navigate(to: .playlists)
         case "playlist":

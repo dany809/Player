@@ -1,5 +1,6 @@
-"""Local stand-in for artwork and lyrics while screenshots are taken."""
-import http.server, json, pathlib, sys, time, urllib.parse
+"""Local stand-in for artwork, lyrics and search while screenshots are taken."""
+import http.server, json, pathlib, re, sys, time, urllib.parse
+import music
 
 ART = pathlib.Path(sys.argv[1])
 
@@ -67,6 +68,9 @@ SONGS = {
     ("glassgarden", "halden"): dict(trackName="Glass Garden", artistName="Halden", duration=199, plainLyrics=GARDEN, syncedLyrics=None),
     ("longwayround", "bramosei"): dict(trackName="Long Way Round", artistName="Bram Osei", duration=214, plainLyrics=ROUND, syncedLyrics=timed(ROUND, 80)),
     ("ירחמלא", "נועהלב"): dict(trackName="ירח מלא", artistName="נועה לב", duration=224, plainLyrics=YAREACH, syncedLyrics=timed(YAREACH)),
+    # Known here by the artist's English name only. As long as the sound that plays in the tests.
+    ("כלהדרכיםמובילותאלייךהביתהכשהלילהיורדעלהעיר", "noalev"): dict(
+        trackName="כל הדרכים מובילות אלייך הביתה כשהלילה יורד על העיר", artistName="Noa Lev", duration=180, plainLyrics=YAREACH, syncedLyrics=timed(YAREACH)),
 }
 
 
@@ -139,6 +143,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             timed = song and song["syncedLyrics"] and song["trackName"] != "Long Way Round"
             return self.reply(200 if timed else 404, json.dumps(by_word(song) if timed else {"code": 404}).encode(), "application/json")
         file = ART / pathlib.Path(url.path).name
+        if picture := re.match(r"/(cover|wide)(\d+)=", url.path):
+            # YouTube Music names the size that it wants.
+            file = ART / f"{picture[1]}{picture[2]}.jpg"
+        elif frame := re.match(r"/vi/\w{4}(\d{7})/", url.path):
+            file = ART / f"art{music.ALBUMS[music.SONGS[int(frame[1]) % len(music.SONGS)][2]][4]}.jpg"
         if file.is_file():
             kind = {".m4a": "audio/mp4", ".mp4": "video/mp4"}.get(file.suffix, "image/jpeg")
             body, wanted = file.read_bytes(), self.headers.get("Range", "")
@@ -149,6 +158,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self.reply(206, body[first:last + 1], kind, f"bytes {first}-{last}/{len(body)}")
             return self.reply(200, body, kind)
         self.reply(404, b"", "text/plain")
+
+    def do_POST(self):
+        """YouTube Music. Its search can be slow, or closed, by the words that are searched for."""
+        body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        query = body.get("query", "").lower()
+        if "slow song" in query:
+            time.sleep(6)
+        closed = "refused" in query or "backup" in query
+        answer = None if closed else music.answer(self.path.split("?")[0], body)
+        self.reply(200 if answer else 403 if closed else 404, json.dumps(answer or {"error": {"code": 403}}).encode(), "application/json")
 
     def reply(self, status, body, kind, part=None):
         self.send_response(status)

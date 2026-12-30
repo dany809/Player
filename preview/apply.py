@@ -34,7 +34,14 @@ edit("Services/Player/LocalYouTubeKit.swift", (
         let lookupStart = Date()
         let source = YouTube(videoID: videoID, methods: [.local])"""))
 
-# Search asks this Mac
+# YouTube Music is a made-up one on this Mac, and so are its pictures
+edit("Services/API/PlayerMusicCatalog.swift", ('"https://music.youtube.com/youtubei/v1/', '"http://127.0.0.1:8123/youtubei/v1/'))
+edit("Services/API/PlayerMusicSong+Video.swift",
+     ('.url.host()?.hasSuffix("ytimg.com") == true', '.url.path().hasPrefix("/vi/") == true'),
+     ('.url.host()?.hasSuffix("googleusercontent.com") == true', '.url.path().hasPrefix("/cover") == true'),
+     ('"https://i.ytimg.com/vi/', '"http://127.0.0.1:8123/vi/'))
+
+# The search with a key asks this Mac too
 catalog = root / "Services/API/PlayerDirectCatalog.swift"
 text = catalog.read_text()
 assert text.count('"https://www.googleapis.com/youtube/v3/') == 1 and 'credentials.value(forKey: "api-key")' in text
