@@ -1,6 +1,7 @@
 Test Case '-[TapTests.ScreenTests testBackupWithACode]' passed (64.700 seconds).
 Test Case '-[TapTests.ScreenTests testClosingKeepsTheQueue]' passed (44.397 seconds).
 Test Case '-[TapTests.ScreenTests testNewPlaylist]' passed (19.807 seconds).
+Test Case '-[TapTests.ScreenTests testPlayerGoesOn]' passed (35.227 seconds).
 
 ok      Settings have Backup
 ok      it can make one
@@ -31,3 +32,11 @@ ok      there is a button for a new playlist
 ok      it asks for a name
 ok      the form closes
 ok      the new playlist is in the list
+ok      it plays
+ok      Pause pauses
+ok      Play goes on
+ok      the plus offers the playlists
+ok      Next plays the next song
+ok      the queue opens
+ok      the queue has clean texts []
+        now Rick Astley - Never Gonna Give You Up (Official Video), next Don't You Want Me
