@@ -37,7 +37,6 @@ struct PlayerBackup: Codable, Sendable {
         var keepsHistory: Bool?
         var keepsSearches: Bool?
         var historyDays: Int?
-        var songsOnHome: Int?
         var turnsForVideo: Bool?
         var sound: PlayerSoundChoices?
     }
@@ -123,7 +122,7 @@ extension AppEnvironment {
             wifiQuality: settings.preferredQuality.rawValue, mobileQuality: settings.cellularQuality.rawValue,
             haptics: settings.hapticFeedbackEnabled, playsOnTap: UserDefaults.standard.object(forKey: "player.instantPlay") as? Bool,
             keepsHistory: settings.saveWatchHistory, keepsSearches: settings.saveRecentSearches,
-            historyDays: settings.historyRetentionDays, songsOnHome: settings.homeSectionItemsLimit,
+            historyDays: settings.historyRetentionDays,
             turnsForVideo: settings.rotateToMatchAspectRatio, sound: PlayerSound.shared.choices
         )
         return backup
@@ -145,7 +144,6 @@ extension AppEnvironment {
         if let keeps = old.keepsHistory { settings.saveWatchHistory = keeps }
         if let keeps = old.keepsSearches { settings.saveRecentSearches = keeps }
         if let days = old.historyDays { settings.historyRetentionDays = days }
-        if let songs = old.songsOnHome { settings.homeSectionItemsLimit = min(20, max(3, songs)) }
         if let turns = old.turnsForVideo { settings.rotateToMatchAspectRatio = turns }
         if let sound = old.sound { PlayerSound.shared.choices = sound }
         settings.clearCache()

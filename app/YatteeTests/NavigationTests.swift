@@ -23,7 +23,7 @@ struct URLRouterTests {
         let url = URL(string: "https://www.youtube.com/watch?v=dQw4w9WgXcQ")!
         let destination = router.route(url)
 
-        if case .video(let source, _) = destination, case .id(let videoID) = source {
+        if case .video(let videoID) = destination {
             #expect(videoID.videoID == "dQw4w9WgXcQ")
             if case .global = videoID.source {
                 // Expected
@@ -40,7 +40,7 @@ struct URLRouterTests {
         let url = URL(string: "https://youtu.be/dQw4w9WgXcQ")!
         let destination = router.route(url)
 
-        if case .video(let source, _) = destination, case .id(let videoID) = source {
+        if case .video(let videoID) = destination {
             #expect(videoID.videoID == "dQw4w9WgXcQ")
         } else {
             Issue.record("Expected video destination")
@@ -52,7 +52,7 @@ struct URLRouterTests {
         let url = URL(string: "https://www.youtube.com/embed/dQw4w9WgXcQ")!
         let destination = router.route(url)
 
-        if case .video(let source, _) = destination, case .id(let videoID) = source {
+        if case .video(let videoID) = destination {
             #expect(videoID.videoID == "dQw4w9WgXcQ")
         } else {
             Issue.record("Expected video destination")
@@ -64,7 +64,7 @@ struct URLRouterTests {
         let url = URL(string: "https://www.youtube.com/shorts/abc123def")!
         let destination = router.route(url)
 
-        if case .video(let source, _) = destination, case .id(let videoID) = source {
+        if case .video(let videoID) = destination {
             #expect(videoID.videoID == "abc123def")
         } else {
             Issue.record("Expected video destination")
@@ -76,7 +76,7 @@ struct URLRouterTests {
         let url = URL(string: "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=120")!
         let destination = router.route(url)
 
-        if case .video(let source, _) = destination, case .id(let videoID) = source {
+        if case .video(let videoID) = destination {
             #expect(videoID.videoID == "dQw4w9WgXcQ")
         } else {
             Issue.record("Expected video destination")
@@ -88,7 +88,7 @@ struct URLRouterTests {
         let url = URL(string: "https://www.youtube.com/live/abc123def")!
         let destination = router.route(url)
 
-        if case .video(let source, _) = destination, case .id(let videoID) = source {
+        if case .video(let videoID) = destination {
             #expect(videoID.videoID == "abc123def")
         } else {
             Issue.record("Expected video destination")
@@ -100,7 +100,7 @@ struct URLRouterTests {
         let url = URL(string: "https://m.youtube.com/watch?v=dQw4w9WgXcQ")!
         let destination = router.route(url)
 
-        if case .video(let source, _) = destination, case .id(let videoID) = source {
+        if case .video(let videoID) = destination {
             #expect(videoID.videoID == "dQw4w9WgXcQ")
         } else {
             Issue.record("Expected video destination")
@@ -149,7 +149,7 @@ struct URLRouterTests {
         #expect(router.parseTimestamp(inner) == 17097)
 
         // Unwrapped URL still routes to the right video
-        if case .video(let source, _) = router.route(inner), case .id(let videoID) = source {
+        if case .video(let videoID) = router.route(inner) {
             #expect(videoID.videoID == "GBimVR2VBQU")
         } else {
             Issue.record("Expected video destination")
@@ -162,7 +162,7 @@ struct URLRouterTests {
         let inner = router.unwrapped(wrapper)
 
         #expect(router.parseTimestamp(inner) == 120)
-        if case .video(let source, _) = router.route(inner), case .id(let videoID) = source {
+        if case .video(let videoID) = router.route(inner) {
             #expect(videoID.videoID == "dQw4w9WgXcQ")
         } else {
             Issue.record("Expected video destination")
@@ -181,8 +181,8 @@ struct URLRouterTests {
     @Test("route() unwraps yattee://open itself, keeping inner query items")
     func routeUnwrapsOpenWrapper() {
         let wrapper = URL(string: "yattee://open?url=https://www.youtube.com/watch?list=PLtest123&index=2")!
-        if case .playlist(.remote(let id, _, _, _)) = router.route(wrapper) {
-            #expect(id.playlistID == "PLtest123")
+        if case .playlist(.shared(let id, _)) = router.route(wrapper) {
+            #expect(id == "PLtest123")
         } else {
             Issue.record("Expected playlist destination")
         }
@@ -223,7 +223,7 @@ struct URLRouterTests {
         "yattee://shorts/dQw4w9WgXcQ",
     ])
     func legacyVideoLinks(_ string: String) {
-        if case .video(let source, _) = router.route(URL(string: string)!), case .id(let videoID) = source {
+        if case .video(let videoID) = router.route(URL(string: string)!) {
             #expect(videoID.videoID == "dQw4w9WgXcQ")
         } else {
             Issue.record("Expected video destination for \(string)")
@@ -232,8 +232,8 @@ struct URLRouterTests {
 
     @Test("Legacy playlist and artist links")
     func legacyPlaylistAndChannel() {
-        if case .playlist(.remote(let id, _, _, _)) = router.route(URL(string: "yattee://playlist?list=PLtest123")!) {
-            #expect(id.playlistID == "PLtest123")
+        if case .playlist(.shared(let id, _)) = router.route(URL(string: "yattee://playlist?list=PLtest123")!) {
+            #expect(id == "PLtest123")
         } else {
             Issue.record("Expected playlist destination")
         }
@@ -253,7 +253,7 @@ struct URLRouterTests {
         let url = URL(string: "yattee://video/dQw4w9WgXcQ")!
         let destination = router.route(url)
 
-        if case .video(let source, _) = destination, case .id(let videoID) = source {
+        if case .video(let videoID) = destination {
             #expect(videoID.videoID == "dQw4w9WgXcQ")
         } else {
             Issue.record("Expected video destination")
@@ -262,16 +262,13 @@ struct URLRouterTests {
 
     // MARK: - Edge Cases
 
-    @Test("Unknown URL routes to external video for yt-dlp extraction")
-    func unknownURL() {
-        let url = URL(string: "https://example.com/something")!
-        let destination = router.route(url)
-        // Unknown URLs are now routed to externalVideo for potential yt-dlp extraction
-        if case .externalVideo(let extractedURL) = destination {
-            #expect(extractedURL == url)
-        } else {
-            Issue.record("Expected externalVideo destination for unknown URLs")
-        }
+    @Test("Pages of other sites go nowhere", arguments: [
+        "https://example.com/something", "https://vimeo.com/123456", "https://dailymotion.com/video/123456",
+        "https://www.duckduckgo.com/?q=cat+videos", "https://notyoutube.com/watch?v=dQw4w9WgXcQ",
+        "https://www.youtube.com/clip/UgkxABC",
+    ])
+    func otherSites(_ string: String) {
+        #expect(router.route(URL(string: string)!) == nil)
     }
 
     @Test("YouTube watch URL without video ID routes nowhere")
@@ -280,7 +277,7 @@ struct URLRouterTests {
         #expect(router.route(url) == nil)
     }
 
-    @Test("YouTube pages without a video route nowhere instead of to yt-dlp", arguments: [
+    @Test("YouTube pages without a video route nowhere", arguments: [
         "https://www.youtube.com/",
         "https://youtube.com",
         "https://www.youtube.com/feed/subscriptions",
@@ -292,12 +289,6 @@ struct URLRouterTests {
         #expect(router.route(URL(string: string)!) == nil)
     }
 
-    @Test("Other unparsed YouTube links still go to yt-dlp")
-    func youTubeClipGoesToExtraction() {
-        let url = URL(string: "https://www.youtube.com/clip/UgkxABC")!
-        #expect(router.route(url) == .externalVideo(url))
-    }
-
     @Test("YouTube search results link routes to search")
     func youTubeSearchLink() {
         let url = URL(string: "https://www.youtube.com/results?search_query=swift+concurrency")!
@@ -307,13 +298,12 @@ struct URLRouterTests {
     @Test("youtube-nocookie embed routes to video")
     func youTubeNoCookieEmbed() {
         let url = URL(string: "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=30")!
-        #expect(router.route(url) == .video(.id(.global("dQw4w9WgXcQ"))))
+        #expect(router.route(url) == .video(.global("dQw4w9WgXcQ")))
     }
 
     @Test("Look-alike hosts are not YouTube")
     func lookAlikeHosts() {
-        let url = URL(string: "https://notyoutube.com/watch?v=dQw4w9WgXcQ")!
-        #expect(router.route(url) == .externalVideo(url))
+        #expect(!router.isYouTubeHost("notyoutube.com"))
         #expect(!router.isYouTubeHost("youtube.com.evil.example"))
         #expect(router.isYouTubeHost("music.youtube.com"))
     }
@@ -327,45 +317,6 @@ struct URLRouterTests {
     ] as [(String, String?)])
     func playlistContext(_ string: String, _ expected: String?) {
         #expect(router.youTubePlaylistContext(URL(string: string)!) == expected)
-    }
-
-    @Test("Other video sites route to external video")
-    func otherVideoSites() {
-        let vimeoURL = URL(string: "https://vimeo.com/w/123456")!
-        let vimeoDestination = router.route(vimeoURL)
-        if case .externalVideo(let url) = vimeoDestination {
-            #expect(url == vimeoURL)
-        } else {
-            Issue.record("Expected externalVideo destination for Vimeo")
-        }
-
-        let dailymotionURL = URL(string: "https://dailymotion.com/w/123456")!
-        let dailymotionDestination = router.route(dailymotionURL)
-        if case .externalVideo(let url) = dailymotionDestination {
-            #expect(url == dailymotionURL)
-        } else {
-            Issue.record("Expected externalVideo destination for Dailymotion")
-        }
-    }
-
-    // MARK: - External Host Exclusion Tests
-
-    @Test("www.duckduckgo.com is excluded from external video routing")
-    func wwwDuckDuckGoExcluded() {
-        let url = URL(string: "https://www.duckduckgo.com/?q=cat+videos")!
-        let destination = router.route(url)
-        if case .externalVideo = destination {
-            Issue.record("www.duckduckgo.com must not route to externalVideo; yt-dlp extraction should not run for a search engine")
-        }
-    }
-
-    @Test("duckduckgo.com bare host remains excluded from external video")
-    func duckDuckGoBareExcluded() {
-        let url = URL(string: "https://duckduckgo.com/?q=test")!
-        let destination = router.route(url)
-        if case .externalVideo = destination {
-            Issue.record("duckduckgo.com must not route to externalVideo; yt-dlp extraction should not run for a search engine")
-        }
     }
 
     // MARK: - Artist Links
@@ -393,13 +344,8 @@ struct URLRouterTests {
         let url = URL(string: "https://www.youtube.com/playlist?list=PLtest123")!
         let destination = router.route(url)
 
-        if case .playlist(.remote(let playlistID, _, _, _)) = destination {
-            #expect(playlistID.playlistID == "PLtest123")
-            if case .global = playlistID.source {
-                // Expected
-            } else {
-                Issue.record("Expected global source")
-            }
+        if case .playlist(.shared(let id, _)) = destination {
+            #expect(id == "PLtest123")
         } else {
             Issue.record("Expected playlist destination")
         }
@@ -412,7 +358,7 @@ struct URLRouterTests {
         let url = URL(string: "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PLtest123")!
         let destination = router.route(url)
 
-        if case .video(let source, _) = destination, case .id(let videoID) = source {
+        if case .video(let videoID) = destination {
             #expect(videoID.videoID == "dQw4w9WgXcQ")
         } else {
             Issue.record("Expected video destination for watch URL with list parameter")
@@ -445,8 +391,8 @@ struct URLRouterTests {
         let url = URL(string: "yattee://playlist/PLtest123")!
         let destination = router.route(url)
 
-        if case .playlist(.remote(let playlistID, _, _, _)) = destination {
-            #expect(playlistID.playlistID == "PLtest123")
+        if case .playlist(.shared(let id, _)) = destination {
+            #expect(id == "PLtest123")
         } else {
             Issue.record("Expected playlist destination")
         }
@@ -480,11 +426,18 @@ struct URLRouterTests {
         #expect(router.route(URL(string: string)!) == nil)
     }
 
-    @Test("Parse yattee:// continue-watching URL")
-    func customSchemeContinueWatchingURL() {
-        let url = URL(string: "yattee://continue-watching")!
-        let destination = router.route(url)
-        #expect(destination == .continueWatching)
+    @Test("Continue watching is a part of the history now")
+    func continueWatching() {
+        #expect(router.route(URL(string: "yattee://continue-watching")!) == .history)
+    }
+
+    @Test("Links to the app start with player-music://")
+    func newScheme() throws {
+        let link = try #require(URL(string: "player-music://open?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DdQw4w9WgXcQ"))
+        #expect(router.route(URLRouter.ownScheme(link)) == .video(.global("dQw4w9WgXcQ")))
+        #expect(LinkActionParser().parse(URLRouter.ownScheme(URL(string: "player-music://player/toggle")!)) == .player(.toggle))
+        let old = try #require(URL(string: "yattee://playlists"))
+        #expect(URLRouter.ownScheme(old) == old)
     }
 
     @Test("Parse yattee:// settings URL")
@@ -508,9 +461,9 @@ struct NavigationDestinationTests {
 
     @Test("Video destinations are hashable")
     func videoHashable() {
-        let video1 = NavigationDestination.video(.id(.global("abc")))
-        let video2 = NavigationDestination.video(.id(.global("abc")))
-        let video3 = NavigationDestination.video(.id(.global("def")))
+        let video1 = NavigationDestination.video(.global("abc"))
+        let video2 = NavigationDestination.video(.global("abc"))
+        let video3 = NavigationDestination.video(.global("def"))
 
         #expect(video1 == video2)
         #expect(video1 != video3)
@@ -518,7 +471,7 @@ struct NavigationDestinationTests {
 
     @Test("Different destination types are not equal")
     func differentTypes() {
-        let video = NavigationDestination.video(.id(.global("abc")))
+        let video = NavigationDestination.video(.global("abc"))
         let search = NavigationDestination.search("abc")
 
         #expect(video != search)
@@ -544,12 +497,8 @@ struct NavigationDestinationTests {
 
     @Test("Playlist destination")
     func playlistDestination() {
-        let playlist1 = NavigationDestination.playlist(.remote(PlaylistID(source: .global(provider: ContentSource.youtubeProvider), playlistID: "PLtest"), instance: nil))
-        let playlist2 = NavigationDestination.playlist(.remote(PlaylistID(source: .global(provider: ContentSource.youtubeProvider), playlistID: "PLtest"), instance: nil))
-        let playlist3 = NavigationDestination.playlist(.remote(PlaylistID(source: .global(provider: ContentSource.youtubeProvider), playlistID: "PLother"), instance: nil))
-
-        #expect(playlist1 == playlist2)
-        #expect(playlist1 != playlist3)
+        #expect(NavigationDestination.playlist(.shared("PLtest")) == .playlist(.shared("PLtest")))
+        #expect(NavigationDestination.playlist(.shared("PLtest")) != .playlist(.shared("PLother")))
     }
 }
 
@@ -570,7 +519,7 @@ struct NavigationCoordinatorTests {
     @Test("Navigate pushes onto the selected section's stack")
     func navigateToDestination() {
         let coordinator = NavigationCoordinator()
-        let destination = NavigationDestination.video(.id(.global("test123")))
+        let destination = NavigationDestination.video(.global("test123"))
 
         coordinator.navigate(to: destination)
 
@@ -581,14 +530,14 @@ struct NavigationCoordinatorTests {
     func multipleNavigations() {
         let coordinator = NavigationCoordinator()
 
-        coordinator.navigate(to: .video(.id(.global("1"))))
-        coordinator.navigate(to: .video(.id(.global("2"))))
-        coordinator.navigate(to: .video(.id(.global("3"))))
+        coordinator.navigate(to: .video(.global("1")))
+        coordinator.navigate(to: .video(.global("2")))
+        coordinator.navigate(to: .video(.global("3")))
 
         #expect(coordinator.router.stack(for: .home) == [
-            .video(.id(.global("1"))),
-            .video(.id(.global("2"))),
-            .video(.id(.global("3"))),
+            .video(.global("1")),
+            .video(.global("2")),
+            .video(.global("3")),
         ])
     }
 
@@ -596,48 +545,25 @@ struct NavigationCoordinatorTests {
     func perSectionStacks() {
         let coordinator = NavigationCoordinator()
 
-        coordinator.navigate(to: .video(.id(.global("1"))))
+        coordinator.navigate(to: .video(.global("1")))
         coordinator.router.select(.search)
-        coordinator.navigate(to: .video(.id(.global("2"))))
+        coordinator.navigate(to: .video(.global("2")))
 
-        #expect(coordinator.router.stack(for: .home) == [.video(.id(.global("1")))])
-        #expect(coordinator.router.stack(for: .search) == [.video(.id(.global("2")))])
+        #expect(coordinator.router.stack(for: .home) == [.video(.global("1"))])
+        #expect(coordinator.router.stack(for: .search) == [.video(.global("2"))])
     }
 
     @Test("Pop to root clears the selected stack only")
     func popToRoot() {
         let coordinator = NavigationCoordinator()
-        coordinator.navigate(to: .video(.id(.global("1"))))
+        coordinator.navigate(to: .video(.global("1")))
         coordinator.router.select(.search)
-        coordinator.navigate(to: .video(.id(.global("2"))))
+        coordinator.navigate(to: .video(.global("2")))
 
         coordinator.router.popToRoot()
 
         #expect(coordinator.router.stack(for: .search).isEmpty)
         #expect(coordinator.router.stack(for: .home).count == 1)
-    }
-
-    @Test("Startup tab applies only once")
-    func startupTabOnce() {
-        let router = NavigationRouter()
-
-        router.applyStartupTabIfNeeded(.search)
-        router.select(.bookmarks)
-        router.applyStartupTabIfNeeded(.search)
-
-        #expect(router.selection == .bookmarks)
-    }
-
-    @Test("A stack that is no longer selected can't clear itself")
-    func offscreenStackWriteIgnored() {
-        let router = NavigationRouter()
-        router.push(.history)
-        let homePath = router.path(for: .home)
-
-        router.select(.bookmarks)
-        homePath.wrappedValue = []
-
-        #expect(router.stack(for: .home) == [.history])
     }
 
     @Test("The selected stack still pops")
@@ -650,58 +576,16 @@ struct NavigationCoordinatorTests {
         #expect(router.stack(for: .home).isEmpty)
     }
 
-    @Test("A destination pushed before startup keeps its section")
-    func deepLinkBeforeStartup() {
+    @Test("Settings open as a sheet of Home")
+    func settingsOpenOnHome() {
         let coordinator = NavigationCoordinator()
+        coordinator.router.select(.search)
 
-        coordinator.navigate(to: .video(.id(.global("deep"))))
-        coordinator.router.applyStartupTabIfNeeded(.search)
+        coordinator.navigate(to: .settings)
 
         #expect(coordinator.router.selection == .home)
-        #expect(coordinator.router.stack(for: .home) == [.video(.id(.global("deep")))])
-    }
-}
-
-// MARK: - NavigationRouter Layout Mapping Tests
-
-@Suite("NavigationRouter Layout Mapping Tests")
-@MainActor
-struct NavigationRouterLayoutMappingTests {
-
-    @Test("Available selection is left alone")
-    func availableSelectionUnchanged() {
-        let router = NavigationRouter()
-        router.select(.bookmarks)
-        router.push(.video(.id(.global("1"))))
-
-        router.ensureSelectionIsAvailable(isAvailable: { _ in true })
-
-        #expect(router.selection == .bookmarks)
-        #expect(router.stack(for: .bookmarks).count == 1)
-    }
-
-    @Test("Hidden tab falls back to home with its screen pushed")
-    func hiddenTabToHome() {
-        let router = NavigationRouter()
-        router.select(.bookmarks)
-        router.push(.video(.id(.global("v1"))))
-
-        router.ensureSelectionIsAvailable(isAvailable: { [.home, .search].contains($0) })
-
-        #expect(router.selection == .home)
-        #expect(router.stack(for: .home) == [.bookmarks, .video(.id(.global("v1")))])
-    }
-
-    @Test("Sidebar playlist maps to the playlists tab")
-    func playlistToPlaylists() {
-        let router = NavigationRouter()
-        let id = UUID()
-        router.select(.playlist(id: id, title: "Mix"))
-
-        router.ensureSelectionIsAvailable(isAvailable: { [.home, .search, .playlistsList].contains($0) })
-
-        #expect(router.selection == .playlistsList)
-        #expect(router.stack(for: .playlistsList) == [.playlist(.local(id, title: "Mix"))])
+        #expect(coordinator.router.pendingSettingsSheet)
+        #expect(coordinator.router.stack(for: .search).isEmpty)
     }
 }
 

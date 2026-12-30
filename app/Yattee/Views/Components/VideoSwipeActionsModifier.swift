@@ -22,6 +22,7 @@ private struct VideoSwipeActionsModifier: ViewModifier {
             symbolImage: "text.line.first.and.arrowtriangle.forward", tint: .white, background: .blue,
             name: String(localized: "swipeAction.playNext")
         ) { reset in
+            PlayerTips.shared.learn(.swipe)
             appEnvironment?.playNext(video)
             reset()
         }
@@ -31,6 +32,7 @@ private struct VideoSwipeActionsModifier: ViewModifier {
         SwipeAction(
             symbolImage: "square.and.arrow.up", tint: .white, background: .orange, name: String(localized: "swipeAction.share")
         ) { reset in
+            PlayerTips.shared.learn(.swipe)
             openShareSheet()
             reset()
         }

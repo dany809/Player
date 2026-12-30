@@ -30,9 +30,6 @@ struct TappableVideoModifier: ViewModifier {
     /// Index of this video in the list
     var videoIndex: Int? = nil
 
-    /// Callback to load more videos via continuation
-    nonisolated(unsafe) var loadMoreVideos: LoadMoreVideosCallback? = nil
-
     /// Whether queue feature is enabled and something is playing or queued,
     /// so "Play Next" / "Add to Queue" are meaningful alternatives to replacing playback.
     private var shouldShowQueueSheet: Bool {
@@ -82,22 +79,8 @@ struct TappableVideoModifier: ViewModifier {
                 startTime: startTime
             )
         }
-        .videoQueueContext(queueContext)
     }
     
-    /// Creates a VideoQueueContext from the modifier's parameters
-    private var queueContext: VideoQueueContext {
-        VideoQueueContext(
-            video: video,
-            queueSource: queueSource,
-            sourceLabel: sourceLabel,
-            videoList: videoList,
-            videoIndex: videoIndex,
-            startTime: startTime,
-            loadMoreVideos: loadMoreVideos
-        )
-    }
-
     // MARK: - Keyboard Handling
     
     /// Dismisses the iOS software keyboard before playing video
@@ -156,7 +139,6 @@ extension View {
     ///   - sourceLabel: Display label for the queue source (e.g., playlist title, channel name).
     ///   - videoList: All videos in the current list (for auto-queuing subsequent videos).
     ///   - videoIndex: Index of this video in the list.
-    ///   - loadMoreVideos: Callback to load more videos via continuation.
     func tappableVideo(
         _ video: Video,
         startTime: Double? = nil,
@@ -167,7 +149,6 @@ extension View {
         sourceLabel: String? = nil,
         videoList: [Video]? = nil,
         videoIndex: Int? = nil,
-        loadMoreVideos: LoadMoreVideosCallback? = nil,
         favoritePlacement: PlayerFavoritePlacement = .hidden
     ) -> some View {
         modifier(TappableVideoModifier(
@@ -180,8 +161,7 @@ extension View {
             queueSource: queueSource,
             sourceLabel: sourceLabel,
             videoList: videoList,
-            videoIndex: videoIndex,
-            loadMoreVideos: loadMoreVideos
+            videoIndex: videoIndex
         ))
     }
 }

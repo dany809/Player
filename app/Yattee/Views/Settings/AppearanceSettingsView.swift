@@ -1,8 +1,8 @@
 //
 //  AppearanceSettingsView.swift
-//  Yattee
+//  Player
 //
-//  Appearance settings with theme and accent color selection.
+//  Light or dark, the app's icon, the accent color, and haptics.
 //
 
 import SwiftUI
@@ -16,24 +16,11 @@ struct AppearanceSettingsView: View {
                 ThemeSection(settings: settings)
                 AppIconSection(settings: settings)
                 AccentColorSection(settings: settings)
-                HomeSection(settings: settings)
                 if SettingsManager.deviceSupportsHaptics { HapticsSection(settings: settings) }
             }
         }
         .navigationTitle("Colors and app icon")
         .navigationBarTitleDisplayMode(.inline)
-    }
-}
-
-private struct HomeSection: View {
-    @Bindable var settings: SettingsManager
-
-    var body: some View {
-        SettingsFormSection("Home") {
-            Stepper(value: $settings.homeSectionItemsLimit, in: 3...20) {
-                LabeledContent("Songs in each row", value: "\(settings.homeSectionItemsLimit)")
-            }
-        }
     }
 }
 

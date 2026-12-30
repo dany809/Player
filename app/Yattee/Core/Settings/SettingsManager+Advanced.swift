@@ -208,25 +208,4 @@ extension SettingsManager {
             set(newValue, for: .landscapeDetailsPanelPinned)
         }
     }
-
-    // MARK: - Appearance Settings
-
-    /// List style for video list views.
-    /// Controls whether lists use inset grouped style (card background) or plain style.
-    /// Default is plain. Synced per-platform via iCloud.
-    var listStyle: VideoListStyle {
-        get {
-            if let cached = _listStyle { return cached }
-            guard let rawValue = string(for: .listStyle),
-                  let style = VideoListStyle(rawValue: rawValue) else {
-                return .plain
-            }
-            _listStyle = style
-            return style
-        }
-        set {
-            _listStyle = newValue
-            set(newValue.rawValue, for: .listStyle)
-        }
-    }
 }

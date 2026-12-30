@@ -205,7 +205,7 @@ struct PortraitDetailsPanel: View {
                                 VideoRowView(video: song, style: .regular, disableInternalTapHandling: true)
                                     .tappableVideo(song, queueSource: .manual,
                                                    sourceLabel: showsQueue ? "Up Next" : "Related Songs",
-                                                   videoList: songs, videoIndex: index, loadMoreVideos: nil)
+                                                   videoList: songs, videoIndex: index)
                             }
                         }
                         .padding(.horizontal, PlayerSleeve.inset)

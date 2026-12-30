@@ -40,13 +40,6 @@ final class QueueManager {
         if case .playlist(let id, _) = currentQueueSource { id.hasPrefix("MPREb") } else { false }
     }
 
-    /// Whether a continuation load is in progress.
-    private(set) var isLoadingMore = false
-
-    /// The threshold for triggering proactive continuation loading.
-    /// When remaining items fall to this number or below, more items are loaded.
-    private let continuationThreshold = 2
-
     /// Context for media browser queue playback (if playing from media browser).
     private(set) var mediaBrowserContext: MediaBrowserQueueContext?
 
@@ -245,75 +238,6 @@ final class QueueManager {
         }
     }
 
-    // MARK: - Play from Media Browser
-
-    /// Plays a video from a media browser folder, setting up queue with all playable files.
-    /// Stream and captions are resolved on-demand when each video plays.
-    /// - Parameters:
-    ///   - files: All playable files in the folder (videos only, sorted)
-    ///   - index: Index of the video to play
-    ///   - source: The media source (WebDAV/SMB/local folder)
-    ///   - allFilesInFolder: All files including subtitles (for subtitle discovery)
-    func playFromMediaBrowser(
-        files: [MediaFile],
-        index: Int,
-        source: MediaSource,
-        allFilesInFolder: [MediaFile]
-    ) {
-        guard !files.isEmpty, index >= 0, index < files.count else { return }
-
-        let folderPath = (files[index].path as NSString).deletingLastPathComponent
-        let queueSource = QueueSource.mediaBrowser(sourceID: source.id, folderPath: folderPath)
-
-        // If queue is disabled, just play the single video
-        guard isQueueEnabled else {
-            let video = files[index].toVideo()
-            playerService?.openVideo(video)
-            return
-        }
-
-        // 1. Clear queue
-        clearQueue()
-
-        // 2. Store media browser context for on-demand stream/caption resolution
-        mediaBrowserContext = MediaBrowserQueueContext(
-            source: source,
-            allFilesInFolder: allFilesInFolder,
-            folderPath: folderPath
-        )
-
-        // 3. Populate history with preceding files (skip if incognito or history disabled)
-        if index > 0, settingsManager?.incognitoModeEnabled != true, settingsManager?.saveWatchHistory != false {
-            playerState?.clearHistory()
-            for i in 0..<index {
-                let video = files[i].toVideo()
-                let item = QueuedVideo(video: video, queueSource: queueSource)
-                playerState?.pushToHistory(item)
-            }
-        }
-
-        // 4. Queue subsequent files (without resolving streams yet - done on-demand)
-        for file in files.dropFirst(index + 1) {
-            let video = file.toVideo()
-            playerState?.addToQueue(video, queueSource: queueSource)
-        }
-
-        // 5. Set queue source and label (just folder name)
-        currentQueueSource = queueSource
-        currentQueueSourceLabel = (folderPath as NSString).lastPathComponent
-
-        // 6. Play the selected video
-        // PlayerService will detect media browser context and resolve stream/captions on-demand
-        let videoToPlay = files[index].toVideo()
-        playerService?.openVideo(videoToPlay)
-    }
-
-    /// Whether there are more items that can be loaded from the queue source.
-    func hasMoreItems() -> Bool {
-        guard let source = currentQueueSource else { return false }
-        return source.supportsContinuation
-    }
-
     /// Called when a song starts, also while the app is in the background.
     @ObservationIgnored var onSongStarted: (() -> Void)?
 
@@ -478,44 +402,8 @@ final class QueueManager {
         rememberHeard()
         continueShuffle()
 
-        let queueCount = playerState?.queue.count ?? 0
-
-        // Load more videos when approaching the end of the queue
-        if queueCount <= continuationThreshold && hasMoreItems() && !isLoadingMore {
-            Task {
-                try? await loadMoreQueueItems()
-            }
-        }
-
         // Preload streams for next video
         preloadNextQueueStream()
-    }
-
-    /// Loads more items from the queue source using continuation.
-    func loadMoreQueueItems() async throws {
-        guard let source = currentQueueSource,
-              source.supportsContinuation,
-              let contentSource = source.contentSource,
-              let instance = instancesManager?.instance(for: contentSource),
-              !isLoadingMore else {
-            return
-        }
-
-        isLoadingMore = true
-        defer { isLoadingMore = false }
-
-        do {
-            let result = try await loadVideosFromSource(source, instance: instance)
-            let before = Set(playerState?.queue.map(\.id) ?? [])
-            playerState?.addToQueue(result.videos, queueSource: source)
-            fillers = fillers.union(playerState?.queue.map(\.id).filter { !before.contains($0) } ?? [])
-
-            // Update continuation token for next load
-            currentQueueSource = source.withContinuation(result.continuation)
-        } catch {
-            // Log error but don't throw - continuation loading is best-effort
-            LoggingService.shared.logPlayerError("Failed to load more queue items", error: error)
-        }
     }
 
     // MARK: - Stream Preloading
@@ -603,35 +491,4 @@ final class QueueManager {
             // Silent failure - streams will be fetched on-demand when video plays
         }
     }
-
-    // MARK: - Source-Specific Loading
-
-    private func loadVideosFromSource(
-        _ source: QueueSource,
-        instance: Instance
-    ) async throws -> (videos: [Video], continuation: String?) {
-        switch source {
-        case .playlist(let playlistID, let continuation):
-            // For playlists, we need to fetch the playlist and get videos
-            // Note: Current API doesn't support playlist continuation, so return empty
-            // This can be enhanced when the API supports it
-            _ = (playlistID, continuation)
-            return ([], nil)
-
-        case .search(let query, _):
-            // Search uses page numbers, not continuation tokens
-            // For now, we don't support search continuation in queue
-            _ = query
-            return ([], nil)
-
-        case .manual:
-            // Manual entries don't have continuation
-            return ([], nil)
-
-        case .mediaBrowser:
-            // Media browser folders are fully loaded, no continuation needed
-            return ([], nil)
-        }
-    }
-
 }

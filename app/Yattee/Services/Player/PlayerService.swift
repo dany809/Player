@@ -164,6 +164,7 @@ final class PlayerService {
     @ObservationIgnored private var cameFromQueue = false
     /// Songs in a row that could not be played.
     @ObservationIgnored private var failedInARow = 0
+    @ObservationIgnored private var failedOffline = false
     private var currentPlayTask: Task<Void, Never>?
 
     /// Video ID that we're currently loading - used to ignore stale time updates from previous video.
@@ -210,6 +211,14 @@ final class PlayerService {
         }
 
         followSoundChoices()
+
+        // A song that failed without a connection starts once there is one again.
+        NotificationCenter.default.addObserver(forName: .connectivityDidReturn, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self, self.failedOffline, case .failed = self.state.playbackState, let song = self.state.currentVideo else { return }
+                await self.play(video: song, startTime: self.state.currentTime)
+            }
+        }
 
         // Listen for memory warnings to drain backend pool
         NotificationCenter.default.addObserver(
@@ -3264,6 +3273,7 @@ extension PlayerService: PlayerBackendDelegate {
     /// Handles playback errors by auto-skipping to next video if available and player is not visible.
     /// When player is visible, user can manually tap "Play Next" button on the error overlay.
     private func handlePlaybackErrorAutoSkip() async {
+        failedOffline = connectivityMonitor?.isOnline == false
         let autoPlayEnabled = settingsManager?.queueAutoPlayNext ?? true
         let hasNextInQueue = !state.queue.isEmpty
 

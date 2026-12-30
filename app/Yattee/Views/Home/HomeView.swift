@@ -174,22 +174,16 @@ struct HomeView: View {
             title("You May Like", space: 8)
             let songs = recommendations
             if !songs.isEmpty {
-                VideoListContent(listStyle: .plain) {
-                    ForEach(Array(songs.enumerated()), id: \.element.id) { index, song in
-                        VideoListRow(isLast: index == songs.count - 1, rowStyle: .regular, listStyle: .plain) {
-                            VideoRowView(video: song, style: .regular, disableInternalTapHandling: true)
-                                .tappableVideo(
-                                    song, queueSource: .manual, sourceLabel: "You May Like", videoList: songs, videoIndex: index,
-                                    loadMoreVideos: nil
-                                )
-                        }
-                    }
-                }
+                PlayerSongRows(songs: songs, label: "You May Like")
             } else if isSuggesting {
                 ForEach(0..<4, id: \.self) { PlayerWaitingRow(index: $0).padding(.vertical, 6) }
                     .padding(.horizontal, PlayerLayout.margin)
             } else {
-                message("Recommendations appear as you listen.", icon: "sparkles")
+                if isOffline {
+                    message("You're offline. Recommendations come back with the connection.", icon: "wifi.slash")
+                } else {
+                    message("Recommendations appear as you listen.", icon: "sparkles")
+                }
             }
         }
         .task(id: suggestionKey) { await suggest() }
@@ -256,8 +250,10 @@ struct HomeView: View {
         return playedSongs.first(where: isFromYouTube) ?? savedSongs.first(where: isFromYouTube)
     }
 
+    private var isOffline: Bool { appEnvironment?.connectivityMonitor.isOnline == false }
+
     private var suggestionKey: String {
-        [seed?.id.videoID ?? "none", String(describing: appEnvironment?.playerService.state.playbackState),
+        [isOffline ? "offline" : "", seed?.id.videoID ?? "none", String(describing: appEnvironment?.playerService.state.playbackState),
          String(settingsManager?.incognitoModeEnabled == true)].joined(separator: "|")
     }
 

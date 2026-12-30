@@ -90,7 +90,7 @@ final class PlayerPlayLog {
     }
 
     /// What is being heard, if it was listened to.
-    private var open: PlayerPlay? {
+    private var listened: PlayerPlay? {
         guard let now, now.song.isOnYouTube, isAllowed(),
               now.heard >= Self.least || (now.song.duration > 0 && now.heard > now.song.duration * 0.6) else { return nil }
         return PlayerPlay(now.song, date: now.began, heard: now.heard.rounded())
@@ -98,11 +98,11 @@ final class PlayerPlayLog {
 
     /// The song is over, or another one starts.
     func finish() {
-        let play = open
+        let play = listened
         now = nil
         UserDefaults.standard.removeObject(forKey: Key.open)
         guard let play else { return }
-        loaded = (plays + [play]).suffix(Self.most)
+        loaded = Array((plays + [play]).suffix(Self.most))
         save()
     }
 
@@ -112,8 +112,14 @@ final class PlayerPlayLog {
         encoder.dateEncodingStrategy = .secondsSince1970
         // Reads the log first, so that this isn't taken for an old one.
         _ = plays
-        guard let play = open, let data = try? encoder.encode(play) else { return }
+        guard let play = listened, let data = try? encoder.encode(play) else { return }
         UserDefaults.standard.set(data, forKey: Key.open)
+    }
+
+    /// For the made-up songs of a test.
+    func replace(with plays: [PlayerPlay]) {
+        loaded = plays
+        save()
     }
 
     // MARK: - Forgetting
@@ -121,7 +127,7 @@ final class PlayerPlayLog {
     /// Forgets what the history forgets.
     func forget(where isGone: (PlayerPlay) -> Bool = { _ in true }) {
         let left = plays.filter { !isGone($0) }
-        if let open, isGone(open) { now = nil }
+        if let listened, isGone(listened) { now = nil }
         guard left.count != plays.count else { return }
         loaded = left
         save()

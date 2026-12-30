@@ -1,16 +1,15 @@
 //
 //  QueueListView.swift
-//  Yattee
+//  Player
 //
-//  Shared queue list (history / now playing / up next) used by the queue
-//  management sheet, with playback actions reusable by the tvOS queue panel.
+//  What plays now, what comes next, and what was played before.
 //
 
 import SwiftUI
 
 // MARK: - Playback Actions
 
-/// Shared queue playback actions used by `QueueListView` and the tvOS queue panel.
+/// What a tap on a song in the queue does.
 @MainActor
 enum QueuePlaybackActions {
     /// Plays the queue item at `index`, pushing the current video and any
@@ -172,15 +171,6 @@ struct QueueListView: View {
                     reset()
                 }
             ])
-        }
-        if queueManager?.hasMoreItems() == true {
-            Button { Task { try? await queueManager?.loadMoreQueueItems() } } label: {
-                Text(String(localized: "queue.sheet.loadMore")).opacity(queueManager?.isLoadingMore == true ? 0 : 1)
-                    .overlay { if queueManager?.isLoadingMore == true { ProgressView().controlSize(.small) } }
-            }
-            .buttonStyle(PlayerPillStyle())
-            .padding(.horizontal, 20)
-            .padding(.top, 12)
         }
     }
 
