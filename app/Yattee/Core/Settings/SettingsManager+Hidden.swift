@@ -21,7 +21,7 @@ extension SettingsManager {
         ]
         for key in keys { localDefaults.removeObject(forKey: platformKey(key)) }
         for key in [
-            "queueEnabled", "queueAutoPlayNext", "queueAutoPlayCountdown", "customMPVOptions", "customUserAgent",
+            "queueEnabled", "queueAutoPlayCountdown", "customMPVOptions", "customUserAgent",
             "randomizeUserAgentPerRequest", "privacyFrontendSharingEnabled", "saveRecentPlaylists", "searchHistoryLimit",
             "linkActionsRunWithoutConfirmation", "iCloudSyncEnabled"
         ] { localDefaults.removeObject(forKey: key) }

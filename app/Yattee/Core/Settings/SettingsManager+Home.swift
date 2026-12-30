@@ -19,4 +19,5 @@ extension SettingsManager {
             _homeSectionItemsLimit = newValue
             set(newValue, for: .homeSectionItemsLimit)
         }
+    }
 }
