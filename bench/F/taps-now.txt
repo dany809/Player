@@ -2,6 +2,7 @@
 Test Case '-[TapTests.VideoTests testNextChangesItsMind]' failed (178.996 seconds).
 Test Case '-[TapTests.VideoTests testNextStandsReady]' passed (194.461 seconds).
 Test Case '-[TapTests.VideoTests testPictureThatIsGone]' passed (109.357 seconds).
+Test Case '-[TapTests.VideoTests testPictureThatIsRefusedOnce]' passed (43.368 seconds).
 
 ok      a song plays: playing audio  at 1 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      the next one stands ready
@@ -52,3 +53,11 @@ ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עו
 ok      it goes on: playing audio  at 90 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      only the sound, and the same song: playing audio  at 90 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
         there was no sound for 0.00 s
+ok      it comes the second time: playing video 1280x720 at 13 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        until the picture is there: no sound for 1.40 s, no picture for 5.67 s, the time stood still for 1.65 s, sound and picture 0.10 s apart
+ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      it goes on: playing video 1280x720 at 80 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      and it is still the same video: playing video 1280x720 at 80 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      the picture moves: the last frame came 0.039072541000000002 s ago
+        it stood still for 6.3 s at most, and there was no sound for 0.00 s
+ok      the player noticed it
