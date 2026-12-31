@@ -330,7 +330,6 @@ enum DemoHarness {
         PlayerMixes.shared.forget()
     }
 
-    static var wordsWindow: UIWindow?
     /// Runs before the library is opened.
     static func beforeLibrary() {
         guard !screen.isEmpty else { return }
@@ -414,13 +413,6 @@ enum DemoHarness {
             isReady = true
             try? await Task.sleep(for: .seconds(1.5))
             print(songs[songs.count + env.dataManager.playlists().count])
-        case "words-lines":
-            guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else { return }
-            let window = UIWindow(windowScene: scene)
-            window.windowLevel = .alert + 50
-            window.rootViewController = UIHostingController(rootView: WordsExperiment(state: env.playerService.state))
-            window.makeKeyAndVisible()
-            wordsWindow = window
         case "recap": nav.navigate(to: .recap(PlayerRecap.months(in: PlayerPlayLog.shared.plays).first ?? Date()))
         case "mix":
             await PlayerMixes.shared.refresh(env)
@@ -566,85 +558,5 @@ struct DemoHarnessModifier: ViewModifier {
                 PlayerLyricsView(player: environment.playerService)
                     .appEnvironment(environment)
             }
-    }
-}
-
-
-struct WordsExperiment: View {
-    let state: PlayerState
-    @State private var page = 0
-    @State private var heights: [String: CGFloat] = [:]
-    @State private var note = "running"
-    static let perPage = 20
-    static let configs: [(name: String, font: Font, width: CGFloat, alignment: TextAlignment, spacing: CGFloat)] = [
-        ("video", .system(size: 27, weight: .bold), 592, .center, 0),
-        ("list", .system(.title, weight: .bold), 374, .leading, 4),
-        ("strip", .headline, 340, .leading, 0),
-        ("stage", .system(size: 35, weight: .heavy).width(.expanded), 382, .center, 6)
-    ]
-    static let slacks: [CGFloat] = [0, 1, 2, -1]
-    static let lines: [String] = {
-        var random = Plain(state: 77)
-        let english = "street light hums above the station rain is writing on glass I keep a seat for your reflection every window that pass paper moon hold little longer morning tickets fading in my pocket names of cities outgrew all maps were only road was you nothing here made keeping still we water pane Sleeping shoulder town never thought would remember don't mind other headlight passes by without me takes longest way around hills so am following I'll be coming home to you".split(separator: " ").map(String.init)
-        let hebrew = "\u{05D9}\u{05E8}\u{05D7} \u{05DE}\u{05DC}\u{05D0} \u{05DE}\u{05E2}\u{05DC} \u{05D4}\u{05E2}\u{05D9}\u{05E8} \u{05D5}\u{05D0}\u{05E0}\u{05D9} \u{05E2}\u{05D5}\u{05D3} \u{05DE}\u{05D7}\u{05DB}\u{05D4} \u{05DB}\u{05DC} \u{05D4}\u{05D7}\u{05DC}\u{05D5}\u{05E0}\u{05D5}\u{05EA} \u{05D3}\u{05D5}\u{05DC}\u{05E7}\u{05D9}\u{05DD} \u{05D5}\u{05E8}\u{05E7} \u{05E9}\u{05DC}\u{05DA} \u{05DB}\u{05D1}\u{05D5}\u{05D9} \u{05EA}\u{05D2}\u{05D9}\u{05D3}\u{05D9} \u{05DE}\u{05D4} \u{05E0}\u{05E9}\u{05D0}\u{05E8} \u{05DC}\u{05D9}".split(separator: " ").map(String.init)
-        return (0..<160).map { n in
-            let words = n % 4 == 3 ? hebrew : english
-            return (0..<(3 + Int(random.next() % 6))).map { _ in words[Int(random.next() % UInt64(words.count))] }.joined(separator: " ")
-        }
-    }()
-    struct Plain: RandomNumberGenerator { var state: UInt64; mutating func next() -> UInt64 { state = state &* 6364136223846793005 &+ 1442695040888963407; return state >> 33 } }
-
-    private var total: Int { Self.configs.count * Self.slacks.count * (Self.lines.count / Self.perPage) }
-
-    func line(_ text: String, _ index: Int) -> PlayerLyricLine {
-        PlayerLyricLine(id: index, time: 0, text: text, words: text.split(separator: " ").map { PlayerLyricWord(text: String($0), start: 0, end: 0.01) })
-    }
-
-    var body: some View {
-        let pages = Self.lines.count / Self.perPage
-        let c = min(page, total - 1) / (Self.slacks.count * pages), s = min(page, total - 1) / pages % Self.slacks.count, p = min(page, total - 1) % pages
-        let config = Self.configs[c], slack = Self.slacks[s]
-        VStack(spacing: 6) {
-            Text(note).font(.caption)
-            Text(verbatim: "Ag").font(config.font).onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heights[config.name] = $0 }
-            ForEach(Self.perPage * p..<Self.perPage * (p + 1), id: \.self) { n in
-                let key = "\(config.name)|\(Int(slack))|\(n)"
-                PlayerKaraokeText(line: line(Self.lines[n], n), state: state, isActive: true, dim: 0.5, dotSize: 0, slack: slack, countKey: key)
-                    .font(config.font).lineSpacing(config.spacing).multilineTextAlignment(config.alignment)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heights[key] = $0 }
-                    .frame(width: config.width, alignment: config.alignment == .center ? .center : .leading)
-                    .environment(\.layoutDirection, n % 4 == 3 ? .rightToLeft : .leftToRight)
-            }
-        }
-        .id(page)
-        .scaleEffect(0.35)
-        .frame(width: 430, height: 932).background(Color.gray)
-        .task {
-            while page < total { try? await Task.sleep(for: .milliseconds(220)); page += 1 }
-            write()
-        }
-    }
-
-    func write() {
-        var text = ""
-        for config in Self.configs {
-            let one = heights[config.name] ?? 1
-            for slack in Self.slacks {
-                var more = 0, fewer = 0, seen = 0, examples: [String] = []
-                for n in Self.lines.indices {
-                    let key = "\(config.name)|\(Int(slack))|\(n)"
-                    guard let height = heights[key], let drawn = KaraokeCount.lock.withLock({ KaraokeCount.rows[key] }) else { continue }
-                    seen += 1
-                    let rows = Int(((height + config.spacing) / (one + config.spacing)).rounded())
-                    if drawn > rows { more += 1; if examples.count < 3 { examples.append(Self.lines[n]) } } else if drawn < rows { fewer += 1 }
-                }
-                text += "\(config.name) slack \(Int(slack)): \(seen) lines, \(more) drawn with more rows than room, \(fewer) with fewer. \(examples)\n"
-            }
-        }
-        if let path = ProcessInfo.processInfo.environment["PLAYER_REPORT"] {
-            try? text.write(to: URL(fileURLWithPath: path).deletingLastPathComponent().appendingPathComponent("words.txt"), atomically: true, encoding: .utf8)
-        }
-        note = "done"
     }
 }

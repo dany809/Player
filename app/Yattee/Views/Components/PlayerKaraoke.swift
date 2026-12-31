@@ -37,11 +37,6 @@ private struct PlayerWordMark: TextAttribute {
     let index: Int
 }
 
-enum KaraokeCount {
-    nonisolated(unsafe) static var rows: [String: Int] = [:]
-    static let lock = NSLock()
-}
-
 /// Draws a line in its quiet color, then the words that have been sung on top.
 private struct PlayerKaraokeRenderer: TextRenderer {
     let words: [PlayerLyricWord]
@@ -63,14 +58,14 @@ private struct PlayerKaraokeRenderer: TextRenderer {
 
     /// Room above for the dot. None at the sides, because iOS would break and
     /// align the lines as if the text were that much wider than the page.
-    var displayPadding: EdgeInsets { EdgeInsets(top: 40, leading: max(0, slack), bottom: 40, trailing: max(0, slack)) }
+    var displayPadding: EdgeInsets { EdgeInsets(top: 40, leading: 0, bottom: 40, trailing: 0) }
+
+    /// A little wider than the words. In some sizes iOS says that a line fits, and breaks one
+    /// in seven when it draws it, with no room for the second half.
     func sizeThatFits(proposal: ProposedViewSize, text: TextProxy) -> CGSize {
         let size = text.sizeThatFits(proposal)
-        guard slack < 0 else { return size }
         return CGSize(width: min(size.width.rounded(.up) + 1, max(size.width, proposal.width ?? .infinity)), height: size.height)
     }
-    var slack: CGFloat = 0
-    var countKey = ""
 
     private struct Frame {
         var rect: CGRect
@@ -79,7 +74,6 @@ private struct PlayerKaraokeRenderer: TextRenderer {
     }
 
     func draw(layout: Text.Layout, in context: inout GraphicsContext) {
-        if !countKey.isEmpty { KaraokeCount.lock.withLock { KaraokeCount.rows[countKey] = layout.count } }
         if dim > 0 {
             var quiet = context
             quiet.opacity = dim
@@ -191,8 +185,6 @@ struct PlayerKaraokeText: View {
     var glowRadius: CGFloat = 12
     var dotSize: CGFloat = 9
     var dotRim: Color?
-    var slack: CGFloat = 0
-    var countKey = ""
     @State private var clock = PlayerSongClock()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -206,7 +198,7 @@ struct PlayerKaraokeText: View {
             words
                 .textRenderer(PlayerKaraokeRenderer(
                     words: line.words, time: now, dim: dim, light: isActive ? 1 : 0,
-                    dotSize: reduceMotion ? 0 : dotSize, dotRim: dotRim, slack: slack, countKey: countKey
+                    dotSize: reduceMotion ? 0 : dotSize, dotRim: dotRim
                 ))
                 .background {
                     // The light around them needs a layer, to spill past the text. It is
