@@ -60,16 +60,17 @@ extension AppEnvironment {
     }
 
     /// Plays songs that belong together, from the first or from any of them.
-    func play(_ songs: [Video], from title: String, album: String? = nil, shuffled: Bool = false) {
+    /// - Parameter library: The listener's own list that they are, as in `QueueSource.library`.
+    func play(_ songs: [Video], from title: String, album: String? = nil, library: String? = nil, shuffled: Bool = false) {
         guard !songs.isEmpty else { return }
+        // What was on goes, so that it isn't put into a new order first.
+        queueManager.clearQueue()
         // Repeating stays as it was chosen.
         if shuffled { playerService.state.queueMode = .shuffle }
         else if playerService.state.queueMode == .shuffle { playerService.state.queueMode = .normal }
-        // Turned around the first one, so that none of them counts as played.
-        let start = shuffled ? Int.random(in: songs.indices) : 0
+        let source = library.map { QueueSource.library(id: $0) } ?? album.map { .playlist(playlistID: $0, continuation: nil) } ?? .manual
         queueManager.playFromList(
-            videos: Array(songs[start...] + songs[..<start]), index: 0,
-            queueSource: album.map { .playlist(playlistID: $0, continuation: nil) } ?? .manual, sourceLabel: title
+            videos: songs, index: shuffled ? Int.random(in: songs.indices) : 0, queueSource: source, sourceLabel: title
         )
     }
 }

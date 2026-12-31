@@ -22,6 +22,8 @@ struct PlayerSongRows: View {
     var remove: ((Int) -> Void)?
     /// For a list that goes on: its end is near.
     var reachesEnd: (() -> Void)?
+    /// Everything that plays from here, when that can be more than what shows.
+    var wholeList: (() -> [Video])?
 
     /// A list can hold a song twice.
     private struct Row: Identifiable {
@@ -65,7 +67,8 @@ struct PlayerSongRows: View {
     private func playable(_ song: some View, _ row: Row) -> some View {
         song.tappableVideo(
             row.song, customActions: menu(row.index), context: context, queueSource: source, sourceLabel: label,
-            videoList: songs, videoIndex: row.index, favoritePlacement: asCovers || context == .bookmarks ? .hidden : .row
+            videoList: songs, videoIndex: row.index, wholeList: wholeList,
+            favoritePlacement: asCovers || context == .bookmarks ? .hidden : .row
         )
     }
 

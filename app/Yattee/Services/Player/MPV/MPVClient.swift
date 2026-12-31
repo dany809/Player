@@ -451,8 +451,10 @@ final class MPVClient: @unchecked Sendable {
         setOptionSync("hwdec-codecs", "h264,hevc,mpeg1video,mpeg2video,mpeg4,vp9,av1,prores")
         #endif
 
-        // Keep player open after playback ends
+        // Keep player open after playback ends. It goes on instead of pausing there, because
+        // some seconds of the song are still to be heard then (see MPVBackend.playEnd).
         setOptionSync("keep-open", "yes")
+        setOptionSync("keep-open-pause", "no")
 
         // Start paused - wait for explicit play() call
         // This prevents audio from playing before the UI is ready

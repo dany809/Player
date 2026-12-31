@@ -112,6 +112,13 @@ extension DataManager {
         return try? modelContext.fetch(descriptor).first
     }
     
+    /// The songs of Favorites, the last added first, or those of a playlist. Nil when
+    /// there is no such list. The ID is the one in `QueueSource.library`.
+    func songs(inLibrary id: String) -> [Video]? {
+        if id == QueueSource.favorites { return bookmarks(limit: 10_000).map { $0.toVideo() } }
+        return UUID(uuidString: id).flatMap(playlist(forID:))?.sortedItems.map { $0.toVideo() }
+    }
+
     /// Gets a playlist item by its ID.
     func playlistItem(forID id: UUID) -> LocalPlaylistItem? {
         let descriptor = FetchDescriptor<LocalPlaylistItem>(

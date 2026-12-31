@@ -37,6 +37,30 @@ edit("Services/Player/LocalYouTubeKit.swift", (
         let lookupStart = Date()
         let source = YouTube(videoID: videoID, methods: [.local])"""))
 
+# A test can ask what mpv itself is doing, for each of two songs that cross
+edit("Services/Player/MPV/MPVClient.swift", ("    /// Internal property setter (must be called on mpvQueue).\n", """    func demoSound() -> [String: String] {
+        mpvQueue.sync {
+            guard let mpv, !isDestroyed else { return [:] }
+            var found: [String: String] = [:]
+            for name in ["time-pos", "duration", "pause", "core-idle", "eof-reached", "ao-volume", "ao-mute", "volume", "current-ao", "af"] {
+                if let text = mpv_get_property_string(mpv, name) { found[name] = String(cString: text); mpv_free(text) }
+            }
+            return found
+        }
+    }
+
+    /// Internal property setter (must be called on mpvQueue).
+"""))
+edit("Services/Player/MPVBackend.swift", ("    // MARK: - Sound\n", """    func demoSound() -> [String: Any] {
+        var found: [String: Any] = mpvClient?.demoSound() ?? [:]
+        for (name, value) in ["time": currentTime, "left": timeLeft.isFinite ? timeLeft : -1, "level": Double(fadeLevel)] as [String: Double] { found[name] = value }
+        found["plays"] = isPlaying
+        return found
+    }
+
+    // MARK: - Sound
+"""))
+
 # YouTube Music is a made-up one on this Mac, and so are its pictures
 edit("Services/API/PlayerMusicCatalog.swift", ('"https://music.youtube.com/youtubei/v1/', '"http://127.0.0.1:8123/youtubei/v1/'))
 edit("Services/API/PlayerMusicSong+Video.swift",

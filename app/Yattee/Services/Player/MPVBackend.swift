@@ -117,7 +117,13 @@ final class MPVBackend: PlayerBackend {
     func setGain(_ decibels: Double) { mpvClient?.setProperty("volume-gain", decibels) }
 
     /// Seconds until the song is over, as far as it is known.
-    var timeLeft: Double { duration > 0 ? max(0, duration - currentTime) : .infinity }
+    var timeLeft: Double { duration > 0 ? max(0, duration - audibleTime) : .infinity }
+
+    /// mpv is through with the song, and the last of it is still being heard.
+    private var isPlayingEnd = false
+    private var endTask: Task<Void, Never>?
+    /// When `currentTime` was right.
+    private var timeSeenAt = ContinuousClock.now
 
     var volume: Float {
         get { _volume }
@@ -473,6 +479,7 @@ final class MPVBackend: PlayerBackend {
         }
 
         // Reset state (but keep videoWidth/videoHeight for smooth aspect ratio transition)
+        leaveEnd()
         isReady = false
         isPictureReturning = false
         isInitialLoading = true
@@ -641,6 +648,12 @@ final class MPVBackend: PlayerBackend {
         LoggingService.shared.debug("MPV: play() called, isReady=\(isReady), cacheTime=\(demuxerCacheTime)s", category: .mpv)
         trackTransitionMuted = false
         startFade()
+        if isPlayingEnd {
+            // Paused during its last seconds. What was still to be heard of them is gone, so they are asked for again.
+            leaveEnd()
+            mpvClient?.seekAsync(to: currentTime)
+        }
+        timeSeenAt = .now
         mpvClient?.play()
         isPlaying = true
         delegate?.backend(self, didChangeState: .playing)
@@ -752,6 +765,12 @@ final class MPVBackend: PlayerBackend {
 
     func pause() {
         let wasPlaying = isPlaying
+        if isPlayingEnd {
+            endTask?.cancel()
+            currentTime = min(duration, audibleTime)
+            // mpv has nothing left to pause, and the renderer would go on.
+            if !PlayerSound.shared.choices.fades { (trackTransitionMuted, isPlaying) = (true, false); applyVolume() }
+        }
         isPlaying = false
         if wasPlaying, PlayerSound.shared.choices.fades {
             fade(to: 0, over: 0.22) { [weak self] in self?.mpvClient?.pause() }
@@ -781,6 +800,7 @@ final class MPVBackend: PlayerBackend {
         stopBufferStallDetection()
         stopWatchingDecoder()
 
+        leaveEnd()
         mpvClient?.stop()
         isPlaying = false
         isReady = false
@@ -808,6 +828,7 @@ final class MPVBackend: PlayerBackend {
         pendingInitialSeek = false
 
         // Clear EOF state when seeking (e.g., restart from beginning)
+        leaveEnd()
         hasReachedEOF = false
 
         // For initial resume seeks (before playback has really started),
@@ -841,6 +862,7 @@ final class MPVBackend: PlayerBackend {
         // Seek completion is tracked via MPV's "seeking" property observation
         mpvClient?.seekAsync(to: time)
         currentTime = time
+        timeSeenAt = .now
         delegate?.backend(self, didUpdateTime: time)
     }
 
@@ -1402,13 +1424,64 @@ extension MPVBackend: MPVClientDelegate {
         }
     }
 
+    // MARK: - The end of a song
+
+    /// Where the song is by now.
+    private var audibleTime: Double {
+        isPlaying ? currentTime + (ContinuousClock.now - timeSeenAt) / .seconds(1) * Double(_rate) : currentTime
+    }
+
+    /// mpv says that a song is over when it has handed on the last of its sound. Apple's
+    /// renderer holds two to four seconds of that. They are played here by the clock, and
+    /// only then the song is over. Without this, every song would lose its end.
+    private func playEnd() {
+        guard !isPlayingEnd, !hasReachedEOF else { return }
+        let time = audibleTime, left = duration - time
+        // More than that can't be waiting: the song just broke off.
+        guard isPlaying, left > 0.05, left < 8 else { return finishSong() }
+        LoggingService.shared.logMPV("The last \(String(format: "%.1f", left))s are being heard")
+        isPlayingEnd = true
+        currentTime = time
+        timeSeenAt = .now
+        endTask?.cancel()
+        endTask = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(33))
+                guard let self, !Task.isCancelled, isPlayingEnd else { return }
+                (currentTime, timeSeenAt) = (min(duration, audibleTime), .now)
+                delegate?.backend(self, didUpdateTime: currentTime)
+                if currentTime >= duration - 0.01 { return finishSong() }
+            }
+        }
+    }
+
+    private func leaveEnd() {
+        isPlayingEnd = false
+        endTask?.cancel()
+        endTask = nil
+    }
+
+    private func finishSong() {
+        LoggingService.shared.debug("MPV: EOF reached", category: .mpv)
+        leaveEnd()
+        hasReachedEOF = true
+        isPlaying = false
+        // Rests at the end. A renderer that runs without sound costs battery.
+        mpvClient?.pause()
+        delegate?.backend(self, didChangeState: .ended)
+        delegate?.backendDidFinishPlaying(self)
+    }
+
     // MARK: - Event Handlers
 
     private func handlePropertyChange(property: String, value: Any?) {
         switch property {
         case "time-pos":
-            if let time = value as? Double, time >= 0 {
+            if let time = value as? Double, time >= 0, !isPlayingEnd {
+                // With the last sound handed on, mpv jumps to the end, which nobody has heard yet.
+                if isPlaying, !isSeeking, duration > 0, time > duration - 0.35, time > audibleTime + 0.5 { return playEnd() }
                 currentTime = time
+                timeSeenAt = .now
                 renderView?.updateTimePosition(time)
                 delegate?.backend(self, didUpdateTime: time)
                 // Ready state is now handled by handleFirstFrameRendered()
@@ -1457,13 +1530,7 @@ extension MPVBackend: MPVClientDelegate {
         case "eof-reached":
             // With keep-open=yes, MPV sends eof-reached=true instead of end-file event
             if let eofReached = value as? Bool {
-                hasReachedEOF = eofReached
-                if eofReached {
-                    LoggingService.shared.debug("MPV: EOF reached", category: .mpv)
-                    isPlaying = false
-                    delegate?.backend(self, didChangeState: .ended)
-                    delegate?.backendDidFinishPlaying(self)
-                }
+                if eofReached { playEnd() } else { hasReachedEOF = false }
             }
 
         case "seeking":

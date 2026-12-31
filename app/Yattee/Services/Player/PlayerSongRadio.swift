@@ -130,9 +130,10 @@ enum PlayerSongRadio {
         _ songs: [Song], artist: (Song) -> String, after last: String = "", window: Int = 10,
         using generator: inout some RandomNumberGenerator
     ) -> [Song] {
-        var left: [Song] = []
+        // Their places, which move faster than the songs themselves: a list can be long.
+        var left: [Int] = []
         for start in stride(from: 0, to: songs.count, by: max(1, window)) {
-            left += songs[start..<min(songs.count, start + max(1, window))].shuffled(using: &generator)
+            left += (start..<min(songs.count, start + max(1, window))).shuffled(using: &generator)
         }
         // Each name is read once, because a playlist can be long.
         var read: [String: Set<String>] = [:]
@@ -145,8 +146,8 @@ enum PlayerSongRadio {
         var result: [Song] = []
         var previous = names(last)
         while !left.isEmpty {
-            let next = left.prefix(12).firstIndex { names(artist($0)).isDisjoint(with: previous) } ?? 0
-            let song = left.remove(at: next)
+            let next = left.prefix(12).firstIndex { names(artist(songs[$0])).isDisjoint(with: previous) } ?? 0
+            let song = songs[left.remove(at: next)]
             previous = names(artist(song))
             result.append(song)
         }

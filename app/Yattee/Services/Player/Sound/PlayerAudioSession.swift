@@ -29,7 +29,10 @@ enum PlayerAudioSession {
             typealias Turn = @convention(c) (AVAudioSession, Selector, Bool, UInt, UnsafeMutableRawPointer?) -> Bool
             let ask = unsafeBitCast(method_getImplementation(method), to: Turn.self)
             let own: @convention(block) (AVAudioSession, Bool, UInt, UnsafeMutableRawPointer?) -> Bool = { session, isOn, options, error in
-                if !isOn, isInUse { return true }
+                if !isOn, isInUse {
+                    LoggingService.shared.logPlayer("Sound: an engine is done, and the sound stays on for the song that plays")
+                    return true
+                }
                 return ask(session, turn, isOn, options, error)
             }
             method_setImplementation(method, imp_implementationWithBlock(own))

@@ -251,6 +251,8 @@ struct PlayerCoverShelf: View {
     let sourceLabel: String
     var context: VideoContextMenuContext = .default
     var actions: PlayerShelfActions = { _ in [] }
+    /// Everything that plays from here, when the shelf holds only a part of it.
+    var wholeList: (() -> [Video])?
     @Environment(\.appEnvironment) private var appEnvironment
     private let side: CGFloat = 168
 
@@ -262,7 +264,7 @@ struct PlayerCoverShelf: View {
                         .frame(width: side)
                         .tappableVideo(
                             video, customActions: actions(video), context: context, queueSource: queueSource,
-                            sourceLabel: sourceLabel, videoList: videos, videoIndex: index
+                            sourceLabel: sourceLabel, videoList: videos, videoIndex: index, wholeList: wholeList
                         )
                 }
             }

@@ -59,7 +59,7 @@ turn_on() {
 # What the made-up songs come from
 songs() {
   if ! curl -s -o /dev/null --max-time 2 http://127.0.0.1:8123/art1.jpg; then
-    if [ ! -f "$base/art/clip.mp4" ]; then
+    if [ ! -f "$base/art/clip.mp4" ] || [ ! -f "$base/art/cross.m4a" ]; then
       python3 -m pip install --quiet --break-system-packages pillow >/dev/null 2>&1 || python3 -m pip install --quiet pillow
       ( cd "$base" && python3 "$fresh/preview/make_art.py" art && bash "$fresh/preview/make_media.sh" art ) >/dev/null 2>&1 || say "no sound and picture"
     fi
