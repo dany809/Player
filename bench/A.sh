@@ -1,1 +1,1 @@
-unit "YatteeTests/QueueTests YatteeTests/SignatureTests YatteeTests/SoundTests YatteeTests/LibraryStoreTests YatteeTests/PlayerTests"
+compile demo && taps "ScreenTests/testSongsEndWhole ScreenTests/testCrossfade ScreenTests/testPauseWhileSongsCross"
