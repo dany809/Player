@@ -21,6 +21,7 @@ Test Case '-[TapTests.TapTests testSmoothPlayer]' passed (150.481 seconds).
 Test Case '-[TapTests.TapTests testSmoothSearch]' passed (25.662 seconds).
 Test Case '-[TapTests.TapTests testSongsFollowEachOther]' passed (24.958 seconds).
 Test Case '-[TapTests.TapTests testStopsAfterThisSong]' passed (32.861 seconds).
+Test Case '-[TapTests.TapTests testVideoComesWhenAskedFor]' passed (26.858 seconds).
 
 ok      Settings have Backup
 ok      it can make one
@@ -86,3 +87,5 @@ from 7.5 s into a 9 s song to the next one playing: 3.7 s
 after the end of the song: ended audio  at 9 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 audio mode: playing audio  at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 after a tap on Video: playing video 1280x720 at 10 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+after a tap on Audio: playing audio  at 14 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+video mode, start: playing audio  at 2 s, waits for picture: 1, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
