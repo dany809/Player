@@ -2,3 +2,45 @@
 Ready for Xcode 26.
 Preview build prepared.
 723 files changed
+06:21:06 COMPILES demo
+WARN 2026-12-31 06:19:56.979 appintentsmetadataprocessor[95071:245760] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+WARN Yattee/Views/Components/PlayerVisualStyle.swift:866:14: warning: 'showsRouteButton' was deprecated in iOS 13.0: Use AVRoutePickerView instead.
+** BUILD SUCCEEDED **
+
+total 271208
+-rwxr-xr-x   1 runner  staff      34800 Dec 31 06:21 __preview.dylib
+drwxr-xr-x   3 runner  staff         96 Dec 31 06:21 _CodeSignature
+drwxr-xr-x  17 runner  staff        544 Dec 31 06:21 .
+drwxr-xr-x@ 47 runner  staff       1504 Dec 31 06:20 ..
+-rw-r--r--   1 runner  staff   21247352 Dec 31 06:20 Assets.car
+drwxr-xr-x   5 runner  staff        160 Dec 31 06:21 en.lproj
+drwxr-xr-x  30 runner  staff        960 Dec 31 06:19 Frameworks
+-rw-r--r--   1 runner  staff       2160 Dec 31 06:21 Info.plist
+drwxr-xr-x   5 runner  staff        160 Dec 31 06:21 Metadata.appintents
+-rw-r--r--   1 runner  staff          8 Dec 31 06:21 PkgInfo
+-rw-r--r--   1 runner  staff      14585 Dec 31 06:20 Player60x60@2x.png
+-rw-r--r--   1 runner  staff      21220 Dec 31 06:20 Player76x76@2x~ipad.png
+drwxr-xr-x   4 runner  staff        128 Dec 31 06:21 PlugIns
+-rw-r--r--   1 runner  staff       1084 Dec 31 06:19 PrivacyInfo.xcprivacy
+-rwxr-xr-x   1 runner  staff      58608 Dec 31 06:21 Yattee
+-rwxr-xr-x   1 runner  staff  117456688 Dec 31 06:21 Yattee.debug.dylib
+drwxr-xr-x   7 runner  staff        224 Dec 31 06:19 YouTubeKit_YouTubeKit.bundle
+== /Users/runner/work/_temp/bench/demo/app/build/Build/Products/Debug-iphonesimulator/Yattee.app/Yattee
+00000001000034ba	6d783f3c 6576206c 6f697372 31223d6e 
+00000001000034ca	2022302e 6f636e65 676e6964 5455223d 
+00000001000034da	22382d46 3c0a3e3f 434f4421 45505954 
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>application-identifier</key>
+	<string>78Z5H3M6RJ.stream.yattee.app</string>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.stream.yattee.app.shared</string>
+	</array>
+</dict>
+</plist>
+== /Users/runner/work/_temp/bench/demo/app/build/Build/Products/Debug-iphonesimulator/Yattee.app/Yattee.debug.dylib
+Executable=/Users/runner/work/_temp/bench/demo/app/build/Build/Products/Debug-iphonesimulator/Yattee.app/Yattee
+[Dict]
