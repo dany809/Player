@@ -1,159 +1,29 @@
-06:45:15 compile demo
-Ready for Xcode 26.
-Preview build prepared.
-15 files changed
-06:46:51 COMPILES demo
-WARN 2026-12-31 06:45:45.806 appintentsmetadataprocessor[70394:407973] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
-WARN Yattee/Views/Components/PlayerVisualStyle.swift:866:14: warning: 'showsRouteButton' was deprecated in iOS 13.0: Use AVRoutePickerView instead.
-** BUILD SUCCEEDED **
-
-06:46:53 phone iPhone 15 Pro Max A11F5E68-23AB-4D1B-A6B0-3857E705D5BF
-06:47:02 taps on       18 tests
-06:59:29 xcodebuild test: 0
-/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 79: 75060 Terminated: 15          ( while sleep 20; do
-    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
-done )
-Test Case '-[TapTests.ScreenTests testAlbumSongThatIsAVideo]' passed (23.361 seconds).
-Test Case '-[TapTests.ScreenTests testArtistAndAlbum]' passed (77.772 seconds).
-Test Case '-[TapTests.ScreenTests testComingBackToAVideo]' passed (48.305 seconds).
-Test Case '-[TapTests.ScreenTests testLandscape]' passed (95.703 seconds).
-Test Case '-[TapTests.ScreenTests testMusicVideoOfASong]' passed (43.104 seconds).
-Test Case '-[TapTests.ScreenTests testOffline]' passed (38.132 seconds).
-Test Case '-[TapTests.ScreenTests testSongsStartFast]' passed (41.970 seconds).
-Test Case '-[TapTests.ScreenTests testTheIslandOpensTheApp]' passed (27.041 seconds).
-Test Case '-[TapTests.ScreenTests testVideoModeFromAList]' passed (25.729 seconds).
-Test Case '-[TapTests.ScreenTests testWidgetOnTheHomeScreen]' passed (74.766 seconds).
-Test Case '-[TapTests.TapTests testMenuOfASong]' passed (18.954 seconds).
-Test Case '-[TapTests.TapTests testRow2Queue]' passed (51.834 seconds).
-Test Case '-[TapTests.TapTests testRow5AirPlay]' passed (16.875 seconds).
-Test Case '-[TapTests.TapTests testSleepTimerIsSet]' passed (29.226 seconds).
-Test Case '-[TapTests.TapTests testSongsFollowEachOther]' passed (24.405 seconds).
-Test Case '-[TapTests.TapTests testStopsAfterThisSong]' passed (32.019 seconds).
-Test Case '-[TapTests.TapTests testVideoComesWhenAskedFor]' passed (26.518 seconds).
-Test Case '-[TapTests.TapTests testVideoModeFromTheStart]' passed (21.795 seconds).
-** TEST SUCCEEDED **
-ok      the album opens
-ok      Half a World Away from an album in Video mode plays
-        heard 1.44 s after the tap
-ok      its picture joins: playing video 1280x720 at 4 s, waits for picture: 0, Half a World Away From the Place We Used to Call Home
-ok      which is its own: id=clip0000010
-ok      the artist shows above the songs
-ok      a tap opens the artist's page
-ok      with the songs that are played most
-ok      and how many listen
-ok      the artist's page has clean texts []
-        words of a video app on the artist's page: ["Videos"]
-ok      a song from Shuffle on the artist's page plays
-        heard 0.39 s after the tap
-ok      all of the songs follow: 10
-ok      a pull closes the player
-ok      the page has Albums
-ok      the page has Singles & EPs
-ok      the page has Videos
-ok      the page has Fans also like
-ok      an album opens
-ok      with its songs
-ok      and what it is
-ok      the album has clean texts []
-ok      Slow Harbour from Play on the album plays
-        heard 1.25 s after the tap
-ok      the others follow in their order, not shuffled any more: ["Lamplight", "Rope and Tackle", "Gulls", "A Boat Called Tomorrow", "Half Tide", "What the Fog Keeps", "Last Ferry Home"]
-ok      a pull closes the player
-ok      the album shows Rope and Tackle
-ok      Rope and Tackle from the album plays
-        heard 0.44 s after the tap
-ok      the next one on the album follows: Gulls
-ok      the song itself plays, not its video: id=find0000013
-ok      a pull closes the player
-ok      an album is saved as a playlist
-ok      the name leads to the artist
-ok      the video plays
-ok      the sound goes on while the app is away: from 11 to 27 s
-ok      the app is in front again
-        in front 0.0 s after the tap on its icon
-        0.4 s after coming back: playing video 1280x720 at 29 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-        1.0 s after coming back: playing video 1280x720 at 29 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-        2.0 s after coming back: playing video 1280x720 at 29 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-        4.0 s after coming back: playing video 1280x720 at 33 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-        8.0 s after coming back: playing video 1280x720 at 38 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-ok      it goes on from the same place: 27 to 38 s
-ok      the video plays: playing video 1280x720 at 6 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-ok      a video turns with the phone
-ok      and back
-ok      a video has buttons
-ok      the video has settings
-ok      they close
-ok      the button fills the screen with the video
-ok      and it stays, although the phone is upright
-ok      turning the phone brings it back
-ok      a song stays upright
-ok      Home stays upright
-ok      Search in Video mode shows Slow Harbour
-ok      Slow Harbour from Search in Video mode plays
-        heard 1.68 s after the tap
-ok      from the start it is the music video's sound: id=clip0000004
-ok      and the picture joins: playing video 1280x720 at 6 s, waits for picture: 0, Slow Harbour
-ok      from the same video: id=clip0000004
-ok      a pull closes the player
-ok      Search, which has no music video shows Say It Plain
-ok      Say It Plain from Search, which has no music video plays
-        heard 0.78 s after the tap
-ok      stays with its cover: playing audio  at 13 s, waits for picture: 0, Say It Plain id=find0000008
-ok      and waits for nothing
-ok      the search says that there is no connection
-ok      and shows the songs that are here
-ok      it offers to try again
-ok      more songs come by themselves with the connection
-ok      an artist's page says it too
-ok      and loads by itself with the connection
-ok      favorites are there
-ok      the player says why nothing plays
-        failed(Error Domain=NSURLErrorDomain Code=-1009 "(null)") none  at 0 s, waits for picture: 0, Say It Plain
-ok      the song starts by itself with the connection: playing audio  at 0 s, waits for picture: 0, Say It Plain
-ok      Home opens
-ok      songs are looked up ahead: 4
-        looked up ahead:
-        a prepared song is heard 0.94 s after the tap
-ok      it plays
-        the next song is heard after 0.81 s
-        not looked up, which takes 1.2 s here:
-ok      History shows Slow Harbour
-ok      Slow Harbour from History plays
-        heard 2.96 s after the tap
-ok      it plays
-        signed as stream.yattee.app
-ok      a pull closes the player
-ok      a tap on the song opens the app
-ok      with the player open
-ok      and the music goes on
-ok      Favorites open
-ok      Favorites in Video mode shows Violet Hour
-ok      Violet Hour from Favorites in Video mode plays
-        heard 1.38 s after the tap
-        playing audio  at 1 s, waits for picture: 1, Violet Hour
-ok      the picture joins: playing video 1280x720 at 1 s, waits for picture: 0, Violet Hour
-ok      and the song goes on: playing video 1280x720 at 5 s, waits for picture: 0, Violet Hour
-ok      a song from Next in Video mode plays
-        heard 11.16 s after the tap, more than 3.0
-        playing video 1280x720 at 1 s, waits for picture: 0, Half a World Away From the Place We Used to Call Home
-ok      the Home Screen offers widgets
-ok      the widgets open
-ok      Player has widgets
-ok      it can be added
-ok      the widget shows Paper Moon
-ok      with a pause button
-ok      which pauses: paused
-ok      and becomes play
-ok      next plays the next song: Slow Harbour
-ok      and the widget shows it
-menu of a song: opens
-Queue {{253, 732.66666666666663}, {48.333333333333314, 50}} middle: opens, lyrics: false
-Queue {{253, 732.66666666666663}, {48.333333333333314, 50}} top left: opens, lyrics: false
-Queue {{253, 732.66666666666663}, {48.333333333333314, 50}} bottom right: opens, lyrics: false
-from 7.5 s into a 9 s song to the next one playing: 3.2 s
-after the end of the song: ended audio  at 8 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-audio mode: playing audio  at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-after a tap on Video: playing video 1280x720 at 10 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-after a tap on Audio: playing audio  at 14 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-video mode, start: playing audio  at 2 s, waits for picture: 1, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-video mode, later: playing video 1280x720 at 10 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+== hints
+1.20261231.01.00 'daft pun': 200,    46129 bytes
+{"responseContext":{"visitorData":"Cgs0Qm5mdVFQaV9mdyjg-tfZBjIKCgJVUxIEGgAgYg%3D%3D","serviceTrackingParams":[{"service":"CSI","params":[{"key":"c","value":"WEB_REMIX"},{"key":"cver","value":"1.20261231.01.00"},{"key":"yt_li","value":"0"},{"key":"GetMusicSearchSuggestions_rid","value":"0x1a0c32606354be89"}]},{"service":"GFEEDBACK","params":[{"key":"logged_in","value":"0"}]},{"service":"ECATCHER","params":[{"key":"client.version","value":"1.20000101"},{"key":"client.name","value":"WEB_REMIX"}]}],"responseId":"IhMIjYLgi4n9mAMV_m8SAR03FDM5"},"contents":[{"searchSuggestionsSectionRenderer":{"contents":[{"searchSuggestionRenderer":{"suggestion":{"runs":[{"text":"daft pun","bold":true},{"text":"k"}]},"navigationEndpoint":{"clickTrackingParams":"CFYQpWEYByITCI2C4IuJ_ZgDFf5vEgEdNxQzOcoBBEL15og=","searchEndpoint":{"query":"daft punk"}},"trackingParams":"CFYQpWEYByITCI2C4IuJ_ZgDFf5vEgEdNxQzOQ==","
+1.20261231.01.00 'daft': 200,    46061 bytes
+{"responseContext":{"visitorData":"CgtyMGRSZ1ZCaGRxdyjg-tfZBjIKCgJVUxIEGgAgFA%3D%3D","serviceTrackingParams":[{"service":"CSI","params":[{"key":"c","value":"WEB_REMIX"},{"key":"cver","value":"1.20261231.01.00"},{"key":"yt_li","value":"0"},{"key":"GetMusicSearchSuggestions_rid","value":"0x9f70f4f2b8dde98f"}]},{"service":"GFEEDBACK","params":[{"key":"logged_in","value":"0"}]},{"service":"ECATCHER","params":[{"key":"client.version","value":"1.20000101"},{"key":"client.name","value":"WEB_REMIX"}]}],"responseId":"IhMItdzqi4n9mAMVO6XRBB3-MjYi"},"contents":[{"searchSuggestionsSectionRenderer":{"contents":[{"searchSuggestionRenderer":{"suggestion":{"runs":[{"text":"daft","bold":true},{"text":" punk"}]},"navigationEndpoint":{"clickTrackingParams":"CFYQpWEYByITCLXc6ouJ_ZgDFTul0QQd_jI2IsoBBMTaUZ8=","searchEndpoint":{"query":"daft punk"}},"trackingParams":"CFYQpWEYByITCLXc6ouJ_ZgDFTul0QQd_jI2Ig==","
+1.20261231.01.00 'travis sco': 200,    46890 bytes
+{"responseContext":{"visitorData":"CgtWMGpwV3FITGRpcyjg-tfZBjIKCgJVUxIEGgAgZg%3D%3D","serviceTrackingParams":[{"service":"CSI","params":[{"key":"c","value":"WEB_REMIX"},{"key":"cver","value":"1.20261231.01.00"},{"key":"yt_li","value":"0"},{"key":"GetMusicSearchSuggestions_rid","value":"0x875003ebc0cc55a9"}]},{"service":"GFEEDBACK","params":[{"key":"logged_in","value":"0"}]},{"service":"ECATCHER","params":[{"key":"client.version","value":"1.20000101"},{"key":"client.name","value":"WEB_REMIX"}]}],"responseId":"IhMIs7f1i4n9mAMVewKGAB067itf"},"contents":[{"searchSuggestionsSectionRenderer":{"contents":[{"searchSuggestionRenderer":{"suggestion":{"runs":[{"text":"travis sco","bold":true},{"text":"tt"}]},"navigationEndpoint":{"clickTrackingParams":"CFoQpWEYByITCLO39YuJ_ZgDFXsChgAdOu4rX8oBBNJoulA=","searchEndpoint":{"query":"travis scott"}},"trackingParams":"CFoQpWEYByITCLO39YuJ_ZgDFXsChgAdOu4rX
+1.20261215.01.00 'daft pun': 200,    46129 bytes
+{"responseContext":{"visitorData":"CgtvVlVudkMtakdlUSjg-tfZBjIKCgJVUxIEGgAgHg%3D%3D","serviceTrackingParams":[{"service":"CSI","params":[{"key":"c","value":"WEB_REMIX"},{"key":"cver","value":"1.20261215.01.00"},{"key":"yt_li","value":"0"},{"key":"GetMusicSearchSuggestions_rid","value":"0x21c590dcc1a402e5"}]},{"service":"GFEEDBACK","params":[{"key":"logged_in","value":"0"}]},{"service":"ECATCHER","params":[{"key":"client.version","value":"1.20000101"},{"key":"client.name","value":"WEB_REMIX"}]}],"responseId":"IhMIg5P-i4n9mAMV_5LCAR0UdBih"},"contents":[{"searchSuggestionsSectionRenderer":{"contents":[{"searchSuggestionRenderer":{"suggestion":{"runs":[{"text":"daft pun","bold":true},{"text":"k"}]},"navigationEndpoint":{"clickTrackingParams":"CFYQpWEYByITCIOT_ouJ_ZgDFf-SwgEdFHQYocoBBBJQZYo=","searchEndpoint":{"query":"daft punk"}},"trackingParams":"CFYQpWEYByITCIOT_ouJ_ZgDFf-SwgEdFHQYoQ==","
+1.20261215.01.00 'daft': 200,    46061 bytes
+{"responseContext":{"visitorData":"CgtXaUdnS2VIeGFiVSjh-tfZBjIKCgJVUxIEGgAgbg%3D%3D","serviceTrackingParams":[{"service":"CSI","params":[{"key":"c","value":"WEB_REMIX"},{"key":"cver","value":"1.20261215.01.00"},{"key":"yt_li","value":"0"},{"key":"GetMusicSearchSuggestions_rid","value":"0x5edcdebf4ed78ea3"}]},{"service":"GFEEDBACK","params":[{"key":"logged_in","value":"0"}]},{"service":"ECATCHER","params":[{"key":"client.version","value":"1.20000101"},{"key":"client.name","value":"WEB_REMIX"}]}],"responseId":"IhMI89eGjIn9mAMVwZrCAR3-wj2K"},"contents":[{"searchSuggestionsSectionRenderer":{"contents":[{"searchSuggestionRenderer":{"suggestion":{"runs":[{"text":"daft","bold":true},{"text":" punk"}]},"navigationEndpoint":{"clickTrackingParams":"CFYQpWEYByITCPPXhoyJ_ZgDFcGawgEd_sI9isoBBODgsmg=","searchEndpoint":{"query":"daft punk"}},"trackingParams":"CFYQpWEYByITCPPXhoyJ_ZgDFcGawgEd_sI9ig==","
+1.20261215.01.00 'travis sco': 200,    46890 bytes
+{"responseContext":{"visitorData":"CgtmVTlhMkxHTmpSWSjh-tfZBjIKCgJVUxIEGgAgVQ%3D%3D","serviceTrackingParams":[{"service":"CSI","params":[{"key":"c","value":"WEB_REMIX"},{"key":"cver","value":"1.20261215.01.00"},{"key":"yt_li","value":"0"},{"key":"GetMusicSearchSuggestions_rid","value":"0x304ce381b329356b"}]},{"service":"GFEEDBACK","params":[{"key":"logged_in","value":"0"}]},{"service":"ECATCHER","params":[{"key":"client.version","value":"1.20000101"},{"key":"client.name","value":"WEB_REMIX"}]}],"responseId":"IhMI0buOjIn9mAMV8-LDBR2afDu2"},"contents":[{"searchSuggestionsSectionRenderer":{"contents":[{"searchSuggestionRenderer":{"suggestion":{"runs":[{"text":"travis sco","bold":true},{"text":"tt"}]},"navigationEndpoint":{"clickTrackingParams":"CFoQpWEYByITCNG7joyJ_ZgDFfPiwwUdmnw7tsoBBCGsHyY=","searchEndpoint":{"query":"travis scott"}},"trackingParams":"CFoQpWEYByITCNG7joyJ_ZgDFfPiwwUdmnw7t
+contents
+  [2]
+    searchSuggestionsSectionRenderer
+      contents
+        [6]
+          searchSuggestionRenderer
+            suggestion
+              runs
+                [2]
+                  text: travis sco
+                  bold: True
+            navigationEndpoint
+              searchEndpoint
+                query: travis scott
+            icon
+              iconType: SEARCH
