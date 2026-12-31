@@ -6,6 +6,7 @@ Test Case '-[TapTests.VideoTests testCrossingWithALatePicture]' passed (61.864 s
 Test Case '-[TapTests.VideoTests testNextAndPrevious]' failed (76.173 seconds).
 Test Case '-[TapTests.VideoTests testPages]' passed (84.821 seconds).
 Test Case '-[TapTests.VideoTests testShapes]' passed (70.398 seconds).
+Test Case '-[TapTests.VideoTests testSideways]' passed (50.354 seconds).
 
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      Audio: playing audio  at 16 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
@@ -55,3 +56,6 @@ ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עו
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      a video turns with the phone
 ok      Next while it is sideways: playing video 1280x720 at 4 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+ok      and it stays sideways
+        sideways: no sound for 1.12 s, no picture for 0.63 s, the time stood still for 0.85 s
+ok      and back
