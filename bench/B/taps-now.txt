@@ -4,6 +4,7 @@ Test Case '-[TapTests.ScreenTests testComingBackToAVideo]' passed (52.071 second
 Test Case '-[TapTests.ScreenTests testCrashLog]' passed (82.311 seconds).
 Test Case '-[TapTests.ScreenTests testLandscape]' passed (114.019 seconds).
 Test Case '-[TapTests.ScreenTests testMixesAndRecap]' passed (64.956 seconds).
+Test Case '-[TapTests.ScreenTests testOffline]' passed (38.774 seconds).
 
 ok      Settings have Backup
 ok      it can make one
@@ -80,3 +81,12 @@ ok      it can be shared
 ok      the search says that there is no connection
 ok      and shows the songs that are here
 ok      it offers to try again
+ok      more songs come by themselves with the connection
+ok      an artist's page says it too
+ok      and loads by itself with the connection
+ok      favorites are there
+ok      the player says why nothing plays
+        failed(Error Domain=NSURLErrorDomain Code=-1009 "(null)") none  at 0 s, waits for picture: 0, Say It Plain
+ok      the song starts by itself with the connection: playing audio  at 0 s, waits for picture: 0, Say It Plain
+ok      it plays
+ok      Pause pauses
