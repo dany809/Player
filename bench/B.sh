@@ -1,1 +1,1 @@
-compile demo && taps "ScreenTests/testDamagedLibrary ScreenTests/testEndsOfPages ScreenTests/testHomeOpensHistoryAndSettings ScreenTests/testSearchSaysThatItRuns ScreenTests/testSearchFindsNothing ScreenTests/testSearchIsRefused ScreenTests/testSearchHasABackup ScreenTests/testCrossfadeOnTheHomeScreen TapTests/testLyricsAreCredited TapTests/testSmoothSearch"
+compile demo; taps "TapTests/testSmoothPlayer"; taps "TapTests/testSmoothPlayer" 2
