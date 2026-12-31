@@ -2,6 +2,7 @@ Test Case '-[TapTests.ScreenTests testCrossfade]' passed (75.489 seconds).
 Test Case '-[TapTests.ScreenTests testCrossfadeOnTheHomeScreen]' passed (64.257 seconds).
 Test Case '-[TapTests.ScreenTests testFarSwipePlaysNext]' passed (67.449 seconds).
 Test Case '-[TapTests.ScreenTests testQueue]' passed (37.829 seconds).
+Test Case '-[TapTests.ScreenTests testShuffleFavorites]' passed (79.610 seconds).
 
 ok      it plays
 ok      the next one comes in before the end
@@ -74,3 +75,24 @@ ok      and nothing else came: ["Say It Plain", "Nova Lane - Paper Moon (Officia
 ok      Next plays Say It Plain
 ok      Next plays Nova Lane - Paper Moon (Official Audio)
 ok      Next plays Mira Sol - Copper Sky [Official Music Video]
+ok      Next plays Half a World Away From the Place We Used to Call Home
+ok      Next plays Marigold | Official Visualizer
+ok      Next plays Violet Hour
+ok      Next plays Glass Garden (Lyric Video)
+ok      Next plays Half a World Away From the Place We Used to Call Home
+ok      Next plays Marigold | Official Visualizer
+ok      after 10 songs still only favorites: ["Slow Harbour", "Say It Plain", "Nova Lane - Paper Moon (Official Audio)", "Mira Sol - Copper Sky [Official Music Video]", "Half a World Away From the Place We Used to Call Home", "Marigold | Official Visualizer", "Violet Hour", "Glass Garden (Lyric Video)", "Half a World Away From the Place We Used to Call Home", "Marigold | Official Visualizer"]
+ok      and they begin again: ["Slow Harbour", "Say It Plain", "Mira Sol - Copper Sky [Official Music Video]", "Nova Lane - Paper Moon (Official Audio)", "Violet Hour", "Glass Garden (Lyric Video)"]
+ok      Shuffle goes off again
+ok      the rest of the list follows: ["Slow Harbour", "Mira Sol - Copper Sky [Official Music Video]", "Nova Lane - Paper Moon (Official Audio)"]
+ok      a pull closes the player
+ok      Favorites can be searched
+ok      the search in Favorites shows Violet Hour
+ok      Violet Hour from the search in Favorites plays
+        heard 5.06 s after the tap, more than 3.0
+ok      all the other favorites follow: ["Glass Garden (Lyric Video)", "Say It Plain", "Nova Lane - Paper Moon (Official Audio)", "Half a World Away From the Place We Used to Call Home", "Mira Sol - Copper Sky [Official Music Video]", "Slow Harbour", "Marigold | Official Visualizer"]
+ok      Favorites open
+ok      a row has no hidden buttons
+ok      Favorites shows Say It Plain
+ok      Say It Plain from Favorites plays
+        heard 0.34 s after the tap
