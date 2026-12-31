@@ -1,2 +1,3 @@
+rm -f "$base/art/clip.mp4"
 compile demo
-taps "TapTests/testVideoComesWhenAskedFor TapTests/testVideoModeFromTheStart ScreenTests/testVideoModeFromAList ScreenTests/testLandscape ScreenTests/testMusicVideoOfASong ScreenTests/testComingBackToAVideo ScreenTests/testAlbumSongThatIsAVideo"
+taps "VideoTests/testStart VideoTests/testPages VideoTests/testSmallAndLargeAgain VideoTests/testSideways VideoTests/testShapes"
