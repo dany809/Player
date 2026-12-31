@@ -14,3 +14,14 @@ FAILED  the music goes on after it: from 0.0 to 0.0
 ok      the player stays open
 ok      Favorites open
 ok      Favorites shows Slow Harbour
+ok      Slow Harbour from Favorites plays
+        heard 2.01 s after the tap
+ok      without Shuffle the ones below it follow: ["Mira Sol - Copper Sky [Official Music Video]", "Nova Lane - Paper Moon (Official Audio)"]
+ok      with it, all the others: ["Violet Hour", "Mira Sol - Copper Sky [Official Music Video]", "Nova Lane - Paper Moon (Official Audio)", "Say It Plain", "Marigold | Official Visualizer", "Glass Garden (Lyric Video)", "Half a World Away From the Place We Used to Call Home"]
+ok      every favorite is there, and only favorites
+ok      and nothing else came: ["Violet Hour", "Mira Sol - Copper Sky [Official Music Video]", "Nova Lane - Paper Moon (Official Audio)", "Say It Plain", "Marigold | Official Visualizer", "Glass Garden (Lyric Video)", "Half a World Away From the Place We Used to Call Home"]
+        Nova Lane -  wasn't on the screen
+ok      Next plays Violet Hour
+ok      Next plays Mira Sol - Copper Sky [Official Music Video]
+ok      Next plays Nova Lane - Paper Moon (Official Audio)
+ok      Next plays Say It Plain
