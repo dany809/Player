@@ -96,8 +96,10 @@ extension PlayerService {
         level(engine)
         guard let leaving else { return }
         if leaving.overlap >= 1 {
-            engine.startSoftly(over: leaving.overlap)
-            leaving.engine.fade(to: 0, over: min(leaving.overlap, max(0.3, leaving.engine.timeLeft))) { [weak self] in self?.finishLeaving() }
+            // The next one may have come late. Then there is less time for both.
+            let seconds = min(leaving.overlap, max(0.4, leaving.engine.timeLeft))
+            engine.startSoftly(over: seconds)
+            leaving.engine.fade(to: 0, over: seconds) { [weak self] in self?.finishLeaving() }
         } else {
             // The album goes on at full loudness.
             engine.startSoftly(over: 0.03)

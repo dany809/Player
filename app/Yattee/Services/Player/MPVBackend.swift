@@ -1426,9 +1426,12 @@ extension MPVBackend: MPVClientDelegate {
 
     // MARK: - The end of a song
 
-    /// Where the song is by now.
+    /// Where the song is by now. mpv says it a few times a second. When it says
+    /// nothing for longer, the song waits for the network.
     private var audibleTime: Double {
-        isPlaying ? currentTime + (ContinuousClock.now - timeSeenAt) / .seconds(1) * Double(_rate) : currentTime
+        guard isPlaying else { return currentTime }
+        let since = (ContinuousClock.now - timeSeenAt) / .seconds(1)
+        return currentTime + (isPlayingEnd ? since : min(since, 1)) * Double(_rate)
     }
 
     /// mpv says that a song is over when it has handed on the last of its sound. Apple's

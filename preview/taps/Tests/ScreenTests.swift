@@ -568,7 +568,8 @@ final class ScreenTests: PlayerTestCase {
         for (place, song) in queue.enumerated().dropFirst() {
             let name = String(song.split(separator: "(")[0].split(separator: "|")[0].split(separator: "-").last?.trimmingCharacters(in: .whitespaces).prefix(10) ?? "")
             let frames: [CGRect] = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).allElementsBoundByIndex.map { $0.frame }
-            guard let row = frames.first(where: { $0.height > 30 && $0.minY > 150 && $0.maxY < bottom }) else { continue }
+            // Under the buttons that stay at the top
+            guard let row = frames.first(where: { $0.height > 30 && $0.minY > bottom * 0.62 && $0.maxY < bottom }) else { continue }
             picture("up-next")
             touch(CGPoint(x: row.midX, y: row.midY))
             expect(wait(6) { title == song && isPlaying }, "a tap on song \(place + 1) under Up Next plays it: \(title)")
@@ -734,6 +735,11 @@ final class ScreenTests: PlayerTestCase {
         expect(wait(30) { isPlaying && time > 1 }, "it plays")
         for turn in 1...2 {
             let first = title
+            if turn == 1 {
+                // What the page looks like on the way
+                expect(wait(40) { state["crossing"] as? Bool == true }, "the next one comes in before the end")
+                film("crossfade", frames: 14, every: 0.05)
+            }
             guard expect(wait(50) { title != first && isPlaying && time > 6.5 }, "song \(turn + 1) plays") else { break }
             let looks = crossings, recent = (looks.last?.at ?? 0) - 9
             let both: [Crossing] = looks.filter { $0.at > recent && $0.title != first && Crossing.sounds($0.old) && Crossing.sounds($0.new) }

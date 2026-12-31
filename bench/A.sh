@@ -1,1 +1,1 @@
-compile demo && taps "ScreenTests/testSongsEndWhole ScreenTests/testCrossfade ScreenTests/testPauseWhileSongsCross"
+compile demo && taps "ScreenTests/testCrossfade ScreenTests/testPauseWhileSongsCross ScreenTests/testUpNextStaysWithFavorites"
