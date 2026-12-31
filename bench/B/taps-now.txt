@@ -1,0 +1,53 @@
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:958: error: -[TapTests.ScreenTests testBackupWithACode] : failed - it finds the backup
+Test Case '-[TapTests.ScreenTests testBackupWithACode]' failed (97.367 seconds).
+Test Case '-[TapTests.ScreenTests testShuffleFavorites]' passed (81.099 seconds).
+Test Case '-[TapTests.ScreenTests testUpNextStaysWithFavorites]' passed (33.079 seconds).
+Test Case '-[TapTests.TapTests testLyricLinesChange]' passed (90.733 seconds).
+Test Case '-[TapTests.TapTests testLyricsAreCredited]' passed (27.641 seconds).
+Test Case '-[TapTests.TapTests testLyricsCardAndStyles]' passed (28.068 seconds).
+
+ok      Settings have Backup
+ok      it can make one
+ok      a code comes
+ok      with 12 signs: 12
+ok      a phone without favorites
+ok      Settings have Backup
+ok      it asks for the code
+FAILED  it finds the backup
+ok      Favorites open
+ok      Favorites shows Slow Harbour
+ok      Slow Harbour from Favorites plays
+        heard 2.46 s after the tap
+ok      without Shuffle the ones below it follow: ["Mira Sol - Copper Sky [Official Music Video]", "Nova Lane - Paper Moon (Official Audio)"]
+ok      with it, all the others: ["Mira Sol - Copper Sky [Official Music Video]", "Marigold | Official Visualizer", "Violet Hour", "Glass Garden (Lyric Video)", "Nova Lane - Paper Moon (Official Audio)", "Half a World Away From the Place We Used to Call Home", "Say It Plain"]
+ok      every favorite is there, and only favorites
+ok      and nothing else came: ["Mira Sol - Copper Sky [Official Music Video]", "Marigold | Official Visualizer", "Violet Hour", "Glass Garden (Lyric Video)", "Nova Lane - Paper Moon (Official Audio)", "Half a World Away From the Place We Used to Call Home", "Say It Plain"]
+ok      Next plays Mira Sol - Copper Sky [Official Music Video]
+ok      Next plays Marigold | Official Visualizer
+ok      Next plays Violet Hour
+ok      Next plays Glass Garden (Lyric Video)
+ok      Next plays Nova Lane - Paper Moon (Official Audio)
+ok      Next plays Half a World Away From the Place We Used to Call Home
+ok      Next plays Say It Plain
+ok      Next plays Marigold | Official Visualizer
+ok      Next plays Nova Lane - Paper Moon (Official Audio)
+ok      after 10 songs still only favorites: ["Slow Harbour", "Mira Sol - Copper Sky [Official Music Video]", "Marigold | Official Visualizer", "Violet Hour", "Glass Garden (Lyric Video)", "Nova Lane - Paper Moon (Official Audio)", "Half a World Away From the Place We Used to Call Home", "Say It Plain", "Marigold | Official Visualizer", "Nova Lane - Paper Moon (Official Audio)"]
+ok      and they begin again: ["Violet Hour", "Slow Harbour", "Mira Sol - Copper Sky [Official Music Video]", "Glass Garden (Lyric Video)", "Half a World Away From the Place We Used to Call Home", "Say It Plain"]
+ok      Shuffle goes off again
+ok      the rest of the list follows: []
+ok      a pull closes the player
+ok      Favorites can be searched
+ok      the search in Favorites shows Violet Hour
+ok      Violet Hour from the search in Favorites plays
+        heard 0.89 s after the tap
+ok      all the other favorites follow: ["Slow Harbour", "Mira Sol - Copper Sky [Official Music Video]", "Marigold | Official Visualizer", "Glass Garden (Lyric Video)", "Nova Lane - Paper Moon (Official Audio)", "Half a World Away From the Place We Used to Call Home", "Say It Plain"]
+ok      Favorites open
+ok      Favorites shows Violet Hour
+ok      Violet Hour from Favorites plays
+        heard 1.60 s after the tap
+ok      Shuffle brings in all the others: ["Nova Lane - Paper Moon (Official Audio)", "Half a World Away From the Place We Used to Call Home", "Glass Garden (Lyric Video)", "Say It Plain", "Slow Harbour", "Mira Sol - Copper Sky [Official Music Video]", "Marigold | Official Visualizer"]
+ok      a tap on song 4 under Up Next plays it: Say It Plain
+ok      and after it come the favorites that waited there: ["Slow Harbour", "Mira Sol - Copper Sky [Official Music Video]", "Marigold | Official Visualizer"]
+ok      from Favorites
+credit at the end of the lyrics: shows
+menu in the queue: opens
