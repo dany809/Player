@@ -166,9 +166,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if first:
                 REFUSED[0] = time.time()
                 return self.reply(404, b"", "text/plain")
-        if url.path in ("/breaks.m4a", "/halts.mp4"):
-            # A connection that breaks off after a third of the song or its picture, and can't be picked up for a while
-            file, since = ART / ("tone.m4a" if url.path == "/breaks.m4a" else "clip.mp4"), time.time() - BROKEN[0]
+        if url.path in ("/breaks.m4a", "/halts.mp4", "/ends.mp4"):
+            # A connection that breaks off after a third of the song or its picture, and can't be picked up for a while, or never
+            file, since = ART / ("tone.m4a" if url.path == "/breaks.m4a" else "clip.mp4"), 1 if url.path == "/ends.mp4" else time.time() - BROKEN[0]
             at = int((self.headers.get("Range", "") or "bytes=0-")[6:].partition("-")[0] or 0)
             if since > 300:
                 BROKEN[0] = time.time()

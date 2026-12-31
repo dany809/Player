@@ -241,6 +241,18 @@ final class VideoTests: PlayerTestCase {
         keepTrace("v-halts")
     }
 
+    /// The rest of the picture can't be had at all. The sound goes on, under the cover.
+    func testPictureThatIsGone() {
+        guard startsWithPicture(clip: "ends") else { return }
+        let song = title, begin = Date()
+        expect(wait(120) { time > 90 || title != song }, "it goes on: \(summary)")
+        expect(title == song && isPlaying && stream == "audio" && !hasPicture, "only the sound, and the same song: \(summary)")
+        note(String(format: "        there was no sound for %.2f s", gaps(since: begin).sound))
+        picture("v-gone")
+        keepLog("v-gone")
+        keepTrace("v-gone")
+    }
+
     /// Something else comes next, after one stood ready already. It never plays under the wrong name.
     func testNextChangesItsMind() {
         start("local", pictureAfter: 0, traced: true)
@@ -761,6 +773,24 @@ final class VideoTests: PlayerTestCase {
         picture("v-quick-audio")
         keepLog("v-quick")
         keepTrace("v-quick")
+    }
+
+    /// The page moves when a video takes the place of the cover. Somebody who taps the switch twice doesn't start another song.
+    func testSecondTapOnTheSwitch() {
+        start("local", pictureAfter: 0, traced: true)
+        guard expect(wait(40) { isPlaying && time > 6 }, "a song plays: \(summary)") else { return }
+        let song = title
+        for name in ["Show video", "Audio only", "Show video"] {
+            let button = app.buttons[name].firstMatch
+            guard expect(button.waitForExistence(timeout: 6), "there is \(name)") else { break }
+            let point = CGPoint(x: button.frame.midX, y: button.frame.midY)
+            touch(point)
+            _ = wait(4) { (stream == "video") == (name == "Show video") }
+            touch(point)
+            rest(1.5)
+            expect(title == song && isPlaying, "after \(name), the song is the same: \(summary)")
+        }
+        keepLog("v-switch-twice")
     }
 
     /// The picture of the next song comes while the two still cross.
