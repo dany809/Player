@@ -21,6 +21,8 @@ Test Case '-[TapTests.VideoTests testSideways]' passed (47.592 seconds).
 Test Case '-[TapTests.VideoTests testSmallAndLargeAgain]' passed (47.590 seconds).
 Test Case '-[TapTests.VideoTests testStart]' passed (23.219 seconds).
 Test Case '-[TapTests.VideoTests testTouchingWhileCrossing]' passed (105.941 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:460: error: -[TapTests.VideoTests testWordsOnTheVideo] : failed - there is a button for them
+Test Case '-[TapTests.VideoTests testWordsOnTheVideo]' failed (28.881 seconds).
 
 ok      Favorites open
 ok      with nothing on, the song plays at once: playing audio  at 0 s, waits for picture: 0, Say It Plain
@@ -197,3 +199,4 @@ ok      Audio while they cross: playing audio  at 7 s, waits for picture: 0, Ric
         Audio while they cross: no sound for 0.00 s, no picture for 9.69 s, the time stood still for 0.48 s, sound and picture 0.05 s apart
 ok      a video plays: playing video 1280x720 at 61 s, waits for picture: 0, Mira Sol - Copper Sky [Official Music Video]
 ok      it turns
+FAILED  there is a button for them
