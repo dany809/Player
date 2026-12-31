@@ -136,7 +136,8 @@ extension ExpandedPlayerSheet {
 
         // Apply max height constraint to leave space for panel (or to the
         // upper half while the hinge is partially open, panel shown or not)
-        let fitHeightCap = isHingeSplit ? min(maxVideoHeight, fullScreenHeight / 2) : maxVideoHeight
+        // Without the panel, a video that was held upright gets the whole screen.
+        let fitHeightCap = isHingeSplit ? min(maxVideoHeight, fullScreenHeight / 2) : isPortraitPanelVisible ? maxVideoHeight : screenHeight
         let fitHeight = max(1, min(uncappedFitHeight, fitHeightCap))
         let fitWidth = max(1, fitHeight < uncappedFitHeight ? fitHeight * aspectRatio : uncappedFitWidth)
 
@@ -710,6 +711,17 @@ extension ExpandedPlayerSheet {
             if drawsBlack {
                 Color.black
                     .frame(width: safeScreenWidth, height: containerHeight)
+                // A video that was held upright leaves room at its sides. The cover fills it.
+                if !isFullscreen, safeVideoWidth < safeScreenWidth - 1, playerState?.showsPicture == true, let displayedThumbnailImage {
+                    displayedThumbnailImage.resizable().aspectRatio(contentMode: .fill)
+                        .frame(width: safeScreenWidth, height: containerHeight)
+                        // YouTube puts black bars above and below some covers
+                        .scaleEffect(displayedArtworkIsLetterboxed ? 1.5 : 1.12)
+                        .blur(radius: 28, opaque: true)
+                        .overlay(Color.black.opacity(0.4))
+                        .clipped()
+                        .transition(.opacity)
+                }
             }
 
             // Video layer - scaled with panscan, centered
@@ -786,7 +798,8 @@ extension ExpandedPlayerSheet {
                     isIdle: info.isIdle,
                     isEnded: info.isEnded,
                     isFailed: info.isFailed,
-                    isLoading: info.isLoading || isWaitingForBuffer
+                    isLoading: info.isLoading || isWaitingForBuffer,
+                    hasPageBelow: !isFullscreen
                 )
                 .modifier(PlayerOverlayPlacement(
                     showsSleeve: showsSleeve,
