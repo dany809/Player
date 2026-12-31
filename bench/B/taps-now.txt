@@ -3,6 +3,7 @@ Test Case '-[TapTests.ScreenTests testArtistAndAlbum]' passed (77.772 seconds).
 Test Case '-[TapTests.ScreenTests testComingBackToAVideo]' passed (48.305 seconds).
 Test Case '-[TapTests.ScreenTests testLandscape]' passed (95.703 seconds).
 Test Case '-[TapTests.ScreenTests testMusicVideoOfASong]' passed (43.104 seconds).
+Test Case '-[TapTests.ScreenTests testOffline]' passed (38.132 seconds).
 
 ok      the album opens
 ok      Half a World Away from an album in Video mode plays
@@ -80,3 +81,10 @@ ok      an artist's page says it too
 ok      and loads by itself with the connection
 ok      favorites are there
 ok      the player says why nothing plays
+        failed(Error Domain=NSURLErrorDomain Code=-1009 "(null)") none  at 0 s, waits for picture: 0, Say It Plain
+ok      the song starts by itself with the connection: playing audio  at 0 s, waits for picture: 0, Say It Plain
+ok      Home opens
+ok      songs are looked up ahead: 4
+        looked up ahead:
+        a prepared song is heard 0.94 s after the tap
+ok      it plays
