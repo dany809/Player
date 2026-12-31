@@ -32,6 +32,8 @@ final class PlayerService {
     @ObservationIgnored var leaving: PlayerLeavingSong?
     /// The next song was called by the end of the last one, which plays on.
     @ObservationIgnored var isCrossing = false
+    /// Somebody paused while one song went over into the next, so the next one waits.
+    @ObservationIgnored private var startsPaused = false
     /// An engine that is done with its song and waits for another one.
     @ObservationIgnored var resting: MPVBackend?
 
@@ -256,7 +258,7 @@ final class PlayerService {
     // MARK: - Public Methods
 
     private func publishPendingNowPlaying(_ video: Video, startTime: TimeInterval = 0) {
-        nowPlayingService.publishPendingTrack(video, startTime: startTime)
+        nowPlayingService.publishPendingTrack(video, startTime: startTime, isPlaying: state.keepsPlaying)
         nowPlayingService.requestArtwork(for: video)
     }
 
@@ -308,6 +310,7 @@ final class PlayerService {
 
         // Reset flag for the new video
         videoEndedNaturally = false
+        startsPaused = false
 
         // Clear the previous video's track list when transitioning to a new
         // video so the player settings sheet doesn't show stale tracks.
@@ -557,7 +560,13 @@ final class PlayerService {
             firstAdvanceProbe = (startupGeneration, startupStartedAt, seekTime)
             lastNowPlayingTimeBucket = nil
             if let engine = backend as? MPVBackend { startAfterLeavingSong(engine) }
-            backend.play()
+            if startsPaused {
+                startsPaused = false
+                state.setPlaybackState(.paused)
+                nowPlayingService.updatePlaybackRate(isPlaying: false, currentTime: seekTime)
+            } else {
+                backend.play()
+            }
             failedInARow = 0
             LoggingService.shared.logPlayer("Startup: play command after \(String(format: "%.2f", Date().timeIntervalSince(startupStartedAt)))s")
 
@@ -616,6 +625,7 @@ final class PlayerService {
             }
 
             LoggingService.shared.logPlayerError("Playback failed: \(video.id.id)", error: error)
+            letLeavingSongEnd()
             sleepPreventionService.allowSleep()
             state.videoDetailsState = .error
             state.setPlaybackState(.failed(error))
@@ -641,7 +651,8 @@ final class PlayerService {
     /// - Parameter shouldSaveProgress: Whether to save watch progress. Set to `false` when video has
     ///   already ended (100% was saved in `backendDidFinishPlaying`).
     func pause(saveProgress shouldSaveProgress: Bool = true) {
-        if !isCrossing { finishLeaving() }
+        if state.keepsPlaying { startsPaused = true }
+        finishLeaving()
         sleepPreventionService.allowSleep()
         currentBackend?.pause()
         state.setPlaybackState(.paused)
@@ -653,6 +664,7 @@ final class PlayerService {
 
     /// Resumes playback.
     func resume() {
+        startsPaused = false
         updateSleepPrevention()
         currentBackend?.play()
         state.setPlaybackState(.playing)
@@ -823,14 +835,18 @@ final class PlayerService {
         guard state.queueMode == .repeatOne || !state.queue.isEmpty
                 || (state.queueMode == .repeatAll && !state.history.isEmpty) else { return }
         cameFromQueue = true
-        if !isCrossing { finishLeaving() }
-        isCrossing = false
-        if let mpv = currentBackend as? MPVBackend {
-            mpv.silenceForTrackChange()
-        }
         currentPlayTask?.cancel()
-        // Pause without saving progress if video ended - 100% was already saved in backendDidFinishPlaying
-        pause(saveProgress: state.playbackState != .ended)
+        if isCrossing {
+            // The last song plays on under the next one, so nothing stops here.
+            isCrossing = false
+        } else {
+            finishLeaving()
+            if let mpv = currentBackend as? MPVBackend {
+                mpv.silenceForTrackChange()
+            }
+            // Pause without saving progress if video ended - 100% was already saved in backendDidFinishPlaying
+            pause(saveProgress: state.playbackState != .ended)
+        }
 
         // Handle queue mode behavior
         switch state.queueMode {
@@ -1837,6 +1853,8 @@ final class PlayerService {
     }
 
     private func setupAudioSession() {
+        PlayerAudioSession.watch
+        PlayerAudioSession.isInUse = true
         do {
             let session = AVAudioSession.sharedInstance()
             if session.category != .playback || session.mode != .default {
@@ -2501,6 +2519,8 @@ final class PlayerService {
         // Create new backend
         let backend: any PlayerBackend = if let resting { resting } else { try backendFactory.createBackend(type: type) }
         resting = nil
+        // It may have been made, or have rested, before the equalizer was changed.
+        (backend as? MPVBackend)?.applyEqualizer()
         backend.delegate = self
         currentBackend = backend
 
@@ -2827,6 +2847,8 @@ final class PlayerService {
         currentPlayTask?.cancel()
         currentPlayTask = nil
 
+        // Nothing plays any more, so mpv may turn the sound off, and other apps go on with theirs.
+        PlayerAudioSession.isInUse = false
         finishLeaving()
         currentBackend?.stop()
         // Keep backend alive for reuse - prevents race condition where old backend's

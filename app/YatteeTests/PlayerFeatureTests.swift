@@ -176,6 +176,13 @@ struct SoundTests {
         #expect(PlayerSound.gain(forLoudness: nil) == 0)
     }
 
+    @Test("Songs cross unless somebody doesn't want it")
+    func crossfadeIsOn() throws {
+        #expect(PlayerSoundChoices().crossfade == 5)
+        let off = try JSONDecoder().decode(PlayerSoundChoices.self, from: Data(#"{"crossfade": 0}"#.utf8))
+        #expect(off.crossfade == 0)
+    }
+
     @Test("Choices of another version are read as far as they go")
     func oldChoices() throws {
         let read = try JSONDecoder().decode(PlayerSoundChoices.self, from: Data(#"{"crossfade": 40, "bands": [1, 2]}"#.utf8))

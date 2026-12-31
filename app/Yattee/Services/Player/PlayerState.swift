@@ -566,8 +566,18 @@ final class PlayerState {
 
     /// Updates the playback state.
     func setPlaybackState(_ state: PlaybackState) {
+        if keepsPlaying {
+            switch state {
+            case .idle, .loading, .ready, .paused, .ended: return
+            case .playing, .buffering, .failed: break
+            }
+        }
         playbackState = state
     }
+
+    /// One song goes over into the next, and there is music all the time. So this counts
+    /// as playing, whatever the next one still needs before it starts.
+    @ObservationIgnored var keepsPlaying = false
 
     /// Updates the retry state.
     func setRetryState(_ state: RetryState) {
@@ -584,6 +594,7 @@ final class PlayerState {
 
     /// Resets player state.
     func reset() {
+        keepsPlaying = false
         currentTime = 0
         duration = 0
         bufferedTime = 0
