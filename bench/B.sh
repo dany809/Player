@@ -1,1 +1,1 @@
-compile demo && taps "ScreenTests/testClosingKeepsTheQueue ScreenTests/testQueue ScreenTests/testClosingKeepsTheQueue ScreenTests/testFarSwipePlaysNext ScreenTests/testUpNextStaysWithFavorites"
+compile demo && taps "VideoTests/testWordsOnTheVideo VideoTests/testSideways ScreenTests/testLandscape"; compile plain && unit

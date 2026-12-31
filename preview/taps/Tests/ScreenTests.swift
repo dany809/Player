@@ -120,7 +120,8 @@ final class ScreenTests: PlayerTestCase {
         rest(0.8)
         picture("closed-undo")
         expect(queue.isEmpty && title.isEmpty, "the player is empty")
-        button("Undo").tap()
+        let undo = button("Undo").frame
+        touch(CGPoint(x: undo.midX, y: undo.midY))
         hear("Low Winter Sun", from: "Undo", limit: 5)
         keepLog("closed-undo")
         expect(queue == waiting, "the queue is back \(queue)")

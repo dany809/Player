@@ -71,6 +71,8 @@ struct ControlsSectionRenderer: View {
     private func spokenName(_ button: ControlButtonType) -> String? {
         switch button {
         case .spacer, .timeDisplay, .titleAuthor, .volume, .brightness, .airplay, .seek: nil
+        // These say it themselves.
+        case .close, .queue: nil
         default: button.displayName
         }
     }
@@ -197,6 +199,7 @@ struct ControlsSectionRenderer: View {
                 }
                 .disabled(isLocked)
                 .opacity(isLocked ? 0.5 : 1.0)
+                .accessibilityLabel(ControlButtonType.queue.displayName)
             }
             if actions.playerState.showsPicture, PlayerVideoLyrics.hasLines(actions.playerState.currentVideo) {
                 controlButton(systemImage: "quote.bubble") { showsLyrics.toggle() }
