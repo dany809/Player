@@ -1698,8 +1698,9 @@ extension MPVBackend: MPVClientDelegate {
 
         case "demuxer-cache-time":
             if let cached = value as? Double, cached >= 0 {
+                // This is a place in the song, not a length.
                 demuxerCacheTime = cached
-                bufferedTime = currentTime + cached
+                bufferedTime = max(currentTime, cached)
                 delegate?.backend(self, didUpdateBufferedTime: bufferedTime)
             }
 
