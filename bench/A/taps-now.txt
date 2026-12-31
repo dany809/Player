@@ -1,3 +1,14 @@
+Test Case '-[TapTests.ScreenTests testAlbumSongThatIsAVideo]' passed (13.936 seconds).
 
 ok      the album opens
 ok      Half a World Away from an album in Video mode plays
+        heard 1.05 s after the tap
+ok      its picture joins: playing video 1280x720 at 4 s, waits for picture: 0, Half a World Away From the Place We Used to Call Home
+ok      which is its own: id=clip0000010
+ok      a playlist shows Low Winter Sun
+ok      Low Winter Sun from a playlist plays
+        heard 0.81 s after the tap
+ok      two songs are up next ["Violet Hour", "Ember"]
+ok      a pull closes the player
+ok      the mini player is there
+ok      closing it offers Undo
