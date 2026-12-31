@@ -1,0 +1,44 @@
+07:43:04.011 MPV BackendFactory: pre-warming all backends
+07:43:04.209 Player Media activation: application did become active; bundle=stream.yattee.app
+07:43:04.277 MPV BackendFactory: pre-warming MPV
+07:43:04.576 MPV Creating handle...
+07:43:04.576 MPV Handle created, configuring options...
+07:43:04.576 MPV Failed to set option sw-fast=yes | option not found
+07:43:04.576 MPV Failed to set option vf=scale=w=min(iw\,1280):h=min(ih\,720) | error setting option
+07:43:04.576 MPV Applying subtitle option | sub-border-size=2.5
+07:43:04.576 MPV Applying subtitle option | sub-font=sans-serif
+07:43:04.576 MPV Applying subtitle option | sub-color=#FFFFFFFF
+07:43:04.576 MPV Applying subtitle option | sub-border-color=#FF000000
+07:43:04.576 MPV Applying subtitle option | sub-border-style=outline-and-shadow
+07:43:04.576 MPV Applying subtitle option | sub-margin-y=30
+07:43:04.576 MPV Applying subtitle option | sub-italic=no
+07:43:04.576 MPV Applying subtitle option | sub-font-size=60
+07:43:04.577 MPV Applying subtitle option | sub-back-color=#00000000
+07:43:04.577 MPV Applying subtitle option | sub-bold=no
+07:43:04.577 MPV Options configured, initializing...
+07:43:04.577 MPV Initialized, setting up property observers...
+07:43:04.577 MPV Starting event loop...
+07:43:04.577 MPV Fully initialized
+07:43:04.577 MPV MPV version info | MPV: mpv v0.41.0-dirty
+FFmpeg: n8.1.2
+API: 2.5
+07:43:04.577 MPV Creating software render context...
+07:43:04.577 MPV Software render context created successfully
+07:43:04.577 MPV MPV backend initialized | setup=0.052s, sinceInit=0.132s, gl=0.037s
+07:43:04.610 MPV MPV: pause = true, isReady = false, hasReachedEOF = false
+07:43:04.610 MPV BackendFactory: MPV pre-warmed in 0.333s
+07:43:04.651 MPV BackendFactory: all backends pre-warmed in 0.640s
+07:43:05.333 Player Preload: metadata ready for 2 candidates in 0.43s
+07:43:05.339 Player Preload: metadata ready for 2 candidates in 0.01s
+07:43:05.340 Player Preload: metadata ready for 2 candidates in 0.00s
+07:43:05.340 Player Preload: metadata ready for 2 candidates in 0.00s
+07:43:10.348 Player YouTube Music: browse got no answer, The request timed out.
+07:43:15.832 Player Songs like demo0000013: no answer
+07:43:18.146 Player YouTube Music: browse got no answer, The request timed out.
+
+== stalls
+07:43:03.315 album-film 825 ms
+07:43:04.156 album-film 132 ms
+07:43:04.305 album-film 141 ms
+07:43:04.919 album-film 379 ms
+07:43:07.911 album-film 118 ms
