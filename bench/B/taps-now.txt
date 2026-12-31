@@ -20,3 +20,16 @@ ok      the page has Singles & EPs
 ok      the page has Videos
 ok      the page has Fans also like
 ok      an album opens
+ok      with its songs
+ok      and what it is
+ok      the album has clean texts []
+ok      Slow Harbour from Play on the album plays
+        heard 1.25 s after the tap
+ok      the others follow in their order, not shuffled any more: ["Lamplight", "Rope and Tackle", "Gulls", "A Boat Called Tomorrow", "Half Tide", "What the Fog Keeps", "Last Ferry Home"]
+ok      a pull closes the player
+ok      the album shows Rope and Tackle
+ok      Rope and Tackle from the album plays
+        heard 0.44 s after the tap
+ok      the next one on the album follows: Gulls
+ok      the song itself plays, not its video: id=find0000013
+ok      a pull closes the player
