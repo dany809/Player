@@ -1,4 +1,7 @@
 Test Case '-[TapTests.ScreenTests testAlbumWithoutPauses]' passed (93.097 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:798: error: -[TapTests.ScreenTests testCrossfade] : failed - song 3 plays
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:804: error: -[TapTests.ScreenTests testCrossfade] : failed - the music goes on after it: from 25.976556531645794 to 25.976556531645794
+Test Case '-[TapTests.ScreenTests testCrossfade]' failed (142.687 seconds).
 
 ok      it plays
 ok      the next song plays
@@ -15,3 +18,7 @@ ok      the last one fades out
 ok      the next one swells
 ok      and the last one is played to its end
 ok      then the next one goes on alone
+FAILED  song 3 plays
+FAILED  the music goes on after it: from 25.976556531645794 to 25.976556531645794
+ok      the player stays open
+ok      it plays
