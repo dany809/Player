@@ -48,6 +48,8 @@ struct PlayerPictures: View {
                 let last = layer.isLeaving ? player.leavingPicture : nil
                 MPVVideoView(backend: layer.engine, playerState: player.state)
                     .frame(width: size.width, height: last.map { size.width / max(0.2, $0.shape) } ?? size.height)
+                    // As one, or the black behind a video would darken the one below while it goes.
+                    .compositingGroup()
                     // The first frame has to be there, and enough of what follows
                     .opacity(last != nil ? (last?.fades == nil ? 1 : 0) : isShown ? 1 : 0)
                     .animation(.easeInOut(duration: last?.fades ?? 0.2), value: last != nil ? last?.fades != nil : isShown)
