@@ -1,5 +1,6 @@
 Test Case '-[TapTests.ScreenTests testArtistFromThePlayer]' passed (20.171 seconds).
 Test Case '-[TapTests.ScreenTests testClosingKeepsTheQueue]' passed (43.877 seconds).
+Test Case '-[TapTests.ScreenTests testOffline]' passed (40.128 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -26,3 +27,13 @@ ok      it offers to try again
 ok      more songs come by themselves with the connection
 ok      an artist's page says it too
 ok      and loads by itself with the connection
+ok      favorites are there
+ok      the player says why nothing plays
+        failed(Error Domain=NSURLErrorDomain Code=-1009 "(null)") none  at 0 s, waits for picture: 0, Say It Plain
+ok      the song starts by itself with the connection: playing audio  at 0 s, waits for picture: 0, Say It Plain
+ok      it plays
+ok      Pause pauses
+ok      Play goes on
+ok      the plus offers the playlists
+ok      Next plays the next song
+ok      the queue opens
