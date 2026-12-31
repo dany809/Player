@@ -3,3 +3,23 @@
 	<string>78Z5H3M6RJ.com.somebody.else</string>
 06:23:16 phone iPhone 15 Pro Max F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8
 06:23:41 taps on        1 tests
+06:24:20 xcodebuild test: 0
+/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 81: 11637 Terminated: 15          ( while sleep 20; do
+    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
+done )
+Test Case '-[TapTests.ScreenTests testTheIslandOpensTheApp]' passed (21.672 seconds).
+** TEST SUCCEEDED **
+ok      it plays
+        signed as com.somebody.else
+ok      a pull closes the player
+ok      a tap on the song opens the app
+ok      with the player open
+ok      and the music goes on
+2026-12-31 06:23:58.299 Df mediaremoted[12189:44f5d] [com.apple.amp.MediaServices:Entitlements] Processed teamID from application-identifier: teamIDIsValid=YES bundleID=com.somebody.else
+2026-12-31 06:23:58.299 Df mediaremoted[12189:44f5d] [com.apple.amp.MediaServices:Entitlements] Processed teamID from application-identifier: teamIDIsValid=YES bundleID=com.somebody.else
+2026-12-31 06:23:58.301 Df mediaremoted[12189:458c4] [com.apple.amp.mediaremote:NowPlaying] Set: 【 􁊸 LOCL (iPhone) ❯ 􀐥 com.somebody.else (12790) ❯ 􀽍 default 】 setting effectiveBundleIdentifier to <com.somebody.else>
+2026-12-31 06:24:02.148 Df mediaremoted[12189:45aab] [com.apple.amp.mediaremote:NowPlaying] [MRDNowPlayingClient] ParentAppBundleIdentifier changed from (null) to stream.yattee.app for 【 􁊸 LOCL (iPhone) ❯ 􀐥 com.somebody.else/stream.yattee.app (12790) ❯ 􀽍 default 】
+2026-12-31 06:24:02.148 Df mediaremoted[12189:45aab] [com.apple.amp.mediaremote:NowPlaying] Set: 【 􁊸 LOCL (iPhone) ❯ 􀐥 com.somebody.else/stream.yattee.app (12790) ❯ 􀽍 default 】 setting effectiveBundleIdentifier to <stream.yattee.app>
+Ready for Xcode 26.
+40 files changed
+06:24:23 unit tests
