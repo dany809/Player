@@ -1,6 +1,7 @@
 Test Case '-[TapTests.ScreenTests testArtistFromThePlayer]' passed (20.171 seconds).
 Test Case '-[TapTests.ScreenTests testClosingKeepsTheQueue]' passed (43.877 seconds).
 Test Case '-[TapTests.ScreenTests testOffline]' passed (40.128 seconds).
+Test Case '-[TapTests.ScreenTests testPlayerGoesOn]' passed (35.240 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -37,3 +38,6 @@ ok      Play goes on
 ok      the plus offers the playlists
 ok      Next plays the next song
 ok      the queue opens
+ok      the queue has clean texts []
+        now Rick Astley - Never Gonna Give You Up (Official Video), next Don't You Want Me
+ok      at the top the buttons are in their place
