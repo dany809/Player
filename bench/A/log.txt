@@ -8,3 +8,25 @@ WARN Yattee/Views/Components/PlayerVisualStyle.swift:869:14: warning: 'showsRout
 
 10:22:14 phone iPhone 15 Pro Max 9DDF57F9-F65D-46F9-A93A-ADFCE3D7D0F0
 10:22:20 taps on        1 tests
+10:23:05 xcodebuild test: 0
+/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 79: 68444 Terminated: 15          ( while sleep 20; do
+    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
+done )
+Test Case '-[TapTests.VideoTests testWordsExperiment]' passed (33.396 seconds).
+** TEST SUCCEEDED **
+video slack 0: 160 lines, 22 drawn with more rows than room, 0 with fewer. ["hold to be names maps was longest", "hills outgrew on that keeping way takes mind", "above above you town hold headlight town"]
+video slack 1: 160 lines, 0 drawn with more rows than room, 0 with fewer. []
+video slack 2: 160 lines, 0 drawn with more rows than room, 0 with fewer. []
+video slack -1: 160 lines, 0 drawn with more rows than room, 0 with fewer. []
+list slack 0: 160 lines, 0 drawn with more rows than room, 0 with fewer. []
+list slack 1: 160 lines, 0 drawn with more rows than room, 0 with fewer. []
+list slack 2: 160 lines, 0 drawn with more rows than room, 0 with fewer. []
+list slack -1: 160 lines, 0 drawn with more rows than room, 0 with fewer. []
+strip slack 0: 160 lines, 0 drawn with more rows than room, 0 with fewer. []
+strip slack 1: 160 lines, 0 drawn with more rows than room, 0 with fewer. []
+strip slack 2: 160 lines, 0 drawn with more rows than room, 0 with fewer. []
+strip slack -1: 160 lines, 0 drawn with more rows than room, 0 with fewer. []
+stage slack 0: 160 lines, 0 drawn with more rows than room, 0 with fewer. []
+stage slack 1: 160 lines, 0 drawn with more rows than room, 0 with fewer. []
+stage slack 2: 160 lines, 0 drawn with more rows than room, 0 with fewer. []
+stage slack -1: 160 lines, 0 drawn with more rows than room, 0 with fewer. []
