@@ -1,5 +1,6 @@
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:778: error: -[TapTests.ScreenTests testCrossfadeOnTheHomeScreen] : failed - for about five seconds
 Test Case '-[TapTests.ScreenTests testCrossfadeOnTheHomeScreen]' failed (67.825 seconds).
+Test Case '-[TapTests.ScreenTests testDamagedLibrary]' passed (28.655 seconds).
 
 ok      it plays
 ok      song 2 plays
@@ -27,3 +28,5 @@ ok      which asks again
 ok      starting over asks first
 ok      a new library opens
 ok      the old one is set aside
+ok      and it opens the next time
+ok      home has the mini player
