@@ -1,4 +1,5 @@
 Test Case '-[TapTests.VideoTests testNextChangesItsMind]' passed (50.137 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:188: error: -[TapTests.VideoTests testNextStandsReady] : failed - the next sound stands ready
 
 ok      a song plays: playing audio  at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      the next one stands ready
@@ -32,3 +33,4 @@ ok      it plays: playing audio  at 1 s, waits for picture: 0, Don't You Want Me
         Next, sound 2: no sound for 0.30 s, no picture for 2.22 s, the time stood still for 0.43 s, sound and picture 0.00 s apart
 ok      it is heard at once
 ok      and goes on: playing audio  at 21 s, waits for picture: 0, Don't You Want Me, loaded until 180 s
+FAILED  the next sound stands ready
