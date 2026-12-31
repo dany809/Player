@@ -68,6 +68,8 @@ SONGS = {
     ("glassgarden", "halden"): dict(trackName="Glass Garden", artistName="Halden", duration=199, plainLyrics=GARDEN, syncedLyrics=None),
     ("longwayround", "bramosei"): dict(trackName="Long Way Round", artistName="Bram Osei", duration=214, plainLyrics=ROUND, syncedLyrics=timed(ROUND, 80)),
     ("ירחמלא", "נועהלב"): dict(trackName="ירח מלא", artistName="נועה לב", duration=224, plainLyrics=YAREACH, syncedLyrics=timed(YAREACH)),
+    # As long as the video that plays in the tests
+    ("coppersky", "mirasol"): dict(trackName="Copper Sky", artistName="Mira Sol", duration=180, plainLyrics=MOON, syncedLyrics=timed(MOON)),
     # Known here by the artist's English name only. As long as the sound that plays in the tests.
     ("כלהדרכיםמובילותאלייךהביתהכשהלילהיורדעלהעיר", "noalev"): dict(
         trackName="כל הדרכים מובילות אלייך הביתה כשהלילה יורד על העיר", artistName="Noa Lev", duration=180, plainLyrics=YAREACH, syncedLyrics=timed(YAREACH)),
@@ -155,6 +157,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
             timed = song and song["syncedLyrics"] and song["trackName"] != "Long Way Round"
             return self.reply(200 if timed else 404, json.dumps(by_word(song) if timed else {"code": 404}).encode(), "application/json")
         file = ART / pathlib.Path(url.path).name
+        if url.path == "/flaky.mp4":
+            # A video that YouTube refuses the first time
+            file, first = ART / "clip.mp4", time.time() - REFUSED[0] > 45
+            if first:
+                REFUSED[0] = time.time()
+                return self.reply(404, b"", "text/plain")
         if picture := re.match(r"/(cover|wide)(\d+)=", url.path):
             # YouTube Music names the size that it wants.
             file = ART / f"{picture[1]}{picture[2]}.jpg"
@@ -196,6 +204,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def log_message(self, *args):
         print(self.path, args[1], flush=True)
+
+
+REFUSED = [0.0]
 
 
 class Server(http.server.ThreadingHTTPServer):

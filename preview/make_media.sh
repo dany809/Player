@@ -30,4 +30,10 @@ afconvert -f m4af -d aac "$out/cross.wav" "$out/cross.m4a"
 rm "$out/tone.wav" "$out/short.wav" "$out/cross.wav"
 swiftc -parse-as-library "$(dirname "$0")/make_clip.swift" -o /tmp/make-clip
 /tmp/make-clip "$out/clip.mp4"
-ls -la "$out"/tone.m4a "$out"/clip.mp4
+# Three videos that cross into each other, one held upright, and one from the old days
+/tmp/make-clip "$out/cross0.mp4" 1280 720 26 0.48
+/tmp/make-clip "$out/cross1.mp4" 1280 720 26 0.80
+/tmp/make-clip "$out/cross2.mp4" 1280 720 26 0.02
+/tmp/make-clip "$out/tall.mp4" 720 1280 120 0.60
+/tmp/make-clip "$out/old.mp4" 960 720 120 0.12
+ls -la "$out"/tone.m4a "$out"/*.mp4
