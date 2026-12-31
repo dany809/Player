@@ -1,0 +1,426 @@
+ above, once each" passed after 0.005 seconds.
+◇ Test "Two favorites take turns" started.
+2026-12-31 07:16:24.153105+0000 Yattee[31799:784604] [LoggingService] [Player] Shuffle: all 2 songs of the list again
+2026-12-31 07:16:24.154714+0000 Yattee[31799:784604] [LoggingService] [Player] Shuffle: all 2 songs of the list again
+2026-12-31 07:16:24.156670+0000 Yattee[31799:784604] [LoggingService] [Player] Shuffle: all 2 songs of the list again
+2026-12-31 07:16:24.158451+0000 Yattee[31799:784604] [LoggingService] [Player] Shuffle: all 2 songs of the list again
+2026-12-31 07:16:24.160031+0000 Yattee[31799:784604] [LoggingService] [Player] Shuffle: all 2 songs of the list again
+✔ Test "Two favorites take turns" passed after 0.011 seconds.
+◇ Test "Favorites begin again when all were on, and no other song ever comes" started.
+2026-12-31 07:16:24.167005+0000 Yattee[31799:784604] [LoggingService] [Player] Shuffle: all 6 songs of the list again
+2026-12-31 07:16:24.171210+0000 Yattee[31799:784604] [LoggingService] [Player] Shuffle: all 6 songs of the list again
+2026-12-31 07:16:24.174763+0000 Yattee[31799:784604] [LoggingService] [Player] Shuffle: all 6 songs of the list again
+2026-12-31 07:16:24.178900+0000 Yattee[31799:784604] [LoggingService] [Player] Shuffle: all 6 songs of the list again
+2026-12-31 07:16:24.183179+0000 Yattee[31799:784604] [LoggingService] [Player] Shuffle: all 6 songs of the list again
+✔ Test "Favorites begin again when all were on, and no other song ever comes" passed after 0.023 seconds.
+◇ Test "A favorite that is added meanwhile is one of them, one that is taken away isn't" started.
+✔ Test "A favorite that is added meanwhile is one of them, one that is taken away isn't" passed after 0.002 seconds.
+◇ Test "When Shuffle is turned off, the list goes on after the song that plays" started.
+✔ Test "When Shuffle is turned off, the list goes on after the song that plays" passed after 0.004 seconds.
+◇ Test "Songs that were added by hand stay in front" started.
+✔ Test "Songs that were added by hand stay in front" passed after 0.004 seconds.
+◇ Test "A list that repeats comes back to what was above the tapped song" started.
+✔ Test "A list that repeats comes back to what was above the tapped song" passed after 0.006 seconds.
+◇ Test "More favorites than the history holds all repeat" started.
+✔ Test "More favorites than the history holds all repeat" passed after 0.003 seconds.
+◇ Test "From Shuffle to Repeat, the whole list repeats" started.
+✔ Test "From Shuffle to Repeat, the whole list repeats" passed after 0.003 seconds.
+◇ Test "An album is shuffled as a whole too" started.
+✔ Test "An album is shuffled as a whole too" passed after 0.002 seconds.
+◇ Test "A part of Favorites, such as what a search found, stays among itself" started.
+2026-12-31 07:16:24.218069+0000 Yattee[31799:784604] [LoggingService] [Player] Shuffle: all 3 songs of the list again
+2026-12-31 07:16:24.220761+0000 Yattee[31799:784604] [LoggingService] [Player] Shuffle: all 3 songs of the list again
+2026-12-31 07:16:24.223136+0000 Yattee[31799:784604] [LoggingService] [Player] Shuffle: all 3 songs of the list again
+✔ Test "A part of Favorites, such as what a search found, stays among itself" passed after 0.011 seconds.
+◇ Test "A kept session still knows that it was Favorites" started.
+✔ Test "A kept session still knows that it was Favorites" passed after 0.004 seconds.
+◇ Test "A session of the version before keeps its songs, and Favorites are recognized" started.
+✔ Test "A session of the version before keeps its songs, and Favorites are recognized" passed after 0.006 seconds.
+◇ Test "Clearing the queue can be undone, list and all" started.
+✔ Test "Clearing the queue can be undone, list and all" passed after 0.003 seconds.
+◇ Test "A long list is shuffled in no time" started.
+✔ Test "A long list is shuffled in no time" passed after 0.062 seconds.
+✔ Suite "Queue" passed after 0.164 seconds.
+◇ Suite "Invidious Remote Playlist Snapshot" started.
+◇ Test "Every indexed row keeps its indexId and its server position" started.
+✔ Test "Every indexed row keeps its indexId and its server position" passed after 0.005 seconds.
+◇ Test "The same video twice is two entries, not one" started.
+✔ Test "The same video twice is two entries, not one" passed after 0.001 seconds.
+◇ Test "A row without an indexId is displayed but never addressable" started.
+✔ Test "A row without an indexId is displayed but never addressable" passed after 0.001 seconds.
+◇ Test "A nameless duplicate never borrows the entry of its twin" started.
+✔ Test "A nameless duplicate never borrows the entry of its twin" passed after 0.001 seconds.
+◇ Test "A row without an index is display-only and sorts last" started.
+✔ Test "A row without an index is display-only and sorts last" passed after 0.001 seconds.
+◇ Test "Overlapping pages collapse by index, keeping the first copy" started.
+✔ Test "Overlapping pages collapse by index, keeping the first copy" passed after 0.001 seconds.
+◇ Test "Dedupe never collapses a repeated video across pages" started.
+✔ Test "Dedupe never collapses a repeated video across pages" passed after 0.001 seconds.
+◇ Test "Out-of-order pages are sorted back into index order" started.
+✔ Test "Out-of-order pages are sorted back into index order" passed after 0.001 seconds.
+◇ Test "Playlist metadata comes from the first page" started.
+✔ Test "Playlist metadata comes from the first page" passed after 0.001 seconds.
+◇ Test "The listed flag is carried through, and its absence is not a no" started.
+✔ Test "The listed flag is carried through, and its absence is not a no" passed after 0.001 seconds.
+◇ Test "An empty page set is a decoding failure, not an empty playlist" started.
+✔ Test "An empty page set is a decoding failure, not an empty playlist" passed after 0.003 seconds.
+✔ Suite "Invidious Remote Playlist Snapshot" passed after 0.011 seconds.
+◇ Suite "Piped Remote Playlist Snapshot" started.
+◇ Test "Positions run sequentially across every page in fetch order" started.
+✔ Test "Positions run sequentially across every page in fetch order" passed after 0.002 seconds.
+◇ Test "Entry ids embed the playlist ID" started.
+✔ Test "Entry ids embed the playlist ID" passed after 0.001 seconds.
+◇ Test "An entry's displayRow is the row it is shown as" started.
+✔ Test "An entry's displayRow is the row it is shown as" passed after 0.001 seconds.
+◇ Test "A malformed row still occupies the server position it was sent at" started.
+✔ Test "A malformed row still occupies the server position it was sent at" passed after 0.001 seconds.
+◇ Test "Malformed rows shift positions across page boundaries too" started.
+✔ Test "Malformed rows shift positions across page boundaries too" passed after 0.001 seconds.
+◇ Test "A playlist with no streams yields no entries" started.
+✔ Test "A playlist with no streams yields no entries" passed after 0.001 seconds.
+◇ Test "An empty page set is a decoding failure" started.
+✔ Test "An empty page set is a decoding failure" passed after 0.001 seconds.
+✔ Suite "Piped Remote Playlist Snapshot" passed after 0.008 seconds.
+◇ Suite "Remote Playlist Entry ID" started.
+◇ Test "The same position in two playlists is two different entries" started.
+✔ Test "The same position in two playlists is two different entries" passed after 0.001 seconds.
+◇ Test "The same indexId in two playlists is two different entries" started.
+✔ Test "The same indexId in two playlists is two different entries" passed after 0.001 seconds.
+◇ Test "Identical cases are equal and hash together" started.
+✔ Test "Identical cases are equal and hash together" passed after 0.001 seconds.
+◇ Test "An Invidious id is never equal to a Piped id" started.
+✔ Test "An Invidious id is never equal to a Piped id" passed after 0.001 seconds.
+◇ Test "Entries differing only by identity stay distinct" started.
+✔ Test "Entries differing only by identity stay distinct" passed after 0.001 seconds.
+✔ Suite "Remote Playlist Entry ID" passed after 0.010 seconds.
+◇ Suite "Search History Tests" started.
+◇ Test "Add search query creates new entry" started.
+✔ Test "Add search query creates new entry" passed after 0.013 seconds.
+◇ Test "Duplicate query moves to top with case-insensitive matching" started.
+✔ Test "Duplicate query moves to top with case-insensitive matching" passed after 0.036 seconds.
+◇ Test "Enforces user-configured limit" started.
+✔ Test "Enforces user-configured limit" passed after 0.021 seconds.
+◇ Test "Delete removes specific entry" started.
+✔ Test "Delete removes specific entry" passed after 0.020 seconds.
+◇ Test "Clear all removes all entries" started.
+✔ Test "Clear all removes all entries" passed after 0.016 seconds.
+◇ Test "Whitespace trimming and empty query rejection" started.
+✔ Test "Whitespace trimming and empty query rejection" passed after 0.011 seconds.
+2026-12-31 07:16:24.453552+0000 Yattee[31799:784604] [LoggingService] [Player] Local lookup: joined pending preload
+✔ Suite "Search History Tests" passed after 0.119 seconds.
+◇ Suite "Seek Gesture Tests" started.
+◇ Suite "SeekGestureSensitivity" started.
+◇ Test "Base seconds per screen width values" started.
+✔ Test "Base seconds per screen width values" passed after 0.001 seconds.
+◇ Test "All sensitivities have display names" started.
+✔ Test "All sensitivities have display names" passed after 0.001 seconds.
+◇ Test "Sensitivity is codable" started.
+✔ Test "Sensitivity is codable" passed after 0.001 seconds.
+✔ Suite "SeekGestureSensitivity" passed after 0.001 seconds.
+◇ Suite "SeekGestureSettings" started.
+◇ Test "Default settings are disabled" started.
+✔ Test "Default settings are disabled" passed after 0.001 seconds.
+◇ Test "Default sensitivity is medium" started.
+✔ Test "Default sensitivity is medium" passed after 0.001 seconds.
+◇ Test "Settings is codable" started.
+✔ Test "Settings is codable" passed after 0.001 seconds.
+◇ Test "Settings is hashable" started.
+✔ Test "Settings is hashable" passed after 0.001 seconds.
+✔ Suite "SeekGestureSettings" passed after 0.001 seconds.
+◇ Suite "SeekGestureCalculator" started.
+◇ Suite "isHorizontalMovement" started.
+◇ Test "Horizontal movement exceeding threshold is recognized" started.
+✔ Test "Horizontal movement exceeding threshold is recognized" passed after 0.001 seconds.
+◇ Test "Horizontal movement below threshold is not recognized" started.
+✔ Test "Horizontal movement below threshold is not recognized" passed after 0.001 seconds.
+◇ Test "Negative horizontal movement is recognized" started.
+✔ Test "Negative horizontal movement is recognized" passed after 0.001 seconds.
+◇ Test "Diagonal within 30 degrees is recognized" started.
+✔ Test "Diagonal within 30 degrees is recognized" passed after 0.001 seconds.
+◇ Test "Diagonal beyond 30 degrees is not recognized" started.
+✔ Test "Diagonal beyond 30 degrees is not recognized" passed after 0.001 seconds.
+◇ Test "Vertical movement is not recognized" started.
+✔ Test "Vertical movement is not recognized" passed after 0.001 seconds.
+◇ Test "Zero movement is not recognized" started.
+✔ Test "Zero movement is not recognized" passed after 0.001 seconds.
+✔ Suite "isHorizontalMovement" passed after 0.002 seconds.
+◇ Suite "calculateDurationMultiplier" started.
+◇ Test "5 minute video gives minimum multiplier" started.
+✔ Test "5 minute video gives minimum multiplier" passed after 0.001 seconds.
+◇ Test "10 minute video gives 1.0 multiplier" started.
+✔ Test "10 minute video gives 1.0 multiplier" passed after 0.001 seconds.
+◇ Test "20 minute video gives 2.0 multiplier" started.
+✔ Test "20 minute video gives 2.0 multiplier" passed after 0.001 seconds.
+◇ Test "30 minute video gives maximum multiplier" started.
+✔ Test "30 minute video gives maximum multiplier" passed after 0.001 seconds.
+◇ Test "60 minute video is capped at maximum" started.
+✔ Test "60 minute video is capped at maximum" passed after 0.001 seconds.
+◇ Test "Very short video is capped at minimum" started.
+✔ Test "Very short video is capped at minimum" passed after 0.001 seconds.
+◇ Test "Zero duration returns default" started.
+✔ Test "Zero duration returns default" passed after 0.001 seconds.
+✔ Suite "calculateDurationMultiplier" passed after 0.002 seconds.
+◇ Suite "calculateSeekDelta" started.
+◇ Test "Full screen swipe with medium sensitivity on 10 min video" started.
+✔ Test "Full screen swipe with medium sensitivity on 10 min video" passed after 0.001 seconds.
+◇ Test "Half screen swipe" started.
+✔ Test "Half screen swipe" passed after 0.001 seconds.
+◇ Test "Negative swipe for backward seek" started.
+✔ Test "Negative swipe for backward seek" passed after 0.001 seconds.
+◇ Test "Low sensitivity gives smaller seek" started.
+✔ Test "Low sensitivity gives smaller seek" passed after 0.001 seconds.
+◇ Test "High sensitivity gives larger seek" started.
+✔ Test "High sensitivity gives larger seek" passed after 0.001 seconds.
+◇ Test "Short video reduces seek amount" started.
+✔ Test "Short video reduces seek amount" passed after 0.001 seconds.
+◇ Test "Long video increases seek amount" started.
+✔ Test "Long video increases seek amount" passed after 0.001 seconds.
+◇ Test "Small drag below minimum threshold returns nil" started.
+✔ Test "Small drag below minimum threshold returns nil" passed after 0.001 seconds.
+◇ Test "Drag at exactly minimum threshold returns value" started.
+✔ Test "Drag at exactly minimum threshold returns value" passed after 0.001 seconds.
+◇ Test "Zero screen width returns nil" started.
+✔ Test "Zero screen width returns nil" passed after 0.001 seconds.
+◇ Test "Zero duration returns nil" started.
+✔ Test "Zero duration returns nil" passed after 0.001 seconds.
+✔ Suite "calculateSeekDelta" passed after 0.031 seconds.
+◇ Suite "clampSeekTime" started.
+◇ Test "Normal forward seek within bounds" started.
+✔ Test "Normal forward seek within bounds" passed after 0.001 seconds.
+◇ Test "Normal backward seek within bounds" started.
+✔ Test "Normal backward seek within bounds" passed after 0.001 seconds.
+◇ Test "Forward seek past end is clamped" started.
+✔ Test "Forward seek past end is clamped" passed after 0.001 seconds.
+◇ Test "Backward seek past start is clamped" started.
+✔ Test "Backward seek past start is clamped" passed after 0.001 seconds.
+◇ Test "Exactly at boundary does not report hit" started.
+✔ Test "Exactly at boundary does not report hit" passed after 0.001 seconds.
+◇ Test "Zero duration clamps to zero" started.
+✔ Test "Zero duration clamps to zero" passed after 0.001 seconds.
+✔ Suite "clampSeekTime" passed after 0.001 seconds.
+✔ Suite "SeekGestureCalculator" passed after 0.038 seconds.
+◇ Suite "GesturesSettings Integration" started.
+◇ Test "hasActiveGestures includes seek gesture" started.
+✔ Test "hasActiveGestures includes seek gesture" passed after 0.001 seconds.
+◇ Test "GesturesSettings serialization with seek gesture" started.
+✔ Test "GesturesSettings serialization with seek gesture" passed after 0.001 seconds.
+✔ Suite "GesturesSettings Integration" passed after 0.001 seconds.
+✔ Suite "Seek Gesture Tests" passed after 0.041 seconds.
+◇ Suite "SortDirection Tests" started.
+◇ Test "All cases exist" started.
+✔ Test "All cases exist" passed after 0.001 seconds.
+◇ Test "System images are valid" started.
+✔ Test "System images are valid" passed after 0.001 seconds.
+◇ Test "Toggle switches direction" started.
+✔ Test "Toggle switches direction" passed after 0.001 seconds.
+◇ Test "Is Codable" started.
+✔ Test "Is Codable" passed after 0.028 seconds.
+✔ Suite "SortDirection Tests" passed after 0.029 seconds.
+◇ Suite "MediaSourceError Tests" started.
+◇ Test "MediaSourceError cases exist" started.
+✔ Test "MediaSourceError cases exist" passed after 0.001 seconds.
+◇ Test "MediaSourceError path not found includes path" started.
+✔ Test "MediaSourceError path not found includes path" passed after 0.001 seconds.
+◇ Test "MediaSourceError connection failed includes message" started.
+✔ Test "MediaSourceError connection failed includes message" passed after 0.001 seconds.
+◇ Test "isRetryable for timeout" started.
+✔ Test "isRetryable for timeout" passed after 0.001 seconds.
+◇ Test "isRetryable for noConnection" started.
+✔ Test "isRetryable for noConnection" passed after 0.001 seconds.
+2026-12-31 07:16:24.526136+0000 Yattee[31799:784604] [LoggingService] [Player] Kit stage: watch page 0.09s
+◇ Test "isRetryable for connectionFailed" started.
+✔ Test "isRetryable for connectionFailed" passed after 0.001 seconds.
+◇ Test "isRetryable for authenticationFailed" started.
+✔ Test "isRetryable for authenticationFailed" passed after 0.001 seconds.
+◇ Test "isRetryable for pathNotFound" started.
+✔ Test "isRetryable for pathNotFound" passed after 0.001 seconds.
+◇ Test "isRetryable for accessDenied" started.
+✔ Test "isRetryable for accessDenied" passed after 0.001 seconds.
+◇ Test "Error equality same cases" started.
+✔ Test "Error equality same cases" passed after 0.001 seconds.
+◇ Test "Error equality with associated values" started.
+✔ Test "Error equality with associated values" passed after 0.001 seconds.
+◇ Test "All error cases have descriptions" started.
+✔ Test "All error cases have descriptions" passed after 0.001 seconds.
+✔ Suite "MediaSourceError Tests" passed after 0.002 seconds.
+◇ Suite "MediaSource Configuration Tests" started.
+◇ Test "WebDAV factory method" started.
+✔ Test "WebDAV factory method" passed after 0.001 seconds.
+◇ Test "WebDAV without username" started.
+✔ Test "WebDAV without username" passed after 0.001 seconds.
+◇ Test "LocalFolder factory method" started.
+✔ Test "LocalFolder factory method" passed after 0.001 seconds.
+◇ Test "MediaSourceType displayName" started.
+✔ Test "MediaSourceType displayName" passed after 0.001 seconds.
+◇ Test "MediaSourceType systemImage" started.
+✔ Test "MediaSourceType systemImage" passed after 0.001 seconds.
+◇ Test "MediaSourceType CaseIterable" started.
+✔ Test "MediaSourceType CaseIterable" passed after 0.001 seconds.
+◇ Test "MediaSource urlDisplayString WebDAV" started.
+✔ Test "MediaSource urlDisplayString WebDAV" passed after 0.001 seconds.
+◇ Test "MediaSource urlDisplayString LocalFolder" started.
+✔ Test "MediaSource urlDisplayString LocalFolder" passed after 0.001 seconds.
+◇ Test "MediaSource is Identifiable" started.
+✔ Test "MediaSource is Identifiable" passed after 0.001 seconds.
+◇ Test "MediaSource is Codable" started.
+✔ Test "MediaSource is Codable" passed after 0.001 seconds.
+✔ Suite "MediaSource Configuration Tests" passed after 0.011 seconds.
+◇ Suite "MediaFile Tests" started.
+◇ Test "MediaFile initialization" started.
+✔ Test "MediaFile initialization" passed after 0.001 seconds.
+◇ Test "MediaFile directory type" started.
+✔ Test "MediaFile directory type" passed after 0.001 seconds.
+◇ Test "MediaFile is Identifiable" started.
+✔ Test "MediaFile is Identifiable" passed after 0.001 seconds.
+◇ Test "MediaFile Hashable" started.
+✔ Test "MediaFile Hashable" passed after 0.001 seconds.
+◇ Test "MediaFile isVideo for video files" started.
+✔ Test "MediaFile isVideo for video files" passed after 0.001 seconds.
+◇ Test "MediaFile isVideo false for directories" started.
+✔ Test "MediaFile isVideo false for directories" passed after 0.001 seconds.
+◇ Test "MediaFile isAudio for audio files" started.
+✔ Test "MediaFile isAudio for audio files" passed after 0.001 seconds.
+◇ Test "MediaFile isPlayable" started.
+✔ Test "MediaFile isPlayable" passed after 0.001 seconds.
+◇ Test "MediaFile fileExtension" started.
+✔ Test "MediaFile fileExtension" passed after 0.001 seconds.
+◇ Test "MediaFile formattedSize" started.
+✔ Test "MediaFile formattedSize" passed after 0.001 seconds.
+◇ Test "MediaFile systemImage" started.
+✔ Test "MediaFile systemImage" passed after 0.001 seconds.
+◇ Test "MediaFile url construction" started.
+✔ Test "MediaFile url construction" passed after 0.001 seconds.
+◇ Test "MediaFile toVideo conversion" started.
+✔ Test "MediaFile toVideo conversion" passed after 0.001 seconds.
+◇ Test "MediaFile toStream conversion" started.
+✔ Test "MediaFile toStream conversion" passed after 0.001 seconds.
+◇ Test "MediaFile preview samples" started.
+✔ Test "MediaFile preview samples" passed after 0.001 seconds.
+◇ Test "MediaFile video extensions coverage" started.
+✔ Test "MediaFile video extensions coverage" passed after 0.001 seconds.
+◇ Test "MediaFile audio extensions coverage" started.
+✔ Test "MediaFile audio extensions coverage" passed after 0.001 seconds.
+✔ Suite "MediaFile Tests" passed after 0.036 seconds.
+◇ Suite "AppTheme Tests" started.
+◇ Test "AppTheme cases" started.
+✔ Test "AppTheme cases" passed after 0.001 seconds.
+◇ Test "AppTheme colorScheme mapping" started.
+✔ Test "AppTheme colorScheme mapping" passed after 0.001 seconds.
+◇ Test "AppTheme is Codable" started.
+✔ Test "AppTheme is Codable" passed after 0.001 seconds.
+✔ Suite "AppTheme Tests" passed after 0.001 seconds.
+◇ Suite "AccentColor Tests" started.
+◇ Test "AccentColor cases" started.
+✔ Test "AccentColor cases" passed after 0.001 seconds.
+◇ Test "AccentColor is Codable" started.
+✔ Test "AccentColor is Codable" passed after 0.001 seconds.
+◇ Test "Presets exclude custom and retired indigo" started.
+✔ Test "Presets exclude custom and retired indigo" passed after 0.001 seconds.
+◇ Test "Retired indigo still decodes and resolves" started.
+✔ Test "Retired indigo still decodes and resolves" passed after 0.001 seconds.
+✔ Suite "AccentColor Tests" passed after 0.014 seconds.
+◇ Suite "Dark Accent Color Tests" started.
+◇ Test "New keys are part of the settings key set and sync globally" started.
+✔ Test "New keys are part of the settings key set and sync globally" passed after 0.001 seconds.
+◇ Test "Separate dark accent color is disabled by default" started.
+✔ Test "Separate dark accent color is disabled by default" passed after 0.001 seconds.
+◇ Test "Dark accent color falls back to light selection until set" started.
+✔ Test "Dark accent color falls back to light selection until set" passed after 0.003 seconds.
+◇ Test "Custom dark accent color falls back to light custom color until set" started.
+✔ Test "Custom dark accent color falls back to light custom color until set" passed after 0.004 seconds.
+◇ Test "Resolved accent color equals light resolution when toggle is off" started.
+✔ Test "Resolved accent color equals light resolution when toggle is off" passed after 0.004 seconds.
+✔ Suite "Dark Accent Color Tests" passed after 0.014 seconds.
+◇ Suite "VideoQuality Tests" started.
+◇ Test "VideoQuality cases" started.
+✔ Test "VideoQuality cases" passed after 2026-12-31 07:16:24.612151+0000 Yattee[31799:784604] [LoggingService] [Player] Kit stage: watch page 0.08s
+0.001 seconds.
+◇ Test "VideoQuality raw values" started.
+✔ Test "VideoQuality raw values" passed after 0.001 seconds.
+◇ Test "VideoQuality recommendedForPlatform returns valid quality" started.
+✔ Test "VideoQuality recommendedForPlatform returns valid quality" passed after 0.001 seconds.
+◇ Test "VideoQuality is Codable" started.
+✔ Test "VideoQuality is Codable" passed after 0.001 seconds.
+✔ Suite "VideoQuality Tests" passed after 0.013 seconds.
+◇ Suite "UserAgentGenerator Tests" started.
+◇ Test "Random user agent is not empty" started.
+✔ Test "Random user agent is not empty" passed after 0.001 seconds.
+◇ Test "Random user agent starts with Mozilla" started.
+✔ Test "Random user agent starts with Mozilla" passed after 0.001 seconds.
+◇ Test "Random user agent contains browser identifier" started.
+✔ Test "Random user agent contains browser identifier" passed after 0.001 seconds.
+◇ Test "Default user agent is valid" started.
+✔ Test "Default user agent is valid" passed after 0.001 seconds.
+◇ Test "Random user agent has reasonable length" started.
+✔ Test "Random user agent has reasonable length" passed after 0.001 seconds.
+◇ Test "Random user agent contains platform info" started.
+✔ Test "Random user agent contains platform info" passed after 0.001 seconds.
+✔ Suite "UserAgentGenerator Tests" passed after 0.006 seconds.
+◇ Suite "Watch history mirroring" started.
+◇ Test "A watch is posted once its progress is first saved" started.
+✔ Test "A watch is posted once its progress is first saved" passed after 0.015 seconds.
+◇ Test "A context switched mid-video does not redirect the post" started.
+✔ Test "A context switched mid-video does not redirect the post" passed after 0.016 seconds.
+◇ Test "Repeated progress saves in one session cost one post" started.
+✔ Test "Repeated progress saves in one session cost one post" passed after 0.014 seconds.
+◇ Test "Playing the same video again is a new watch and posts again" started.
+✔ Test "Playing the same video again is a new watch and posts again" passed after 0.013 seconds.
+◇ Test "A finished video played again is a new watch and posts again" started.
+✔ Test "A finished video played again is a new watch and posts again" passed after 0.015 seconds.
+◇ Test "Reloading the video already playing does not post it again" started.
+✔ Test "Reloading the video already playing does not post it again" passed after 0.014 seconds.
+◇ Test "Moving to another video starts that video's session" started.
+2026-12-31 07:16:24.729590+0000 Yattee[31799:784604] [LoggingService] [Player] Kit stage: watch page 0.10s
+✔ Test "Moving to another video starts that video's session" passed after 0.012 seconds.
+◇ Test "The first video of a playback starts a session with nothing to compare to" started.
+✔ Test "The first video of a playback starts a session with nothing to compare to" passed after 0.015 seconds.
+◇ Test "A video opened again after the player stopped is watched again" started.
+✔ Test "A video opened again after the player stopped is watched again" passed after 0.014 seconds.
+◇ Test "Progress for a video the session is not about is ignored" started.
+✔ Test "Progress for a video the session is not about is ignored" passed after 0.066 seconds.
+◇ Test "Progress after the session ended is ignored" started.
+✔ Test "Progress after the session ended is ignored" passed after 0.068 seconds.
+◇ Test "A video that is not YouTube content is never posted" started.
+✔ Test "A video that is not YouTube content is never posted" passed after 0.067 seconds.
+◇ Test "Local data is nobody's history" started.
+✔ Test "Local data is nobody's history" passed after 0.071 seconds.
+◇ Test "A backend without a history endpoint is never posted to" started.
+✔ Test "A backend without a history endpoint is never posted to" passed after 0.067 seconds.
+◇ Test "A context that is only falling back to local is not mirrored either" started.
+✔ Test "A context that is only falling back to local is not mirrored either" passed after 0.067 seconds.
+◇ Test "A failed post is tried once more and then dropped" started.
+✔ Test "A failed post is tried once more and then dropped" passed after 0.069 seconds.
+◇ Test "A post the server refused on its merits is not tried again" started.
+✔ Test "A post the server refused on its merits is not tried again" passed after 0.070 seconds.
+◇ Test "A post the transport itself refused is not tried again" started.
+✔ Test "A post the transport itself refused is not tried again" passed after 0.069 seconds.
+◇ Test "A post that could not be resolved at all is not retried" started.
+✔ Test "A post that could not be resolved at all is not retried" passed after 0.067 seconds.
+◇ Test "An account deleted while the video played has nothing to mirror to" started.
+✔ Test "An account deleted while the video played has nothing to mirror to" passed after 0.069 seconds.
+◇ Test "A post that landed says so, naming the account and the video" started.
+✔ Test "A post that landed says so, naming the account and the video" passed after 0.018 seconds.
+◇ Test "A post that never landed announces nothing" started.
+✔ Test "A post that never landed announces nothing" passed after 0.065 seconds.
+◇ Test "A flush returns only once the post it is waiting for has landed" started.
+✔ Test "A flush returns only once the post it is waiting for has landed" passed after 0.078 seconds.
+◇ Test "A flush with nothing pending returns immediately" started.
+✔ Test "A flush with nothing pending returns immediately" passed after 0.016 seconds.
+◇ Test "An account that goes away takes its unsent post with it" started.
+✔ Test "An account that goes away takes its unsent post with it" passed after 0.070 seconds.
+◇ Test "An account that goes away disowns the post already in flight" started.
+✔ Test "An account that goes away disowns the post already in flight" passed after 0.076 seconds.
+◇ Test "Another account's trouble leaves this one's post alone" started.
+✔ Test "Another account's trouble leaves this one's post alone" passed after 0.019 seconds.
+✔ Suite "Watch history mirroring" passed after 1.234 seconds.
+✔ Test run with 901 tests in 130 suites passed after 18.918 seconds.
+2026-12-31 07:16:26.377 xcodebuild[29289:778781] [MT] IDETestOperationsObserverDebug: 25.309 elapsed -- Testing started completed.
+2026-12-31 07:16:26.378 xcodebuild[29289:778781] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 07:16:26.378 xcodebuild[29289:778781] [MT] IDETestOperationsObserverDebug: 25.309 sec, +25.309 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/_temp/bench/plain/app/build/Logs/Test/Test-Yattee-2026.12.31_07-15-26-+0000.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
