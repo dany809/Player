@@ -330,7 +330,6 @@ enum DemoHarness {
         PlayerMixes.shared.forget()
     }
 
-    static var wordsWindow: UIWindow?
     /// Runs before the library is opened.
     static func beforeLibrary() {
         guard !screen.isEmpty else { return }
@@ -414,13 +413,6 @@ enum DemoHarness {
             isReady = true
             try? await Task.sleep(for: .seconds(1.5))
             print(songs[songs.count + env.dataManager.playlists().count])
-        case "words-lines":
-            guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else { return }
-            let window = UIWindow(windowScene: scene)
-            window.windowLevel = .alert + 50
-            window.rootViewController = UIHostingController(rootView: WordsExperiment(state: env.playerService.state))
-            window.makeKeyAndVisible()
-            wordsWindow = window
         case "recap": nav.navigate(to: .recap(PlayerRecap.months(in: PlayerPlayLog.shared.plays).first ?? Date()))
         case "mix":
             await PlayerMixes.shared.refresh(env)
@@ -566,51 +558,5 @@ struct DemoHarnessModifier: ViewModifier {
                 PlayerLyricsView(player: environment.playerService)
                     .appEnvironment(environment)
             }
-    }
-}
-
-
-struct WordsExperiment: View {
-    let state: PlayerState
-    let lines = """
-    Streetlight hums above the station
-    Rain is writing on the glass
-    I keep a seat for your reflection
-    Every window that I pass
-    Paper moon, hold on a little longer
-    Fold me in the corner of the morning
-    Tickets fading in my pocket
-    Names of cities I outgrew
-    All the maps were only paper
-    Every road was only you
-    Nothing here is made for keeping
-    Still we water every pane
-    Light comes in and light goes sleeping
-    Asking why the road would ever let me go, I'm still
-    Morning takes the longest way around the hills, so I am following
-    Nobody has told the river
-    """.split(separator: "\n").map(String.init)
-
-    func line(_ text: String, _ index: Int) -> PlayerLyricLine {
-        PlayerLyricLine(id: index, time: 0, text: text, words: text.split(separator: " ").map { PlayerLyricWord(text: String($0), start: 0, end: 0.01) })
-    }
-
-    var body: some View {
-        VStack(spacing: 14) {
-            ForEach(Array(lines.enumerated()), id: \.offset) { index, text in
-                PlayerKaraokeText(line: line(text, index), state: state, isActive: true, dim: 0.5, dotSize: 0)
-                    .font(.system(size: 27, weight: .bold))
-                    .foregroundStyle(.white)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .border(.red)
-                    .frame(maxWidth: 640)
-                    .padding(.horizontal, 24)
-            }
-        }
-        .frame(width: 932, height: 1300)
-        .background(Color.gray)
-        .scaleEffect(0.6)
-        .frame(width: 430, height: 932)
     }
 }

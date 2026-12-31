@@ -119,12 +119,6 @@ final class VideoTests: PlayerTestCase {
         keepLog("v-flaky")
     }
 
-    func testWordsExperiment() {
-        start("words-lines", opensPlayer: false)
-        rest(5)
-        picture("exp-words")
-    }
-
     func testPages() {
         guard startsWithPicture() else { return }
         rest(2)
@@ -477,14 +471,21 @@ final class VideoTests: PlayerTestCase {
         guard expect(showButtons(), "there is a button for them") else { writeTree("v-words"); return }
         rest(0.4)
         picture("v-words-buttons")
+        /// On a slow Mac the buttons can go in the moment between looking and tapping.
+        func turn(_ wanted: String) -> Bool {
+            for _ in 0..<4 {
+                guard showButtons() else { continue }
+                if toggle.value as? String == wanted { return true }
+                toggle.tap()
+                rest(0.4)
+            }
+            return false
+        }
         rest(5)
-        guard expect(showButtons(), "it is there again") else { return }
-        toggle.tap()
+        expect(turn("Off"), "it turns them off")
         rest(5)
         picture("v-words-off")
-        guard expect(showButtons(), "and again") else { return }
-        expect(toggle.value as? String == "Off", "the words are off: \(String(describing: toggle.value))")
-        toggle.tap()
+        expect(turn("On"), "and on")
         rest(5)
         picture("v-words-on")
         keepLog("v-words")
