@@ -526,20 +526,6 @@ final class ScreenTests: PlayerTestCase {
         rest(4)
         expect(Set(queue + [title]) == all, "and nothing else came: \(queue)")
         picture("favorites-shuffled")
-        // The songs under the controls
-        let third = queue.count > 2 ? queue[2] : ""
-        pull(from: 0.9, to: 0.45)
-        rest(1.2)
-        let name = String(third.prefix(12)), bottom = app.frame.height - 20
-        let frames: [CGRect] = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).allElementsBoundByIndex.map { $0.frame }
-        if let row = frames.first(where: { $0.height > 30 && $0.minY > 100 && $0.maxY < bottom }) {
-            touch(CGPoint(x: row.midX, y: row.midY))
-            expect(wait(6) { title == third && isPlaying }, "a tap under Up Next plays that song: \(title)")
-            rest(3)
-            expect(Set(queue).isSubset(of: all) && queue.count >= 4 && state["label"] as? String == "Favorites", "and it stays with the favorites: \(queue)")
-        } else { note("        \(name) wasn't on the screen") }
-        pull(from: 0.5, to: 0.95)
-        rest(1)
         // Through all of them
         var heard: [String] = [title]
         for _ in 0..<9 {
@@ -566,6 +552,33 @@ final class ScreenTests: PlayerTestCase {
         play("Violet Hour", from: "the search in Favorites")
         expect(wait(5) { queue.count == 7 && Set(queue + [title]) == all }, "all the other favorites follow: \(queue)")
         keepLog("favorites-shuffled")
+    }
+
+    /// A tap on a song under Up Next goes there, and what follows is still what it was.
+    func testUpNextStaysWithFavorites() {
+        start("favorites", opensPlayer: false, plays: true)
+        guard expect(shows("Liked songs", within: 20), "Favorites open") else { return }
+        play("Violet Hour", from: "Favorites")
+        tap("Shuffle")
+        guard expect(wait(5) { queue.count == 7 }, "Shuffle brings in all the others: \(queue)") else { return }
+        let all = Set(queue + [title])
+        pull(from: 0.9, to: 0.4)
+        rest(1.5)
+        let bottom = app.frame.height - 24
+        for (place, song) in queue.enumerated().dropFirst() {
+            let name = String(song.split(separator: "(")[0].split(separator: "|")[0].split(separator: "-").last?.trimmingCharacters(in: .whitespaces).prefix(10) ?? "")
+            let frames: [CGRect] = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).allElementsBoundByIndex.map { $0.frame }
+            guard let row = frames.first(where: { $0.height > 30 && $0.minY > 150 && $0.maxY < bottom }) else { continue }
+            picture("up-next")
+            touch(CGPoint(x: row.midX, y: row.midY))
+            expect(wait(6) { title == song && isPlaying }, "a tap on song \(place + 1) under Up Next plays it: \(title)")
+            rest(4)
+            expect(Set(queue).isSubset(of: all) && queue.count == 6 - place, "and after it come the favorites that waited there: \(queue)")
+            expect(state["label"] as? String == "Favorites", "from Favorites")
+            keepLog("up-next")
+            return
+        }
+        expect(false, "a song under Up Next is on the screen")
     }
 
     func testSwipePlaysNext() {
