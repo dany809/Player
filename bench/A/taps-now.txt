@@ -1,5 +1,6 @@
 Test Case '-[TapTests.ScreenTests testAlbumSongThatIsAVideo]' passed (15.898 seconds).
 Test Case '-[TapTests.ScreenTests testComingBackToAVideo]' passed (44.550 seconds).
+Test Case '-[TapTests.ScreenTests testLandscape]' passed (82.272 seconds).
 
 ok      the album opens
 ok      Half a World Away from an album in Video mode plays
@@ -23,3 +24,11 @@ ok      a video has buttons
 ok      the video has settings
 ok      they close
 ok      the button fills the screen with the video
+ok      and it stays, although the phone is upright
+ok      turning the phone brings it back
+ok      a song stays upright
+ok      Home stays upright
+ok      Search in Video mode shows Slow Harbour
+ok      Slow Harbour from Search in Video mode plays
+        heard 1.01 s after the tap
+ok      from the start it is the music video's sound: id=clip0000004
