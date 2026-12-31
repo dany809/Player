@@ -21,6 +21,8 @@ Test Case '-[TapTests.ScreenTests testTheIslandOpensTheApp]' passed (20.149 seco
 Test Case '-[TapTests.ScreenTests testTips]' passed (27.013 seconds).
 Test Case '-[TapTests.ScreenTests testViewOptions]' passed (29.163 seconds).
 Test Case '-[TapTests.TapTests testLyricLinesChange]' passed (62.705 seconds).
+Test Case '-[TapTests.TapTests testLyricsCardAndStyles]' passed (18.003 seconds).
+Test Case '-[TapTests.TapTests testSongsFollowEachOther]' passed (16.661 seconds).
 
 ok      it plays
 ok      the next song plays
@@ -267,3 +269,4 @@ ok      the songs are there as covers
 ok      Favorites open
 ok      favorites can be sorted
         by artist: ["Say It Plain, Ama Bright, 2:49, Say It Plain, Ama Bright, 2:49, Say It Plain, Ama Bright, 2:49", "Glass Garden, Halden, 2:58, Glass Garden, Halden, 2:58, Glass Garden, Halden, 2:58", "Marigold, Juno Park, 3:13, Marigold, Juno Park, 3:13, Marigold, Juno Park, 3:13", "Violet Hour, Kestrel & Co., 4:12, Violet Hour, Kestrel & Co., 4:12, Violet Hour, Kestrel & Co., 4:12"]
+from 7.5 s into a 9 s song to the next one playing: 3.1 s
