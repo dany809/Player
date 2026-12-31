@@ -1,4 +1,5 @@
 Test Case '-[TapTests.ScreenTests testAlbumWithoutPauses]' passed (41.108 seconds).
+Test Case '-[TapTests.ScreenTests testCrossfade]' passed (60.282 seconds).
 
 ok      it plays
 ok      the next song plays
@@ -15,3 +16,15 @@ ok      the last one fades out
 ok      the next one swells
 ok      and the last one is played to its end
 ok      then the next one goes on alone
+ok      song 3 plays
+ok      both songs are heard together: 44 looks
+        together for 4.8 s; the last song 99 → 2 %, the next 1 → 99 %, the last one got to 25.95 of 26 s
+ok      for about five seconds
+ok      the last one fades out
+ok      the next one swells
+ok      and the last one is played to its end
+ok      then the next one goes on alone
+ok      the music goes on after it: from 6.509966615462556 to 8.505919658462599
+ok      the player stays open
+ok      Favorites open
+ok      Favorites shows Glass Garden
