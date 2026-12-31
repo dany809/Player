@@ -1,1 +1,1 @@
-compile demo; put_on; taps "VideoTests/testSmallAndLargeAgain VideoTests/testDoubleTaps TapTests/testRow5AirPlay ScreenTests/testTheIslandControlsTheApp ScreenTests/testPlayerGoesOn ScreenTests/testComingBackToAVideo ScreenTests/testVideoModeFromAList"
+compile demo; put_on; taps "VideoTests/testPictureThatStandsStill"

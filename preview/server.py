@@ -166,9 +166,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if first:
                 REFUSED[0] = time.time()
                 return self.reply(404, b"", "text/plain")
-        if url.path == "/breaks.m4a":
-            # A connection that breaks off after a third of the song, and can't be picked up for a while
-            file, since = ART / "tone.m4a", time.time() - BROKEN[0]
+        if url.path in ("/breaks.m4a", "/halts.mp4"):
+            # A connection that breaks off after a third of the song or its picture, and can't be picked up for a while
+            file, since = ART / ("tone.m4a" if url.path == "/breaks.m4a" else "clip.mp4"), time.time() - BROKEN[0]
             at = int((self.headers.get("Range", "") or "bytes=0-")[6:].partition("-")[0] or 0)
             if since > 300:
                 BROKEN[0] = time.time()
@@ -177,7 +177,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     return self.reply(403, b"", "text/plain")
                 body = file.read_bytes()
                 self.send_response(206)
-                for name, value in (("Content-Type", "audio/mp4"), ("Accept-Ranges", "bytes"), ("Content-Length", str(len(body) - at)), ("Content-Range", f"bytes {at}-{len(body) - 1}/{len(body)}")):
+                for name, value in (("Content-Type", "audio/mp4" if file.suffix == ".m4a" else "video/mp4"), ("Accept-Ranges", "bytes"), ("Content-Length", str(len(body) - at)), ("Content-Range", f"bytes {at}-{len(body) - 1}/{len(body)}")):
                     self.send_header(name, value)
                 self.end_headers()
                 try:

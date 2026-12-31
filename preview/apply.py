@@ -69,6 +69,7 @@ edit("Services/Player/MPV/MPVClient.swift", ("    /// Internal property setter (
 """))
 edit("Services/Player/MPVBackend.swift", ("    // MARK: - Sound\n", """    var demoHasPicture: Bool { mpvClient?.demoTrack() ?? "no" != "no" }
     var demoPath: String { mpvClient?.demoPath() ?? "" }
+    var demoFrameAge: Double { mpvClient.map { (ContinuousClock.now - $0.lastFrame) / .seconds(1) } ?? 0 }
 
     func demoSound() -> [String: Any] {
         var found: [String: Any] = mpvClient?.demoSound() ?? [:]

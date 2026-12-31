@@ -178,6 +178,10 @@ final class MPVClient: @unchecked Sendable {
     /// Callback for when a new video frame is available (not just any redraw)
     var onVideoFrameReady: (() -> Void)?
 
+    private let frameSeen = OSAllocatedUnfairLock(initialState: ContinuousClock.now)
+    /// When there was a new frame of the picture the last time.
+    var lastFrame: ContinuousClock.Instant { frameSeen.withLock { $0 } }
+
     // MARK: - Initialization
 
     init() {}
@@ -1532,6 +1536,7 @@ final class MPVClient: @unchecked Sendable {
 
                         // Notify specifically when there's a video frame
                         if hasVideoFrame {
+                            client.frameSeen.withLock { $0 = .now }
                             client.onVideoFrameReady?()
                         }
                     }
@@ -1648,6 +1653,7 @@ final class MPVClient: @unchecked Sendable {
 
                         // Notify specifically when there's a video frame
                         if hasVideoFrame {
+                            client.frameSeen.withLock { $0 = .now }
                             client.onVideoFrameReady?()
                         }
                     }

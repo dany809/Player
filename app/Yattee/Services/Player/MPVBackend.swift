@@ -1267,6 +1267,25 @@ final class MPVBackend: PlayerBackend {
         return false
     }
 
+    // MARK: - A picture that stands still
+
+    /// Since when the picture could be seen moving, without a break.
+    private var pictureWatchedSince: ContinuousClock.Instant?
+
+    /// A video's sound is here long before all of its picture. When Wi-Fi goes away in the middle,
+    /// the sound goes on by itself, and the picture stands still at the last frame that came.
+    private func watchPicture() {
+        guard isPlaying, !isPlayingEnd, isReady, loadedStreamHasVideo, hasDrawnPicture, !isVideoDisabledForBackground,
+              !isPictureReturning, !isPictureJoining, !isSeeking, !pausedForCache, _playerView?.window != nil,
+              duration - currentTime > 8, let mpvClient else { return pictureWatchedSince = nil }
+        let since = pictureWatchedSince ?? .now
+        pictureWatchedSince = since
+        // Some videos have only a frame a second.
+        guard ContinuousClock.now - max(since, mpvClient.lastFrame) > .seconds(max(4, containerFps > 0 ? 5 / containerFps : 0)) else { return }
+        pictureWatchedSince = nil
+        delegate?.backendPictureStandsStill(self)
+    }
+
     /// Lets mpv open a picture beside the song and show it. One that is on already goes on until then.
     private func addPicture(_ url: URL) async {
         guard let client = mpvClient else { return }
@@ -1753,6 +1772,7 @@ extension MPVBackend: MPVClientDelegate {
                 timeSeenAt = .now
                 renderView?.updateTimePosition(time)
                 delegate?.backend(self, didUpdateTime: time)
+                watchPicture()
                 // Ready state is now handled by handleFirstFrameRendered()
             }
 

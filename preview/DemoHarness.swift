@@ -142,7 +142,7 @@ enum DemoHarness {
                     "ahead": env.playerService.ahead?.song.videoID ?? "", "next": state.queue.first?.video.id.videoID ?? "",
                     // What the player says that it plays, and what mpv has really opened
                     "id": state.currentVideo?.id.videoID ?? "", "opened": (env.playerService.currentBackend as? MPVBackend)?.demoPath ?? "",
-                    "loaded": state.untrackedBufferedTime,
+                    "loaded": state.untrackedBufferedTime, "frameAge": (env.playerService.currentBackend as? MPVBackend)?.demoFrameAge ?? 0,
                     // Not only the player says so, mpv has one as well
                     "picture": state.showsPicture && (env.playerService.currentBackend as? MPVBackend)?.demoHasPicture == true,
                     "pip": state.pipState == .active ? "active" : "no", "pipPossible": state.isPiPPossible,
@@ -198,7 +198,8 @@ enum DemoHarness {
                 let player = env.playerService, state = player.state
                 var line: [String: Any] = [
                     "at": Date().timeIntervalSince1970, "playback": "\(state.playbackState)", "title": state.currentVideo?.title ?? "", "time": state.currentTime,
-                    "stream": state.currentStream.map { $0.isAudioOnly ? "audio" : "video" } ?? "none", "picture": state.showsPicture
+                    "stream": state.currentStream.map { $0.isAudioOnly ? "audio" : "video" } ?? "none", "picture": state.showsPicture,
+                    "frameAge": (player.currentBackend as? MPVBackend)?.demoFrameAge ?? 0
                 ]
                 if let old = player.leaving?.engine { line["old"] = old.demoSound() }
                 if let new = player.currentBackend as? MPVBackend { line["new"] = new.demoSound() }
