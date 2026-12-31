@@ -1,3 +1,4 @@
+Test Case '-[TapTests.ScreenTests testCrossfade]' passed (77.569 seconds).
 
 ok      it plays
 ok      the next one comes in before the end
@@ -9,3 +10,21 @@ ok      the last one fades out
 ok      the next one swells
 ok      and the last one is played to its end
 ok      then the next one goes on alone
+ok      song 3 plays
+ok      both songs are heard together: 47 looks
+        together for 4.9 s; the last song 99 → 2 %, the next 2 → 99 %, the last one got to 26.00 of 26 s
+ok      for about five seconds
+ok      the last one fades out
+ok      the next one swells
+ok      and the last one is played to its end
+ok      then the next one goes on alone
+ok      the music goes on after it: from 6.509903531462556 to 8.504710365462598
+ok      the player stays open
+ok      Favorites open
+ok      Favorites shows Slow Harbour
+ok      Slow Harbour from Favorites plays
+        heard 0.79 s after the tap
+ok      without Shuffle the ones below it follow: ["Mira Sol - Copper Sky [Official Music Video]", "Nova Lane - Paper Moon (Official Audio)"]
+ok      with it, all the others: ["Mira Sol - Copper Sky [Official Music Video]", "Half a World Away From the Place We Used to Call Home", "Nova Lane - Paper Moon (Official Audio)", "Violet Hour", "Glass Garden (Lyric Video)", "Marigold | Official Visualizer", "Say It Plain"]
+ok      every favorite is there, and only favorites
+ok      and nothing else came: ["Mira Sol - Copper Sky [Official Music Video]", "Half a World Away From the Place We Used to Call Home", "Nova Lane - Paper Moon (Official Audio)", "Violet Hour", "Glass Garden (Lyric Video)", "Marigold | Official Visualizer", "Say It Plain"]
