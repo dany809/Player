@@ -1,0 +1,544 @@
+bug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Info.plist /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/empty-TapTests.plist (in target 'TapTests' from project 'Taps')
+    cd /Users/runner/work/_temp/bench/tests
+    builtin-infoPlistUtility /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/empty-TapTests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/ProductTypeInfoPlistAdditions.plist -o /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Info.plist
+
+CopySwiftLibs /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest (in target 'TapTests' from project 'Taps')
+    cd /Users/runner/work/_temp/bench/tests
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/TapTests --scan-folder /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Frameworks --scan-folder /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/PlugIns --scan-folder /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/SystemExtensions --scan-folder /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.A73ZZa/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+CodeSign /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest (in target 'TapTests' from project 'Taps')
+    cd /Users/runner/work/_temp/bench/tests
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest
+/Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest: replacing existing signature
+
+CodeSign /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app (in target 'TapTests' from project 'Taps')
+    cd /Users/runner/work/_temp/bench/tests
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app
+/Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app: replacing existing signature
+
+2026-12-31 09:36:59.712260+0000 TapTests-Runner[98687:730263] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-31 09:37:00.441.
+Test Suite 'TapTests.xctest' started at 2026-12-31 09:37:00.442.
+Test Suite 'VideoTests' started at 2026-12-31 09:37:00.442.
+Test Case '-[TapTests.VideoTests testArrow]' started.
+    t =     0.00s Start Test at 2026-12-31 09:37:00.443
+    t =     0.17s Set Up
+    t =     0.18s Open stream.yattee.app
+    t =     0.18s     Launch stream.yattee.app
+    t =     0.76s         Setting up automation session
+objc[98687]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10a528310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10a5ec398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     1.39s         Wait for stream.yattee.app to idle
+    t =     4.01s Waiting 40.0s for "Queue" Button to exist
+    t =     5.07s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     5.07s         Checking existence of `"Queue" Button`
+NOTE ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+    t =     8.66s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (215.0, 170.0)
+    t =     8.66s     Wait for stream.yattee.app to idle
+    t =     8.67s     Find the Application 'stream.yattee.app'
+    t =     8.80s     Check for interrupting elements affecting "Player" Application
+    t =     8.92s     Synthesize event
+    t =     8.92s         Find the Application 'stream.yattee.app'
+    t =     9.01s         Find the Application 'stream.yattee.app'
+    t =     9.09s         Find the Application 'stream.yattee.app'
+    t =     9.45s     Wait for stream.yattee.app to idle
+    t =    10.07s Checking existence of `"player.expandedSheet" Any`
+    t =    10.11s Get all elements bound by index for: Elements matching predicate 'label == "Make the player small"'
+    t =    10.20s Find the Button (Element at index 0)
+    t =    10.30s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (398.0, 91.0)
+    t =    10.30s     Wait for stream.yattee.app to idle
+    t =    10.30s     Find the Application 'stream.yattee.app'
+    t =    10.41s     Check for interrupting elements affecting "Player" Application
+    t =    10.51s     Synthesize event
+    t =    10.51s         Find the Application 'stream.yattee.app'
+    t =    10.60s         Find the Application 'stream.yattee.app'
+    t =    10.72s         Find the Application 'stream.yattee.app'
+    t =    11.10s     Wait for stream.yattee.app to idle
+NOTE ok      the arrow makes the player small: playing video 1280x720 at 6 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+    t =    13.34s Terminate stream.yattee.app:98715
+    t =    14.41s Open stream.yattee.app
+    t =    14.41s     Launch stream.yattee.app
+    t =    14.53s         Setting up automation session
+    t =    15.51s         Wait for stream.yattee.app to idle
+    t =    18.01s Waiting 40.0s for "Queue" Button to exist
+    t =    19.07s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =    19.07s         Checking existence of `"Queue" Button`
+NOTE ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+    t =    21.74s Setting device orientation to Landscape Left
+    t =    21.75s     Device orientation changed to Landscape Left
+    t =    21.86s     Interface orientation changed to Landscape Right
+    t =    21.87s     Wait for stream.yattee.app to idle
+    t =    24.16s Find the Window (First Match)
+    t =    24.18s Find the Window (First Match)
+    t =    28.00s Find the Application 'stream.yattee.app'
+    t =    28.08s Find the Application 'stream.yattee.app'
+    t =    28.13s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (466.0, 125.0)
+    t =    28.13s     Wait for stream.yattee.app to idle
+    t =    28.14s     Find the Application 'stream.yattee.app'
+    t =    28.19s     Check for interrupting elements affecting "Player" Application
+    t =    28.28s     Synthesize event
+    t =    28.28s         Find the Application 'stream.yattee.app'
+    t =    28.35s         Find the Application 'stream.yattee.app'
+    t =    28.42s         Find the Application 'stream.yattee.app'
+    t =    28.78s     Wait for stream.yattee.app to idle
+    t =    33.35s Find the Application 'stream.yattee.app'
+    t =    33.42s Find the Application 'stream.yattee.app'
+    t =    33.48s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (466.0, 125.0)
+    t =    33.49s     Wait for stream.yattee.app to idle
+    t =    33.49s     Find the Application 'stream.yattee.app'
+    t =    33.55s     Check for interrupting elements affecting "Player" Application
+    t =    33.65s     Synthesize event
+    t =    33.65s         Find the Application 'stream.yattee.app'
+    t =    33.72s         Find the Application 'stream.yattee.app'
+    t =    33.79s         Find the Application 'stream.yattee.app'
+    t =    34.14s     Wait for stream.yattee.app to idle
+    t =    34.66s Waiting 2.0s for "player.closeButton" Button to exist
+    t =    35.72s     Checking `Expect predicate `existsNoRetry == 1` for object "player.closeButton" Button`
+    t =    35.72s         Checking existence of `"player.closeButton" Button`
+NOTE ok      there is an arrow sideways too
+    t =    35.76s Find the "player.closeButton" Button
+    t =    35.81s Find the "player.closeButton" Button
+    t =    39.65s Find the Application 'stream.yattee.app'
+    t =    39.71s Find the Application 'stream.yattee.app'
+    t =    39.79s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (466.0, 125.0)
+    t =    39.79s     Wait for stream.yattee.app to idle
+    t =    39.80s     Find the Application 'stream.yattee.app'
+    t =    39.88s     Check for interrupting elements affecting "Player" Application
+    t =    39.97s     Synthesize event
+    t =    39.97s         Find the Application 'stream.yattee.app'
+    t =    40.05s         Find the Application 'stream.yattee.app'
+    t =    40.13s         Find the Application 'stream.yattee.app'
+    t =    40.48s     Wait for stream.yattee.app to idle
+    t =    40.99s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (835.0, 32.0)
+    t =    40.99s     Wait for stream.yattee.app to idle
+    t =    41.00s     Find the Application 'stream.yattee.app'
+    t =    41.08s     Check for interrupting elements affecting "Player" Application
+    t =    41.18s     Synthesize event
+    t =    41.18s         Find the Application 'stream.yattee.app'
+    t =    41.25s         Find the Application 'stream.yattee.app'
+    t =    41.35s         Find the Application 'stream.yattee.app'
+    t =    41.71s     Wait for stream.yattee.app to idle
+NOTE ok      and sideways: playing video 1280x720 at 23 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+    t =    43.96s Interface orientation changed to Portrait
+    t =    44.38s Tear Down
+    t =    44.38s     Setting device orientation to Portrait
+    t =    44.39s         Device orientation changed to Portrait
+    t =    44.40s         Wait for stream.yattee.app to idle
+    t =    44.40s     Terminate stream.yattee.app:99364
+Test Case '-[TapTests.VideoTests testArrow]' passed (45.831 seconds).
+Test Case '-[TapTests.VideoTests testAwayAndBack]' started.
+    t =     0.00s Start Test at 2026-12-31 09:37:46.275
+    t =     0.04s Set Up
+    t =     0.04s Open stream.yattee.app
+    t =     0.04s     Launch stream.yattee.app
+    t =     0.23s         Setting up automation session
+    t =     1.12s         Wait for stream.yattee.app to idle
+    t =     3.45s Waiting 40.0s for "Queue" Button to exist
+    t =     4.51s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     4.51s         Checking existence of `"Queue" Button`
+NOTE ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+    t =     9.24s Pressing Home button
+    t =    11.72s Open stream.yattee.app
+    t =    11.72s     Activate stream.yattee.app
+    t =    11.83s         Wait for stream.yattee.app to idle
+NOTE ok      after 2 s away the picture is back: playing video 1280x720 at 17 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+NOTE         back after 2 s: no sound for 0.00 s, no picture for 0.00 s, the time stood still for 0.11 s, sound and picture 0.03 s apart
+    t =    24.97s Pressing Home button
+    t =    39.43s Open stream.yattee.app
+    t =    39.44s     Activate stream.yattee.app
+    t =    39.49s         Wait for stream.yattee.app to idle
+NOTE ok      after 14 s away the picture is back: playing video 1280x720 at 44 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+NOTE         back after 14 s: no sound for 0.00 s, no picture for 0.46 s, the time stood still for 0.19 s, sound and picture 0.19 s apart
+    t =    52.54s Tear Down
+    t =    52.54s     Setting device orientation to Portrait
+    t =    52.55s         Wait for stream.yattee.app to idle
+    t =    52.56s     Terminate stream.yattee.app:1189
+Test Case '-[TapTests.VideoTests testAwayAndBack]' passed (53.805 seconds).
+Test Case '-[TapTests.VideoTests testCrossingWhileAway]' started.
+    t =     0.00s Start Test at 2026-12-31 09:38:40.082
+    t =     0.04s Set Up
+    t =     0.04s Open stream.yattee.app
+    t =     0.04s     Launch stream.yattee.app
+    t =     0.19s         Setting up automation session
+    t =     1.13s         Wait for stream.yattee.app to idle
+    t =     3.59s Waiting 40.0s for "Queue" Button to exist
+    t =     4.65s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     4.65s         Checking existence of `"Queue" Button`
+NOTE ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+    t =    13.05s Pressing Home button
+NOTE ok      away, song 2 plays: playing audio  at 7 s, waits for picture: 1, Rick Astley - Never Gonna Give You Up (Official Video)
+NOTE         from one into the next while away: no sound for 0.00 s, no picture for 8.86 s, the time stood still for 1.68 s, sound and picture 0.05 s apart
+    t =    32.26s Open stream.yattee.app
+    t =    32.26s     Activate stream.yattee.app
+    t =    32.30s         Wait for stream.yattee.app to idle
+NOTE ok      and its picture is there: playing video 1280x720 at 17 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+NOTE         back in the app: no sound for 0.00 s, no picture for 0.75 s, the time stood still for 0.50 s, sound and picture 0.03 s apart
+    t =    54.89s Pressing Home button
+NOTE FAILED  away, song 3 plays: ended video 1280x720 at 25 s, waits for picture: 0, Don't You Want Me
+    t =    95.61s Requesting snapshot of accessibility hierarchy for app with pid 4261
+    t =    96.08s Requesting snapshot of accessibility hierarchy for app with pid 4261
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:337: error: -[TapTests.VideoTests testCrossingWhileAway] : failed - away, song 3 plays: ended video 1280x720 at 25 s, waits for picture: 0, Don't You Want Me
+    t =    96.52s Tear Down
+    t =    96.52s     Setting device orientation to Portrait
+    t =    96.53s         Wait for com.apple.springboard to idle
+    t =    96.53s     Terminate stream.yattee.app:4261
+Test Case '-[TapTests.VideoTests testCrossingWhileAway]' failed (98.007 seconds).
+Test Case '-[TapTests.VideoTests testCrossingWithACover]' started.
+    t =     0.00s Start Test at 2026-12-31 09:40:18.090
+    t =     0.04s Set Up
+    t =     0.04s Open stream.yattee.app
+    t =     0.04s     Launch stream.yattee.app
+    t =     0.19s         Setting up automation session
+    t =     1.22s         Wait for stream.yattee.app to idle
+    t =     3.82s Waiting 40.0s for "Queue" Button to exist
+    t =     4.88s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     4.88s         Checking existence of `"Queue" Button`
+NOTE ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+NOTE ok      the next one comes in
+NOTE ok      song 2 plays: playing audio  at 16 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+NOTE         from a video into a cover: no sound for 0.00 s, no picture for 18.81 s, the time stood still for 1.14 s, sound and picture 0.01 s apart
+NOTE ok      the next one comes in
+NOTE ok      song 3 plays: playing video 1280x720 at 15 s, waits for picture: 0, Don't You Want Me
+NOTE         from a cover into a video: no sound for 0.00 s, no picture for 2.05 s, the time stood still for 1.30 s, sound and picture 0.14 s apart
+    t =    62.72s Tear Down
+    t =    62.72s     Setting device orientation to Portrait
+    t =    62.73s         Wait for stream.yattee.app to idle
+    t =    62.74s     Terminate stream.yattee.app:10686
+Test Case '-[TapTests.VideoTests testCrossingWithACover]' passed (64.334 seconds).
+Test Case '-[TapTests.VideoTests testQuality]' started.
+    t =     0.00s Start Test at 2026-12-31 09:41:22.425
+    t =     0.04s Set Up
+    t =     0.04s Open stream.yattee.app
+    t =     0.04s     Launch stream.yattee.app
+    t =     0.18s         Setting up automation session
+    t =     1.14s         Wait for stream.yattee.app to idle
+    t =     3.62s Waiting 40.0s for "Queue" Button to exist
+    t =     4.66s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     4.66s         Checking existence of `"Queue" Button`
+NOTE ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+    t =     9.18s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (215.0, 170.0)
+    t =     9.19s     Wait for stream.yattee.app to idle
+    t =     9.19s     Find the Application 'stream.yattee.app'
+    t =     9.31s     Check for interrupting elements affecting "Player" Application
+    t =     9.44s     Synthesize event
+    t =     9.45s         Find the Application 'stream.yattee.app'
+    t =     9.55s         Find the Application 'stream.yattee.app'
+    t =     9.65s         Find the Application 'stream.yattee.app'
+    t =    10.04s     Wait for stream.yattee.app to idle
+    t =    10.66s Checking existence of `"player.expandedSheet" Any`
+    t =    10.70s Get all elements bound by index for: Elements matching predicate 'label == "Video Settings"'
+    t =    10.79s Find the Button (Element at index 0)
+    t =    10.87s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (344.0, 91.0)
+    t =    10.87s     Wait for stream.yattee.app to idle
+    t =    10.87s     Find the Application 'stream.yattee.app'
+    t =    10.98s     Check for interrupting elements affecting "Player" Application
+    t =    11.11s     Synthesize event
+    t =    11.11s         Find the Application 'stream.yattee.app'
+    t =    11.22s         Find the Application 'stream.yattee.app'
+    t =    11.35s         Find the Application 'stream.yattee.app'
+    t =    11.74s     Wait for stream.yattee.app to idle
+    t =    12.10s Waiting 6.0s for "Quality" StaticText to exist
+    t =    13.12s     Checking `Expect predicate `existsNoRetry == 1` for object "Quality" StaticText`
+    t =    13.12s         Checking existence of `"Quality" StaticText`
+NOTE ok      the video has settings
+    t =    14.16s Checking existence of `Button (First Match)`
+NOTE ok      one can choose 360p
+    t =    14.87s Tap Button (First Match)
+    t =    14.87s     Wait for stream.yattee.app to idle
+    t =    14.87s     Find the Button (First Match)
+    t =    15.10s     Check for interrupting elements affecting "360p" Button
+    t =    15.23s     Synthesize event
+    t =    15.54s     Wait for stream.yattee.app to idle
+NOTE ok      360p: playing video 640x360 at 18 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+NOTE         360p: no sound for 0.00 s, no picture for 0.00 s, the time stood still for 0.14 s, sound and picture 0.02 s apart
+    t =    26.13s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (215.0, 170.0)
+    t =    26.13s     Wait for stream.yattee.app to idle
+    t =    26.14s     Find the Application 'stream.yattee.app'
+    t =    26.25s     Check for interrupting elements affecting "Player" Application
+    t =    26.38s     Synthesize event
+    t =    26.38s         Find the Application 'stream.yattee.app'
+    t =    26.47s         Find the Application 'stream.yattee.app'
+    t =    26.57s         Find the Application 'stream.yattee.app'
+    t =    26.99s     Wait for stream.yattee.app to idle
+    t =    27.60s Checking existence of `"player.expandedSheet" Any`
+    t =    27.63s Get all elements bound by index for: Elements matching predicate 'label == "Video Settings"'
+    t =    27.70s Find the Button (Element at index 0)
+    t =    27.78s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (344.0, 91.0)
+    t =    27.78s     Wait for stream.yattee.app to idle
+    t =    27.79s     Find the Application 'stream.yattee.app'
+    t =    27.89s     Check for interrupting elements affecting "Player" Application
+    t =    28.01s     Synthesize event
+    t =    28.01s         Find the Application 'stream.yattee.app'
+    t =    28.10s         Find the Application 'stream.yattee.app'
+    t =    28.23s         Find the Application 'stream.yattee.app'
+    t =    28.63s     Wait for stream.yattee.app to idle
+    t =    28.69s Waiting 6.0s for "Quality" StaticText to exist
+    t =    29.76s     Checking `Expect predicate `existsNoRetry == 1` for object "Quality" StaticText`
+    t =    29.76s         Checking existence of `"Quality" StaticText`
+NOTE ok      the video has settings
+    t =    30.73s Checking existence of `Button (First Match)`
+NOTE ok      one can choose 720p
+    t =    31.34s Tap Button (First Match)
+    t =    31.34s     Wait for stream.yattee.app to idle
+    t =    31.35s     Find the Button (First Match)
+    t =    31.62s     Check for interrupting elements affecting "720p" Button
+    t =    31.75s     Synthesize event
+    t =    32.06s     Wait for stream.yattee.app to idle
+NOTE ok      720p: playing video 1280x720 at 35 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+NOTE         720p: no sound for 0.00 s, no picture for 0.00 s, the time stood still for 0.23 s, sound and picture 0.06 s apart
+    t =    42.78s Tear Down
+    t =    42.79s     Setting device orientation to Portrait
+    t =    42.79s         Wait for stream.yattee.app to idle
+    t =    42.80s     Terminate stream.yattee.app:13187
+Test Case '-[TapTests.VideoTests testQuality]' passed (44.142 seconds).
+Test Case '-[TapTests.VideoTests testSideways]' started.
+    t =     0.00s Start Test at 2026-12-31 09:42:06.568
+    t =     0.04s Set Up
+    t =     0.04s Open stream.yattee.app
+    t =     0.04s     Launch stream.yattee.app
+    t =     0.17s         Setting up automation session
+    t =     1.15s         Wait for stream.yattee.app to idle
+    t =     3.74s Waiting 40.0s for "Queue" Button to exist
+    t =     4.75s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     4.75s         Checking existence of `"Queue" Button`
+NOTE ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+    t =     9.33s Setting device orientation to Landscape Left
+    t =     9.33s     Device orientation changed to Landscape Left
+    t =     9.42s     Interface orientation changed to Landscape Right
+    t =     9.42s     Wait for stream.yattee.app to idle
+    t =    16.05s Find the Window (First Match)
+    t =    16.07s Find the Window (First Match)
+NOTE ok      a video turns with the phone
+    t =    21.93s Find the Application 'stream.yattee.app'
+    t =    22.00s Find the Application 'stream.yattee.app'
+    t =    22.07s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (466.0, 125.0)
+    t =    22.07s     Wait for stream.yattee.app to idle
+    t =    22.08s     Find the Application 'stream.yattee.app'
+    t =    22.16s     Check for interrupting elements affecting "Player" Application
+    t =    22.24s     Synthesize event
+    t =    22.24s         Find the Application 'stream.yattee.app'
+    t =    22.30s         Find the Application 'stream.yattee.app'
+    t =    22.37s         Find the Application 'stream.yattee.app'
+    t =    22.72s     Wait for stream.yattee.app to idle
+    t =    23.62s Requesting snapshot of accessibility hierarchy for app with pid 14893
+    t =    24.77s Requesting snapshot of accessibility hierarchy for app with pid 14893
+    t =    24.95s Checking existence of `Button (First Match)`
+    t =    24.97s Find the Button (First Match)
+    t =    25.06s Find the "Next" Button
+    t =    28.72s Find the Application 'stream.yattee.app'
+    t =    28.78s Find the Application 'stream.yattee.app'
+    t =    28.84s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (466.0, 125.0)
+    t =    28.84s     Wait for stream.yattee.app to idle
+    t =    28.84s     Find the Application 'stream.yattee.app'
+    t =    28.89s     Check for interrupting elements affecting "Player" Application
+    t =    28.96s     Synthesize event
+    t =    28.96s         Find the Application 'stream.yattee.app'
+    t =    29.01s         Find the Application 'stream.yattee.app'
+    t =    29.06s         Find the Application 'stream.yattee.app'
+    t =    29.41s     Wait for stream.yattee.app to idle
+    t =    30.02s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (566.0, 215.0)
+    t =    30.02s     Wait for stream.yattee.app to idle
+    t =    30.03s     Find the Application 'stream.yattee.app'
+    t =    30.08s     Check for interrupting elements affecting "Player" Application
+    t =    30.15s     Synthesize event
+    t =    30.16s         Find the Application 'stream.yattee.app'
+    t =    30.23s         Find the Application 'stream.yattee.app'
+    t =    30.29s         Find the Application 'stream.yattee.app'
+    t =    30.63s     Wait for stream.yattee.app to idle
+NOTE ok      Next while it is sideways: playing video 1280x720 at 4 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+    t =    39.24s Find the Window (First Match)
+    t =    39.25s Find the Window (First Match)
+NOTE ok      and it stays sideways
+NOTE         sideways: no sound for 0.93 s, no picture for 0.75 s, the time stood still for 0.79 s, sound and picture 0.15 s apart
+    t =    39.60s Setting device orientation to Portrait
+    t =    39.60s     Device orientation changed to Portrait
+    t =    39.65s     Interface orientation changed to Portrait
+    t =    39.65s     Wait for stream.yattee.app to idle
+    t =    48.26s Find the Window (First Match)
+    t =    48.28s Find the Window (First Match)
+NOTE ok      and back
+    t =    50.66s Tear Down
+    t =    50.66s     Setting device orientation to Portrait
+    t =    50.67s         Wait for stream.yattee.app to idle
+    t =    50.67s     Terminate stream.yattee.app:14893
+Test Case '-[TapTests.VideoTests testSideways]' passed (52.095 seconds).
+Test Case '-[TapTests.VideoTests testTouchingWhileCrossing]' started.
+    t =     0.00s Start Test at 2026-12-31 09:42:58.663
+    t =     0.04s Set Up
+    t =     0.04s Open stream.yattee.app
+    t =     0.04s     Launch stream.yattee.app
+    t =     0.22s         Setting up automation session
+    t =     1.16s         Wait for stream.yattee.app to idle
+    t =     3.72s Waiting 40.0s for "Queue" Button to exist
+    t =     4.78s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     4.78s         Checking existence of `"Queue" Button`
+NOTE ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+NOTE ok      two videos cross: playing video 1280x720 at 1 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+    t =    26.13s Checking existence of `"player.expandedSheet" Any`
+    t =    26.15s Get all elements bound by index for: Elements matching predicate 'label == "Next"'
+    t =    26.21s Find the Button (Element at index 0)
+    t =    26.28s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (293.7, 479.7)
+    t =    26.28s     Wait for stream.yattee.app to idle
+    t =    26.28s     Find the Application 'stream.yattee.app'
+    t =    26.36s     Check for interrupting elements affecting "Player" Application
+    t =    26.46s     Synthesize event
+    t =    26.46s         Find the Application 'stream.yattee.app'
+    t =    26.53s         Find the Application 'stream.yattee.app'
+    t =    26.61s         Find the Application 'stream.yattee.app'
+    t =    26.97s     Wait for stream.yattee.app to idle
+NOTE ok      Next while they cross: playing video 1280x720 at 4 s, waits for picture: 0, Don't You Want Me
+    t =    34.73s Terminate stream.yattee.app:17223
+    t =    35.76s Open stream.yattee.app
+    t =    35.76s     Launch stream.yattee.app
+    t =    35.89s         Setting up automation session
+    t =    36.85s         Wait for stream.yattee.app to idle
+    t =    39.49s Waiting 40.0s for "Queue" Button to exist
+    t =    40.55s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =    40.55s         Checking existence of `"Queue" Button`
+NOTE ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+NOTE ok      two videos cross again: playing video 1280x720 at 1 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+    t =    61.75s Checking existence of `"player.expandedSheet" Any`
+    t =    61.78s Get all elements bound by index for: Elements matching predicate 'label == "Pause"'
+    t =    61.87s Find the Button (Element at index 0)
+    t =    61.95s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (215.0, 479.7)
+    t =    61.95s     Wait for stream.yattee.app to idle
+    t =    61.96s     Find the Application 'stream.yattee.app'
+    t =    62.06s     Check for interrupting elements affecting "Player" Application
+    t =    62.17s     Synthesize event
+    t =    62.17s         Find the Application 'stream.yattee.app'
+    t =    62.26s         Find the Application 'stream.yattee.app'
+    t =    62.36s         Find the Application 'stream.yattee.app'
+    t =    62.76s     Wait for stream.yattee.app to idle
+NOTE ok      it pauses: paused video 1280x720 at 2 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+NOTE ok      and stays there: paused video 1280x720 at 2 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+    t =    65.50s Checking existence of `"player.expandedSheet" Any`
+    t =    65.53s Get all elements bound by index for: Elements matching predicate 'label == "Play"'
+    t =    65.57s Find the Button (Element at index 0)
+    t =    65.62s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (215.0, 479.7)
+    t =    65.62s     Wait for stream.yattee.app to idle
+    t =    65.62s     Find the Application 'stream.yattee.app'
+    t =    65.68s     Check for interrupting elements affecting "Player" Application
+    t =    65.75s     Synthesize event
+    t =    65.75s         Find the Application 'stream.yattee.app'
+    t =    65.80s         Find the Application 'stream.yattee.app'
+    t =    65.85s         Find the Application 'stream.yattee.app'
+    t =    66.19s     Wait for stream.yattee.app to idle
+NOTE ok      and goes on: playing video 1280x720 at 3 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+    t =    67.45s Terminate stream.yattee.app:18957
+    t =    68.52s Open stream.yattee.app
+    t =    68.52s     Launch stream.yattee.app
+    t =    68.64s         Setting up automation session
+    t =    69.52s         Wait for stream.yattee.app to idle
+    t =    71.78s Waiting 40.0s for "Queue" Button to exist
+    t =    72.82s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =    72.82s         Checking existence of `"Queue" Button`
+NOTE ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+NOTE ok      two videos cross a third time: playing video 1280x720 at 1 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+    t =    94.32s Checking existence of `"player.expandedSheet" Any`
+    t =    94.35s Get all elements bound by index for: Elements matching predicate 'label == "Audio only"'
+    t =    94.44s Find the Button (Element at index 0)
+    t =    94.51s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (93.7, 594.7)
+    t =    94.51s     Wait for stream.yattee.app to idle
+    t =    94.52s     Find the Application 'stream.yattee.app'
+    t =    94.61s     Check for interrupting elements affecting "Player" Application
+    t =    94.71s     Synthesize event
+    t =    94.71s         Find the Application 'stream.yattee.app'
+    t =    94.80s         Find the Application 'stream.yattee.app'
+    t =    94.92s         Find the Application 'stream.yattee.app'
+    t =    95.30s     Wait for stream.yattee.app to idle
+NOTE ok      Audio while they cross: playing audio  at 7 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+NOTE         Audio while they cross: no sound for 0.00 s, no picture for 10.42 s, the time stood still for 0.48 s, sound and picture 0.07 s apart
+    t =   105.92s Tear Down
+    t =   105.92s     Setting device orientation to Portrait
+    t =   105.93s         Wait for stream.yattee.app to idle
+    t =   105.93s     Terminate stream.yattee.app:20835
+Test Case '-[TapTests.VideoTests testTouchingWhileCrossing]' passed (107.883 seconds).
+Test Case '-[TapTests.VideoTests testWordsOnTheVideo]' started.
+    t =     0.00s Start Test at 2026-12-31 09:44:46.550
+    t =     0.04s Set Up
+    t =     0.04s Open stream.yattee.app
+    t =     0.04s     Launch stream.yattee.app
+    t =     0.22s         Setting up automation session
+    t =     1.15s         Wait for stream.yattee.app to idle
+    t =     3.71s Waiting 40.0s for "Queue" Button to exist
+    t =     4.77s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     4.77s         Checking existence of `"Queue" Button`
+NOTE ok      a video plays: playing video 1280x720 at 61 s, waits for picture: 0, Mira Sol - Copper Sky [Official Music Video]
+    t =     7.26s Setting device orientation to Landscape Left
+    t =     7.26s     Device orientation changed to Landscape Left
+    t =     7.33s     Interface orientation changed to Landscape Right
+    t =     7.33s     Wait for stream.yattee.app to idle
+    t =     9.34s Find the Window (First Match)
+    t =     9.35s Find the Window (First Match)
+NOTE ok      it turns
+    t =    20.61s Find the Application 'stream.yattee.app'
+    t =    20.68s Find the Application 'stream.yattee.app'
+    t =    20.73s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (466.0, 115.0)
+    t =    20.73s     Wait for stream.yattee.app to idle
+    t =    20.74s     Find the Application 'stream.yattee.app'
+    t =    20.80s     Check for interrupting elements affecting "Player" Application
+    t =    20.87s     Synthesize event
+    t =    20.87s         Find the Application 'stream.yattee.app'
+    t =    20.92s         Find the Application 'stream.yattee.app'
+    t =    20.98s         Find the Application 'stream.yattee.app'
+    t =    21.32s     Wait for stream.yattee.app to idle
+    t =    25.86s Find the Application 'stream.yattee.app'
+    t =    25.91s Find the Application 'stream.yattee.app'
+    t =    25.96s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (466.0, 115.0)
+    t =    25.96s     Wait for stream.yattee.app to idle
+    t =    25.96s     Find the Application 'stream.yattee.app'
+    t =    26.01s     Check for interrupting elements affecting "Player" Application
+    t =    26.07s     Synthesize event
+    t =    26.07s         Find the Application 'stream.yattee.app'
+    t =    26.11s         Find the Application 'stream.yattee.app'
+    t =    26.16s         Find the Application 'stream.yattee.app'
+    t =    26.49s     Wait for stream.yattee.app to idle
+    t =    27.01s Waiting 2.0s for "Lyrics on the video" Button to exist
+    t =    28.07s     Checking `Expect predicate `existsNoRetry == 1` for object "Lyrics on the video" Button`
+    t =    28.07s         Checking existence of `"Lyrics on the video" Button`
+    t =    28.22s         Capturing element debug description
+    t =    29.02s     Checking `Expect predicate `existsNoRetry == 1` for object "Lyrics on the video" Button`
+    t =    29.02s         Checking existence of `"Lyrics on the video" Button`
+    t =    29.16s         Capturing element debug description
+    t =    29.16s     Checking existence of `"Lyrics on the video" Button`
+    t =    29.32s Collecting debug information to assist test failure triage
+    t =    29.32s     Requesting snapshot of accessibility hierarchy for app with pid 22727
+NOTE FAILED  there is a button for them
+    t =    29.47s Requesting snapshot of accessibility hierarchy for app with pid 22727
+    t =    30.29s Requesting snapshot of accessibility hierarchy for app with pid 22727
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:434: error: -[TapTests.VideoTests testWordsOnTheVideo] : failed - there is a button for them
+    t =    30.60s Requesting snapshot of accessibility hierarchy for app with pid 22727
+    t =    31.25s Requesting snapshot of accessibility hierarchy for app with pid 22727
+    t =    31.36s Tear Down
+    t =    31.36s     Setting device orientation to Portrait
+    t =    31.37s         Device orientation changed to Portrait
+    t =    31.43s         Interface orientation changed to Portrait
+    t =    31.43s         Wait for stream.yattee.app to idle
+    t =    32.73s     Terminate stream.yattee.app:22727
+Test Case '-[TapTests.VideoTests testWordsOnTheVideo]' failed (33.996 seconds).
+Test Suite 'VideoTests' failed at 2026-12-31 09:45:20.545.
+	 Executed 8 tests, with 2 failures (0 unexpected) in 500.094 (500.104) seconds
+Test Suite 'TapTests.xctest' failed at 2026-12-31 09:45:20.546.
+	 Executed 8 tests, with 2 failures (0 unexpected) in 500.094 (500.104) seconds
+Test Suite 'Selected tests' failed at 2026-12-31 09:45:20.547.
+	 Executed 8 tests, with 2 failures (0 unexpected) in 500.094 (500.105) seconds
+2026-12-31 09:45:32.653 xcodebuild[98332:729271] [MT] IDETestOperationsObserverDebug: 514.951 elapsed -- Testing started completed.
+2026-12-31 09:45:32.653 xcodebuild[98332:729271] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 09:45:32.653 xcodebuild[98332:729271] [MT] IDETestOperationsObserverDebug: 514.951 sec, +514.951 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/_temp/bench/taps-build/Logs/Test/Test-Taps-2026.12.31_09-36-54-+0000.xcresult
+
+Failing tests:
+	VideoTests.testCrossingWhileAway()
+	VideoTests.testWordsOnTheVideo()
+
+** TEST FAILED **
+
+Testing started
