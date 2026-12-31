@@ -41,7 +41,7 @@ struct PlayerVideoSettings: View {
 
     private func choice(_ name: String, _ detail: String? = nil, isOn: Bool, choose: @escaping () -> Void) -> some View {
         Button {
-            UISelectionFeedbackGenerator().selectionChanged()
+            PlayerHaptics.tick()
             choose()
             dismiss()
         } label: {

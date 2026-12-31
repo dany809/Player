@@ -138,7 +138,7 @@ struct PlayerSearchTabs: View {
                     let isOn = kind == selected
                     Button {
                         guard !isOn else { return }
-                        UISelectionFeedbackGenerator().selectionChanged()
+                        PlayerHaptics.tick()
                         choose(kind)
                     } label: {
                         Text(kind.name)

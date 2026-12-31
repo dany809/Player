@@ -169,7 +169,7 @@ struct SwipeActionModifier: ViewModifier {
         progress = min(1, pull / maxOffsetWidth)
         let isFar = !actions.isEmpty && pull > farPull
         guard isFar != isPulledFar else { return }
-        UIImpactFeedbackGenerator(style: isFar ? .medium : .light).impactOccurred()
+        PlayerHaptics.knock(isFar ? .medium : .light)
         withAnimation(.snappy(duration: 0.22)) { isPulledFar = isFar }
     }
 

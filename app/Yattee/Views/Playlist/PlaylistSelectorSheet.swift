@@ -72,7 +72,7 @@ struct PlaylistSelectorSheet: View {
         // Shows the check mark, then goes away. A second tap in between does nothing.
         guard addedTo == nil else { return }
         appEnvironment?.dataManager.addToPlaylist(video, playlist: playlist)
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        PlayerHaptics.tell(.success)
         withAnimation(.snappy) { addedTo = playlist.id }
         Task {
             try? await Task.sleep(for: .milliseconds(550))
