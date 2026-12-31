@@ -1,6 +1,7 @@
 /Users/runner/work/_temp/bench/tests/Tests/PlayerTestCase.swift:155: error: -[TapTests.VideoTests testArrow] : failed - no button Make the player small
 /Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:278: error: -[TapTests.VideoTests testArrow] : failed - and sideways: playing video 1280x720 at 15 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 Test Case '-[TapTests.VideoTests testArrow]' failed (37.666 seconds).
+Test Case '-[TapTests.VideoTests testAudioAndVideo]' passed (68.657 seconds).
 
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      the arrow makes the player small: playing video 1280x720 at 6 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
@@ -13,3 +14,8 @@ ok      Video: playing video 1280x720 at 32 s, waits for picture: 0, עומר א
         from Audio to Video: no sound for 0.00 s, no picture for 1.02 s, the time stood still for 0.40 s, sound and picture 0.15 s apart
 ok      Audio: playing audio  at 46 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
         from Video to Audio: no sound for 0.00 s, no picture for 12.66 s, the time stood still for 0.48 s, sound and picture 0.00 s apart
+ok      Video: playing video 1280x720 at 59 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        from Audio to Video: no sound for 0.00 s, no picture for 0.84 s, the time stood still for 0.36 s, sound and picture 0.03 s apart
+ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      after 2 s away the picture is back: playing video 1280x720 at 17 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        back after 2 s: no sound for 0.00 s, no picture for 0.00 s, the time stood still for 0.21 s, sound and picture 0.04 s apart
