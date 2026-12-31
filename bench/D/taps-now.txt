@@ -3,6 +3,8 @@ Test Case '-[TapTests.ScreenTests testAlbumWithoutPauses]' passed (93.097 second
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:804: error: -[TapTests.ScreenTests testCrossfade] : failed - the music goes on after it: from 25.976556531645794 to 25.976556531645794
 Test Case '-[TapTests.ScreenTests testCrossfade]' failed (142.687 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:778: error: -[TapTests.ScreenTests testCrossfadeOnTheHomeScreen] : failed - for about five seconds
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:779: error: -[TapTests.ScreenTests testCrossfadeOnTheHomeScreen] : failed - the last one fades out
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:780: error: -[TapTests.ScreenTests testCrossfadeOnTheHomeScreen] : failed - the next one swells
 
 ok      it plays
 ok      the next song plays
@@ -29,3 +31,5 @@ ok      both songs are heard together: 19 looks
         together for 1.9 s; the last song 99 → 78 %, the next 1 → 62 %, the last one got to 23.39 of 26 s
 FAILED  for about five seconds
 FAILED  the last one fades out
+FAILED  the next one swells
+FAILED  and the last one is played to its end
