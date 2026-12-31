@@ -7,3 +7,47 @@ Preview build prepared.
 
 06:38:34 phone iPhone 15 Pro Max F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8
 06:38:41 taps on        3 tests
+06:41:19 xcodebuild test: 0
+/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 79: 74398 Terminated: 15          ( while sleep 20; do
+    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
+done )
+Test Case '-[TapTests.ScreenTests testCrossfade]' passed (74.608 seconds).
+Test Case '-[TapTests.ScreenTests testPauseWhileSongsCross]' passed (52.083 seconds).
+Test Case '-[TapTests.ScreenTests testUpNextStaysWithFavorites]' passed (22.594 seconds).
+** TEST SUCCEEDED **
+ok      it plays
+ok      the next one comes in before the end
+ok      song 2 plays
+ok      both songs are heard together: 44 looks
+        together for 4.8 s; the last song 99 → 4 %, the next 2 → 99 %, the last one got to 25.91 of 26 s
+ok      for about five seconds
+ok      the last one fades out
+ok      the next one swells
+ok      and the last one is played to its end
+ok      then the next one goes on alone
+ok      song 3 plays
+ok      both songs are heard together: 45 looks
+        together for 4.9 s; the last song 100 → 4 %, the next 0 → 99 %, the last one got to 25.91 of 26 s
+ok      for about five seconds
+ok      the last one fades out
+ok      the next one swells
+ok      and the last one is played to its end
+ok      then the next one goes on alone
+ok      the music goes on after it: from 6.503041532462556 to 8.497881281462597
+ok      the player stays open
+ok      it plays
+ok      two songs cross
+ok      Pause ends the last one
+ok      and it stays quiet: 2.002653030462565 and 2.2268144884625567
+ok      Play goes on with the new one
+ok      the next two cross
+ok      a tap on the button in that moment pauses too: paused audio  at 0 s, waits for picture: 0, Don't You Want Me
+        now Don't You Want Me, before Rick Astley - Never Gonna Give You Up (Official Video)
+ok      Favorites open
+ok      Favorites shows Violet Hour
+ok      Violet Hour from Favorites plays
+        heard 0.77 s after the tap
+ok      Shuffle brings in all the others: ["Slow Harbour", "Say It Plain", "Glass Garden (Lyric Video)", "Marigold | Official Visualizer", "Nova Lane - Paper Moon (Official Audio)", "Half a World Away From the Place We Used to Call Home", "Mira Sol - Copper Sky [Official Music Video]"]
+ok      a tap on song 4 under Up Next plays it: Marigold | Official Visualizer
+ok      and after it come the favorites that waited there: ["Nova Lane - Paper Moon (Official Audio)", "Half a World Away From the Place We Used to Call Home", "Mira Sol - Copper Sky [Official Music Video]"]
+ok      from Favorites
