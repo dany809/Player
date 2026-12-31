@@ -728,6 +728,22 @@ final class ScreenTests: PlayerTestCase {
         try? FileManager.default.copyItem(at: folder.appendingPathComponent("crossing.txt"), to: folder.appendingPathComponent("log-\(name)-trace.txt"))
     }
 
+    /// Looks whether the song before this one was heard together with it, long enough and to its end.
+    private func expectCrossing(from first: String) {
+        let looks = crossings, recent = (looks.last?.at ?? 0) - 9
+        let both: [Crossing] = looks.filter { $0.at > recent && $0.title != first && Crossing.sounds($0.old) && Crossing.sounds($0.new) }
+        guard expect(both.count > 10, "both songs are heard together: \(both.count) looks"), let begin = both.first, let end = both.last else { return }
+        let volumes = [begin.old, end.old, begin.new, end.new].map { "\(Int(Crossing.volume($0)))" }
+        note("        together for " + String(format: "%.1f", end.at - begin.at) + " s; the last song \(volumes[0]) → \(volumes[1]) %, the next \(volumes[2]) → \(volumes[3]) %"
+            + ", the last one got to " + String(format: "%.2f", Crossing.time(end.old)) + " of 26 s")
+        expect(end.at - begin.at > 4, "for about five seconds")
+        expect(Crossing.volume(begin.old) > 85 && Crossing.volume(end.old) < 25, "the last one fades out")
+        expect(Crossing.volume(begin.new) < 30 && Crossing.volume(end.new) > 85, "the next one swells")
+        expect(Crossing.time(end.old) > 25.4, "and the last one is played to its end")
+        let after = crossings.filter { $0.title == title && $0.old == nil && $0.at > end.at }
+        expect(after.isEmpty || after.contains { Crossing.sounds($0.new) }, "then the next one goes on alone")
+    }
+
     /// With a crossfade both songs are heard for a while: the last one to its very end,
     /// getting quieter, and the next one getting louder. "usual" is what comes with the app.
     func testCrossfade() {
@@ -741,18 +757,7 @@ final class ScreenTests: PlayerTestCase {
                 film("crossfade", frames: 14, every: 0.05)
             }
             guard expect(wait(50) { title != first && isPlaying && time > 6.5 }, "song \(turn + 1) plays") else { break }
-            let looks = crossings, recent = (looks.last?.at ?? 0) - 9
-            let both: [Crossing] = looks.filter { $0.at > recent && $0.title != first && Crossing.sounds($0.old) && Crossing.sounds($0.new) }
-            guard expect(both.count > 10, "both songs are heard together: \(both.count) looks"), let begin = both.first, let end = both.last else { continue }
-            let volumes = [begin.old, end.old, begin.new, end.new].map { "\(Int(Crossing.volume($0)))" }
-            note("        together for " + String(format: "%.1f", end.at - begin.at) + " s; the last song \(volumes[0]) → \(volumes[1]) %, the next \(volumes[2]) → \(volumes[3]) %"
-                + ", the last one got to " + String(format: "%.2f", Crossing.time(end.old)) + " of 26 s")
-            expect(end.at - begin.at > 4, "for about five seconds")
-            expect(Crossing.volume(begin.old) > 85 && Crossing.volume(end.old) < 25, "the last one fades out")
-            expect(Crossing.volume(begin.new) < 30 && Crossing.volume(end.new) > 85, "the next one swells")
-            expect(Crossing.time(end.old) > 25.4, "and the last one is played to its end")
-            let after = crossings.filter { $0.title == title && $0.old == nil && $0.at > end.at }
-            expect(after.isEmpty || after.contains { Crossing.sounds($0.new) }, "then the next one goes on alone")
+            expectCrossing(from: first)
             if turn == 1 { picture("crossfade") }
         }
         let before = time
@@ -761,6 +766,46 @@ final class ScreenTests: PlayerTestCase {
         expect(state["expanded"] as? Bool == true, "the player stays open")
         keepLog("crossfade")
         keepCrossings("crossfade")
+    }
+
+    /// The same with the app out of sight, when finding the next song takes as long as it does with YouTube.
+    func testCrossfadeOnTheHomeScreen() {
+        start("local-cross", lookup: 2.5, sound: "usual")
+        expect(wait(30) { isPlaying && time > 1 }, "it plays")
+        XCUIDevice.shared.press(.home)
+        // Three songs, and then the queue is over
+        for turn in 1...2 {
+            let first = title
+            guard expect(wait(50) { title != first && isPlaying && time > 6.5 }, "song \(turn + 1) plays") else { break }
+            expect(state["inFront"] as? Bool == false, "with the app out of sight")
+            expectCrossing(from: first)
+        }
+        app.activate()
+        expect(wait(8) { state["inFront"] as? Bool == true } && isPlaying, "and the app shows it when it is back")
+        keepLog("crossfade-home")
+        keepCrossings("crossfade-home")
+    }
+
+    /// How it is every day: Favorites with Shuffle on, the phone put away, and one song goes over into the next.
+    func testFavoritesOnTheHomeScreen() {
+        start("favorites", opensPlayer: false, plays: true, lookup: 2.5, sound: "usual")
+        guard expect(shows("Liked songs", within: 20), "Favorites open") else { return }
+        play("Glass Garden", from: "Favorites")
+        tap("Shuffle")
+        guard expect(wait(5) { queue.count == 7 }, "Shuffle brings in all the others: \(queue)") else { return }
+        let all = Set(queue + [title])
+        XCUIDevice.shared.press(.home)
+        var heard: [String] = [title]
+        for turn in 1...9 {
+            let first = title
+            guard expect(wait(50) { title != first && isPlaying && time > 6.5 }, "song \(turn + 1) plays by itself: \(title)") else { break }
+            heard.append(title)
+            expectCrossing(from: first)
+        }
+        expect(Set(heard.prefix(8)) == all, "the first eight were all eight favorites, none twice: \(heard)")
+        expect(Set(heard).isSubset(of: all), "and nothing else came after them")
+        keepLog("favorites-home")
+        keepCrossings("favorites-home")
     }
 
     /// Without a crossfade a song is heard to its last second, and then the next one comes.
@@ -819,6 +864,40 @@ final class ScreenTests: PlayerTestCase {
         note("        now \(title), before \(second)")
         keepLog("crossing-paused")
         keepCrossings("crossing-paused")
+    }
+
+    /// The buttons beside the song outside of the app still reach it, however it is signed.
+    func testTheIslandControlsTheApp() {
+        start("local")
+        expect(wait(30) { isPlaying && time > 1 }, "it plays")
+        note("        signed as \(state["signed"] ?? "?")")
+        XCUIDevice.shared.press(.home)
+        rest(3)
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let island = board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: 29))
+        island.press(forDuration: 1.2)
+        rest(1.5)
+        picture("island-open")
+        try? board.debugDescription.write(to: folder.appendingPathComponent("tree-island-open.txt"), atomically: true, encoding: .utf8)
+        func control(_ words: String...) -> XCUIElement {
+            board.buttons.matching(NSPredicate(format: "label IN[c] %@ OR identifier IN[c] %@", words, words)).firstMatch
+        }
+        let pause = control("Pause", "pause")
+        guard expect(pause.waitForExistence(timeout: 4), "the island has a pause button") else { return }
+        pause.tap()
+        expect(wait(4) { !isPlaying }, "which pauses the song")
+        let play = control("Play", "play")
+        if play.waitForExistence(timeout: 3) { play.tap() }
+        expect(wait(4) { isPlaying }, "and plays it again")
+        let first = title, next = control("Next Track", "Next", "Skip Forward", "forward", "nextTrack")
+        if next.waitForExistence(timeout: 3) {
+            next.tap()
+            expect(wait(8) { title != first && isPlaying }, "Next plays the next song: \(title)")
+        } else { note("        no button for the next song found") }
+        rest(1)
+        picture("island-open-next")
+        expect(state["inFront"] as? Bool == false, "with the app still away")
+        keepLog("island-buttons")
     }
 
     /// The song in the Dynamic Island leads back to the app, however it is signed.
