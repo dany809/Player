@@ -1,0 +1,159 @@
+06:29:40.118 MPV BackendFactory: pre-warming all backends
+06:29:40.574 Player Media activation: application did become active; bundle=stream.yattee.app
+06:29:40.575 MPV BackendFactory: pre-warming MPV
+06:29:40.936 MPV Creating handle...
+06:29:40.948 MPV Handle created, configuring options...
+06:29:40.948 MPV Failed to set option sw-fast=yes | option not found
+06:29:40.949 MPV Failed to set option vf=scale=w=min(iw\,1280):h=min(ih\,720) | error setting option
+06:29:40.949 MPV Applying subtitle option | sub-font=sans-serif
+06:29:40.949 MPV Applying subtitle option | sub-border-color=#FF000000
+06:29:40.949 MPV Applying subtitle option | sub-bold=no
+06:29:40.949 MPV Applying subtitle option | sub-margin-y=30
+06:29:40.950 MPV Applying subtitle option | sub-italic=no
+06:29:40.950 MPV Applying subtitle option | sub-back-color=#00000000
+06:29:40.950 MPV Applying subtitle option | sub-color=#FFFFFFFF
+06:29:40.950 MPV Applying subtitle option | sub-font-size=60
+06:29:40.950 MPV Applying subtitle option | sub-border-size=2.5
+06:29:40.951 MPV Applying subtitle option | sub-border-style=outline-and-shadow
+06:29:40.951 MPV Options configured, initializing...
+06:29:40.951 MPV Initialized, setting up property observers...
+06:29:40.952 MPV Starting event loop...
+06:29:40.952 MPV Fully initialized
+06:29:40.952 MPV MPV version info | MPV: mpv v0.41.0-dirty
+FFmpeg: n8.1.2
+API: 2.5
+06:29:40.952 MPV Creating software render context...
+06:29:40.953 MPV Software render context created successfully
+06:29:40.954 MPV MPV backend initialized | setup=0.070s, sinceInit=0.178s, gl=0.028s
+06:29:40.956 MPV MPV: pause = true, isReady = false, hasReachedEOF = false
+06:29:40.956 MPV BackendFactory: MPV pre-warmed in 0.382s
+06:29:40.956 MPV BackendFactory: all backends pre-warmed in 0.838s
+06:29:41.497 Player Preload: metadata ready for 2 candidates in 0.00s
+06:29:41.497 Player Preload: metadata ready for 2 candidates in 0.00s
+06:29:43.019 Player Setting Now Playing info with 11 keys: title, MPNowPlayingInfoPropertyPlaybackQueueCount, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyPlaybackQueueIndex, playbackDuration, MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyIsLiveStream, artist, MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyExternalContentIdentifier
+06:29:43.019 Player Updated Now Playing: global:youtube:fXFLjct5agw - title: עומר אדם – קאקדילה, duration: 165.0, time: 0.0, playing: false, live: false
+06:29:43.019 Player Remote UI: published selected track before stream load
+06:29:43.020 Player NavigationCoordinator: expandPlayer(animated=true) - isPlayerExpanded was false, trigger=0
+06:29:43.020 Player NavigationCoordinator: expandPlayer complete - isPlayerExpanded=true, trigger=1
+06:29:43.297 Player Registering audio session interruption observer
+06:29:43.299 Player Stream selection: Audio mode enabled, selecting audio-only stream
+06:29:43.299 Player Stream selection: Audio mode enabled, selecting audio-only stream
+06:29:43.299 Player Local lookup: 1 ready candidates out of 2
+06:29:43.299 Player Stream selection: Audio mode enabled, selecting audio-only stream
+06:29:43.299 Player YouTubeKit local lookup took 0.00s
+06:29:43.299 Player Stream lookup took 0.00s
+06:29:43.299 Player Loaded 0 storyboards, preferred: 0x0
+06:29:43.299 Player Stream selection: Audio mode enabled, selecting audio-only stream
+06:29:43.311 MPV BackendFactory: pool hit for MPV (hits=1, misses=0)
+06:29:43.312 MPV MPV loading stream | Audio - m4a
+http://127.0.0.1:8123/cross.m4a?id=fXFLjct5agw
+EDL: false (requested: false, isLive: false)
+Stream info: videoCodec=nil, audioCodec=mp4a
+06:29:43.313 MPV MPV: Waiting for stream ready (timeout: 5s, attempt 1/2)
+06:29:43.793 Player [ExpandedPlayerWindowManager] show called, expandedWindow=false, animated=true, retryCount=0
+06:29:43.799 Player [ExpandedPlayerWindowManager] show: initialPortraitPanelVisible=true, portraitDefaultVisibility=visible
+06:29:44.348 Player [WindowScale] Captured presentingView: Optional(<UITransitionView: 0x1055871a0; frame = (0 0; 430 932); autoresize = W+H; layer = <CALayer: 0x600000c594a0>>), bounds: (0.0, 0.0, 430.0, 932.0)
+06:29:44.348 Player PlayerService: playerSheetDidAppear - backend=mpv, playbackState=loading
+06:29:44.348 Player PlayerService: sheetDidAppear checks - isPiPActive=false
+06:29:44.348 Player Player sheet appeared - re-enabling video (MPV)
+06:29:44.348 MPV MPV: handlePlayerSheetVisibility(isVisible=true) - hasDisplayedVideo=false, isPlaying=false, isReady=false, _playerView=true
+06:29:44.348 MPV MPV: Resuming rendering for sheet display
+06:29:44.355 Player [ExpandedPlayerWindowManager] show complete
+06:29:44.368 Player [ExpandedPlayerSheet] onAppear provisional apply: visible=true, state=true, wideScreen=false
+06:29:44.604 MPV Async command | sub-remove
+06:29:44.604 MPV loadFile | http://127.0.0.1:8123/cross.m4a?id=fXFLjct5agw
+06:29:44.604 MPV Command | loadfile http://127.0.0.1:8123/cross.m4a?id=fXFLjct5agw
+06:29:44.604 MPV Command | loadfile http://127.0.0.1:8123/cross.m4a?id=fXFLjct5agw
+06:29:44.606 MPV [ffmpeg/warn] http: HTTP error 404 Not Found
+06:29:44.606 MPV [stream/error] Failed to open http://127.0.0.1:8123/cross.m4a?id=fXFLjct5agw.
+06:29:44.606 MPV End file with error
+06:29:44.607 MPV MPV end-file error: loading failed (code: -13)
+06:29:45.401 MPV MPV: Load error (will retry) — loading failed: [stream/error] Failed to open http://127.0.0.1:8123/cross.m4a?id=fXFLjct5agw.
+06:29:45.402 Player [ExpandedPlayerSheet] authoritative apply: visible=true, state=true, wideScreen=false
+06:29:45.403 MPV MPV stream load retry | Waiting 0s before attempt 2/2 (timeout: 5s)
+06:29:45.409 Player [ExpandedPlayerWindowManager] show animation complete, isPlayerWindowVisible=true
+06:29:45.412 Player Setting Now Playing info with 12 keys: MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyExternalContentIdentifier, playbackDuration, MPNowPlayingInfoPropertyMediaType, artwork, MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyDefaultPlaybackRate, title, MPNowPlayingInfoPropertyPlaybackQueueCount, artist, MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyIsLiveStream
+06:29:45.412 Player Updated Now Playing: global:youtube:fXFLjct5agw - title: עומר אדם – קאקדילה, duration: 165.0, time: 0.0, playing: false, live: false
+06:29:45.670 MPV MPV: Waiting for stream ready (timeout: 5s, attempt 2/2)
+06:29:45.670 MPV Async command | sub-remove
+06:29:45.670 MPV loadFile | http://127.0.0.1:8123/cross.m4a?id=fXFLjct5agw
+06:29:45.670 MPV Command | loadfile http://127.0.0.1:8123/cross.m4a?id=fXFLjct5agw
+06:29:45.670 MPV Command | loadfile http://127.0.0.1:8123/cross.m4a?id=fXFLjct5agw
+06:29:45.743 MPV [ffmpeg/warn] http: HTTP error 404 Not Found
+06:29:45.743 MPV [stream/error] Failed to open http://127.0.0.1:8123/cross.m4a?id=fXFLjct5agw.
+06:29:45.743 MPV End file with error
+06:29:45.743 MPV MPV end-file error: loading failed (code: -13)
+06:29:45.743 MPV MPV: Load error (will retry) — loading failed: [stream/error] Failed to open http://127.0.0.1:8123/cross.m4a?id=fXFLjct5agw.
+06:29:45.765 MPV MPV stream load failed after 2 attempts
+06:29:45.774 Player Playback failed: global:youtube:fXFLjct5agw | Failed to load stream: Failed to load stream: loading failed: [stream/error] Failed to open http://127.0.0.1:8123/cross.m4a?id=fXFLjct5agw.
+06:29:47.680 MPV MPV: After loadfile - idle-active=true, core-idle=true, seeking=nil
+06:29:47.892 MPV MPV: After loadfile - idle-active=true, core-idle=true, seeking=nil
+06:29:52.606 MPV BackendFactory: pre-warming MPV
+06:29:52.611 MPV Creating handle...
+06:29:52.611 MPV Handle created, configuring options...
+06:29:52.611 MPV Failed to set option sw-fast=yes | option not found
+06:29:52.611 MPV Failed to set option vf=scale=w=min(iw\,1280):h=min(ih\,720) | error setting option
+06:29:52.611 MPV Applying subtitle option | sub-border-size=2.5
+06:29:52.611 MPV Applying subtitle option | sub-italic=no
+06:29:52.611 MPV Applying subtitle option | sub-color=#FFFFFFFF
+06:29:52.611 MPV Applying subtitle option | sub-border-color=#FF000000
+06:29:52.611 MPV Applying subtitle option | sub-back-color=#00000000
+06:29:52.611 MPV Applying subtitle option | sub-font=sans-serif
+06:29:52.612 MPV Applying subtitle option | sub-font-size=60
+06:29:52.612 MPV Applying subtitle option | sub-border-style=outline-and-shadow
+06:29:52.612 MPV Applying subtitle option | sub-margin-y=30
+06:29:52.612 MPV Applying subtitle option | sub-bold=no
+06:29:52.612 MPV Options configured, initializing...
+06:29:52.612 MPV Initialized, setting up property observers...
+06:29:52.612 MPV Starting event loop...
+06:29:52.612 MPV Fully initialized
+06:29:52.612 MPV MPV version info | MPV: mpv v0.41.0-dirty
+FFmpeg: n8.1.2
+API: 2.5
+06:29:52.612 MPV Creating software render context...
+06:29:52.612 MPV Software render context created successfully
+06:29:52.612 MPV MPV backend initialized | setup=0.006s, sinceInit=0.006s, gl=0.001s
+06:29:52.612 MPV MPV: pause = true, isReady = false, hasReachedEOF = false
+06:29:52.612 MPV BackendFactory: MPV pre-warmed in 0.006s
+
+== stalls
+06:28:54.115 favorites 125 ms
+06:28:54.292 favorites 134 ms
+06:28:54.465 favorites 104 ms
+06:28:54.725 favorites 114 ms
+06:28:54.956 favorites 131 ms
+06:28:55.155 favorites 155 ms
+06:28:55.363 favorites 137 ms
+06:28:55.537 favorites 114 ms
+06:28:55.689 favorites 112 ms
+06:28:55.950 favorites 124 ms
+06:28:56.095 favorites 122 ms
+06:28:56.247 favorites 109 ms
+06:28:57.337 favorites 111 ms
+06:28:57.856 favorites 229 ms
+06:29:02.563 favorites 2313 ms
+06:29:04.918 favorites 738 ms
+06:29:05.845 favorites 160 ms
+06:29:06.720 favorites 201 ms
+06:29:07.142 favorites 142 ms
+06:29:09.663 favorites 114 ms
+06:29:09.854 favorites 110 ms
+06:29:09.983 favorites 111 ms
+06:29:12.117 favorites 111 ms
+06:29:14.344 favorites 190 ms
+06:29:14.553 favorites 148 ms
+06:29:16.920 favorites 105 ms
+06:29:21.314 favorites 103 ms
+06:29:21.442 favorites 116 ms
+06:29:23.606 favorites 101 ms
+06:29:40.353 local-cross 222 ms
+06:29:40.596 local-cross 207 ms
+06:29:40.826 local-cross 104 ms
+06:29:43.024 local-cross 1586 ms
+06:29:44.665 local-cross 766 ms
+06:29:45.790 local-cross 204 ms
+06:29:46.013 local-cross 148 ms
+06:29:47.007 local-cross 100 ms
+06:30:18.054 local-cross 184 ms
+06:31:09.899 local-cross 104 ms
+06:31:10.507 local-cross 111 ms
