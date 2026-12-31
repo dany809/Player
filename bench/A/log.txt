@@ -28,3 +28,20 @@ phase background
 [star] lock 2: the song is missing
 [star] after a tap on the lock screen: not open (3)
 06:04:03 == starfixed: signed as ABCDE12345.*, parent 'stream.yattee.probe'
+06:04:45 test: 0
+** TEST SUCCEEDED **
+plays true
+bundle stream.yattee.probe app-id ABCDE12345.*
+parent set to stream.yattee.probe
+phase active
+phase inactive
+phase background
+phase inactive
+phase active
+phase inactive
+phase background
+[starfixed] after a tap on the island: OPEN
+[starfixed] lock 1: the song is missing
+[starfixed] lock 2: the song is missing
+[starfixed] after a tap on the lock screen: not open (3)
+06:04:47 == other: signed as ABCDE12345.com.somebody.else, parent ''

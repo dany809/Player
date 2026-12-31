@@ -1,0 +1,40 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-31 06:04:10.887 Df mediaremoted[12189:1777c] [com.apple.runningboard:process] Hit the server for a process handle 1137876700007dc8 that resolved to: [app<stream.yattee.probe((null))>:32200]
+2026-12-31 06:04:10.887 Df mediaremoted[12189:1777c] [com.apple.runningboard:monitor] Received state update for 32200 (app<stream.yattee.probe((null))>, running-active-Visible
+2026-12-31 06:04:10.887 I  mediaremoted[12189:1777c] [com.apple.runningboard:monitor] Update delivered for [app<stream.yattee.probe((null))>:32200] with taskState 4
+2026-12-31 06:04:11.008 I  mediaremoted[12189:1777c] [com.apple.runningboard:monitor] Update skipped for [app<stream.yattee.probe((null))>:32200]
+2026-12-31 06:04:11.769 Df mediaremoted[12189:19555] [com.apple.runningboard:monitor] Received state update for 32200 (app<stream.yattee.probe((null))>, running-active-Visible
+2026-12-31 06:04:11.769 I  mediaremoted[12189:19555] [com.apple.runningboard:monitor] Update skipped for [app<stream.yattee.probe((null))>:32200]
+2026-12-31 06:04:12.078 Df mediaremoted[12189:19556] [com.apple.amp.MediaServices:Entitlements] Retrieved application-identifier from SecTask: applicationID=ABCDE12345.*
+2026-12-31 06:04:12.078 Df mediaremoted[12189:19556] [com.apple.amp.MediaServices:Entitlements] Processed teamID from application-identifier: teamIDIsValid=YES bundleID=*
+2026-12-31 06:04:12.083 Df mediaremoted[12189:19556] [com.apple.amp.mediaremote:NowPlaying] [MRDNowPlayingClient] ParentAppBundleIdentifier changed from (null) to stream.yattee.probe for 【 􁊸 LOCL (iPhone) ❯ 􀐥 */stream.yattee.probe (32200) ❯ 􀽍 default 】
+2026-12-31 06:04:12.083 Df mediaremoted[12189:19556] [com.apple.amp.mediaremote:NowPlaying] Set: 【 􁊸 LOCL (iPhone) ❯ 􀐥 */stream.yattee.probe (32200) ❯ 􀽍 default 】 setting effectiveBundleIdentifier to <stream.yattee.probe>
+2026-12-31 06:04:12.084 Df mediaremoted[12189:19556] [com.apple.amp.mediaremote:NowPlaying] Set: 【 􁊸 LOCL (iPhone) ❯ 􀐥 */stream.yattee.probe (32200) ❯ 􀽍 default 】 setting displayName to <Probe>
+2026-12-31 06:04:12.085 Df mediaremoted[12189:19556] [com.apple.amp.mediaremote:NowPlaying] Set: 【 􁊸 LOCL (iPhone) ❯ 􀐥 */stream.yattee.probe (32200) Probe ❯ 􀽍 default 】 setting playbackQueue to <{
+    auxiliaryNowPlayingInfo =     {
+    };
+    contentItems = "item:<457D536F-94AC-437D-8BBF-FF4B4F349A55/Probe Song/CalculatedPlaybackPosition: 5.006767/PlaybackRate: 1.000000>\134n";
+2026-12-31 06:04:12.085 Df mediaremoted[12189:19556] [com.apple.amp.mediaremote:NowPlaying] Set: 【 􁊸 LOCL (iPhone) ❯ 􀐥 */stream.yattee.probe (32200) Probe ❯ 􀽍 default 】 setting nowPlayingItem to <<MRContentItem: 0x105ed8300> {
+    identifier = "457D536F-94AC-437D-8BBF-FF4B4F349A55";
+        "__title" = "Probe Song";
+        "custom: calculatedElapsedTime" = "00:00:05 (5.006853)";
+        "custom: delta" = "00:00:00 (0.006836)";
+        "custom: remainingTime" = "00:29:55 (1795.000000)";
+        duration = "00:30:00 (1800.000000)";
+        elapsedTime = "00:00:05 (5.000000)";
+        elapsedTimeTimestamp = "2026-12-31 06:04:12 +0000";
+        nowPlayingInfo =         {
+        trackArtistName = "Probe Artist";
+2026-12-31 06:04:12.085 Df mediaremoted[12189:19556] [com.apple.amp.mediaremote:NowPlaying] Set: 【 􁊸 LOCL (iPhone) ❯ 􀐥 */stream.yattee.probe (32200) Probe ❯ 􀽍 default 】 setting nowPlayingItem from <item:<(null)>> to <item:<457D536F-94AC-437D-8BBF-FF4B4F349A55/Probe Song/CalculatedPlaybackPosition: 5.006961/PlaybackRate: 1.000000>>
+2026-12-31 06:04:12.085 Df mediaremoted[12189:19556] [com.apple.amp.mediaremote:NowPlaying] [MRDNowPlayingPlayerClient] Taking hasNowPlayingData transaction for 【 􁊸 LOCL (iPhone) ❯ 􀐥 */stream.yattee.probe (32200) Probe ❯ 􀽍 default 】
+2026-12-31 06:04:12.085 Df mediaremoted[12189:19556] [com.apple.amp.mediaremote:NowPlaying] [MRDNowPlayingPlayerClient] playbackRate changed to 1.000000 for 【 􁊸 LOCL (iPhone) ❯ 􀐥 */stream.yattee.probe (32200) Probe ❯ 􀽍 default 】
+2026-12-31 06:04:12.086 Df mediaremoted[12189:19556] [com.apple.amp.mediaremote:NowPlaying] Set: 【 􁊸 LOCL (iPhone) ❯ 􀐥 */stream.yattee.probe (32200) Probe ❯ 􀽍 default 】 setting playback state from <Unknown> to <Playing>
+2026-12-31 06:04:12.087 Df mediaremoted[12189:19556] [com.apple.amp.mediaremote:NowPlaying] [MRDNowPlayingPlayerClient] PlaybackState changed from Paused to Playing for 【 􁊸 LOCL (iPhone) ❯ 􀐥 */stream.yattee.probe (32200) Probe ❯ 􀽍 default 】
+2026-12-31 06:04:12.087 Df mediaremoted[12189:19556] [com.apple.amp.mediaremote:NowPlaying] [MRDNowPlayingPlayerClient] isPlaying changed to true for 【 􁊸 LOCL (iPhone) ❯ 􀐥 */stream.yattee.probe (32200) Probe ❯ 􀽍 default 】
+2026-12-31 06:04:12.208 Df mediaremoted[12189:1777c] [com.apple.amp.mediaremote:NowPlaying] Set: 【 􁊸 LOCL (iPhone) ❯ 􀐥 */stream.yattee.probe (32200) Probe ❯ 􀽍 default 】 setting supportedCommands to <(
+    "<MRCommandInfo: 0x105f57380, PreviousTrack, enabled = 1, options = (null)>",
+    "<MRCommandInfo: 0x105f55f00, NextTrack, enabled = 1, options = (null)>",
+    "<MRCommandInfo: 0x105f56760, TogglePlayPause, enabled = 1, options = (null)>",
+    "<MRCommandInfo: 0x105f56c80, Pause, enabled = 1, options = (null)>",
+    "<MRCommandInfo: 0x105f55d60, Play, enabled = 1, options = (null)>"
+2026-12-31 06:04:12.209 Df mediaremoted[12189:1777c] [com.apple.amp.mediaremote:NowPlaying] [MRDNowPlayingPlayerClient] CanBeNowPlayingPlayer changed to true for 【 􁊸 LOCL (iPhone) ❯ 􀐥 */stream.yattee.probe (32200) Probe ❯ 􀽍 default 】
