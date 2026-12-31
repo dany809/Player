@@ -5,6 +5,7 @@ Test Case '-[TapTests.ScreenTests testCrossfade]' failed (142.687 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:778: error: -[TapTests.ScreenTests testCrossfadeOnTheHomeScreen] : failed - for about five seconds
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:779: error: -[TapTests.ScreenTests testCrossfadeOnTheHomeScreen] : failed - the last one fades out
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:780: error: -[TapTests.ScreenTests testCrossfadeOnTheHomeScreen] : failed - the next one swells
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:781: error: -[TapTests.ScreenTests testCrossfadeOnTheHomeScreen] : failed - and the last one is played to its end
 
 ok      it plays
 ok      the next song plays
@@ -33,3 +34,4 @@ FAILED  for about five seconds
 FAILED  the last one fades out
 FAILED  the next one swells
 FAILED  and the last one is played to its end
+ok      then the next one goes on alone
