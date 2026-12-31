@@ -5,6 +5,8 @@ Test Case '-[TapTests.ScreenTests testFarSwipePlaysNext]' passed (44.953 seconds
 Test Case '-[TapTests.ScreenTests testFavorites]' passed (25.812 seconds).
 Test Case '-[TapTests.ScreenTests testHebrewTitles]' passed (46.309 seconds).
 Test Case '-[TapTests.ScreenTests testHistory]' passed (13.058 seconds).
+Test Case '-[TapTests.ScreenTests testHome]' passed (48.204 seconds).
+Test Case '-[TapTests.ScreenTests testLyricsByTheOtherName]' passed (16.392 seconds).
 
 ok      it plays
 ok      the next song plays
@@ -113,3 +115,16 @@ ok      the mini player is there
 ok      and names its buttons
         mini player {{29, 795}, {370, 44}}, after scrolling down {{92, 858}, {244, 44}}
 ok      it pauses
+ok      and opens the player
+ok      Search shows כל הדרכים מובילות
+ok      כל הדרכים מובילות from Search plays
+        heard 1.12 s after the tap
+ok      its lyrics are found by the artist's other name
+ok      Search in Video mode shows Slow Harbour
+ok      Slow Harbour from Search in Video mode plays
+        heard 1.10 s after the tap
+ok      from the start it is the music video's sound: id=clip0000004
+ok      and the picture joins: playing video 1280x720 at 5 s, waits for picture: 0, Slow Harbour
+ok      from the same video: id=clip0000004
+ok      a pull closes the player
+ok      Search, which has no music video shows Say It Plain
