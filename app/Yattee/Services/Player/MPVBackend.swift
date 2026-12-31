@@ -1081,6 +1081,7 @@ final class MPVBackend: PlayerBackend {
         // where the sound is by then. A seek here loaded both again, and the
         // player was black and silent for as long as that took.
         renderView?.resetFirstFrameTracking()
+        (hasDrawnPicture, knowsPictureSize) = (false, false)
         isPictureReturning = true
         pictureReturnTask?.cancel()
         pictureReturnTask = Task { @MainActor [weak self] in
@@ -1099,7 +1100,7 @@ final class MPVBackend: PlayerBackend {
         mpvClient?.letPictureFollowClock(true)
         pictureJoinTask = Task { @MainActor [weak self] in
             let latest = Date().addingTimeInterval(12)
-            while let self, !knowsPictureSize, Date() < latest, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(50)) }
+            while let self, !knowsPictureSize, !hasDrawnPicture, Date() < latest, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(50)) }
             let rate = self?.containerFps ?? 0
             try? await Task.sleep(for: .seconds(min(max(60 / (rate > 0 ? rate : 25), 2), 8)))
             if !Task.isCancelled { self?.pictureIsInStep() }
