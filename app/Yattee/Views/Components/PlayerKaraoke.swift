@@ -56,12 +56,9 @@ private struct PlayerKaraokeRenderer: TextRenderer {
         }
     }
 
-    /// Room at the sides, as little as possible.
-    var slack: CGFloat = 0
-
     /// Room above for the dot. None at the sides, because iOS would break and
     /// align the lines as if the text were that much wider than the page.
-    var displayPadding: EdgeInsets { EdgeInsets(top: 40, leading: slack, bottom: 40, trailing: slack) }
+    var displayPadding: EdgeInsets { EdgeInsets(top: 40, leading: 0, bottom: 40, trailing: 0) }
 
     private struct Frame {
         var rect: CGRect
@@ -181,31 +178,26 @@ struct PlayerKaraokeText: View {
     var glowRadius: CGFloat = 12
     var dotSize: CGFloat = 9
     var dotRim: Color?
-    /// In some sizes iOS says that a line fits, and breaks one in seven when it draws it, with
-    /// no room for the second half. One point more at each side is enough to draw it whole.
-    var slack: CGFloat = 0
     @State private var clock = PlayerSongClock()
-    /// Whether the line is on the screen. Nobody sees the light run through one that was scrolled away.
-    @State private var isSeen = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let isPlaying = state.playbackState == .playing
-        TimelineView(.animation(minimumInterval: 1 / 60, paused: !isActive || !isPlaying || !isSeen)) { timeline in
+        TimelineView(.animation(minimumInterval: 1 / 60, paused: !isActive || !isPlaying)) { timeline in
             let now = time(at: timeline.date, isPlaying: isPlaying)
             // The quiet words, the sung ones and the dot are one drawing. Words that
             // were a layer of their own came after the line while that moved, and
             // showed twice.
-            Self.words(of: line)
+            words
                 .textRenderer(PlayerKaraokeRenderer(
                     words: line.words, time: now, dim: dim, light: isActive ? 1 : 0,
-                    dotSize: reduceMotion ? 0 : dotSize, dotRim: dotRim, slack: slack
+                    dotSize: reduceMotion ? 0 : dotSize, dotRim: dotRim
                 ))
                 .background {
                     // The light around them needs a layer, to spill past the text. It is
                     // only a blur, in which no word can be read.
                     if isActive, let glow {
-                        Self.words(of: line)
+                        words
                             .textRenderer(PlayerKaraokeRenderer(words: line.words, time: now, dim: 0, light: 1))
                             .foregroundStyle(glow)
                             .blur(radius: glowRadius * 0.5)
@@ -217,14 +209,6 @@ struct PlayerKaraokeText: View {
                 }
                 .animation(.easeOut(duration: 0.35), value: isActive)
                 .animation(.easeOut(duration: 0.35), value: dim)
-        }
-        .background {
-            if isActive {
-                Color.clear.onGeometryChange(for: Bool.self) { place in
-                    guard let window = place.bounds(of: .scrollView) else { return true }
-                    return window.insetBy(dx: 0, dy: -40).intersects(CGRect(origin: .zero, size: place.size))
-                } action: { isSeen = $0 }
-            }
         }
         // Moves as one piece.
         .geometryGroup()
@@ -242,8 +226,7 @@ struct PlayerKaraokeText: View {
         return clock.time(of: state, at: date)
     }
 
-    /// The words by themselves, which break into rows in the same places.
-    static func words(of line: PlayerLyricLine) -> Text {
+    private var words: Text {
         guard !line.words.isEmpty else { return Text(verbatim: line.text) }
         return line.words.enumerated().reduce(Text(verbatim: "")) { text, item in
             let isLast = item.offset == line.words.count - 1
