@@ -6,6 +6,7 @@ Test Case '-[TapTests.ScreenTests testLandscape]' passed (114.019 seconds).
 Test Case '-[TapTests.ScreenTests testMixesAndRecap]' passed (64.956 seconds).
 Test Case '-[TapTests.ScreenTests testOffline]' passed (38.774 seconds).
 Test Case '-[TapTests.ScreenTests testPlayerGoesOn]' passed (36.653 seconds).
+Test Case '-[TapTests.ScreenTests testPlayerKeepsItsButtonsWhileScrolling]' passed (24.891 seconds).
 
 ok      Settings have Backup
 ok      it can make one
@@ -98,3 +99,11 @@ ok      the queue opens
 ok      the queue has clean texts []
         now Rick Astley - Never Gonna Give You Up (Official Video), next Don't You Want Me
 ok      at the top the buttons are in their place
+ok      further down they stay in reach
+ok      with the song's name
+ok      in sight: {{34, 500}, {374, 44}}
+ok      a tap on the name goes back up
+ok      Settings open
+ok      there is Sound
+ok      Sound has clean texts []
+ok      Sound has nothing of the old app []
