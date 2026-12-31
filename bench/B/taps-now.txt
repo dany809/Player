@@ -8,6 +8,7 @@ Test Case '-[TapTests.ScreenTests testQueue]' failed (43.980 seconds).
 Test Case '-[TapTests.ScreenTests testSettings]' passed (93.669 seconds).
 Test Case '-[TapTests.ScreenTests testSoundSettings]' passed (53.144 seconds).
 Test Case '-[TapTests.TapTests testSongsFollowEachOther]' passed (19.638 seconds).
+Test Case '-[TapTests.TapTests testStopsAfterThisSong]' passed (31.899 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -94,3 +95,4 @@ ok      which can be set: 7 seconds
 ok      the equalizer offers presets
 ok      the song goes on with it: from 39.503476239462586 to 43.55525228046258
 from 7.5 s into a 9 s song to the next one playing: 3.1 s
+after the end of the song: ended audio  at 8 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
