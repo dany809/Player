@@ -2,3 +2,9 @@
 Ready for Xcode 26.
 Preview build prepared.
 13 files changed
+13:41:18 DOES NOT COMPILE demo
+Yattee/Services/Player/PlayerService.swift:3173:114: error: main actor-isolated property 'audioOnlyModeEnabled' can not be referenced from a nonisolated autoclosure
+Yattee/Services/Player/PlayerService.swift:3173:66: error: main actor-isolated property 'currentVideo' can not be referenced from a nonisolated autoclosure
+Yattee/Services/Player/PlayerService.swift:3173:97: error: main actor-isolated property 'settingsManager' can not be referenced from a nonisolated autoclosure
+	Building project Yattee with scheme Yattee and configuration Debug
+(4 failures)
