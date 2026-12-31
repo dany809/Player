@@ -23,6 +23,7 @@ Test Case '-[TapTests.ScreenTests testViewOptions]' passed (29.163 seconds).
 Test Case '-[TapTests.TapTests testLyricLinesChange]' passed (62.705 seconds).
 Test Case '-[TapTests.TapTests testLyricsCardAndStyles]' passed (18.003 seconds).
 Test Case '-[TapTests.TapTests testSongsFollowEachOther]' passed (16.661 seconds).
+Test Case '-[TapTests.VideoTests testPictureThatIsRefusedOnce]' passed (23.741 seconds).
 
 ok      it plays
 ok      the next song plays
@@ -270,3 +271,5 @@ ok      Favorites open
 ok      favorites can be sorted
         by artist: ["Say It Plain, Ama Bright, 2:49, Say It Plain, Ama Bright, 2:49, Say It Plain, Ama Bright, 2:49", "Glass Garden, Halden, 2:58, Glass Garden, Halden, 2:58, Glass Garden, Halden, 2:58", "Marigold, Juno Park, 3:13, Marigold, Juno Park, 3:13, Marigold, Juno Park, 3:13", "Violet Hour, Kestrel & Co., 4:12, Violet Hour, Kestrel & Co., 4:12, Violet Hour, Kestrel & Co., 4:12"]
 from 7.5 s into a 9 s song to the next one playing: 3.1 s
+ok      it comes the second time: playing video 1280x720 at 15 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        until the picture is there: no sound for 0.50 s, no picture for 9.04 s, the time stood still for 0.71 s, sound and picture 0.00 s apart
