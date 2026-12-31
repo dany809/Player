@@ -1,0 +1,324 @@
+import XCTest
+
+/// Video mode: everything one can do with it while music plays.
+@MainActor
+final class VideoTests: PlayerTestCase {
+    private var failures = 0
+
+    @discardableResult
+    private func expect(_ condition: Bool, _ what: String, line: UInt = #line) -> Bool {
+        note("\(condition ? "ok     " : "FAILED ") \(what)")
+        if !condition {
+            failures += 1
+            let test = name.split(separator: " ").last.map { $0.dropLast() } ?? ""
+            writeTree("\(test)-\(line)")
+            keepLog("\(test)-\(line)")
+            picture("failed-\(test)-\(line)")
+            XCTFail(what, line: line)
+        }
+        return condition
+    }
+
+    override func setUp() async throws {
+        try await super.setUp()
+        continueAfterFailure = true
+        failures = 0
+    }
+
+    override func tearDown() async throws {
+        XCUIDevice.shared.orientation = .portrait
+        try await super.tearDown()
+    }
+
+    // MARK: What is heard and seen
+
+    /// One look at every engine that has a song, as mpv has it.
+    private struct Look {
+        let at: Double, time: Double, stream: String, title: String, hasPicture: Bool, old: [String: Any]?, new: [String: Any]?
+
+        static func isHeard(_ song: [String: Any]?) -> Bool {
+            guard let song, song["plays"] as? Bool == true, song["pause"] as? String == "no", song["ao-mute"] as? String != "yes" else { return false }
+            let left = song["left"] as? Double ?? 0
+            return volume(song) > 4 && left > 0.03 && (song["core-idle"] as? String == "no" || (left < 4.5 && song["eof-reached"] as? String == "yes"))
+        }
+        static func volume(_ song: [String: Any]?) -> Double { Double(song?["ao-volume"] as? String ?? "") ?? -1 }
+        var isHeard: Bool { Look.isHeard(old) || Look.isHeard(new) }
+    }
+
+    private var looks: [Look] {
+        let text = (try? String(contentsOf: folder.appendingPathComponent("trace.txt"), encoding: .utf8)) ?? ""
+        return text.split(separator: "\n").compactMap { line in
+            guard let read = try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any] else { return nil }
+            return Look(
+                at: read["at"] as? Double ?? 0, time: read["time"] as? Double ?? 0, stream: read["stream"] as? String ?? "", title: read["title"] as? String ?? "",
+                hasPicture: read["picture"] as? Bool ?? false, old: read["old"] as? [String: Any], new: read["new"] as? [String: Any]
+            )
+        }
+    }
+
+    /// The longest time without any sound since a moment, and the longest without the picture.
+    private func gaps(since start: Date, until end: Date = Date()) -> (sound: Double, picture: Double, clock: Double) {
+        let part = looks.filter { $0.at > start.timeIntervalSince1970 && $0.at < end.timeIntervalSince1970 }
+        func longest(_ isThere: (Look) -> Bool) -> Double {
+            var last = part.first?.at ?? 0, most = 0.0
+            for look in part { if isThere(look) { last = look.at } else { most = max(most, look.at - last) } }
+            return most
+        }
+        // How long the time under the song stood still
+        var most = 0.0, since = part.first
+        for look in part { if look.time != since?.time { since = look } else if let since { most = max(most, look.at - since.at) } }
+        return (longest(\.isHeard), longest(\.hasPicture), most)
+    }
+
+    private func noteGaps(_ what: String, since start: Date) {
+        rest(0.3)
+        let found = gaps(since: start)
+        note(String(format: "        %@: no sound for %.2f s, no picture for %.2f s, the time stood still for %.2f s", what, found.sound, found.picture, found.clock))
+    }
+
+    private func keepTrace(_ name: String) {
+        try? FileManager.default.removeItem(at: folder.appendingPathComponent("log-\(name)-trace.txt"))
+        try? FileManager.default.copyItem(at: folder.appendingPathComponent("trace.txt"), to: folder.appendingPathComponent("log-\(name)-trace.txt"))
+    }
+
+    private var hasPicture: Bool { state["picture"] as? Bool == true }
+    private var isSideways: Bool { app.windows.firstMatch.frame.width > app.windows.firstMatch.frame.height }
+    /// The middle of the video in the upright player.
+    private let onVideo = CGPoint(x: 215, y: 170)
+
+    private func startsWithPicture(_ screen: String = "local-video", clip: String = "", after seconds: Double = 0, sound: String = "") -> Bool {
+        start(screen, sound: sound, clip: clip, pictureAfter: seconds, traced: true)
+        return expect(wait(40) { stream == "video" && isPlaying && hasPicture && time > 1 }, "a video plays: \(summary)")
+    }
+
+    // MARK: Looking around
+
+    func testStart() {
+        start("local-video", opensPlayer: false, pictureAfter: 4, traced: true)
+        let begin = Date()
+        film("v-start", frames: 36, every: 0.02)
+        expect(wait(30) { stream == "video" && isPlaying && hasPicture }, "the picture joins the sound: \(summary)")
+        rest(3)
+        noteGaps("from the start until the picture is there", since: begin.addingTimeInterval(3))
+        picture("v-start-later")
+        keepLog("v-start")
+        keepTrace("v-start")
+    }
+
+    func testPages() {
+        guard startsWithPicture() else { return }
+        rest(2)
+        picture("v-portrait")
+        writeTree("v-portrait")
+        touch(onVideo)
+        rest(0.7)
+        picture("v-portrait-buttons")
+        writeTree("v-portrait-buttons")
+        rest(4)
+        picture("v-portrait-buttons-gone")
+        for (index, name) in ["Lyrics", "Queue", "Timer", "Share"].enumerated() {
+            if index > 0 { app.terminate(); guard startsWithPicture() else { return } }
+            tap(name)
+            rest(2.2)
+            picture("v-page-" + name.lowercased())
+            writeTree("v-page-" + name.lowercased())
+        }
+        app.terminate()
+        guard startsWithPicture() else { return }
+        for turn in 1...3 {
+            app.swipeUp(velocity: .slow)
+            rest(1.2)
+            picture("v-scrolled-\(turn)")
+        }
+        writeTree("v-scrolled")
+    }
+
+    func testNextAndPrevious() {
+        guard startsWithPicture() else { return }
+        rest(3)
+        for (index, name) in ["Next", "Previous", "Next"].enumerated() {
+            let before = title, begin = Date()
+            tap(name)
+            film("v-\(index)-\(name.lowercased())", frames: 26, every: 0.02)
+            expect(wait(20) { title != before && stream == "video" && isPlaying && hasPicture }, "\(name): \(summary)")
+            rest(3)
+            noteGaps(name, since: begin)
+            picture("v-\(index)-\(name.lowercased())-later")
+        }
+        keepLog("v-next")
+        keepTrace("v-next")
+    }
+
+    func testSmallAndLargeAgain() {
+        guard startsWithPicture() else { return }
+        rest(2)
+        let begin = Date()
+        pull(from: 0.06, to: 0.85)
+        film("v-small", frames: 22, every: 0.02)
+        expect(wait(6) { state["expanded"] as? Bool == false }, "a pull closes the player")
+        rest(2)
+        picture("v-mini")
+        writeTree("v-mini")
+        let mini = app.descendants(matching: .any)["player.miniPlayer"].firstMatch
+        // On its name
+        touch(CGPoint(x: mini.frame.minX + mini.frame.width * 0.35, y: mini.frame.midY))
+        film("v-large", frames: 22, every: 0.02)
+        expect(wait(6) { state["expanded"] as? Bool == true }, "and a tap opens it")
+        rest(2)
+        picture("v-large-later")
+        noteGaps("small and large again", since: begin)
+        // Next while it is small
+        pull(from: 0.06, to: 0.85)
+        _ = wait(6) { state["expanded"] as? Bool == false }
+        rest(1.5)
+        let first = title
+        app.buttons.matching(NSPredicate(format: "label == 'Next'")).firstMatch.tap()
+        expect(wait(20) { title != first && isPlaying && stream == "video" && hasPicture }, "Next in the small player: \(summary)")
+        rest(2)
+        picture("v-mini-next")
+        touch(CGPoint(x: mini.frame.minX + mini.frame.width * 0.35, y: mini.frame.midY))
+        rest(3)
+        picture("v-large-next")
+        keepLog("v-small")
+        keepTrace("v-small")
+    }
+
+    func testSideways() {
+        guard startsWithPicture() else { return }
+        rest(2)
+        let begin = Date()
+        XCUIDevice.shared.orientation = .landscapeLeft
+        film("v-turn", frames: 18, every: 0.02)
+        expect(wait(10) { isSideways }, "a video turns with the phone")
+        rest(2)
+        picture("v-wide")
+        func showButtons() { rest(3.6); touch(CGPoint(x: app.frame.midX, y: app.frame.midY - 90)); rest(0.6) }
+        showButtons()
+        picture("v-wide-buttons")
+        writeTree("v-wide-buttons")
+        let first = title
+        let next = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Next'")).firstMatch
+        if next.exists {
+            let place = CGPoint(x: next.frame.midX, y: next.frame.midY)
+            showButtons()
+            touch(place)
+            film("v-wide-next", frames: 20, every: 0.02)
+            expect(wait(20) { title != first && isPlaying && stream == "video" && hasPicture }, "Next while it is sideways: \(summary)")
+            rest(3)
+            picture("v-wide-next-later")
+            expect(isSideways, "and it stays sideways")
+        } else { note("        no button for the next song") }
+        noteGaps("sideways", since: begin)
+        XCUIDevice.shared.orientation = .portrait
+        film("v-turn-back", frames: 18, every: 0.02)
+        expect(wait(10) { !isSideways }, "and back")
+        rest(2)
+        picture("v-upright-again")
+        keepLog("v-sideways")
+        keepTrace("v-sideways")
+    }
+
+    // MARK: Between sound and picture
+
+    func testAudioAndVideo() {
+        guard startsWithPicture() else { return }
+        rest(3)
+        for turn in 1...2 {
+            var begin = Date(), place = time
+            tap("Audio only")
+            film("v-to-audio-\(turn)", frames: 22, every: 0.02)
+            expect(wait(15) { stream == "audio" && isPlaying && time > place }, "Audio: \(summary)")
+            rest(3)
+            noteGaps("from Video to Audio", since: begin)
+            picture("v-audio-\(turn)")
+            begin = Date(); place = time
+            tap("Show video")
+            film("v-to-video-\(turn)", frames: 26, every: 0.02)
+            expect(wait(20) { stream == "video" && isPlaying && hasPicture && time > place }, "Video: \(summary)")
+            rest(3)
+            noteGaps("from Audio to Video", since: begin)
+            picture("v-video-\(turn)")
+        }
+        keepLog("v-switch")
+        keepTrace("v-switch")
+    }
+
+    func testAwayAndBack() {
+        guard startsWithPicture() else { return }
+        rest(2)
+        for seconds in [2.0, 14.0] {
+            XCUIDevice.shared.press(.home)
+            rest(seconds)
+            let begin = Date()
+            app.activate()
+            film("v-back-\(Int(seconds))", frames: 24, every: 0.02)
+            expect(wait(20) { state["inFront"] as? Bool == true && isPlaying && hasPicture }, "after \(Int(seconds)) s away the picture is back: \(summary)")
+            rest(3)
+            noteGaps("back after \(Int(seconds)) s", since: begin)
+            picture("v-back-\(Int(seconds))-later")
+        }
+        // The next song begins while the app is away
+        let first = title
+        XCUIDevice.shared.press(.home)
+        rest(8)
+        note("        " + summary)
+        keepLog("v-away")
+        keepTrace("v-away")
+        _ = first
+    }
+
+    func testShapes() {
+        for clip in ["tall", "old"] {
+            guard startsWithPicture(clip: clip) else { return }
+            rest(2)
+            picture("v-\(clip)")
+            touch(onVideo)
+            rest(0.7)
+            picture("v-\(clip)-buttons")
+            let whole = app.buttons["Fullscreen"].firstMatch
+            if whole.exists { touch(CGPoint(x: whole.frame.midX, y: whole.frame.midY)) }
+            rest(2.5)
+            picture("v-\(clip)-whole")
+            writeTree("v-\(clip)-whole")
+            app.terminate()
+            guard startsWithPicture(clip: clip) else { return }
+            XCUIDevice.shared.orientation = .landscapeLeft
+            rest(3)
+            picture("v-\(clip)-wide")
+            XCUIDevice.shared.orientation = .portrait
+            rest(2)
+            picture("v-\(clip)-upright-again")
+            app.terminate()
+        }
+    }
+
+    // MARK: From one video into the next
+
+    func testCrossing() {
+        guard startsWithPicture("local-cross-video", sound: "usual") else { return }
+        for turn in 1...2 {
+            let first = title, begin = Date()
+            expect(wait(40) { title != first || state["crossing"] as? Bool == true }, "the next one comes in")
+            film("v-cross-\(turn)", frames: 40, every: 0.05)
+            guard expect(wait(50) { title != first && isPlaying && time > 6.5 && hasPicture }, "video \(turn + 1) plays: \(summary)") else { break }
+            noteGaps("from one video into the next", since: begin)
+        }
+        keepLog("v-cross")
+        keepTrace("v-cross")
+    }
+
+    /// The picture of the next song comes while the two still cross.
+    func testCrossingWithALatePicture() {
+        start("local-cross-video", sound: "usual", pictureAfter: 30, traced: true)
+        expect(wait(30) { isPlaying && time > 1 }, "it plays: \(summary)")
+        for turn in 1...2 {
+            let first = title, begin = Date()
+            expect(wait(40) { title != first || state["crossing"] as? Bool == true }, "the next one comes in")
+            film("v-late-\(turn)", frames: 40, every: 0.05)
+            guard expect(wait(50) { title != first && isPlaying && time > 6.5 }, "song \(turn + 1) plays: \(summary)") else { break }
+            noteGaps("from one song into the next", since: begin)
+        }
+        keepLog("v-late")
+        keepTrace("v-late")
+    }
+}
