@@ -1,4 +1,5 @@
 Test Case '-[TapTests.ScreenTests testAlbumWithoutPauses]' passed (49.171 seconds).
+Test Case '-[TapTests.ScreenTests testClosingKeepsTheQueue]' passed (29.930 seconds).
 
 ok      it plays
 ok      the next song plays
@@ -17,3 +18,8 @@ ok      Low Winter Sun from Undo plays
         heard 10.58 s after the tap, more than 5.0
 ok      the queue is back ["Violet Hour", "Ember"]
 ok      in the mini player, as before
+ok      Low Winter Sun from Home plays
+        heard 0.73 s after the tap
+ok      Home plays it with its queue ["Violet Hour", "Ember"]
+ok      it plays
+ok      the next one comes in before the end
