@@ -183,7 +183,8 @@ final class VideoTests: PlayerTestCase {
             let kind = video ? "video" : "sound"
             start(video ? "local-video" : "local", pictureAfter: 0, traced: true)
             guard expect(wait(40) { isPlaying && time > 1 && stream == (video ? "video" : "audio") }, "\(kind) plays: \(summary)") else { return }
-            for turn in 1...3 {
+            // There are three songs of a usual length.
+            for turn in 1...2 {
                 let since = Date()
                 guard expect(wait(20) { isNextReady }, "the next \(kind) stands ready") else { break }
                 note(String(format: "        it was ready %.1f s later, at %.1f s", Date().timeIntervalSince(since), time))
@@ -194,7 +195,7 @@ final class VideoTests: PlayerTestCase {
                 tap("Next")
                 expect(wait(10) { title != before && isPlaying && time > 0.6 && isRightSong && (!video || hasPicture) }, "it plays: \(summary)")
                 noteGaps("Next, \(kind) \(turn)", since: begin)
-                expect(gaps(since: begin).sound < 0.5, "it is heard at once")
+                expect(gaps(since: begin).sound < 0.35, "it is heard at once")
                 picture("ready-\(kind)-\(turn)")
                 // Everything of it is loaded now, or goes on loading.
                 let place = time
