@@ -460,7 +460,7 @@ struct PlayerVideoLyrics: View {
         ZStack(alignment: .bottom) {
             Color.clear
             if isOn, let active, lines.indices.contains(active), !lines[active].isBreak {
-                PlayerKaraokeText(line: lines[active], state: player.state, isActive: true, dim: 0.5, dotSize: 0)
+                PlayerKaraokeText(line: lines[active], state: player.state, isActive: true, dim: 0.5, dotSize: 0, slack: 1)
                     .font(.system(size: 27, weight: .bold))
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
@@ -805,7 +805,9 @@ struct PlayerLyricsView: View {
     private func scroll(_ lines: [PlayerLyricLine]) -> some View {
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0) {
+                // Not a lazy one. That guesses how high the lines above are, and corrects itself while
+                // the page follows the song. Now and then it never came to an end, and the app froze.
+                VStack(alignment: .leading, spacing: 0) {
                     ForEach(lines) { line in
                         Button {
                             PlayerHaptics.tick()

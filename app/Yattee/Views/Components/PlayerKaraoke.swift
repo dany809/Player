@@ -56,16 +56,12 @@ private struct PlayerKaraokeRenderer: TextRenderer {
         }
     }
 
+    /// Room at the sides, as little as possible.
+    var slack: CGFloat = 0
+
     /// Room above for the dot. None at the sides, because iOS would break and
     /// align the lines as if the text were that much wider than the page.
-    var displayPadding: EdgeInsets { EdgeInsets(top: 40, leading: 0, bottom: 40, trailing: 0) }
-
-    /// A little wider than the words. In some sizes iOS says that a line fits, and breaks one
-    /// in seven when it draws it, with no room for the second half.
-    func sizeThatFits(proposal: ProposedViewSize, text: TextProxy) -> CGSize {
-        let size = text.sizeThatFits(proposal)
-        return CGSize(width: min(size.width.rounded(.up) + 1, max(size.width, proposal.width ?? .infinity)), height: size.height)
-    }
+    var displayPadding: EdgeInsets { EdgeInsets(top: 40, leading: slack, bottom: 40, trailing: slack) }
 
     private struct Frame {
         var rect: CGRect
@@ -185,6 +181,9 @@ struct PlayerKaraokeText: View {
     var glowRadius: CGFloat = 12
     var dotSize: CGFloat = 9
     var dotRim: Color?
+    /// In some sizes iOS says that a line fits, and breaks one in seven when it draws it, with
+    /// no room for the second half. One point more at each side is enough to draw it whole.
+    var slack: CGFloat = 0
     @State private var clock = PlayerSongClock()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -198,7 +197,7 @@ struct PlayerKaraokeText: View {
             words
                 .textRenderer(PlayerKaraokeRenderer(
                     words: line.words, time: now, dim: dim, light: isActive ? 1 : 0,
-                    dotSize: reduceMotion ? 0 : dotSize, dotRim: dotRim
+                    dotSize: reduceMotion ? 0 : dotSize, dotRim: dotRim, slack: slack
                 ))
                 .background {
                     // The light around them needs a layer, to spill past the text. It is
