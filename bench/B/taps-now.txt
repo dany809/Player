@@ -3,6 +3,7 @@ Test Case '-[TapTests.ScreenTests testClosingKeepsTheQueue]' passed (43.511 seco
 Test Case '-[TapTests.ScreenTests testComingBackToAVideo]' passed (52.071 seconds).
 Test Case '-[TapTests.ScreenTests testCrashLog]' passed (82.311 seconds).
 Test Case '-[TapTests.ScreenTests testLandscape]' passed (114.019 seconds).
+Test Case '-[TapTests.ScreenTests testMixesAndRecap]' passed (64.956 seconds).
 
 ok      Settings have Backup
 ok      it can make one
@@ -75,3 +76,7 @@ ok      Home has the recap
 ok      the recap opens
 ok      the recap has clean texts []
 ok      with songs and artists
+ok      it can be shared
+ok      the search says that there is no connection
+ok      and shows the songs that are here
+ok      it offers to try again
