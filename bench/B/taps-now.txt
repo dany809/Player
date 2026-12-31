@@ -1,6 +1,7 @@
 Test Case '-[TapTests.ScreenTests testAlbumSongThatIsAVideo]' passed (25.900 seconds).
 Test Case '-[TapTests.ScreenTests testAlbumWithoutPauses]' passed (40.764 seconds).
 Test Case '-[TapTests.ScreenTests testComingBackToAVideo]' passed (48.416 seconds).
+Test Case '-[TapTests.ScreenTests testCrossfade]' passed (59.589 seconds).
 
 ok      the album opens
 ok      Half a World Away from an album in Video mode plays
@@ -24,3 +25,22 @@ ok      the app is in front again
 ok      it goes on from the same place: 26 to 38 s
 ok      it plays
 ok      the next one comes in before the end
+ok      song 2 plays
+ok      both songs are heard together: 43 looks
+        together for 4.9 s; the last song 100 → 3 %, the next 0 → 99 %, the last one got to 25.90 of 26 s
+ok      for about five seconds
+ok      the last one fades out
+ok      the next one swells
+ok      and the last one is played to its end
+ok      then the next one goes on alone
+ok      song 3 plays
+ok      both songs are heard together: 45 looks
+        together for 4.9 s; the last song 99 → 3 %, the next 1 → 99 %, the last one got to 25.98 of 26 s
+ok      for about five seconds
+ok      the last one fades out
+ok      the next one swells
+ok      and the last one is played to its end
+ok      then the next one goes on alone
+ok      the music goes on after it: from 6.507511488462557 to 8.499945240462598
+ok      the player stays open
+ok      it plays
