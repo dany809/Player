@@ -136,6 +136,23 @@ struct QueueTests {
         #expect(waiting == ids(3..<10))
     }
 
+    @Test("A song of the list that is put next moves up, stays there with Shuffle, and is on once")
+    func movedUp() {
+        start((0..<10).map { song($0) }, at: 2)
+        queue.playNext(song(7))
+        #expect(waiting == ids([7, 3, 4, 5, 6, 8, 9]))
+        queue.playNext(song(7))
+        #expect(waiting == ids([7, 3, 4, 5, 6, 8, 9]))
+        state.queueMode = .shuffle
+        #expect(waiting.first == "song7")
+        #expect(waiting.count == 9 && Set(waiting).count == 9)
+        state.queueMode = .normal
+        #expect(waiting == ids([7, 3, 4, 5, 6, 8, 9]))
+        next()
+        #expect(state.currentVideo?.id.videoID == "song7")
+        #expect(waiting == ids([3, 4, 5, 6, 8, 9]))
+    }
+
     @Test("A list that repeats comes back to what was above the tapped song")
     func repeats() {
         state.queueMode = .repeatAll
