@@ -3177,9 +3177,11 @@ extension PlayerService: PlayerBackendDelegate {
                   let stream = choice.stream, !stream.isAudioOnly else { return }
             availableStreams = streams
             if await showPicture(stream) { return }
-            // It can't be added to the sound. The two can still start together.
-            guard !Task.isCancelled, state.currentVideo?.id == song.id, settingsManager?.audioOnlyModeEnabled != true else { return }
-            await play(video: song, stream: stream, audioStream: choice.audioStream, startTime: state.currentTime)
+            // The sound is worth more. It goes on, and the cover takes the place of the picture.
+            guard !Task.isCancelled, state.currentVideo?.id == song.id, let sound = state.currentAudioStream else { return }
+            state.setCurrentVideo(state.currentVideo, stream: sound, audioStream: nil)
+            state.videoAspectRatio = nil
+            updateSleepPrevention()
         }
     }
 
