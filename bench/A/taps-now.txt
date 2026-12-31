@@ -4,6 +4,7 @@ Test Case '-[TapTests.ScreenTests testFarSwipePlaysNext]' failed (47.626 seconds
 Test Case '-[TapTests.ScreenTests testQueue]' passed (21.492 seconds).
 Test Case '-[TapTests.ScreenTests testShuffleFavorites]' passed (56.063 seconds).
 Test Case '-[TapTests.ScreenTests testSwipePlaysNext]' passed (19.987 seconds).
+Test Case '-[TapTests.ScreenTests testTips]' passed (26.088 seconds).
 
 ok      a playlist shows Low Winter Sun
 ok      Low Winter Sun from a playlist plays
@@ -78,3 +79,8 @@ ok      it says so
 ok      and the song is next: Marigold | Official Visualizer
 ok      the first list explains the swipe
 ok      it can be closed
+ok      Favorites open
+ok      Favorites shows Violet Hour
+ok      Violet Hour from Favorites plays
+        heard 1.16 s after the tap
+ok      Shuffle brings in all the others: ["Glass Garden (Lyric Video)", "Say It Plain", "Mira Sol - Copper Sky [Official Music Video]", "Half a World Away From the Place We Used to Call Home", "Marigold | Official Visualizer", "Nova Lane - Paper Moon (Official Audio)", "Slow Harbour"]
