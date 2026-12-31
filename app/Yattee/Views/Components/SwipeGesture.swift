@@ -11,6 +11,8 @@ import SwiftUI
 struct SwipeGestureValue {
     var translation: CGSize = .zero
     var velocity: CGSize = .zero
+    /// iOS took the touch away, for a call or the Control Center.
+    var isCancelled = false
 }
 
 /// Custom pan gesture recognizer that only begins when horizontal velocity exceeds vertical.
@@ -37,7 +39,7 @@ struct SwipeGesture: UIGestureRecognizerRepresentable {
         let translation = recognizer.translation(in: recognizer.view).toSize
         let velocity = recognizer.velocity(in: recognizer.view).toSize
 
-        let gestureValue = SwipeGestureValue(translation: translation, velocity: velocity)
+        let gestureValue = SwipeGestureValue(translation: translation, velocity: velocity, isCancelled: state == .cancelled)
 
         switch state {
         case .began:

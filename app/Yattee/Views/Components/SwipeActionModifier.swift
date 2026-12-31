@@ -69,7 +69,7 @@ struct SwipeActionModifier: ViewModifier {
                 SwipeGesture(
                     onBegan: { gestureDidBegan() },
                     onChange: { value in gestureDidChange(translation: value.translation) },
-                    onEnded: { value in gestureDidEnded(translation: value.translation, velocity: value.velocity) }
+                    onEnded: { value in value.isCancelled ? reset() : gestureDidEnded(velocity: value.velocity) }
                 )
             )
             .onChange(of: resetPositionTrigger) { _, _ in
@@ -173,7 +173,7 @@ struct SwipeActionModifier: ViewModifier {
         withAnimation(.snappy(duration: 0.22)) { isPulledFar = isFar }
     }
 
-    private func gestureDidEnded(translation: CGSize, velocity: CGSize) {
+    private func gestureDidEnded(velocity: CGSize) {
         if isPulledFar, let first = actions.first {
             first.action { reset() }
             // An action that opens something else may not say when it is done.
