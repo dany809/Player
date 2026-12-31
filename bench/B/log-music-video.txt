@@ -1,0 +1,203 @@
+09:13:32.521 MPV BackendFactory: pre-warming all backends
+09:13:33.041 Player Media activation: application did become active; bundle=stream.yattee.app
+09:13:33.042 MPV BackendFactory: pre-warming MPV
+09:13:33.444 MPV Creating handle...
+09:13:33.444 MPV Handle created, configuring options...
+09:13:33.444 MPV Failed to set option sw-fast=yes | option not found
+09:13:33.444 MPV Failed to set option vf=scale=w=min(iw\,1280):h=min(ih\,720) | error setting option
+09:13:33.445 MPV Applying subtitle option | sub-border-size=2.5
+09:13:33.445 MPV Applying subtitle option | sub-color=#FFFFFFFF
+09:13:33.445 MPV Applying subtitle option | sub-font=sans-serif
+09:13:33.446 MPV Applying subtitle option | sub-font-size=60
+09:13:33.446 MPV Applying subtitle option | sub-italic=no
+09:13:33.446 MPV Applying subtitle option | sub-margin-y=30
+09:13:33.446 MPV Applying subtitle option | sub-back-color=#00000000
+09:13:33.447 MPV Applying subtitle option | sub-border-style=outline-and-shadow
+09:13:33.447 MPV Applying subtitle option | sub-border-color=#FF000000
+09:13:33.448 MPV Applying subtitle option | sub-bold=no
+09:13:33.448 MPV Options configured, initializing...
+09:13:33.448 MPV Initialized, setting up property observers...
+09:13:33.448 MPV Starting event loop...
+09:13:33.449 MPV Fully initialized
+09:13:33.449 MPV MPV version info | MPV: mpv v0.41.0-dirty
+FFmpeg: n8.1.2
+API: 2.5
+09:13:33.449 MPV Creating software render context...
+09:13:33.450 MPV Software render context created successfully
+09:13:33.450 MPV MPV backend initialized | setup=0.048s, sinceInit=0.396s, gl=0.011s
+09:13:33.532 MPV BackendFactory: MPV pre-warmed in 0.490s
+09:13:33.532 MPV MPV: pause = true, isReady = false, hasReachedEOF = false
+09:13:33.544 MPV BackendFactory: all backends pre-warmed in 1.022s
+09:13:33.988 Player Preload: metadata ready for 3 candidates in 0.00s
+09:13:33.989 Player Preload: metadata ready for 3 candidates in 0.00s
+09:13:33.989 Player Preload: metadata ready for 3 candidates in 0.00s
+09:13:33.990 Player Preload: metadata ready for 3 candidates in 0.00s
+09:13:37.352 Player YouTube Music: the video of find0000000 is clip0000000
+09:13:37.354 Player Preload: metadata ready for 3 candidates in 0.00s
+09:13:37.478 Player YouTube Music: the video of find0000001 is clip0000001
+09:13:37.485 Player Preload: metadata ready for 3 candidates in 0.01s
+09:13:37.553 Player YouTube Music: the video of find0000002 is clip0000002
+09:13:37.555 Player Preload: metadata ready for 3 candidates in 0.00s
+09:13:37.575 Player YouTube Music: the video of find0000004 is clip0000004
+09:13:37.576 Player Preload: metadata ready for 3 candidates in 0.00s
+09:13:37.597 Player YouTube Music: the video of find0000005 is clip0000005
+09:13:37.598 Player Preload: metadata ready for 3 candidates in 0.00s
+09:13:37.619 Player YouTube Music: the video of find0000006 is clip0000006
+09:13:37.630 Player Preload: metadata ready for 3 candidates in 0.01s
+09:13:38.715 Player Songs like fXFLjct5agw: 20
+09:13:39.351 Player Setting Now Playing info with 11 keys: MPNowPlayingInfoPropertyPlaybackQueueCount, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyExternalContentIdentifier, title, MPNowPlayingInfoPropertyPlaybackRate, artist, MPNowPlayingInfoPropertyPlaybackQueueIndex, playbackDuration, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyElapsedPlaybackTime
+09:13:39.351 Player Updated Now Playing: global:youtube:find0000004 - title: Slow Harbour, duration: 187.0, time: 0.0, playing: false, live: false
+09:13:39.351 Player Remote UI: published selected track before stream load
+09:13:39.351 Player NavigationCoordinator: expandPlayer(animated=true) - isPlayerExpanded was false, trigger=0
+09:13:39.351 Player NavigationCoordinator: expandPlayer complete - isPlayerExpanded=true, trigger=1
+09:13:39.467 Player Registering audio session interruption observer
+09:13:39.468 Player Local lookup: candidate cache hit
+09:13:39.470 Player Stream selection: Audio-only content detected, using best audio stream
+09:13:39.470 Player Stream selection: Audio-only content detected, using best audio stream
+09:13:39.471 Player Stream selection: Audio-only content detected, using best audio stream
+09:13:39.471 Player Local lookup: 1 ready candidates out of 3
+09:13:39.471 Player Stream selection: Audio-only content detected, using best audio stream
+09:13:39.471 Player YouTubeKit local lookup took 0.00s
+09:13:39.472 Player Stream lookup took 0.00s
+09:13:39.472 Player Loaded 0 storyboards, preferred: 0x0
+09:13:39.472 Player Stream selection: Audio-only content detected, using best audio stream
+09:13:39.482 MPV BackendFactory: pool hit for MPV (hits=1, misses=0)
+09:13:39.483 MPV MPV loading stream | Audio - m4a
+http://127.0.0.1:8123/tone.m4a?id=clip0000004
+EDL: false (requested: false, isLive: false)
+Stream info: videoCodec=nil, audioCodec=mp4a
+09:13:39.486 MPV MPV: Waiting for stream ready (timeout: 5s, attempt 1/2)
+09:13:39.685 Player [ExpandedPlayerWindowManager] show called, expandedWindow=false, animated=true, retryCount=0
+09:13:39.693 Player [ExpandedPlayerWindowManager] show: initialPortraitPanelVisible=true, portraitDefaultVisibility=visible
+09:13:40.370 Player [WindowScale] Captured presentingView: Optional(<UITransitionView: 0x100e78370; frame = (0 0; 430 932); autoresize = W+H; layer = <CALayer: 0x600000c4c780>>), bounds: (0.0, 0.0, 430.0, 932.0)
+09:13:40.370 Player PlayerService: playerSheetDidAppear - backend=mpv, playbackState=loading
+09:13:40.370 Player PlayerService: sheetDidAppear checks - isPiPActive=false
+09:13:40.370 Player Player sheet appeared - re-enabling video (MPV)
+09:13:40.371 MPV MPV: handlePlayerSheetVisibility(isVisible=true) - hasDisplayedVideo=false, isPlaying=false, isReady=false, _playerView=true
+09:13:40.371 MPV MPV: Resuming rendering for sheet display
+09:13:40.373 Player [ExpandedPlayerWindowManager] show complete
+09:13:40.388 Player [ExpandedPlayerSheet] onAppear provisional apply: visible=true, state=true, wideScreen=false
+09:13:40.549 Player Local lookup: candidate cache hit
+09:13:40.549 Player Stream selection: Audio-only content detected, using best audio stream
+09:13:40.550 MPV Async command | sub-remove
+09:13:40.550 MPV loadFile | http://127.0.0.1:8123/tone.m4a?id=clip0000004
+09:13:40.550 MPV Command | loadfile http://127.0.0.1:8123/tone.m4a?id=clip0000004
+09:13:40.550 MPV Command | loadfile http://127.0.0.1:8123/tone.m4a?id=clip0000004
+09:13:40.559 MPV MPV: File loaded
+09:13:40.560 MPV MPV: Audio session reactivated for Now Playing
+09:13:40.560 MPV MPV: Marking ready for audio-only stream (no video track detected)
+09:13:40.560 Player Backend state changed to: ready
+09:13:40.560 MPV MPV: seeking = true, hasDisplayedVideo = false, isReady = true
+09:13:40.560 MPV MPV: paused-for-cache = false, cache-time = 0.0s
+09:13:40.560 MPV MPV: cache-buffering-state = 100%
+09:13:40.560 MPV MPV: Playback restart event (waitingForAudio=false)
+09:13:40.560 MPV MPV: Audio session reactivated for Now Playing
+09:13:40.560 MPV MPV: seeking = false, hasDisplayedVideo = false, isReady = true
+09:13:40.560 Player [ExpandedPlayerSheet] authoritative apply: visible=true, state=true, wideScreen=false
+09:13:40.562 Player Setting Now Playing info with 12 keys: artist, MPNowPlayingInfoPropertyExternalContentIdentifier, MPNowPlayingInfoPropertyDefaultPlaybackRate, artwork, MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyMediaType, title, MPNowPlayingInfoPropertyElapsedPlaybackTime, playbackDuration, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyPlaybackQueueCount
+09:13:40.562 Player Updated Now Playing: global:youtube:find0000004 - title: Slow Harbour, duration: 187.0, time: 0.0, playing: false, live: false
+09:13:40.705 MPV MPVPiPBridge: Setup complete
+09:13:40.705 MPV MPV: PiP setup complete
+09:13:40.728 Player Backend state changed to: ready
+09:13:40.728 MPV MPV stream loaded successfully
+09:13:40.728 Player Startup: native backend load 1.25s
+09:13:40.728 Player Ensuring audio session active before Now Playing setup
+09:13:40.728 MPV MPV: Audio session reactivated for Now Playing
+09:13:40.728 Player Setting up Now Playing info before backend.play()
+09:13:40.728 Player Setting Now Playing info with 12 keys: artwork, artist, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyPlaybackQueueCount, title, MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyExternalContentIdentifier, MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyMediaType, playbackDuration
+09:13:40.729 Player Updated Now Playing: global:youtube:find0000004 - title: Slow Harbour, duration: 187.0, time: 0.0, playing: true, live: false
+09:13:40.729 Player Calling backend.play(), playbackState: ready
+09:13:40.729 MPV MPV: play() called, isReady=true, cacheTime=180.0475283446712s
+09:13:40.729 Player Backend state changed to: playing
+09:13:40.729 Player Startup: play command after 1.26s
+09:13:40.731 Player Playback started: global:youtube:find0000004 | Stream: Audio
+09:13:40.731 Player Playback startup took 1.26s
+09:13:41.112 Player [ExpandedPlayerWindowManager] show animation complete, isPlayerWindowVisible=true
+09:13:41.135 Player Startup: first position advance generation 2 after 1.67s
+09:13:41.135 MPV MPV: pause = false, isReady = true, hasReachedEOF = false
+09:13:41.135 Player Backend state changed to: playing
+09:13:41.668 Player YouTube Music: the video of find0000007 is clip0000007
+09:13:41.685 Player Preload: metadata ready for 3 candidates in 0.02s
+09:13:43.117 Player Songs like find0000004: no answer
+09:13:46.579 Player Local lookup: selected availability wait 6.03s
+09:13:46.580 Player Local lookup: 3 ready candidates out of 3
+09:13:46.580 Player Video mode: the picture is ready, joining at 5.500894157462536s
+09:13:46.580 MPV MPV adds the picture | 720p - mp4
+http://127.0.0.1:8123/clip.mp4?id=clip0000004
+09:13:46.588 MPV Async command | video-add http://127.0.0.1:8123/clip.mp4?id=clip0000004 select
+09:13:46.618 MPV MPV: Video size detected: 1280x720
+09:13:46.618 Player Video aspect ratio updated: 1.7777777777777777 (1280x720)
+09:13:46.618 MPV MPV: Video FPS detected: 10.0
+09:13:46.734 MPV MPV: First frame rendered, hasDisplayedVideo = true, pendingInitialSeek = false, cacheTime = 180.0475283446712s
+09:13:46.737 MPV MPVPiPBridge: Updated aspect ratio to 1.7777777777777777 (bounds unchanged on iOS)
+09:13:46.752 MPV MPV: The picture is there after 0.2s
+09:13:47.487 MPV MPV: After loadfile - idle-active=false, core-idle=false, seeking=false
+09:13:48.568 MPV BackendFactory: pre-warming MPV
+09:13:48.574 MPV Creating handle...
+09:13:48.574 MPV Handle created, configuring options...
+09:13:48.574 MPV Failed to set option sw-fast=yes | option not found
+09:13:48.574 MPV Failed to set option vf=scale=w=min(iw\,1280):h=min(ih\,720) | error setting option
+09:13:48.574 MPV Applying subtitle option | sub-bold=no
+09:13:48.574 MPV Applying subtitle option | sub-font-size=60
+09:13:48.574 MPV Applying subtitle option | sub-font=sans-serif
+09:13:48.574 MPV Applying subtitle option | sub-border-color=#FF000000
+09:13:48.575 MPV Applying subtitle option | sub-border-size=2.5
+09:13:48.575 MPV Applying subtitle option | sub-border-style=outline-and-shadow
+09:13:48.575 MPV Applying subtitle option | sub-italic=no
+09:13:48.575 MPV Applying subtitle option | sub-margin-y=30
+09:13:48.575 MPV Applying subtitle option | sub-color=#FFFFFFFF
+09:13:48.575 MPV Applying subtitle option | sub-back-color=#00000000
+09:13:48.575 MPV Options configured, initializing...
+09:13:48.575 MPV Initialized, setting up property observers...
+09:13:48.575 MPV Starting event loop...
+09:13:48.575 MPV Fully initialized
+09:13:48.575 MPV MPV version info | MPV: mpv v0.41.0-dirty
+FFmpeg: n8.1.2
+API: 2.5
+09:13:48.575 MPV Creating software render context...
+09:13:48.575 MPV Software render context created successfully
+09:13:48.575 MPV MPV backend initialized | setup=0.008s, sinceInit=0.008s, gl=0.002s
+09:13:48.576 MPV BackendFactory: MPV pre-warmed in 0.008s
+09:13:48.582 MPV MPV: pause = true, isReady = false, hasReachedEOF = false
+
+== stalls
+09:12:48.352 local-video 113 ms
+09:12:50.457 local-video 741 ms
+09:12:51.545 local-video 122 ms
+09:12:56.272 local-video 162 ms
+09:12:56.988 local-video 107 ms
+09:12:59.248 local-video 979 ms
+09:13:05.508 player 192 ms
+09:13:05.767 player 106 ms
+09:13:06.799 player 1256 ms
+09:13:08.072 player 651 ms
+09:13:08.988 player 1657 ms
+09:13:10.957 player 213 ms
+09:13:11.185 player 153 ms
+09:13:11.713 player 126 ms
+09:13:12.220 player 166 ms
+09:13:14.344 player 119 ms
+09:13:14.658 player 216 ms
+09:13:14.931 player 121 ms
+09:13:15.228 player 107 ms
+09:13:19.851 home-playing 355 ms
+09:13:20.229 home-playing 129 ms
+09:13:21.487 home-playing 115 ms
+09:13:23.140 home-playing 366 ms
+09:13:23.610 home-playing 107 ms
+09:13:23.735 home-playing 154 ms
+09:13:25.346 home-playing 119 ms
+09:13:32.873 search-results 171 ms
+09:13:33.063 search-results 184 ms
+09:13:33.269 search-results 172 ms
+09:13:34.414 search-results 701 ms
+09:13:35.135 search-results 339 ms
+09:13:35.551 search-results 972 ms
+09:13:36.595 search-results 616 ms
+09:13:37.913 search-results 678 ms
+09:13:39.355 search-results 1194 ms
+09:13:40.571 search-results 150 ms
+09:13:40.780 search-results 334 ms
+09:13:41.509 search-results 188 ms
+09:13:42.520 search-results 131 ms
+09:13:43.165 search-results 252 ms
