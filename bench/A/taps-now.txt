@@ -9,6 +9,7 @@ Test Case '-[TapTests.ScreenTests testPauseWhileSongsCross]' passed (52.291 seco
 Test Case '-[TapTests.ScreenTests testPlayerGoesOn]' passed (23.163 seconds).
 Test Case '-[TapTests.ScreenTests testPlaylists]' passed (17.167 seconds).
 Test Case '-[TapTests.ScreenTests testQueue]' passed (23.189 seconds).
+Test Case '-[TapTests.ScreenTests testShuffleFavorites]' passed (51.118 seconds).
 
 ok      it plays
 ok      the next song plays
@@ -160,3 +161,9 @@ ok      and they begin again: ["Nova Lane - Paper Moon (Official Audio)", "Slow 
 ok      Shuffle goes off again
 ok      the rest of the list follows: ["Nova Lane - Paper Moon (Official Audio)"]
 ok      a pull closes the player
+ok      Favorites can be searched
+ok      the search in Favorites shows Violet Hour
+ok      Violet Hour from the search in Favorites plays
+        heard 0.38 s after the tap
+ok      all the other favorites follow: ["Half a World Away From the Place We Used to Call Home", "Marigold | Official Visualizer", "Glass Garden (Lyric Video)", "Mira Sol - Copper Sky [Official Music Video]", "Say It Plain", "Slow Harbour", "Nova Lane - Paper Moon (Official Audio)"]
+ok      it plays
