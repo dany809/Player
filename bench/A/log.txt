@@ -1,19 +1,4 @@
-09:09:16 compile demo
+09:11:30 compile demo
 Ready for Xcode 26.
 Preview build prepared.
-29 files changed
-09:10:02 COMPILES demo
-WARN Yattee/Views/Components/PlayerVisualStyle.swift:866:14: warning: 'showsRouteButton' was deprecated in iOS 13.0: Use AVRoutePickerView instead.
-** BUILD SUCCEEDED **
-
-09:10:03 phone iPhone 15 Pro Max 9DDF57F9-F65D-46F9-A93A-ADFCE3D7D0F0
-09:10:09 taps on        1 tests
-09:11:23 xcodebuild test: 65
-/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 79: 98480 Terminated: 15          ( while sleep 20; do
-    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
-done )
-/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:337: error: -[TapTests.VideoTests testCrossingWhileAway] : failed - away, song 2 plays: failed(Yattee.BackendError.loadFailed("Failed to load stream: no audio or video data played: [cplayer/fatal] No video or audio streams selected.")) video 1280x720 at 0 s, waits for picture: 0, Don't You Want Me
-Test Case '-[TapTests.VideoTests testCrossingWhileAway]' failed (55.193 seconds).
-** TEST FAILED **
-ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-FAILED  away, song 2 plays: failed(Yattee.BackendError.loadFailed("Failed to load stream: no audio or video data played: [cplayer/fatal] No video or audio streams selected.")) video 1280x720 at 0 s, waits for picture: 0, Don't You Want Me
+24 files changed
