@@ -9,6 +9,7 @@ Test Case '-[TapTests.ScreenTests testSettings]' passed (93.669 seconds).
 Test Case '-[TapTests.ScreenTests testSoundSettings]' passed (53.144 seconds).
 Test Case '-[TapTests.TapTests testSongsFollowEachOther]' passed (19.638 seconds).
 Test Case '-[TapTests.TapTests testStopsAfterThisSong]' passed (31.899 seconds).
+Test Case '-[TapTests.VideoTests testAwayAndBack]' passed (72.624 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -99,3 +100,6 @@ after the end of the song: ended audio  at 8 s, waits for picture: 0, עומר �
 ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      after 2 s away the picture is back: playing video 1280x720 at 24 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
         back after 2 s: no sound for 0.00 s, no picture for 0.00 s, the time stood still for 0.47 s, sound and picture 0.02 s apart
+ok      after 14 s away the picture is back: playing video 1280x720 at 58 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        back after 14 s: no sound for 0.00 s, no picture for 1.15 s, the time stood still for 0.24 s, sound and picture 0.02 s apart
+ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
