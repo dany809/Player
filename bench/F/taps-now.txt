@@ -1,3 +1,5 @@
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:305: error: -[TapTests.VideoTests testNextChangesItsMind] : failed - Previous: playing video 1280x720 at 15 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+Test Case '-[TapTests.VideoTests testNextChangesItsMind]' failed (178.996 seconds).
 
 ok      a song plays: playing audio  at 1 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      the next one stands ready
@@ -18,3 +20,16 @@ ok      Next right after coming back: playing video 1280x720 at 1 s, waits for p
         Next after coming back: no sound for 0.00 s, no picture for 1.00 s, the time stood still for 0.29 s, sound and picture 0.07 s apart
 ok      the next video stands ready
 FAILED  Previous: playing video 1280x720 at 15 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+ok      sound plays: playing audio  at 1 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      the next sound stands ready
+        it was ready 0.6 s later, at 1.9 s
+ok      it plays: playing audio  at 1 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+        Next, sound 1: no sound for 0.00 s, no picture for 3.47 s, the time stood still for 0.44 s, sound and picture 0.00 s apart
+ok      it is heard at once
+ok      and goes on: playing audio  at 3 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video), loaded until 180 s
+ok      the next sound stands ready
+        it was ready 0.0 s later, at 3.5 s
+ok      it plays: playing audio  at 0 s, waits for picture: 0, Don't You Want Me
+        Next, sound 2: no sound for 0.00 s, no picture for 3.21 s, the time stood still for 0.52 s, sound and picture 0.00 s apart
+ok      it is heard at once
+ok      and goes on: playing audio  at 22 s, waits for picture: 0, Don't You Want Me, loaded until 180 s
