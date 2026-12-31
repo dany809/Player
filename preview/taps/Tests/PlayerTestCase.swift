@@ -174,7 +174,19 @@ class PlayerTestCase: XCTestCase {
     func swipeOpen(_ row: XCUIElement) {
         let y = row.frame.midY, width = app.frame.width
         place(CGPoint(x: width * 0.85, y: y))
-            .press(forDuration: 0.03, thenDragTo: place(CGPoint(x: width * 0.25, y: y)), withVelocity: .default, thenHoldForDuration: 0)
+            .press(forDuration: 0.03, thenDragTo: place(CGPoint(x: width * 0.5, y: y)), withVelocity: .default, thenHoldForDuration: 0)
+    }
+
+    /// As far as a thumb goes. The picture is taken before it lets go.
+    func swipeFar(_ row: XCUIElement, picture name: String = "") {
+        let y = row.frame.midY, width = app.frame.width, folder = self.folder
+        if !name.isEmpty {
+            DispatchQueue.global().asyncAfter(deadline: .now() + 1.6) {
+                try? XCUIScreen.main.screenshot().pngRepresentation.write(to: folder.appendingPathComponent(name + ".png"))
+            }
+        }
+        place(CGPoint(x: width * 0.9, y: y))
+            .press(forDuration: 0.03, thenDragTo: place(CGPoint(x: width * 0.12, y: y)), withVelocity: name.isEmpty ? .default : .slow, thenHoldForDuration: name.isEmpty ? 0 : 1.2)
     }
 
     func place(_ point: CGPoint) -> XCUICoordinate {

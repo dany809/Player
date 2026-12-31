@@ -13,7 +13,8 @@ struct MPVVideoView: View {
 
     var body: some View {
         MPVRenderViewRepresentable(backend: backend, playerState: playerState)
-            .background(Color.black)
+            // Not under the status bar, which belongs to the page.
+            .background(Color.black, ignoresSafeAreaEdges: [])
             // The mini player pauses the drawing when its small picture goes away.
             .onAppear { backend.resumeRendering() }
     }

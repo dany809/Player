@@ -198,7 +198,7 @@ struct PortraitDetailsPanel: View {
                             .font(.playerDisplay(.headline))
                             .padding(.horizontal, PlayerSleeve.inset)
                             .padding(.top, 10)
-                        LazyVStack(spacing: 16) {
+                        LazyVStack(spacing: 0) {
                             // Each song keeps its own row, so covers don't flicker when the queue moves up.
                             ForEach(PlayerSongRow.rows(songs, queue: showsQueue ? queue : [])) { row in
                                 let song = row.video, index = row.index
@@ -208,9 +208,12 @@ struct PortraitDetailsPanel: View {
                                         // The queue goes on from there, and stays what it is.
                                         onTap: showsQueue ? { QueuePlaybackActions.playVideo(at: index, appEnvironment: appEnvironment) } : nil
                                     )
+                                    .padding(.horizontal, PlayerSleeve.inset)
+                                    .padding(.vertical, 8)
+                                    .videoSwipeActions(video: song)
                             }
                         }
-                        .padding(.horizontal, PlayerSleeve.inset)
+                        .padding(.vertical, -8)
                     }
                 }
                 .padding(.bottom, 40)
