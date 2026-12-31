@@ -1631,6 +1631,7 @@ final class PlayerService {
         if enabled {
             pictureTask?.cancel()
             state.isAwaitingVideo = false
+            leavingPicture = nil
         }
 
         // Nothing playing: just persist the setting.

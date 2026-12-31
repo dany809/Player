@@ -405,8 +405,9 @@ struct PlayerControlsView: View {
     private var musicVideoUtilities: some View {
         VStack {
             HStack(spacing: 10) {
-                if let onToggleFullscreen {
-                    videoUtility("arrow.up.left.and.arrow.down.right", label: "Fullscreen", action: onToggleFullscreen)
+                if onToggleFullscreen != nil {
+                    // A wide video turns the screen, one that was held upright fills it.
+                    videoUtility("arrow.up.left.and.arrow.down.right", label: "Fullscreen") { controlsActions.performFullscreenTap() }
                 }
                 if let onTogglePiP {
                     videoUtility("pip.enter", label: "Picture in Picture", action: onTogglePiP)

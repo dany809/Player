@@ -319,14 +319,72 @@ final class VideoTests: PlayerTestCase {
             noteGaps("back after \(Int(seconds)) s", since: begin)
             picture("v-back-\(Int(seconds))-later")
         }
-        // The next song begins while the app is away
-        let first = title
-        XCUIDevice.shared.press(.home)
-        rest(8)
-        note("        " + summary)
         keepLog("v-away")
         keepTrace("v-away")
-        _ = first
+    }
+
+    /// One video goes over into the next while somebody looks at something else.
+    func testCrossingWhileAway() {
+        guard startsWithPicture("local-cross-video", sound: "usual") else { return }
+        for turn in 1...2 {
+            _ = wait(20) { time > 9 }
+            let first = title, begin = Date()
+            XCUIDevice.shared.press(.home)
+            guard expect(wait(40) { title != first && isPlaying && time > 7 && state["crossing"] as? Bool == false }, "away, song \(turn + 1) plays: \(summary)") else { break }
+            noteGaps("from one into the next while away", since: begin)
+            let back = Date()
+            app.activate()
+            film("v-away-cross-\(turn)", frames: 24, every: 0.02)
+            expect(wait(15) { state["inFront"] as? Bool == true && isPlaying && hasPicture }, "and its picture is there: \(summary)")
+            rest(3)
+            noteGaps("back in the app", since: back)
+            picture("v-away-cross-\(turn)-later")
+        }
+        keepLog("v-away-cross")
+        keepTrace("v-away-cross")
+    }
+
+    /// Two videos of an album, or two that follow without a crossfade, and what a tap does meanwhile.
+    func testTouchingWhileCrossing() {
+        guard startsWithPicture("local-cross-video", sound: "usual") else { return }
+        // Next while both are on the screen: the third one comes, and nothing of the others stays
+        let first = title
+        guard expect(wait(40) { title != first && state["crossing"] as? Bool == true && time > 1 }, "two videos cross: \(summary)") else { return }
+        let second = title
+        tap("Next")
+        film("v-touch-next", frames: 14, every: 0.02)
+        expect(wait(20) { title != second && title != first && isPlaying && hasPicture && state["crossing"] as? Bool == false }, "Next while they cross: \(summary)")
+        rest(2)
+        picture("v-touch-next-later")
+        app.terminate()
+        // Pause and go on
+        guard startsWithPicture("local-cross-video", sound: "usual") else { return }
+        let start = title
+        guard expect(wait(40) { title != start && state["crossing"] as? Bool == true && time > 1 }, "two videos cross again: \(summary)") else { return }
+        tap("Pause")
+        rest(1.5)
+        picture("v-touch-pause")
+        let place = time
+        expect(state["playback"] as? String == "paused" && title != start, "it pauses: \(summary)")
+        rest(1)
+        expect(abs(time - place) < 0.3, "and stays there: \(summary)")
+        tap("Play")
+        expect(wait(5) { isPlaying && time > place + 1 && hasPicture }, "and goes on: \(summary)")
+        picture("v-touch-play")
+        app.terminate()
+        // Audio while they cross
+        guard startsWithPicture("local-cross-video", sound: "usual") else { return }
+        let before = title
+        guard expect(wait(40) { title != before && state["crossing"] as? Bool == true && time > 1 }, "two videos cross a third time: \(summary)") else { return }
+        let begin = Date()
+        tap("Audio only")
+        film("v-touch-audio", frames: 14, every: 0.02)
+        expect(wait(8) { stream == "audio" && isPlaying }, "Audio while they cross: \(summary)")
+        rest(4)
+        noteGaps("Audio while they cross", since: begin)
+        picture("v-touch-audio-later")
+        keepLog("v-touch")
+        keepTrace("v-touch")
     }
 
     func testShapes() {
@@ -352,6 +410,30 @@ final class VideoTests: PlayerTestCase {
             picture("v-\(clip)-upright-again")
             app.terminate()
         }
+    }
+
+    /// Another quality: only the picture changes.
+    func testQuality() {
+        guard startsWithPicture() else { return }
+        rest(2)
+        for (name, size) in [("360p", "640x360"), ("720p", "1280x720")] {
+            touch(onVideo)
+            rest(0.6)
+            tap("Video Settings")
+            guard expect(app.staticTexts["Quality"].waitForExistence(timeout: 6), "the video has settings") else { return }
+            rest(0.8)
+            let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+            guard expect(row.exists, "one can choose \(name)") else { return }
+            picture("v-quality-\(name)-sheet")
+            let begin = Date()
+            row.tap()
+            film("v-quality-\(name)", frames: 18, every: 0.02)
+            expect(wait(12) { state["size"] as? String == size && isPlaying && hasPicture }, "\(name): \(summary)")
+            rest(3)
+            noteGaps(name, since: begin)
+        }
+        keepLog("v-quality")
+        keepTrace("v-quality")
     }
 
     // MARK: From one video into the next

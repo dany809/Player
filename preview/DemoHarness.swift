@@ -92,6 +92,8 @@ enum DemoHarness {
             (Stream(url: URL(string: base + sound + "?id=" + id)!, format: "m4a", audioCodec: "mp4a", bitrate: 128_000, isAudioOnly: true), 0),
             // YouTube calls every one of them 720p, whatever its shape
             (Stream(url: URL(string: base + clip + "?id=" + id)!, resolution: StreamResolution(width: 1280, height: 720), format: "mp4", videoCodec: "avc1"),
+             Double(wishes["PLAYER_PICTURE"] ?? "") ?? 9),
+            (Stream(url: URL(string: base + clip + "?id=" + id + "&small=yes")!, resolution: StreamResolution(width: 640, height: 360), format: "mp4", videoCodec: "avc1"),
              Double(wishes["PLAYER_PICTURE"] ?? "") ?? 9)
         ]
     }

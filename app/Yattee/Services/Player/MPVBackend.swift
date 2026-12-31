@@ -546,8 +546,11 @@ final class MPVBackend: PlayerBackend {
         // for a new video - without this, MPV may output audio during buffering.
         mpvClient?.pause()
 
-        // Clear the render view to black to hide any old frame from previous video
-        renderView?.clearToBlack()
+        // The last picture goes once the cover has taken its place, or the player is black for a moment.
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(300))
+            if let self, currentLoadingID == loadingID, !hasDrawnPicture { renderView?.clearToBlack() }
+        }
         #if !targetEnvironment(simulator)
         // Audio-only streams have nothing to draw; don't render at display rate.
         renderView?.hasNoVideo = stream.isAudioOnly
@@ -1035,6 +1038,7 @@ final class MPVBackend: PlayerBackend {
     }
     private var pictureReturnTask: Task<Void, Never>?
     private var pictureJoinTask: Task<Void, Never>?
+    private var isPictureJoining = false
 
     /// Video decoding is off (`vid=no`) because the app is in the background
     /// without PiP. Pausing rendering alone keeps mpv decoding every frame
@@ -1094,13 +1098,18 @@ final class MPVBackend: PlayerBackend {
         }
     }
 
-    /// A picture is about to join the song that plays. Some sixty frames later both are in step.
+    /// A picture is about to join the song that plays.
     private func pictureJoins() {
         pictureJoinTask?.cancel()
+        isPictureJoining = true
         mpvClient?.letPictureFollowClock(true)
+    }
+
+    /// Its first frame is there. Some sixty frames later mpv has it in step with the sound.
+    private func pictureHasJoined() {
+        guard isPictureJoining else { return }
+        pictureJoinTask?.cancel()
         pictureJoinTask = Task { @MainActor [weak self] in
-            let latest = Date().addingTimeInterval(12)
-            while let self, !knowsPictureSize, !hasDrawnPicture, Date() < latest, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(50)) }
             let rate = self?.containerFps ?? 0
             try? await Task.sleep(for: .seconds(min(max(60 / (rate > 0 ? rate : 25), 2), 8)))
             if !Task.isCancelled { self?.pictureIsInStep() }
@@ -1108,9 +1117,9 @@ final class MPVBackend: PlayerBackend {
     }
 
     private func pictureIsInStep() {
-        guard pictureJoinTask != nil else { return }
+        guard isPictureJoining else { return }
+        isPictureJoining = false
         pictureJoinTask?.cancel()
-        pictureJoinTask = nil
         mpvClient?.letPictureFollowClock(false)
     }
 
@@ -1147,13 +1156,23 @@ final class MPVBackend: PlayerBackend {
         #if !targetEnvironment(simulator)
         renderView?.hasNoVideo = false
         #endif
+        let start = Date()
         if let stream {
             LoggingService.shared.logMPV("MPV adds the picture", details: "\(stream.qualityLabel) - \(stream.format)\n\(stream.url.absoluteString)")
+            let last = await client.getStringAsync("vid")
             client.addPictureAsync(stream.url)
+            // One that is on already goes on until mpv has opened the new one.
+            while Date().timeIntervalSince(start) < 12, currentLoadingID == loadingID, loadedStreamHasVideo, !Task.isCancelled, !isVideoDisabledForBackground {
+                try? await Task.sleep(for: .milliseconds(25))
+                guard let track = await client.getStringAsync("vid"), Int(track) != nil, track != last else { continue }
+                pictureTrack = track
+                break
+            }
+            (hasDrawnPicture, knowsPictureSize) = (false, _playerView?.window == nil)
+            renderView?.resetFirstFrameTracking()
         } else {
             client.setProperty("vid", pictureTrack)
         }
-        let start = Date()
         while Date().timeIntervalSince(start) < 12 {
             try? await Task.sleep(for: .milliseconds(16))
             guard currentLoadingID == loadingID, loadedStreamHasVideo else { return false }
@@ -1161,9 +1180,7 @@ final class MPVBackend: PlayerBackend {
             // Nobody draws it while the player isn't on the screen.
             guard hasDrawnPicture || (knowsPictureSize && _playerView?.window == nil) else { continue }
             LoggingService.shared.logMPV("MPV: The picture is there after \(String(format: "%.1f", Date().timeIntervalSince(start)))s")
-            if stream != nil, let track = await client.getStringAsync("vid"), Int(track) != nil { pictureTrack = track }
-            guard currentLoadingID == loadingID, loadedStreamHasVideo else { return false }
-            pictureReturnTask = Task { @MainActor [weak self] in await self?.followReturningPicture() }
+            pictureHasJoined()
             return true
         }
         turnPictureOff()
@@ -1189,6 +1206,7 @@ final class MPVBackend: PlayerBackend {
             guard !Task.isCancelled, currentLoadingID == loadingID, !isVideoDisabledForBackground else { return }
         }
         LoggingService.shared.info("MPV: Picture back after \(String(format: "%.1f", Date().timeIntervalSince(start)))s", category: .mpv)
+        pictureHasJoined()
     }
 
     /// Handles player sheet visibility changes for background audio playback.

@@ -710,6 +710,15 @@ extension ExpandedPlayerSheet {
             if drawsBlack {
                 Color.black
                     .frame(width: safeScreenWidth, height: containerHeight)
+                // A video that was held upright leaves room at its sides. The cover fills it.
+                if !isFullscreen, safeVideoWidth < safeScreenWidth - 1, playerState?.showsPicture == true, let displayedThumbnailImage {
+                    displayedThumbnailImage.resizable().aspectRatio(contentMode: .fill)
+                        .frame(width: safeScreenWidth, height: containerHeight)
+                        .blur(radius: 28, opaque: true)
+                        .overlay(Color.black.opacity(0.4))
+                        .clipped()
+                        .transition(.opacity)
+                }
             }
 
             // Video layer - scaled with panscan, centered
@@ -757,8 +766,10 @@ extension ExpandedPlayerSheet {
                         }
                     }
                     .frame(width: safeVideoWidth, height: safeVideoHeight)
+                    // It lies under the video. So it is there at once when the video goes, and
+                    // goes itself when the next one covers it. In between nothing is black.
                     .opacity(showThumbnail ? 1 : 0)
-                    .animation(.easeInOut(duration: 0.2), value: showThumbnail)
+                    .animation(showThumbnail ? nil : .linear(duration: 0.01).delay(0.25), value: showThumbnail)
                     .transition(.opacity.animation(.easeInOut(duration: 0.3)))
                     .animation(.easeInOut(duration: 0.3), value: video.id)
                 }
@@ -1237,7 +1248,7 @@ extension ExpandedPlayerSheet {
                         }
                         .frame(width: videoWidth, height: videoHeight)
                         .opacity(showThumbnail ? 1 : 0)
-                        .animation(.easeInOut(duration: 0.2), value: showThumbnail)
+                        .animation(showThumbnail ? nil : .linear(duration: 0.01).delay(0.25), value: showThumbnail)
                         .transition(.opacity.animation(.easeInOut(duration: 0.3)))
                         .animation(.easeInOut(duration: 0.3), value: video.id)
                     }
