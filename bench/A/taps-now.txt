@@ -2,6 +2,7 @@ Test Case '-[TapTests.ScreenTests testAlbumWithoutPauses]' passed (33.073 second
 Test Case '-[TapTests.ScreenTests testCrossfadeOnTheHomeScreen]' passed (56.776 seconds).
 Test Case '-[TapTests.ScreenTests testFavoritesOnTheHomeScreen]' passed (207.647 seconds).
 Test Case '-[TapTests.ScreenTests testOffline]' passed (28.316 seconds).
+Test Case '-[TapTests.ScreenTests testSongsEndWhole]' passed (32.236 seconds).
 
 ok      it plays
 ok      the next song plays
@@ -118,3 +119,9 @@ ok      the player says why nothing plays
         failed(Error Domain=NSURLErrorDomain Code=-1009 "(null)") none  at 0 s, waits for picture: 0, Say It Plain
 ok      the song starts by itself with the connection: playing audio  at 0 s, waits for picture: 0, Say It Plain
 ok      it plays
+ok      the next song plays
+        the song was heard to 25.88 of 26 s
+ok      the song was heard to its end
+ok      and no other one over it
+ok      a song plays: playing audio  at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        loaded until 57 s
