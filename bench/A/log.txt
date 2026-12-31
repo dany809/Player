@@ -1,26 +1,3 @@
-07:39:35 phone iPhone 15 Pro Max F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8
-07:39:41 taps on        2 tests
-07:40:40 xcodebuild test: 65
-/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 79: 31706 Terminated: 15          ( while sleep 20; do
-    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
-done )
-/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:368: error: -[TapTests.ScreenTests testAlbumSongThatIsAVideo] : failed - the album opens
-Test Case '-[TapTests.ScreenTests testAlbumSongThatIsAVideo]' failed (26.297 seconds).
-Test Case '-[TapTests.ScreenTests testArtistFromThePlayer]' passed (13.007 seconds).
-** TEST FAILED **
-FAILED  the album opens
-ok      the artist under the song is a button
-ok      it opens their page
-ok      with songs
-ok      and the player steps aside
-/youtubei/v1/next?prettyPrint=false POST /youtubei/v1/next?prettyPrint=false HTTP/1.1
-/youtubei/v1/next?prettyPrint=false POST /youtubei/v1/next?prettyPrint=false HTTP/1.1
-/youtubei/v1/next?prettyPrint=false POST /youtubei/v1/next?prettyPrint=false HTTP/1.1
-/youtubei/v1/next?prettyPrint=false POST /youtubei/v1/next?prettyPrint=false HTTP/1.1
-/youtubei/v1/search?prettyPrint=false POST /youtubei/v1/search?prettyPrint=false HTTP/1.1
-/youtubei/v1/browse?prettyPrint=false POST /youtubei/v1/browse?prettyPrint=false HTTP/1.1
-/youtubei/v1/music/get_queue?prettyPrint=false POST /youtubei/v1/music/get_queue?prettyPrint=false HTTP/1.1
-/wide0=w1920-h800-p-l90-rj GET /wide0=w1920-h800-p-l90-rj HTTP/1.1
-/wide0=w1290-h1200-p-l90-rj GET /wide0=w1290-h1200-p-l90-rj HTTP/1.1
-/vi/clip0000000/hq720.jpg GET /vi/clip0000000/hq720.jpg HTTP/1.1
-/youtubei/v1/browse?prettyPrint=false POST /youtubei/v1/browse?prettyPrint=false HTTP/1.1
+07:42:39 is it the server or the app?
+07:42:41 phone iPhone 15 Pro Max F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8
+07:42:47 taps on        1 tests
