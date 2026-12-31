@@ -3,6 +3,7 @@ Test Case '-[TapTests.ScreenTests testAlbumWithoutPauses]' passed (40.764 second
 Test Case '-[TapTests.ScreenTests testComingBackToAVideo]' passed (48.416 seconds).
 Test Case '-[TapTests.ScreenTests testCrossfade]' passed (59.589 seconds).
 Test Case '-[TapTests.ScreenTests testCrossfadeOnTheHomeScreen]' passed (62.204 seconds).
+Test Case '-[TapTests.ScreenTests testLandscape]' passed (109.517 seconds).
 
 ok      the album opens
 ok      Half a World Away from an album in Video mode plays
@@ -74,3 +75,10 @@ ok      the button fills the screen with the video
 ok      and it stays, although the phone is upright
 ok      turning the phone brings it back
 ok      a song stays upright
+ok      Home stays upright
+ok      Search in Video mode shows Slow Harbour
+ok      Slow Harbour from Search in Video mode plays
+        heard 1.78 s after the tap
+ok      from the start it is the music video's sound: id=clip0000004
+ok      and the picture joins: playing video 1280x720 at 6 s, waits for picture: 0, Slow Harbour
+ok      from the same video: id=clip0000004
