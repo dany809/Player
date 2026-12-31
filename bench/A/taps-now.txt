@@ -7,6 +7,8 @@ Test Case '-[TapTests.ScreenTests testNewPlaylist]' passed (14.108 seconds).
 Test Case '-[TapTests.ScreenTests testSearchHasMore]' passed (13.284 seconds).
 Test Case '-[TapTests.ScreenTests testSharedLink]' passed (10.917 seconds).
 Test Case '-[TapTests.ScreenTests testShuffleFavorites]' passed (49.126 seconds).
+Test Case '-[TapTests.ScreenTests testSwipePlaysNext]' passed (19.461 seconds).
+Test Case '-[TapTests.ScreenTests testUpNextStaysWithFavorites]' passed (22.060 seconds).
 
 ok      the album opens
 ok      Half a World Away from an album in Video mode plays
@@ -165,3 +167,15 @@ ok      Favorites shows Say It Plain
 ok      Say It Plain from Favorites plays
         heard 0.71 s after the tap
 ok      a pull closes the player
+ok      a swipe offers Play Next
+ok      and no download
+ok      it says so
+ok      and the song is next: Marigold | Official Visualizer
+ok      Favorites open
+ok      Favorites shows Violet Hour
+ok      Violet Hour from Favorites plays
+        heard 1.58 s after the tap
+ok      Shuffle brings in all the others: ["Marigold | Official Visualizer", "Half a World Away From the Place We Used to Call Home", "Mira Sol - Copper Sky [Official Music Video]", "Slow Harbour", "Nova Lane - Paper Moon (Official Audio)", "Glass Garden (Lyric Video)", "Say It Plain"]
+ok      a tap on song 4 under Up Next plays it: Slow Harbour
+ok      and after it come the favorites that waited there: ["Nova Lane - Paper Moon (Official Audio)", "Glass Garden (Lyric Video)", "Say It Plain"]
+ok      from Favorites
