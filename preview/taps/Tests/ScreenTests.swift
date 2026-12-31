@@ -866,6 +866,40 @@ final class ScreenTests: PlayerTestCase {
         keepCrossings("crossing-paused")
     }
 
+    /// The buttons beside the song outside of the app still reach it, however it is signed.
+    func testTheIslandControlsTheApp() {
+        start("local")
+        expect(wait(30) { isPlaying && time > 1 }, "it plays")
+        note("        signed as \(state["signed"] ?? "?")")
+        XCUIDevice.shared.press(.home)
+        rest(3)
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let island = board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: 29))
+        island.press(forDuration: 1.2)
+        rest(1.5)
+        picture("island-open")
+        try? board.debugDescription.write(to: folder.appendingPathComponent("tree-island-open.txt"), atomically: true, encoding: .utf8)
+        func control(_ words: String...) -> XCUIElement {
+            board.buttons.matching(NSPredicate(format: "label IN[c] %@ OR identifier IN[c] %@", words, words)).firstMatch
+        }
+        let pause = control("Pause", "pause")
+        guard expect(pause.waitForExistence(timeout: 4), "the island has a pause button") else { return }
+        pause.tap()
+        expect(wait(4) { !isPlaying }, "which pauses the song")
+        let play = control("Play", "play")
+        if play.waitForExistence(timeout: 3) { play.tap() }
+        expect(wait(4) { isPlaying }, "and plays it again")
+        let first = title, next = control("Next Track", "Next", "Skip Forward", "forward", "nextTrack")
+        if next.waitForExistence(timeout: 3) {
+            next.tap()
+            expect(wait(8) { title != first && isPlaying }, "Next plays the next song: \(title)")
+        } else { note("        no button for the next song found") }
+        rest(1)
+        picture("island-open-next")
+        expect(state["inFront"] as? Bool == false, "with the app still away")
+        keepLog("island-buttons")
+    }
+
     /// The song in the Dynamic Island leads back to the app, however it is signed.
     func testTheIslandOpensTheApp() {
         start("local")
