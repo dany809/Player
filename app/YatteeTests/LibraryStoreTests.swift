@@ -99,7 +99,7 @@ struct LibraryStoreTests {
         let next = QueuedVideo(video: video, queueSource: .manual)
         let session = PlayerSession(
             video: video, time: 41, queue: [next], history: [],
-            shelf: .init(source: .manual, label: "Late drives", fillers: [next.id], order: [next.id], isOwnList: true)
+            shelf: .init(source: .manual, label: "Late drives", fillers: [next.id], list: [next], isOwnList: true)
         )
         let file = folder.appendingPathComponent("session.json")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -110,5 +110,6 @@ struct LibraryStoreTests {
         #expect(kept?.queue.map(\.id) == [next.id])
         #expect(kept?.shelf.label == "Late drives")
         #expect(kept?.shelf.fillers == [next.id])
+        #expect(kept?.shelf.list?.map(\.id) == [next.id])
     }
 }
