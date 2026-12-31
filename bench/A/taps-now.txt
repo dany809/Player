@@ -2,6 +2,8 @@ Test Case '-[TapTests.ScreenTests testAlbumSongThatIsAVideo]' passed (13.936 sec
 Test Case '-[TapTests.ScreenTests testClosingKeepsTheQueue]' passed (30.444 seconds).
 Test Case '-[TapTests.ScreenTests testFarSwipePlaysNext]' passed (43.189 seconds).
 Test Case '-[TapTests.ScreenTests testFavoritesOnTheHomeScreen]' passed (206.932 seconds).
+Test Case '-[TapTests.ScreenTests testGoToAlbum]' passed (16.498 seconds).
+Test Case '-[TapTests.ScreenTests testNewPlaylist]' passed (14.108 seconds).
 
 ok      the album opens
 ok      Half a World Away from an album in Video mode plays
@@ -118,3 +120,8 @@ ok      songs are found
 ok      a song's menu has Go to Album
 ok      it opens the album
 ok      with its songs
+ok      there is a button for a new playlist
+ok      it asks for a name
+ok      the form closes
+ok      the new playlist is in the list
+ok      songs are found
