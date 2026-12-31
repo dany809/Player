@@ -1,0 +1,71 @@
+07:37:09.165 MPV BackendFactory: pre-warming all backends
+07:37:09.321 Player Media activation: application did become active; bundle=stream.yattee.app
+07:37:09.322 MPV BackendFactory: pre-warming MPV
+07:37:09.710 MPV Creating handle...
+07:37:09.710 MPV Handle created, configuring options...
+07:37:09.710 MPV Failed to set option sw-fast=yes | option not found
+07:37:09.710 MPV Failed to set option vf=scale=w=min(iw\,1280):h=min(ih\,720) | error setting option
+07:37:09.710 MPV Applying subtitle option | sub-bold=no
+07:37:09.710 MPV Applying subtitle option | sub-font=sans-serif
+07:37:09.710 MPV Applying subtitle option | sub-color=#FFFFFFFF
+07:37:09.711 MPV Applying subtitle option | sub-back-color=#00000000
+07:37:09.711 MPV Applying subtitle option | sub-italic=no
+07:37:09.711 MPV Applying subtitle option | sub-border-color=#FF000000
+07:37:09.711 MPV Applying subtitle option | sub-margin-y=30
+07:37:09.711 MPV Applying subtitle option | sub-font-size=60
+07:37:09.711 MPV Applying subtitle option | sub-border-size=2.5
+07:37:09.711 MPV Applying subtitle option | sub-border-style=outline-and-shadow
+07:37:09.711 MPV Options configured, initializing...
+07:37:09.712 MPV Initialized, setting up property observers...
+07:37:09.712 MPV Starting event loop...
+07:37:09.712 MPV Fully initialized
+07:37:09.712 MPV MPV version info | MPV: mpv v0.41.0-dirty
+FFmpeg: n8.1.2
+API: 2.5
+07:37:09.712 MPV Creating software render context...
+07:37:09.712 MPV Software render context created successfully
+07:37:09.712 MPV MPV backend initialized | setup=0.095s, sinceInit=0.246s, gl=0.087s
+07:37:09.748 MPV MPV: pause = true, isReady = false, hasReachedEOF = false
+07:37:09.748 MPV BackendFactory: MPV pre-warmed in 0.426s
+07:37:09.760 MPV BackendFactory: all backends pre-warmed in 0.596s
+07:37:09.935 Player NavigationCoordinator: expandPlayer(animated=false) - isPlayerExpanded was false, trigger=0
+07:37:09.935 Player NavigationCoordinator: expandPlayer complete - isPlayerExpanded=true, trigger=1
+07:37:10.159 Player [ExpandedPlayerWindowManager] show called, expandedWindow=false, animated=false, retryCount=0
+07:37:10.168 Player [ExpandedPlayerWindowManager] show: initialPortraitPanelVisible=true, portraitDefaultVisibility=visible
+07:37:10.181 Player [WindowScale] Captured presentingView: Optional(<UITransitionView: 0x107586e00; frame = (0 0; 430 932); autoresize = W+H; layer = <CALayer: 0x103fbb750>>), bounds: (0.0, 0.0, 430.0, 932.0)
+07:37:10.181 Player [ExpandedPlayerWindowManager] show complete (no animation), isPlayerWindowVisible=true
+07:37:10.181 Player PlayerService: playerSheetDidAppear - backend=none, playbackState=playing
+07:37:10.181 Player PlayerService: sheetDidAppear checks - isPiPActive=false
+07:37:10.181 Player [ExpandedPlayerWindowManager] show complete
+07:37:10.568 Player [ExpandedPlayerSheet] onAppear provisional apply: visible=true, state=true, wideScreen=false
+07:37:10.698 Player [ExpandedPlayerSheet] authoritative apply: visible=true, state=true, wideScreen=false
+07:37:11.521 Player Kit stage: watch page 0.19s
+07:37:11.735 Player Kit stage: watch page 0.08s
+07:37:12.279 Player Kit stage: watch page 0.09s
+07:37:12.429 Player Kit stage: watch page 0.08s
+07:37:12.543 Player Kit stage: watch page 0.09s
+07:37:16.107 Player [ExpandedPlayerWindowManager] hide called, expandedWindow=true, animated=true
+07:37:16.107 Player [ExpandedPlayerWindowManager] hide: isPlayerWindowVisible=false, isPlayerCollapsing=true
+07:37:16.107 Player [ExpandedPlayerWindowManager] hide: animated=true, didRotateDuringSession=false, shouldAnimateMainWindow=true
+07:37:16.820 Player [ExpandedPlayerWindowManager] hide: cleanup
+07:37:16.831 Player PlayerService: playerSheetDidDisappear - backend=none, playbackState=playing
+07:37:16.831 Player PlayerService: sheetDidDisappear checks - mpvPiPActive=false
+07:37:16.836 Player [ExpandedPlayerWindowManager] hide complete
+07:37:21.351 Player YouTube Music: search got no answer, The request timed out.
+07:37:29.151 Player YouTube Music: search got no answer, The request timed out.
+
+== stalls
+07:37:08.598 player 675 ms
+07:37:09.339 player 156 ms
+07:37:09.942 player 306 ms
+07:37:10.267 player 414 ms
+07:37:11.225 player 103 ms
+07:37:11.632 player 102 ms
+07:37:11.750 player 168 ms
+07:37:11.937 player 337 ms
+07:37:15.427 player 179 ms
+07:37:15.679 player 159 ms
+07:37:15.953 player 101 ms
+07:37:16.074 player 261 ms
+07:37:16.366 player 445 ms
+07:37:16.827 player 387 ms

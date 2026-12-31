@@ -1,0 +1,369 @@
+emp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-generated-files.hmap -Xcc -I/Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-own-target-headers.hmap -Xcc -I/Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-project-headers.hmap -Xcc -I/Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests-Swift.h -working-directory /Users/runner/work/_temp/bench/tests -experimental-emit-module-separately -disable-cmo
+
+SwiftCompile normal arm64 Compiling\ PlayerTestCase.swift /Users/runner/work/_temp/bench/tests/Tests/PlayerTestCase.swift (in target 'TapTests' from project 'Taps')
+
+SwiftCompile normal arm64 /Users/runner/work/_temp/bench/tests/Tests/PlayerTestCase.swift (in target 'TapTests' from project 'Taps')
+    cd /Users/runner/work/_temp/bench/tests
+    
+
+SwiftCompile normal arm64 Compiling\ TapTests.swift /Users/runner/work/_temp/bench/tests/Tests/TapTests.swift (in target 'TapTests' from project 'Taps')
+SwiftCompile normal arm64 /Users/runner/work/_temp/bench/tests/Tests/TapTests.swift (in target 'TapTests' from project 'Taps')
+    cd /Users/runner/work/_temp/bench/tests
+    
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ TapTests (in target 'TapTests' from project 'Taps')
+
+EmitSwiftModule normal arm64 (in target 'TapTests' from project 'Taps')
+    cd /Users/runner/work/_temp/bench/tests
+    
+
+SwiftCompile normal arm64 Compiling\ ScreenTests.swift /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift (in target 'TapTests' from project 'Taps')
+SwiftCompile normal arm64 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift (in target 'TapTests' from project 'Taps')
+    cd /Users/runner/work/_temp/bench/tests
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling PlayerTestCase.swift (in target 'TapTests' from project 'Taps')
+
+SwiftDriverJobDiscovery normal arm64 Compiling TapTests.swift (in target 'TapTests' from project 'Taps')
+
+SwiftDriverJobDiscovery normal arm64 Compiling ScreenTests.swift (in target 'TapTests' from project 'Taps')
+
+SwiftDriver\ Compilation TapTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'TapTests' from project 'Taps')
+    cd /Users/runner/work/_temp/bench/tests
+    builtin-Swift-Compilation -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name TapTests -Onone @/Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.SwiftFileList -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /Users/runner/work/_temp/bench/taps-build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/_temp/bench/taps-build/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -c -j5 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/_temp/bench/taps-build/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/_temp/bench/taps-build/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/_temp/bench/taps-build/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/_temp/bench/taps-build/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-generated-files.hmap -Xcc -I/Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-own-target-headers.hmap -Xcc -I/Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-project-headers.hmap -Xcc -I/Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests-Swift.h -working-directory /Users/runner/work/_temp/bench/tests -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for TapTests (in target 'TapTests' from project 'Taps')
+
+SwiftDriver\ Compilation\ Requirements TapTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'TapTests' from project 'Taps')
+    cd /Users/runner/work/_temp/bench/tests
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name TapTests -Onone @/Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.SwiftFileList -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /Users/runner/work/_temp/bench/taps-build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/_temp/bench/taps-build/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -c -j5 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/_temp/bench/taps-build/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/_temp/bench/taps-build/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/_temp/bench/taps-build/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/_temp/bench/taps-build/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-generated-files.hmap -Xcc -I/Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-own-target-headers.hmap -Xcc -I/Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests-project-headers.hmap -Xcc -I/Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests-Swift.h -working-directory /Users/runner/work/_temp/bench/tests -experimental-emit-module-separately -disable-cmo
+
+Copy /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.abi.json (in target 'TapTests' from project 'Taps')
+    cd /Users/runner/work/_temp/bench/tests
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.abi.json /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.swiftsourceinfo (in target 'TapTests' from project 'Taps')
+    cd /Users/runner/work/_temp/bench/tests
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.swiftsourceinfo /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+ExtractAppIntentsMetadata (in target 'TapTests' from project 'Taps')
+    cd /Users/runner/work/_temp/bench/tests
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.Z95zAq/Metal.xctoolchain --module-name TapTests --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 18.0 --bundle-identifier com.player.taps --output /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest --target-triple arm64-apple-ios18.0-simulator --binary-file /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/TapTests --dependency-file /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests_dependency_info.dat --stringsdata-file /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.SwiftFileList --metadata-file-list /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-31 07:37:04.641 appintentsmetadataprocessor[20417:982455] Starting appintentsmetadataprocessor export
+2026-12-31 07:37:04.643 appintentsmetadataprocessor[20417:982455] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+ProcessInfoPlistFile /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Info.plist /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/empty-TapTests.plist (in target 'TapTests' from project 'Taps')
+    cd /Users/runner/work/_temp/bench/tests
+    builtin-infoPlistUtility /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/empty-TapTests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/ProductTypeInfoPlistAdditions.plist -o /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Info.plist
+
+CopySwiftLibs /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest (in target 'TapTests' from project 'Taps')
+    cd /Users/runner/work/_temp/bench/tests
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/TapTests --scan-folder /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Frameworks --scan-folder /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/PlugIns --scan-folder /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/SystemExtensions --scan-folder /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.Z95zAq/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+CodeSign /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest (in target 'TapTests' from project 'Taps')
+    cd /Users/runner/work/_temp/bench/tests
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest
+/Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest: replacing existing signature
+
+CodeSign /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app (in target 'TapTests' from project 'Taps')
+    cd /Users/runner/work/_temp/bench/tests
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app
+/Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app: replacing existing signature
+
+2026-12-31 07:37:06.512263+0000 TapTests-Runner[20430:982670] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-31 07:37:07.217.
+Test Suite 'TapTests.xctest' started at 2026-12-31 07:37:07.218.
+Test Suite 'ScreenTests' started at 2026-12-31 07:37:07.218.
+Test Case '-[TapTests.ScreenTests testArtistFromThePlayer]' started.
+    t =     0.00s Start Test at 2026-12-31 07:37:07.219
+    t =     0.03s Set Up
+    t =     0.04s Open stream.yattee.app
+    t =     0.04s     Launch stream.yattee.app
+    t =     0.20s         Setting up automation session
+objc[20430]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10a73c310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10a800398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     1.10s         Wait for stream.yattee.app to idle
+    t =     3.69s Waiting 40.0s for "Queue" Button to exist
+    t =     4.73s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     4.73s         Checking existence of `"Queue" Button`
+    t =     7.29s Waiting 6.0s for Button (First Match) to exist
+    t =     8.33s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     8.33s         Checking existence of `Button (First Match)`
+NOTE ok      the artist under the song is a button
+    t =     8.40s Tap Button (First Match)
+    t =     8.40s     Wait for stream.yattee.app to idle
+    t =     8.41s     Find the Button (First Match)
+    t =     8.44s     Check for interrupting elements affecting "Nova Lane" Button
+    t =     8.64s     Synthesize event
+    t =     8.94s     Wait for stream.yattee.app to idle
+    t =     9.13s Waiting 10.0s for "Nova Lane" NavigationBar to exist
+    t =    10.15s     Checking `Expect predicate `existsNoRetry == 1` for object "Nova Lane" NavigationBar`
+    t =    10.15s         Checking existence of `"Nova Lane" NavigationBar`
+NOTE ok      it opens their page
+    t =    10.21s Waiting 12.0s for Any (First Match) to exist
+    t =    11.25s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    11.25s         Checking existence of `Any (First Match)`
+    t =    11.34s         Capturing element debug description
+    t =    12.28s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    12.28s         Checking existence of `Any (First Match)`
+    t =    12.38s         Capturing element debug description
+    t =    13.21s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    13.21s         Checking existence of `Any (First Match)`
+    t =    13.29s         Capturing element debug description
+    t =    14.21s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    14.21s         Checking existence of `Any (First Match)`
+    t =    14.30s         Capturing element debug description
+    t =    15.25s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    15.25s         Checking existence of `Any (First Match)`
+    t =    15.32s         Capturing element debug description
+    t =    16.27s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    16.27s         Checking existence of `Any (First Match)`
+    t =    16.35s         Capturing element debug description
+    t =    17.30s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    17.30s         Checking existence of `Any (First Match)`
+    t =    17.39s         Capturing element debug description
+    t =    18.23s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    18.23s         Checking existence of `Any (First Match)`
+    t =    18.30s         Capturing element debug description
+    t =    19.23s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    19.23s         Checking existence of `Any (First Match)`
+    t =    19.28s         Capturing element debug description
+    t =    20.22s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    20.22s         Checking existence of `Any (First Match)`
+    t =    20.26s         Capturing element debug description
+    t =    21.22s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    21.22s         Checking existence of `Any (First Match)`
+    t =    21.28s         Capturing element debug description
+    t =    22.21s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    22.21s         Checking existence of `Any (First Match)`
+    t =    22.26s         Capturing element debug description
+    t =    22.26s     Checking existence of `Any (First Match)`
+    t =    22.30s Collecting debug information to assist test failure triage
+    t =    22.30s     Requesting snapshot of accessibility hierarchy for app with pid 20442
+NOTE FAILED  with songs
+    t =    22.36s Requesting snapshot of accessibility hierarchy for app with pid 20442
+    t =    22.57s Requesting snapshot of accessibility hierarchy for app with pid 20442
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:1225: error: -[TapTests.ScreenTests testArtistFromThePlayer] : failed - with songs
+NOTE ok      and the player steps aside
+    t =    24.07s Tear Down
+    t =    24.07s     Terminate stream.yattee.app:20442
+Test Case '-[TapTests.ScreenTests testArtistFromThePlayer]' failed (25.208 seconds).
+Test Case '-[TapTests.ScreenTests testBackupWithACode]' started.
+    t =     0.00s Start Test at 2026-12-31 07:37:32.428
+    t =     0.04s Set Up
+    t =     0.04s Open stream.yattee.app
+    t =     0.04s     Launch stream.yattee.app
+    t =     0.19s         Setting up automation session
+    t =     1.05s         Wait for stream.yattee.app to idle
+    t =     4.58s Waiting 20.0s for Button (First Match) to exist
+    t =     5.63s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     5.63s         Checking existence of `Button (First Match)`
+NOTE ok      Settings have Backup
+    t =     5.81s Tap Button (First Match)
+    t =     5.81s     Wait for stream.yattee.app to idle
+    t =     5.87s     Find the Button (First Match)
+    t =     5.96s     Check for interrupting elements affecting "settings.row.backup" Button
+    t =     6.14s     Synthesize event
+    t =     6.44s     Wait for stream.yattee.app to idle
+    t =     7.35s Waiting 8.0s for "backup.make" Button to exist
+    t =     8.39s     Checking `Expect predicate `existsNoRetry == 1` for object "backup.make" Button`
+    t =     8.39s         Checking existence of `"backup.make" Button`
+NOTE ok      it can make one
+    t =    11.76s Tap "backup.make" Button
+    t =    11.76s     Wait for stream.yattee.app to idle
+    t =    11.76s     Find the "backup.make" Button
+    t =    11.86s     Check for interrupting elements affecting "backup.make" Button
+    t =    11.96s     Synthesize event
+    t =    12.26s     Wait for stream.yattee.app to idle
+    t =    12.27s Waiting 40.0s for Button (First Match) to exist
+    t =    13.29s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    13.29s         Checking existence of `Button (First Match)`
+NOTE ok      a code comes
+    t =    14.57s Get all elements bound by index for: Descendants matching type StaticText
+    t =    14.72s Find the StaticText (Element at index 0)
+    t =    14.79s Find the StaticText (Element at index 1)
+    t =    14.85s Find the StaticText (Element at index 2)
+    t =    14.92s Find the StaticText (Element at index 3)
+    t =    14.98s Find the StaticText (Element at index 4)
+    t =    15.05s Find the StaticText (Element at index 5)
+    t =    15.13s Find the StaticText (Element at index 6)
+    t =    15.19s Find the StaticText (Element at index 7)
+    t =    15.27s Find the StaticText (Element at index 8)
+    t =    15.33s Find the StaticText (Element at index 9)
+    t =    15.40s Find the StaticText (Element at index 10)
+    t =    15.46s Find the StaticText (Element at index 11)
+    t =    15.54s Find the StaticText (Element at index 12)
+    t =    15.61s Find the StaticText (Element at index 13)
+    t =    15.69s Find the StaticText (Element at index 14)
+    t =    15.76s Find the StaticText (Element at index 15)
+    t =    15.84s Find the StaticText (Element at index 16)
+    t =    15.91s Find the StaticText (Element at index 17)
+    t =    15.99s Find the StaticText (Element at index 18)
+    t =    16.06s Find the StaticText (Element at index 19)
+    t =    16.14s Find the StaticText (Element at index 20)
+    t =    16.21s Find the StaticText (Element at index 21)
+    t =    16.29s Find the StaticText (Element at index 22)
+    t =    16.37s Find the StaticText (Element at index 23)
+    t =    16.45s Find the StaticText (Element at index 24)
+    t =    16.53s Find the StaticText (Element at index 25)
+    t =    16.61s Find the StaticText (Element at index 26)
+    t =    16.70s Find the StaticText (Element at index 27)
+    t =    16.78s Find the StaticText (Element at index 28)
+    t =    16.86s Find the StaticText (Element at index 29)
+    t =    16.95s Find the StaticText (Element at index 30)
+    t =    17.04s Find the StaticText (Element at index 31)
+    t =    17.13s Find the StaticText (Element at index 32)
+    t =    17.23s Find the StaticText (Element at index 33)
+    t =    17.32s Find the StaticText (Element at index 34)
+    t =    17.42s Find the StaticText (Element at index 35)
+    t =    17.51s Find the StaticText (Element at index 36)
+    t =    17.60s Find the StaticText (Element at index 37)
+    t =    17.69s Find the StaticText (Element at index 38)
+    t =    17.78s Find the StaticText (Element at index 39)
+    t =    17.87s Find the StaticText (Element at index 40)
+    t =    17.96s Find the StaticText (Element at index 41)
+    t =    18.06s Find the StaticText (Element at index 42)
+    t =    18.15s Find the StaticText (Element at index 43)
+    t =    18.24s Find the StaticText (Element at index 44)
+    t =    18.33s Find the StaticText (Element at index 45)
+    t =    18.42s Find the StaticText (Element at index 46)
+    t =    18.52s Find the StaticText (Element at index 47)
+    t =    18.62s Find the StaticText (Element at index 48)
+    t =    18.72s Find the StaticText (Element at index 49)
+    t =    18.84s Find the StaticText (Element at index 50)
+    t =    18.95s Find the StaticText (Element at index 51)
+    t =    19.06s Find the StaticText (Element at index 52)
+    t =    19.17s Find the StaticText (Element at index 53)
+    t =    19.29s Find the StaticText (Element at index 54)
+    t =    19.41s Find the StaticText (Element at index 55)
+    t =    19.52s Find the StaticText (Element at index 56)
+    t =    19.64s Find the StaticText (Element at index 57)
+    t =    19.76s Find the StaticText (Element at index 58)
+    t =    19.87s Find the StaticText (Element at index 59)
+    t =    19.98s Find the StaticText (Element at index 60)
+    t =    20.10s Find the StaticText (Element at index 61)
+    t =    20.21s Find the StaticText (Element at index 62)
+    t =    20.32s Find the StaticText (Element at index 63)
+    t =    20.45s Find the StaticText (Element at index 64)
+    t =    20.57s Find the StaticText (Element at index 65)
+    t =    20.69s Find the StaticText (Element at index 66)
+    t =    20.81s Find the StaticText (Element at index 67)
+    t =    20.93s Find the StaticText (Element at index 68)
+    t =    21.06s Find the StaticText (Element at index 69)
+    t =    21.19s Find the StaticText (Element at index 70)
+    t =    21.32s Find the StaticText (Element at index 71)
+    t =    21.44s Find the StaticText (Element at index 72)
+    t =    21.57s Find the StaticText (Element at index 73)
+    t =    21.69s Find the StaticText (Element at index 74)
+    t =    21.82s Find the StaticText (Element at index 75)
+    t =    21.94s Find the StaticText (Element at index 76)
+    t =    22.07s Find the StaticText (Element at index 77)
+    t =    22.20s Find the StaticText (Element at index 78)
+    t =    22.34s Find the StaticText (Element at index 79)
+    t =    22.48s Find the StaticText (Element at index 80)
+    t =    22.61s Find the StaticText (Element at index 81)
+    t =    22.75s Find the StaticText (Element at index 82)
+    t =    22.89s Find the StaticText (Element at index 83)
+NOTE ok      with 12 signs: 12
+    t =    23.03s Terminate stream.yattee.app:21877
+    t =    24.09s Open stream.yattee.app
+    t =    24.09s     Launch stream.yattee.app
+    t =    24.23s         Setting up automation session
+    t =    25.27s         Wait for stream.yattee.app to idle
+NOTE ok      a phone without favorites
+    t =    29.43s Waiting 20.0s for Button (First Match) to exist
+    t =    30.46s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    30.46s         Checking existence of `Button (First Match)`
+NOTE ok      Settings have Backup
+    t =    30.66s Tap Button (First Match)
+    t =    30.66s     Wait for stream.yattee.app to idle
+    t =    30.72s     Find the Button (First Match)
+    t =    31.00s     Check for interrupting elements affecting "settings.row.backup" Button
+    t =    31.18s     Synthesize event
+    t =    31.49s     Wait for stream.yattee.app to idle
+    t =    32.45s Tap "backup.restore" Button
+    t =    32.45s     Wait for stream.yattee.app to idle
+    t =    32.45s     Find the "backup.restore" Button
+    t =    32.61s     Check for interrupting elements affecting "backup.restore" Button
+    t =    32.73s     Synthesize event
+    t =    33.04s     Wait for stream.yattee.app to idle
+    t =    33.32s Waiting 8.0s for "backup.code" TextField to exist
+    t =    34.32s     Checking `Expect predicate `existsNoRetry == 1` for object "backup.code" TextField`
+    t =    34.33s         Checking existence of `"backup.code" TextField`
+NOTE ok      it asks for the code
+    t =    34.56s Tap "backup.code" TextField
+    t =    34.56s     Wait for stream.yattee.app to idle
+    t =    35.65s     Find the "backup.code" TextField
+    t =    35.80s     Check for interrupting elements affecting "backup.code" TextField
+    t =    35.89s     Synthesize event
+    t =    36.19s     Wait for stream.yattee.app to idle
+    t =    36.90s Type 'w434ur2e63nk' into "backup.code" TextField
+    t =    36.90s     Wait for stream.yattee.app to idle
+    t =    36.90s     Find the "backup.code" TextField
+    t =    37.02s     Check for interrupting elements affecting "backup.code" TextField
+    t =    37.11s     Synthesize event
+    t =    37.51s     Wait for stream.yattee.app to idle
+    t =    38.73s Tap Button (First Match)
+    t =    38.73s     Wait for stream.yattee.app to idle
+    t =    38.73s     Find the Button (First Match)
+    t =    38.80s     Check for interrupting elements affecting "Open the backup" Button
+    t =    38.90s     Synthesize event
+    t =    39.20s     Wait for stream.yattee.app to idle
+    t =    40.88s Waiting 40.0s for Alert (First Match) to exist
+    t =    41.92s     Checking `Expect predicate `existsNoRetry == 1` for object Alert (First Match)`
+    t =    41.92s         Checking existence of `Alert (First Match)`
+NOTE ok      it finds the backup
+    t =    42.67s Tap "Put it back" Button
+    t =    42.67s     Wait for stream.yattee.app to idle
+    t =    42.67s     Find the "Put it back" Button
+    t =    42.76s     Check for interrupting elements affecting "Put it back" Button
+    t =    42.85s     Synthesize event
+    t =    43.14s     Wait for stream.yattee.app to idle
+NOTE ok      8 favorites and 3 playlists are back: 8 3
+    t =    45.26s Find the Button (First Match)
+    t =    45.37s Find the "Delete it from the server" Button
+    t =    45.45s Find the "Delete it from the server" Button
+    t =    45.54s Tap "Delete it from the server" Button
+    t =    45.54s     Wait for stream.yattee.app to idle
+    t =    45.55s     Find the "Delete it from the server" Button
+    t =    45.62s     Check for interrupting elements affecting "Delete it from the server" Button
+    t =    45.70s     Synthesize event
+    t =    45.99s     Wait for stream.yattee.app to idle
+    t =    47.27s Tap Button (First Match)
+    t =    47.27s     Wait for stream.yattee.app to idle
+    t =    47.28s     Find the Button (First Match)
+    t =    47.32s     Check for interrupting elements affecting "Delete" Button
+    t =    47.42s     Synthesize event
+    t =    47.72s     Wait for stream.yattee.app to idle
+    t =    48.10s Waiting 30.0s for "backup.make" Button to exist
+    t =    49.12s     Checking `Expect predicate `existsNoRetry == 1` for object "backup.make" Button`
+    t =    49.12s         Checking existence of `"backup.make" Button`
+NOTE ok      and the server forgets it
+    t =    49.20s Tear Down
+    t =    49.20s     Terminate stream.yattee.app:23508
+Test Case '-[TapTests.ScreenTests testBackupWithACode]' passed (50.349 seconds).
+Test Suite 'ScreenTests' failed at 2026-12-31 07:38:22.778.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 75.557 (75.560) seconds
+Test Suite 'TapTests.xctest' failed at 2026-12-31 07:38:22.780.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 75.557 (75.562) seconds
+Test Suite 'Selected tests' failed at 2026-12-31 07:38:22.781.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 75.557 (75.563) seconds
+2026-12-31 07:38:34.531 xcodebuild[19877:981235] [MT] IDETestOperationsObserverDebug: 89.707 elapsed -- Testing started completed.
+2026-12-31 07:38:34.531 xcodebuild[19877:981235] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 07:38:34.531 xcodebuild[19877:981235] [MT] IDETestOperationsObserverDebug: 89.707 sec, +89.707 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/_temp/bench/taps-build/Logs/Test/Test-Taps-2026.12.31_07-37-01-+0000.xcresult
+
+Failing tests:
+	ScreenTests.testArtistFromThePlayer()
+
+** TEST FAILED **
+
+Testing started
