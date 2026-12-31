@@ -39,7 +39,8 @@ final class BackendFactory {
     private var poolMisses = 0
     
     /// Create or retrieve a pre-warmed backend.
-    func createBackend(type: PlayerBackendType) throws -> any PlayerBackend {
+    /// - Parameter replaces: Whether another one is made ready in its place.
+    func createBackend(type: PlayerBackendType, replaces: Bool = true) throws -> any PlayerBackend {
         // Try to get from pool first
         if let backend = backendPool[type] {
             backendPool[type] = nil  // Remove from pool
@@ -49,11 +50,13 @@ final class BackendFactory {
             
             // Start warming a replacement in background. On iPhone it is only for
             // a song after the player was closed, and must not slow this one down.
-            Task {
+            if replaces { Task {
                 try? await Task.sleep(for: .seconds(8))
+                // An engine has a view to draw on, which can't be made while the app is away.
+                await MPVBackend.untilInFront()
                 guard backendPool[type] == nil else { return }
                 await prewarmBackend(type: type)
-            }
+            } }
             
             return backend
         }

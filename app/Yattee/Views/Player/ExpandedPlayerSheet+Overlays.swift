@@ -64,7 +64,8 @@ extension ExpandedPlayerSheet {
         isIdle: Bool,
         isEnded: Bool,
         isFailed: Bool,
-        isLoading: Bool
+        isLoading: Bool,
+        hasPageBelow: Bool = false
     ) -> some View {
         ZStack {
             if isIdle {
@@ -74,7 +75,7 @@ extension ExpandedPlayerSheet {
                 // The next song starts in a moment.
                 Color.clear
             } else if isEnded {
-                endedOverlay
+                endedOverlay(hasPageBelow: hasPageBelow)
                     .transition(.opacity)
             } else if isFailed {
                 loadFailedOverlay
@@ -188,8 +189,9 @@ extension ExpandedPlayerSheet {
     }
 
     /// Overlay shown when video playback ends.
+    /// - Parameter hasPageBelow: The songs that go with it are right below, and so are the buttons.
     @ViewBuilder
-    var endedOverlay: some View {
+    func endedOverlay(hasPageBelow: Bool) -> some View {
         let showCountdown = isAutoPlayEnabled && nextQueuedVideo != nil && !isAutoplayCancelled && autoplayCountdown > 0
         let relatedVideos = playerState?.currentVideo?.relatedVideos
 
@@ -198,6 +200,9 @@ extension ExpandedPlayerSheet {
         if showCountdown, let nextVideo = nextQueuedVideo {
             // Autoplay countdown UI
             autoplayCountdownOverlay(nextVideo: nextVideo)
+        } else if hasPageBelow {
+            PlayerOverlayButton(icon: "arrow.counterclockwise", action: restartPlayback)
+                .accessibilityLabel("Play again")
         } else if let videos = relatedVideos, !videos.isEmpty {
             // Show recommended videos carousel with replay/close buttons
             recommendedVideosOverlay(videos: videos)

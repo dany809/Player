@@ -68,6 +68,8 @@ SONGS = {
     ("glassgarden", "halden"): dict(trackName="Glass Garden", artistName="Halden", duration=199, plainLyrics=GARDEN, syncedLyrics=None),
     ("longwayround", "bramosei"): dict(trackName="Long Way Round", artistName="Bram Osei", duration=214, plainLyrics=ROUND, syncedLyrics=timed(ROUND, 80)),
     ("ירחמלא", "נועהלב"): dict(trackName="ירח מלא", artistName="נועה לב", duration=224, plainLyrics=YAREACH, syncedLyrics=timed(YAREACH)),
+    # As long as the video that plays in the tests
+    ("coppersky", "mirasol"): dict(trackName="Copper Sky", artistName="Mira Sol", duration=180, plainLyrics=MOON, syncedLyrics=timed(MOON)),
     # Known here by the artist's English name only. As long as the sound that plays in the tests.
     ("כלהדרכיםמובילותאלייךהביתהכשהלילהיורדעלהעיר", "noalev"): dict(
         trackName="כל הדרכים מובילות אלייך הביתה כשהלילה יורד על העיר", artistName="Noa Lev", duration=180, plainLyrics=YAREACH, syncedLyrics=timed(YAREACH)),
@@ -130,6 +132,9 @@ OFFLINE = pathlib.Path.home() / "Library/Caches/player-taps/offline"
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
+    # Like YouTube, it hangs up on somebody who doesn't go on reading.
+    timeout = 25
+
     def parse_request(self):
         if not super().parse_request():
             return False
@@ -155,6 +160,32 @@ class Handler(http.server.BaseHTTPRequestHandler):
             timed = song and song["syncedLyrics"] and song["trackName"] != "Long Way Round"
             return self.reply(200 if timed else 404, json.dumps(by_word(song) if timed else {"code": 404}).encode(), "application/json")
         file = ART / pathlib.Path(url.path).name
+        if url.path == "/flaky.mp4":
+            # A video that YouTube refuses the first time
+            file, first = ART / "clip.mp4", time.time() - REFUSED[0] > 45
+            if first:
+                REFUSED[0] = time.time()
+                return self.reply(404, b"", "text/plain")
+        if url.path == "/breaks.m4a":
+            # A connection that breaks off after a third of the song, and can't be picked up for a while
+            file, since = ART / "tone.m4a", time.time() - BROKEN[0]
+            at = int((self.headers.get("Range", "") or "bytes=0-")[6:].partition("-")[0] or 0)
+            if since > 300:
+                BROKEN[0] = time.time()
+            if since > 300 or since < 25:
+                if at > file.stat().st_size // 3:
+                    return self.reply(403, b"", "text/plain")
+                body = file.read_bytes()
+                self.send_response(206)
+                for name, value in (("Content-Type", "audio/mp4"), ("Accept-Ranges", "bytes"), ("Content-Length", str(len(body) - at)), ("Content-Range", f"bytes {at}-{len(body) - 1}/{len(body)}")):
+                    self.send_header(name, value)
+                self.end_headers()
+                try:
+                    self.wfile.write(body[at:len(body) // 3])
+                except (BrokenPipeError, ConnectionResetError, TimeoutError):
+                    pass
+                self.close_connection = True
+                return
         if picture := re.match(r"/(cover|wide)(\d+)=", url.path):
             # YouTube Music names the size that it wants.
             file = ART / f"{picture[1]}{picture[2]}.jpg"
@@ -193,9 +224,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.wfile.write(body)
         except (BrokenPipeError, ConnectionResetError):
             pass  # The player skipped ahead.
+        except TimeoutError:
+            print("hung up on", self.path, flush=True)
 
     def log_message(self, *args):
         print(self.path, args[1], flush=True)
+
+
+REFUSED = [0.0]
+BROKEN = [0.0]
 
 
 class Server(http.server.ThreadingHTTPServer):

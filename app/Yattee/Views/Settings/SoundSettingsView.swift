@@ -66,7 +66,7 @@ struct SoundSettingsView: View {
                 ForEach(PlayerSound.presets) { preset in
                     let isOn = preset.bands == sound.choices.bands
                     Button {
-                        UISelectionFeedbackGenerator().selectionChanged()
+                        PlayerHaptics.tick()
                         withAnimation(.snappy) { sound.choices.bands = preset.bands }
                     } label: {
                         Text(preset.id)
@@ -141,7 +141,7 @@ private struct PlayerBands: View {
         var value = (min(most, max(-most, value)) * 2).rounded() / 2
         if abs(value) < 0.8 { value = 0 }
         guard value != bands[index] else { return }
-        if value == 0 || abs(value) == most { UISelectionFeedbackGenerator().selectionChanged() }
+        if value == 0 || abs(value) == most { PlayerHaptics.tick() }
         bands[index] = value
     }
 }

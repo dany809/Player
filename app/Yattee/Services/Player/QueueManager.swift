@@ -99,9 +99,11 @@ final class QueueManager {
         refreshPreloadAfterQueueEdit()
     }
 
-    /// Inserts a video to play next (after the current item).
+    /// Puts a song next. One that waits already moves up. It counts as added by hand then,
+    /// so Shuffle leaves it there.
     func playNext(_ video: Video, queueSource: QueueSource? = nil) {
         guard isQueueEnabled else { return }
+        if let waiting = playerState?.queue.first(where: { $0.video.id == video.id }) { playerState?.removeFromQueue(id: waiting.id) }
         playerState?.insertNext(video, queueSource: queueSource ?? .manual)
 
         // Update queue source if this is the first item
@@ -303,15 +305,16 @@ final class QueueManager {
 
     // MARK: - The list
 
-    /// Songs that were added by hand stay in front, and these follow.
+    /// Songs that were added by hand stay in front, and these follow. One that is among
+    /// both is on once.
     private func fill(with songs: [QueuedVideo]) {
         guard let playerState else { return }
-        let added = playerState.queue.filter { !fillers.contains($0.id) }
+        let added = playerState.queue.filter { !fillers.contains($0.id) }, inFront = Set(added.map(\.video.id))
         // What was only waiting above the song that was tapped is not played yet.
         let waiting = Set(songs.map(\.id))
         playerState.removeFromHistory { waiting.contains($0.id) }
         fillers = waiting
-        playerState.setQueue(added + songs)
+        playerState.setQueue(added + songs.filter { !inFront.contains($0.video.id) })
     }
 
     /// The list as it is now. A favorite that was added since is one of them, and

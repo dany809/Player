@@ -222,6 +222,54 @@ final class TapTests: PlayerTestCase {
         picture("big-queue")
     }
 
+    /// The lyrics stay alive, however long somebody scrolls through them while they move on.
+    func testLyricsScrollForLong() {
+        for turn in 0..<8 {
+            start("big-player")
+            tap("Lyrics")
+            rest(turn % 2 == 0 ? 1 : 4)
+            for pause in [0.0, 3.3, 0.8] { fling(8); rest(pause) }
+            XCTAssertTrue(app.buttons["Close lyrics"].waitForExistence(timeout: 20), "round \(turn + 1)")
+            keepLog("lyrics-long-\(turn)")
+            app.terminate()
+        }
+    }
+
+    /// No other long page stands still either.
+    func testPagesScrollForLong() {
+        for screen in ["big-home", "big-favorites", "big-history", "artist", "search-results"] {
+            start(screen, opensPlayer: false)
+            rest(2)
+            for pause in [0.0, 0.7, 2.0, 0.2] { fling(8); rest(pause) }
+            XCTAssertTrue(app.buttons["Search"].firstMatch.waitForExistence(timeout: 20), screen)
+            app.terminate()
+        }
+        start("big-player")
+        for pause in [0.0, 0.7, 2.0, 0.2] { fling(8, from: 0.9, to: 0.55); rest(pause) }
+        app.terminate()
+        start("big-player")
+        tap("Queue")
+        rest(1)
+        for pause in [0.0, 0.7, 2.0, 0.2] { fling(8); rest(pause) }
+        XCTAssertTrue(app.buttons["Shuffle and repeat"].waitForExistence(timeout: 20), "the queue")
+    }
+
+    /// How the lyrics page feels under a finger.
+    func testSmoothLyrics() {
+        for turn in 0..<2 {
+            start("big-player")
+            rest(4)
+            step("open lyrics") { tap("Lyrics"); rest(2) }
+            step("lyrics playing") { rest(6) }
+            step("scroll lyrics") { fling(8) }
+            rest(1)
+            let steps = (try? String(contentsOf: folder.appendingPathComponent("steps.txt"), encoding: .utf8)) ?? ""
+            let stalls = (try? String(contentsOf: folder.appendingPathComponent("stalls.txt"), encoding: .utf8)) ?? ""
+            try? (steps + "== stalls\n" + stalls).write(to: folder.appendingPathComponent("log-smooth-lyrics-\(turn).txt"), atomically: true, encoding: .utf8)
+            app.terminate()
+        }
+    }
+
     func testSmoothSearch() {
         start("big-search", opensPlayer: false)
         let field = app.searchFields.firstMatch

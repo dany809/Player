@@ -38,17 +38,22 @@ class PlayerTestCase: XCTestCase {
     ///   - broken: The library is damaged and can't be opened.
     ///   - sound: "crossfade" lets songs overlap.
     ///   - tips: The hints for new listeners show.
+    ///   - clip: "tall" for videos held upright, "old" for those of old televisions.
+    ///   - pictureAfter: Seconds until YouTube gives out the picture of a song.
+    ///   - traced: Writes down twenty times a second what is heard and seen.
     ///   - slow: How many times slower everything moves, to see what happens on the way.
     func start(
         _ screen: String, opensPlayer: Bool = true, plays: Bool = false, lookup: Double = 0, video: Bool = false, titles: String = "",
-        holds: Bool = false, slow: Double = 1, broken: Bool = false, sound: String = "", tips: Bool = false
+        holds: Bool = false, slow: Double = 1, broken: Bool = false, sound: String = "", tips: Bool = false,
+        clip: String = "", pictureAfter: Double = 9, traced: Bool = false
     ) {
         app = XCUIApplication(bundleIdentifier: "stream.yattee.app")
         app.launchEnvironment = [
             "PLAYER_DEMO": screen, "PLAYER_THEME": "dark", "PLAYER_REPORT": folder.appendingPathComponent("state.json").path,
             "PLAYER_PLAYS": plays ? "yes" : "", "PLAYER_LOOKUP": "\(lookup)", "PLAYER_TITLES": titles,
             "PLAYER_MODE": video ? "video" : "audio", "PLAYER_HOLDS": holds ? "yes" : "",
-            "PLAYER_BROKEN": broken ? "yes" : "", "PLAYER_SOUND": sound, "PLAYER_TIPS": tips ? "yes" : ""
+            "PLAYER_BROKEN": broken ? "yes" : "", "PLAYER_SOUND": sound, "PLAYER_TIPS": tips ? "yes" : "",
+            "PLAYER_CLIP": clip, "PLAYER_PICTURE": "\(pictureAfter)", "PLAYER_TRACE": traced ? "yes" : ""
         ]
         app.launchArguments = Self.language.isEmpty ? [] : ["-AppleLanguages", "(\(Self.language))", "-AppleLocale", "\(Self.language)_IL"]
         if slow != 1 { app.launchArguments += ["-UIAnimationDragCoefficient", "\(slow)"] }
@@ -169,10 +174,27 @@ class PlayerTestCase: XCTestCase {
     func swipeOpen(_ row: XCUIElement) {
         let y = row.frame.midY, width = app.frame.width
         place(CGPoint(x: width * 0.85, y: y))
-            .press(forDuration: 0.03, thenDragTo: place(CGPoint(x: width * 0.25, y: y)), withVelocity: .default, thenHoldForDuration: 0)
+            .press(forDuration: 0.03, thenDragTo: place(CGPoint(x: width * 0.5, y: y)), withVelocity: .default, thenHoldForDuration: 0)
     }
 
-    private func place(_ point: CGPoint) -> XCUICoordinate {
+    /// Rows of the open player. The page behind it can have the same song.
+    func rowsInPlayer(_ name: String) -> XCUIElementQuery {
+        app.descendants(matching: .any)["player.expandedSheet"].firstMatch.buttons.matching(NSPredicate(format: "label CONTAINS %@", name))
+    }
+
+    /// As far as a thumb goes. The picture is taken before it lets go.
+    func swipeFar(_ row: XCUIElement, picture name: String = "") {
+        let y = row.frame.midY, width = app.frame.width, folder = self.folder
+        if !name.isEmpty {
+            DispatchQueue.global().asyncAfter(deadline: .now() + 1.6) {
+                try? XCUIScreen.main.screenshot().pngRepresentation.write(to: folder.appendingPathComponent(name + ".png"))
+            }
+        }
+        place(CGPoint(x: width * 0.9, y: y))
+            .press(forDuration: 0.03, thenDragTo: place(CGPoint(x: width * 0.12, y: y)), withVelocity: name.isEmpty ? .default : .slow, thenHoldForDuration: name.isEmpty ? 0 : 1.2)
+    }
+
+    func place(_ point: CGPoint) -> XCUICoordinate {
         app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y))
     }
 }

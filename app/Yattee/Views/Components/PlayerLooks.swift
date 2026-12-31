@@ -95,7 +95,7 @@ final class PlayerLookStore {
 
     func choose(_ next: PlayerLook, forward: Bool = true) {
         isForward = forward
-        UISelectionFeedbackGenerator().selectionChanged()
+        PlayerHaptics.tick()
         UserDefaults.standard.set(next.rawValue, forKey: Self.key)
         // The old look needs one update to learn which way to leave.
         Task { @MainActor in

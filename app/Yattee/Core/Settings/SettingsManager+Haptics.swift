@@ -67,3 +67,32 @@ extension SettingsManager {
         generator.impactOccurred()
     }
 }
+
+/// What a finger feels on a button, a slider or a row, unless it is turned off in Settings.
+@MainActor
+enum PlayerHaptics {
+    private static var strength: HapticFeedbackIntensity {
+        let settings = AppEnvironment.shared.settingsManager
+        return settings.hapticFeedbackEnabled ? settings.hapticFeedbackIntensity : .off
+    }
+
+    /// A touch on something. Never lighter than what is chosen in Settings.
+    static func knock(_ style: UIImpactFeedbackGenerator.FeedbackStyle = .light) {
+        switch strength {
+        case .off: return
+        case .light: UIImpactFeedbackGenerator(style: style).impactOccurred()
+        case .medium: UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        case .heavy: UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+        }
+    }
+
+    /// Another choice, or one more step.
+    static func tick() {
+        if strength != .off { UISelectionFeedbackGenerator().selectionChanged() }
+    }
+
+    /// Something is done, or went wrong.
+    static func tell(_ result: UINotificationFeedbackGenerator.FeedbackType) {
+        if strength != .off { UINotificationFeedbackGenerator().notificationOccurred(result) }
+    }
+}

@@ -116,6 +116,8 @@ protocol PlayerBackendDelegate: AnyObject {
     /// The picture was off while the app was in the background and loads again.
     func backend(_ backend: any PlayerBackend, isBringingBackPicture: Bool)
     func backendDidFinishPlaying(_ backend: any PlayerBackend)
+    /// There is no more of the song, long before its end: the connection was gone, or YouTube's address too old.
+    func backend(_ backend: any PlayerBackend, didBreakOffAt time: TimeInterval)
     /// Hardware decoding stopped mid-playback for a file that was hardware decoded.
     /// Only reported while "Enable Logging" is on, and only once the app is active.
     func backendDidFallBackToSoftwareDecoding(_ backend: any PlayerBackend)

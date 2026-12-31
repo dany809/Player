@@ -649,7 +649,11 @@ final class MPVClient: @unchecked Sendable {
             // loadfile + audio-add approach instead of EDL.
             let hasHeaders = httpHeaders != nil && !httpHeaders!.isEmpty
             let shouldUseEDL = useEDL && !hasHeaders
-            
+            // Without the picture there is nothing to play in a file that has nothing else.
+            // mpv gives such a file up before the sound can be added.
+            var (url, audioURL) = (url, audioURL)
+            if disableVideoTrack, !shouldUseEDL, let sound = audioURL { (url, audioURL) = (sound, nil) }
+
             let loadString: String
             if let audioURL, shouldUseEDL {
                 // Use EDL to combine video and audio into single virtual file
@@ -727,6 +731,39 @@ final class MPVClient: @unchecked Sendable {
     func seekAsync(to time: Double, mode: String = "absolute") {
         commandAsync(["seek", String(time), mode])
     }
+
+    // MARK: - The picture of a song that plays
+
+    /// Adds a picture from an address of its own and shows it. mpv opens it beside the
+    /// song, which goes on being heard, and starts it where the song is by then.
+    func addPictureAsync(_ url: URL) {
+        commandAsync(["video-add", url.absoluteString, "select"])
+    }
+
+    /// For a picture that joins a song on its way. mpv would show its first frame and hold the
+    /// second one back until the sound is over that the iPhone already has, which is some
+    /// seconds, and then it would hurry after the song. This way the picture follows the clock
+    /// from its first frame on, while mpv counts that sound in.
+    func letPictureFollowClock(_ follows: Bool) {
+        mpvQueue.async { [weak self] in
+            guard let self, let mpv, !isDestroyed else { return }
+            func text(_ name: String) -> String {
+                guard let found = mpv_get_property_string(mpv, name) else { return "" }
+                defer { mpv_free(found) }
+                return String(cString: found)
+            }
+            if follows {
+                if usualPace == nil { usualPace = (text("mc"), text("autosync")) }
+                mpv_set_property_string(mpv, "mc", "100")
+                mpv_set_property_string(mpv, "autosync", "10000")
+            } else if let usualPace {
+                // What mpv starts with is not always something it accepts later.
+                if mpv_set_property_string(mpv, "mc", usualPace.correction) < 0 { mpv_set_property_string(mpv, "mc", "0.016") }
+                if mpv_set_property_string(mpv, "autosync", usualPace.smoothing) < 0 { mpv_set_property_string(mpv, "autosync", "no") }
+            }
+        }
+    }
+    private var usualPace: (correction: String, smoothing: String)?
 
     // MARK: - Subtitles
 
@@ -856,15 +893,44 @@ final class MPVClient: @unchecked Sendable {
     /// avfoundation is active, drive the renderer via `ao-volume`/`ao-mute`
     /// instead (instant) and keep software volume neutral. Other AOs
     /// (audiounit/coreaudio) keep using software volume.
-    /// - Parameter fade: How much of that is heard while a song swells or fades, from 0 to 1.
-    func setVolume(_ volume: Double, fade: Double = 1, muted: Bool) {
+    /// - Parameter fade: How much of that is heard, from 0 to 1. Nil leaves a fade that is on its way alone.
+    func setVolume(_ volume: Double, fade: Double? = 1, muted: Bool) {
         mpvQueue.async { [weak self] in
             guard let self else { return }
             self.desiredVolume = volume
-            self.desiredFade = fade
+            if let fade { (self.desiredFade, self.fadeRun) = (fade, self.fadeRun + 1) }
             self.desiredMute = muted
             self.applyVolumeUnsafe()
         }
+    }
+
+    /// Counts the fades. Only the newest one goes on; only touched on mpvQueue.
+    private var fadeRun = 0
+
+    /// Lets the song swell or fade by itself, also while the app has its hands full.
+    func fade(from: Double, to: Double, over seconds: Double) {
+        mpvQueue.async { [weak self] in
+            guard let self else { return }
+            self.fadeRun += 1
+            self.fadeStep(from: from, to: to, over: seconds, since: .now(), run: self.fadeRun)
+        }
+    }
+
+    private func fadeStep(from: Double, to: Double, over seconds: Double, since start: DispatchTime, run: Int) {
+        guard run == fadeRun, !isDestroyed else { return }
+        let part = Double(DispatchTime.now().uptimeNanoseconds - start.uptimeNanoseconds) / 1_000_000_000 / seconds
+        desiredFade = Self.fadeLevel(from: from, to: to, part: part)
+        applyVolumeUnsafe()
+        guard part < 1 else { return }
+        mpvQueue.asyncAfter(deadline: .now() + 0.03) { [weak self] in
+            self?.fadeStep(from: from, to: to, over: seconds, since: start, run: run)
+        }
+    }
+
+    /// Two songs that cross stay as loud together as each was alone.
+    static func fadeLevel(from: Double, to: Double, part: Double) -> Double {
+        let part = min(1, max(0, part))
+        return from + (to - from) * (to > from ? sin(part * .pi / 2) : 1 - cos(part * .pi / 2))
     }
 
     /// Must be called on mpvQueue. Re-run on every audio reconfig, since a new

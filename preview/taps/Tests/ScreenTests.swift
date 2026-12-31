@@ -120,8 +120,10 @@ final class ScreenTests: PlayerTestCase {
         rest(0.8)
         picture("closed-undo")
         expect(queue.isEmpty && title.isEmpty, "the player is empty")
-        button("Undo").tap()
+        let undo = button("Undo").frame
+        touch(CGPoint(x: undo.midX, y: undo.midY))
         hear("Low Winter Sun", from: "Undo", limit: 5)
+        keepLog("closed-undo")
         expect(queue == waiting, "the queue is back \(queue)")
         expect(state["expanded"] as? Bool == false, "in the mini player, as before")
 
@@ -567,7 +569,7 @@ final class ScreenTests: PlayerTestCase {
         let bottom = app.frame.height - 24
         for (place, song) in queue.enumerated().dropFirst() {
             let name = String(song.split(separator: "(")[0].split(separator: "|")[0].split(separator: "-").last?.trimmingCharacters(in: .whitespaces).prefix(10) ?? "")
-            let frames: [CGRect] = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).allElementsBoundByIndex.map { $0.frame }
+            let frames: [CGRect] = rowsInPlayer(name).allElementsBoundByIndex.map { $0.frame }
             // Under the buttons that stay at the top
             guard let row = frames.first(where: { $0.height > 30 && $0.minY > bottom * 0.62 && $0.maxY < bottom }) else { continue }
             picture("up-next")
@@ -597,6 +599,43 @@ final class ScreenTests: PlayerTestCase {
         app.buttons["Play Next"].firstMatch.tap()
         expect(shows("Playing next", within: 3), "it says so")
         expect(wait(4) { queue.first?.contains("Marigold") == true }, "and the song is next: \(queue.first ?? "none")")
+    }
+
+    /// A swipe that goes far is enough, on every list and under the player's buttons.
+    func testFarSwipePlaysNext() {
+        start("favorites", opensPlayer: false, plays: true)
+        guard expect(shows("Liked songs", within: 20), "Favorites open") else { return }
+        swipeFar(find("Say It Plain"))
+        expect(wait(12) { isPlaying && title.contains("Say It Plain") }, "with nothing on, the song plays at once: \(summary)")
+        if state["expanded"] as? Bool == true { closePlayer() }
+        scroll(to: "Marigold")
+        swipeFar(find("Marigold"), picture: "row-swiped-far")
+        expect(shows("Playing next", within: 3), "it says so")
+        picture("row-swiped-toast")
+        expect(wait(4) { queue.first?.contains("Marigold") == true }, "and the song is next: \(queue)")
+        // The same song again doesn't come twice
+        rest(3)
+        let count = queue.count
+        swipeFar(find("Marigold"))
+        rest(1)
+        expect(queue.count == count && queue.first?.contains("Marigold") == true, "once is enough: \(queue)")
+        miniPlayer.buttons["Next"].firstMatch.tap()
+        expect(wait(15) { title.contains("Marigold") && isPlaying }, "and it does play next: \(summary)")
+        app.terminate()
+
+        // The songs under the player's buttons
+        start("local")
+        guard expect(wait(30) { isPlaying && time > 1 }, "a song plays: \(summary)") else { return }
+        pull(from: 0.85, to: 0.35)
+        rest(2)
+        let song = rowsInPlayer("Marigold").firstMatch
+        guard expect(song.waitForExistence(timeout: 8) && song.frame.maxY < app.frame.height - 30, "songs that go with it show") else { writeTree("player-songs"); return }
+        let before = title
+        swipeFar(song, picture: "player-song-swiped")
+        expect(shows("Playing next", within: 3), "it says so over the player")
+        picture("player-song-toast")
+        expect(wait(4) { queue.first?.contains("Marigold") == true }, "a swipe there plays a song next too: \(queue)")
+        expect(title == before && isPlaying && state["expanded"] as? Bool == true, "and nothing else changes: \(summary)")
     }
 
     func testPlaylists() {
@@ -1197,7 +1236,9 @@ final class ScreenTests: PlayerTestCase {
         expect(wait(4) { queue.isEmpty }, "Clear empties it")
         picture("queue-cleared")
         guard expect(button("Undo").waitForExistence(timeout: 4), "with a way back") else { return }
-        button("Undo").tap()
+        // At once: the message goes after some seconds
+        let undo = button("Undo").frame
+        touch(CGPoint(x: undo.midX, y: undo.midY))
         expect(wait(4) { queue == now }, "Undo brings it back")
     }
 

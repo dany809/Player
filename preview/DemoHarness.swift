@@ -81,13 +81,25 @@ enum DemoHarness {
         if isCutOff { throw URLError(.notConnectedToInternet) }
         lookups += 1
         if lookup > 0 { try await Task.sleep(for: .seconds(lookup)) }
-        let base = "http://127.0.0.1:8123/"
+        let base = "http://127.0.0.1:8123/", wishes = ProcessInfo.processInfo.environment
         // The sound settings that come with the app are for songs that end soon.
-        let isShort = ProcessInfo.processInfo.environment["PLAYER_SOUND"] == "usual"
-        let sound = ["local-short": "short.m4a", "local-cross": "cross.m4a", "local-album": "cross.m4a"][screen] ?? (isShort ? "cross.m4a" : "tone.m4a")
+        let isShort = wishes["PLAYER_SOUND"] == "usual" || screen.hasPrefix("local-cross")
+        let breaks = wishes["PLAYER_CLIP"] == "breaks"
+        let sound = ["local-short": "short.m4a", "local-album": "cross.m4a"][screen] ?? (isShort ? "cross.m4a" : breaks ? "breaks.m4a" : "tone.m4a")
+        // Every song has a video of its own when they cross. YouTube gives out the picture later than the sound.
+        let place = realSongs.firstIndex { $0.id == id } ?? id.unicodeScalars.reduce(0) { $0 + Int($1.value) }
+        // One without a video among the others
+        if wishes["PLAYER_CLIP"] == "mixed", place == 1 {
+            return [(Stream(url: URL(string: base + sound + "?id=" + id)!, format: "m4a", audioCodec: "mp4a", bitrate: 128_000, isAudioOnly: true), 0)]
+        }
+        let clip = isShort ? "cross\(place % 3).mp4" : (wishes["PLAYER_CLIP"].flatMap { $0.isEmpty || breaks ? nil : $0 } ?? "clip") + ".mp4"
         return [
             (Stream(url: URL(string: base + sound + "?id=" + id)!, format: "m4a", audioCodec: "mp4a", bitrate: 128_000, isAudioOnly: true), 0),
-            (Stream(url: URL(string: base + "clip.mp4?id=" + id)!, resolution: StreamResolution(width: 1280, height: 720), format: "mp4", videoCodec: "avc1"), 9)
+            // YouTube calls every one of them 720p, whatever its shape
+            (Stream(url: URL(string: base + clip + "?id=" + id)!, resolution: StreamResolution(width: 1280, height: 720), format: "mp4", videoCodec: "avc1"),
+             Double(wishes["PLAYER_PICTURE"] ?? "") ?? 9),
+            (Stream(url: URL(string: base + clip + "?id=" + id + "&small=yes")!, resolution: StreamResolution(width: 640, height: 360), format: "mp4", videoCodec: "avc1"),
+             Double(wishes["PLAYER_PICTURE"] ?? "") ?? 9)
         ]
     }
 
@@ -126,6 +138,14 @@ enum DemoHarness {
                     "queue": state.queue.map(\.video.title), "label": env.queueManager.currentQueueSourceLabel ?? "",
                     "lookups": lookups, "expanded": env.navigationCoordinator.isPlayerExpanded,
                     "mode": state.queueMode.rawValue, "history": state.history.count, "crossing": env.playerService.leaving != nil,
+                    // The song that stands ready, and the one that comes next
+                    "ahead": env.playerService.ahead?.song.videoID ?? "", "next": state.queue.first?.video.id.videoID ?? "",
+                    // What the player says that it plays, and what mpv has really opened
+                    "id": state.currentVideo?.id.videoID ?? "", "opened": (env.playerService.currentBackend as? MPVBackend)?.demoPath ?? "",
+                    "loaded": state.untrackedBufferedTime,
+                    // Not only the player says so, mpv has one as well
+                    "picture": state.showsPicture && (env.playerService.currentBackend as? MPVBackend)?.demoHasPicture == true,
+                    "pip": state.pipState == .active ? "active" : "no", "pipPossible": state.isPiPPossible,
                     "signed": PlayerIdentity.signed ?? "nobody",
                     "ready": isReady, "heardAfter": heardAfter, "inFront": UIApplication.shared.applicationState == .active,
                     "libraryProblem": env.dataManager.storeProblem != nil,
@@ -161,6 +181,29 @@ enum DemoHarness {
                 if let new = player.currentBackend as? MPVBackend { line["new"] = new.demoSound() }
                 guard let data = try? JSONSerialization.data(withJSONObject: line, options: .sortedKeys), let handle = try? FileHandle(forWritingTo: file) else { continue }
                 handle.seekToEndOfFile(); handle.write(data + Data("\n".utf8)); try? handle.close()
+            }
+        }
+    }
+
+    /// What is heard and seen, twenty times a second: every engine with a song, as mpv has it.
+    private static func traceEverything(_ env: AppEnvironment) {
+        guard ProcessInfo.processInfo.environment["PLAYER_TRACE"] == "yes",
+              let path = ProcessInfo.processInfo.environment["PLAYER_REPORT"], !path.isEmpty else { return }
+        let file = URL(fileURLWithPath: path).deletingLastPathComponent().appendingPathComponent("trace.txt")
+        try? Data().write(to: file)
+        Task { @MainActor in
+            guard let handle = try? FileHandle(forWritingTo: file) else { return }
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(50))
+                let player = env.playerService, state = player.state
+                var line: [String: Any] = [
+                    "at": Date().timeIntervalSince1970, "playback": "\(state.playbackState)", "title": state.currentVideo?.title ?? "", "time": state.currentTime,
+                    "stream": state.currentStream.map { $0.isAudioOnly ? "audio" : "video" } ?? "none", "picture": state.showsPicture
+                ]
+                if let old = player.leaving?.engine { line["old"] = old.demoSound() }
+                if let new = player.currentBackend as? MPVBackend { line["new"] = new.demoSound() }
+                guard let data = try? JSONSerialization.data(withJSONObject: line, options: .sortedKeys) else { continue }
+                handle.write(data + Data("\n".utf8))
             }
         }
     }
@@ -316,6 +359,7 @@ enum DemoHarness {
         env.settingsManager.audioOnlyModeEnabled = ProcessInfo.processInfo.environment["PLAYER_MODE"] != "video"
         report(env)
         traceCrossing(env)
+        traceEverything(env)
         watchForStalls()
         Task { @MainActor in
             while !Task.isCancelled {
@@ -419,8 +463,16 @@ enum DemoHarness {
                 )
             }
             env.queueManager.playFromList(videos: videos, index: 0, queueSource: .playlist(playlistID: "MPREbharbour", continuation: nil), sourceLabel: "Harbour Lights")
-        case "local", "local-video", "local-short", "local-cross":
-            env.settingsManager.audioOnlyModeEnabled = screen != "local-video"
+        case "local-words-video":
+            // A video with words, near the first of them
+            env.settingsManager.audioOnlyModeEnabled = false
+            env.playerService.state.queueMode = .normal
+            let place = songs.firstIndex { $0.title.contains("Copper Sky") } ?? 0
+            env.queueManager.playFromList(videos: [video(place), video(place + 1)], index: 0, queueSource: .manual, sourceLabel: "Words")
+            for _ in 0..<200 where env.playerService.state.playbackState != .playing { try? await Task.sleep(for: .milliseconds(100)) }
+            await env.playerService.seek(to: 59)
+        case "local", "local-video", "local-short", "local-cross", "local-cross-video":
+            env.settingsManager.audioOnlyModeEnabled = !screen.hasSuffix("-video")
             env.playerService.state.queueMode = .normal
             let videos = realSongs.map { song in
                 Video(
@@ -431,7 +483,7 @@ enum DemoHarness {
                 )
             }
             // Short ones follow each other, so without the hour-long mix.
-            let list = screen == "local-short" || screen == "local-cross" ? videos.filter { $0.duration < 600 } : videos
+            let list = screen == "local-short" || screen.hasPrefix("local-cross") ? videos.filter { $0.duration < 600 } : videos
             env.queueManager.playFromList(videos: list, index: 0, queueSource: .manual, sourceLabel: String(localized: "queue.source.history"))
         case "lyrics-long": play(env, 14, audio: true); showLyrics.wrappedValue = true
         case "lyrics": play(env, 0, audio: true); showLyrics.wrappedValue = true

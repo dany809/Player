@@ -705,7 +705,7 @@ struct MiniPlayerView: View {
             dataManager?.addBookmark(for: currentVideo)
         }
         favoriteRefreshID += 1
-        UISelectionFeedbackGenerator().selectionChanged()
+        PlayerHaptics.tick()
     }
 }
 

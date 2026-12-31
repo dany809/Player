@@ -172,7 +172,7 @@ struct BackupView: View {
         Task {
             do {
                 try await action(appEnvironment)
-                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                PlayerHaptics.tell(.success)
             } catch { problem = error.localizedDescription }
         }
     }
@@ -187,7 +187,7 @@ struct BackupView: View {
         guard let appEnvironment else { return }
         let new = appEnvironment.putBack(found.backup)
         if let code = found.code { keeper.remember(code) }
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        PlayerHaptics.tell(.success)
         appEnvironment.toastManager.showSuccess(
             String(localized: "Your backup is back"), subtitle: "\(new.favorites) new favorites, \(new.playlists) new playlists"
         )
@@ -275,7 +275,7 @@ private struct PlayerCodeSheet: View {
                 dismiss()
             } catch {
                 problem = error.localizedDescription
-                UINotificationFeedbackGenerator().notificationOccurred(.error)
+                PlayerHaptics.tell(.error)
             }
             isBusy = false
         }
