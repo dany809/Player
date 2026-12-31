@@ -10,3 +10,61 @@ WARN Yattee/Views/Components/PlayerVisualStyle.swift:869:14: warning: 'showsRout
 12:51:14 phone iPhone 15 Pro Max 32FAC78A-A9A6-4FD4-A3B4-7ED4B0D202D7
 /Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 60:  9561 Terminated: 15          nohup python3 "$base/serving/server.py" art > "$base/server.log" 2>&1
 12:51:38 taps on        2 tests
+12:59:36 xcodebuild test: 65
+/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 79: 10082 Terminated: 15          ( while sleep 20; do
+    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
+done )
+Test Case '-[TapTests.VideoTests testNextChangesItsMind]' passed (105.838 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:197: error: -[TapTests.VideoTests testNextStandsReady] : failed - it is heard at once
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:202: error: -[TapTests.VideoTests testNextStandsReady] : failed - and goes on: playing audio  at 6 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video), loaded until 180 s
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:188: error: -[TapTests.VideoTests testNextStandsReady] : failed - the next sound stands ready
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:188: error: -[TapTests.VideoTests testNextStandsReady] : failed - the next video stands ready
+Test Case '-[TapTests.VideoTests testNextStandsReady]' failed (246.666 seconds).
+** TEST FAILED **
+ok      a song plays: playing audio  at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      the next one stands ready
+ok      its video shows: playing video 1280x720 at 10 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      the next video stands ready
+ok      Next right after a change to Audio: playing audio  at 1 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+ok      the next one stands ready
+        shuffled: another one comes next
+ok      Next in another order: playing audio  at 1 s, waits for picture: 0, Say It Plain
+ok      Next in a hurry, 1: playing audio  at 1 s, waits for picture: 0, כל הדרכים מובילות אלייך הביתה כשהלילה יורד על העיר
+ok      Next in a hurry, 2: playing audio  at 0 s, waits for picture: 0, Salt Letters
+ok      Next in a hurry, 3: playing audio  at 0 s, waits for picture: 0, Low Winter Sun
+ok      Next in a hurry, 4: playing audio  at 0 s, waits for picture: 0, Marigold
+ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      the next video stands ready
+ok      the picture is back: playing video 1280x720 at 14 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      Next right after coming back: playing video 1280x720 at 0 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+        Next after coming back: no sound for 2.45 s, no picture for 2.06 s, the time stood still for 1.75 s, sound and picture 0.15 s apart
+ok      the next video stands ready
+ok      Previous: playing video 1280x720 at 0 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      sound plays: playing audio  at 1 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      the next sound stands ready
+        it was ready 0.8 s later, at 2.1 s
+ok      it plays: playing audio  at 1 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+        Next, sound 1: no sound for 0.60 s, no picture for 3.32 s, the time stood still for 0.59 s, sound and picture 0.00 s apart
+FAILED  it is heard at once
+FAILED  and goes on: playing audio  at 6 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video), loaded until 180 s
+ok      the next sound stands ready
+        it was ready 0.0 s later, at 11.5 s
+ok      it plays: playing audio  at 0 s, waits for picture: 0, Don't You Want Me
+        Next, sound 2: no sound for 0.46 s, no picture for 3.24 s, the time stood still for 0.47 s, sound and picture 0.00 s apart
+ok      it is heard at once
+ok      and goes on: playing audio  at 22 s, waits for picture: 0, Don't You Want Me, loaded until 180 s
+FAILED  the next sound stands ready
+ok      video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      the next video stands ready
+        it was ready 1.3 s later, at 4.2 s
+ok      it plays: playing video 1280x720 at 1 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+        Next, video 1: no sound for 0.72 s, no picture for 1.11 s, the time stood still for 0.26 s, sound and picture 0.07 s apart
+FAILED  it is heard at once
+ok      and goes on: playing video 1280x720 at 8 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video), loaded until 179 s
+ok      the next video stands ready
+        it was ready 0.0 s later, at 8.8 s
+ok      it plays: playing video 1280x720 at 0 s, waits for picture: 0, Don't You Want Me
+        Next, video 2: no sound for 0.59 s, no picture for 0.59 s, the time stood still for 0.19 s, sound and picture 0.09 s apart
+FAILED  it is heard at once
+ok      and goes on: playing video 1280x720 at 28 s, waits for picture: 0, Don't You Want Me, loaded until 179 s
+FAILED  the next video stands ready
