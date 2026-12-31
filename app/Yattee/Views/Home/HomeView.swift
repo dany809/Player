@@ -160,13 +160,15 @@ struct HomeView: View {
             message("Heart a song to save it here.", icon: "heart")
         } else {
             PlayerCoverShelf(
-                videos: Array(savedSongs.prefix(Self.length)), queueSource: .manual,
+                videos: Array(savedSongs.prefix(Self.length)), queueSource: .library(id: QueueSource.favorites),
                 sourceLabel: String(localized: "queue.source.bookmarks"), context: .bookmarks
             ) { video in
                 [VideoContextAction(String(localized: "home.bookmarks.remove"), systemImage: "trash", role: .destructive) {
                     dataManager?.removeBookmark(for: video.id.videoID)
                     load()
                 }]
+            } wholeList: {
+                dataManager?.songs(inLibrary: QueueSource.favorites) ?? []
             }
         }
     }

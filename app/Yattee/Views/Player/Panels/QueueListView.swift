@@ -50,7 +50,11 @@ enum QueuePlaybackActions {
         // Remove the one we're about to play
         queueManager.removeFromQueue(at: 0)
 
-        // Play the selected video (always from beginning for queue items)
+        // Play the selected video (always from beginning for queue items). The one
+        // before stops at once, also when it was just going over into the next.
+        guard queuedVideo.video.isFromMediaSource else {
+            return playerService.openVideo(queuedVideo.video, startTime: 0, expands: false)
+        }
         Task {
             await playerService.playFromSource(
                 video: queuedVideo.video,
@@ -181,12 +185,12 @@ struct QueueListView: View {
 
     /// Empty at once, with a way back.
     private func clear() {
-        guard let state, let appEnvironment, !queue.isEmpty else { return }
-        let songs = queue
-        withAnimation(.snappy) { queueManager?.clearQueue() }
+        guard let appEnvironment, let queueManager, !queue.isEmpty else { return }
+        let songs = queue, shelf = queueManager.shelf
+        withAnimation(.snappy) { queueManager.clearQueue() }
         _ = appEnvironment.toastManager.show(
             category: .info, title: String(localized: "Queue cleared"), icon: "checkmark",
-            action: ToastAction(label: String(localized: "Undo")) { [weak state] in state?.setQueue(songs) }, autoDismissDelay: 6
+            action: ToastAction(label: String(localized: "Undo")) { [weak queueManager] in queueManager?.putBack(songs, shelf) }, autoDismissDelay: 6
         )
     }
 

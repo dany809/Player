@@ -176,6 +176,13 @@ struct SoundTests {
         #expect(PlayerSound.gain(forLoudness: nil) == 0)
     }
 
+    @Test("Songs cross unless somebody doesn't want it")
+    func crossfadeIsOn() throws {
+        #expect(PlayerSoundChoices().crossfade == 5)
+        let off = try JSONDecoder().decode(PlayerSoundChoices.self, from: Data(#"{"crossfade": 0}"#.utf8))
+        #expect(off.crossfade == 0)
+    }
+
     @Test("Choices of another version are read as far as they go")
     func oldChoices() throws {
         let read = try JSONDecoder().decode(PlayerSoundChoices.self, from: Data(#"{"crossfade": 40, "bands": [1, 2]}"#.utf8))
@@ -433,5 +440,17 @@ struct PlaylistOrderTests {
         for id in ["a", "b", "c", "d"] { library.addToPlaylist(song(id).video, playlist: list) }
         library.moveInPlaylist(list, from: from, to: to)
         #expect(library.playlist(forID: list.id)?.sortedItems.map(\.videoID) == expected)
+    }
+}
+
+// MARK: - The song on the Lock Screen
+
+@Suite("Signature")
+struct SignatureTests {
+    @Test("The team is not part of the app's ID")
+    func team() {
+        #expect(PlayerIdentity.withoutTeam("ABCDE12345.stream.yattee.app") == "stream.yattee.app")
+        #expect(PlayerIdentity.withoutTeam("ABCDE12345.*") == "*")
+        #expect(PlayerIdentity.withoutTeam("nothing") == "nothing")
     }
 }

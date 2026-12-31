@@ -9,6 +9,9 @@ import Foundation
 
 /// Tracks the origin of queued videos for continuation loading.
 enum QueueSource: Codable, Equatable, Hashable, Sendable {
+    /// The ID of Favorites in `library`.
+    static let favorites = "favorites"
+
     /// Videos from a playlist.
     case playlist(playlistID: String, continuation: String?)
 
@@ -17,6 +20,10 @@ enum QueueSource: Codable, Equatable, Hashable, Sendable {
 
     /// Manually added individual videos (no continuation).
     case manual
+
+    /// Favorites (`favorites`) or a playlist of one's own, by its ID. Without an ID
+    /// it is a part of one, such as what a search in Favorites found.
+    case library(id: String)
 
     /// Videos from a media browser folder (WebDAV/SMB/local folder).
     /// Folder contents are loaded upfront, so no continuation is needed.
@@ -28,7 +35,7 @@ enum QueueSource: Codable, Equatable, Hashable, Sendable {
         case .playlist(_, let continuation),
              .search(_, let continuation):
             return continuation != nil
-        case .manual, .mediaBrowser:
+        case .manual, .library, .mediaBrowser:
             return false
         }
     }
@@ -39,7 +46,7 @@ enum QueueSource: Codable, Equatable, Hashable, Sendable {
         case .playlist(_, let continuation),
              .search(_, let continuation):
             return continuation
-        case .manual, .mediaBrowser:
+        case .manual, .library, .mediaBrowser:
             return nil
         }
     }
@@ -51,10 +58,8 @@ enum QueueSource: Codable, Equatable, Hashable, Sendable {
             return .playlist(playlistID: playlistID, continuation: newContinuation)
         case .search(let query, _):
             return .search(query: query, continuation: newContinuation)
-        case .manual:
-            return .manual
-        case .mediaBrowser:
-            return self // No continuation for media browser
+        case .manual, .library, .mediaBrowser:
+            return self // Nothing to go on with
         }
     }
 
@@ -65,7 +70,7 @@ enum QueueSource: Codable, Equatable, Hashable, Sendable {
         case .playlist, .search:
             // Playlists and search are YouTube content
             return .global(provider: ContentSource.youtubeProvider)
-        case .manual, .mediaBrowser:
+        case .manual, .library, .mediaBrowser:
             return nil
         }
     }

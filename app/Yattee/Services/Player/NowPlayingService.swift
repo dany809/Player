@@ -53,7 +53,8 @@ final class NowPlayingService {
         duration: TimeInterval,
         isPlaying: Bool
     ) {
-        if currentVideo?.id != video.id {
+        let isNewSong = currentVideo?.id != video.id
+        if isNewSong {
             artworkTask?.cancel()
             artworkTask = nil
             artworkRequestVideoID = nil
@@ -112,10 +113,8 @@ final class NowPlayingService {
 
         infoCenter.nowPlayingInfo = nowPlayingInfo
 
-        // Only set playbackState on non-tvOS platforms.
-        // tvOS requires com.apple.mediaremote.set-playback-state entitlement which is restricted.
-        // The MPNowPlayingInfoPropertyPlaybackRate property is sufficient to indicate state.
         infoCenter.playbackState = isPlaying ? .playing : .paused
+        if isNewSong { PlayerIdentity.claimSong() }
 
         LoggingService.shared.debug(
             "Updated Now Playing: \(video.id.id) - title: \(title), duration: \(duration), time: \(currentTime), playing: \(isPlaying), live: \(isLive)",
@@ -123,12 +122,13 @@ final class NowPlayingService {
         )
     }
 
-    /// A selected track is visible immediately, at rate zero until audio starts.
-    func publishPendingTrack(_ video: Video, startTime: TimeInterval) {
+    /// A selected track is visible immediately, at rate zero until audio starts, unless
+    /// the last one plays until then.
+    func publishPendingTrack(_ video: Video, startTime: TimeInterval, isPlaying: Bool = false) {
         guard currentVideo?.id != video.id else { return }
         pendingTrack = true
         updateNowPlaying(video: video, currentTime: max(0, startTime),
-                         duration: video.duration, isPlaying: false)
+                         duration: video.duration, isPlaying: isPlaying)
         LoggingService.shared.logPlayer("Remote UI: published selected track before stream load")
     }
 

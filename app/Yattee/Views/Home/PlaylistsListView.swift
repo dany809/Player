@@ -100,6 +100,6 @@ struct PlaylistsListView: View {
     private func load() { playlists = dataManager?.playlists() ?? [] }
 
     private func play(_ playlist: LocalPlaylist, shuffled: Bool) {
-        appEnvironment?.play(playlist.sortedItems.map { $0.toVideo() }, from: playlist.title, shuffled: shuffled)
+        appEnvironment?.play(playlist.sortedItems.map { $0.toVideo() }, from: playlist.title, library: playlist.id.uuidString, shuffled: shuffled)
     }
 }

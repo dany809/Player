@@ -384,12 +384,12 @@ final class PlayerState {
     var queueMode: QueueMode = .loadSaved() {
         didSet {
             queueMode.save()
-            if oldValue != queueMode { onQueueModeChange?() }
+            if oldValue != queueMode { onQueueModeChange?(oldValue) }
         }
     }
 
-    /// Lets the queue follow the mode, such as when Shuffle is turned on.
-    @ObservationIgnored var onQueueModeChange: (@MainActor () -> Void)?
+    /// Lets the queue follow the mode, such as when Shuffle is turned on. Gets the mode before.
+    @ObservationIgnored var onQueueModeChange: (@MainActor (QueueMode) -> Void)?
 
     // MARK: - Return YouTube Dislike
 
@@ -566,8 +566,18 @@ final class PlayerState {
 
     /// Updates the playback state.
     func setPlaybackState(_ state: PlaybackState) {
+        if keepsPlaying {
+            switch state {
+            case .idle, .loading, .ready, .paused, .ended: return
+            case .playing, .buffering, .failed: break
+            }
+        }
         playbackState = state
     }
+
+    /// One song goes over into the next, and there is music all the time. So this counts
+    /// as playing, whatever the next one still needs before it starts.
+    @ObservationIgnored var keepsPlaying = false
 
     /// Updates the retry state.
     func setRetryState(_ state: RetryState) {
@@ -584,6 +594,7 @@ final class PlayerState {
 
     /// Resets player state.
     func reset() {
+        keepsPlaying = false
         currentTime = 0
         duration = 0
         bufferedTime = 0
@@ -764,6 +775,11 @@ final class PlayerState {
     /// Clears the playback history.
     func clearHistory() {
         history.removeAll()
+    }
+
+    /// Takes songs out of the history that are to be played again.
+    func removeFromHistory(where isGone: (QueuedVideo) -> Bool) {
+        if history.contains(where: isGone) { history.removeAll(where: isGone) }
     }
 
     /// Removes and returns a random video from queue (for shuffle mode).

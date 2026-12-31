@@ -10,7 +10,7 @@ import Foundation
 
 struct PlayerSoundChoices: Codable, Equatable, Sendable {
     /// Seconds that two songs overlap. 0 means they don't.
-    var crossfade = 0.0
+    var crossfade = 5.0
     /// Songs of one album follow without a pause.
     var joinsAlbums = true
     /// Sound swells and fades when it starts and stops.
@@ -42,11 +42,12 @@ final class PlayerSound {
     static let shared = PlayerSound()
     nonisolated static let frequencies = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000]
     private nonisolated static let key = "player.sound"
+    private static let crossfadeKey = "player.sound.crossfadeIsOn"
 
     var choices: PlayerSoundChoices {
         didSet {
             guard choices != oldValue else { return }
-            if let data = try? JSONEncoder().encode(choices) { UserDefaults.standard.set(data, forKey: Self.key) }
+            save()
             onChange?(oldValue)
         }
     }
@@ -54,7 +55,20 @@ final class PlayerSound {
     /// The player listens, to change the song that is on.
     @ObservationIgnored var onChange: ((PlayerSoundChoices) -> Void)?
 
-    private init() { choices = Self.saved() }
+    private init() {
+        choices = Self.saved()
+        // Songs crossing was off at first, and nothing said so. It is turned on once,
+        // and stays off for whoever turns it off after that.
+        guard !UserDefaults.standard.bool(forKey: Self.crossfadeKey) else { return }
+        UserDefaults.standard.set(true, forKey: Self.crossfadeKey)
+        guard choices.crossfade == 0 else { return }
+        choices.crossfade = PlayerSoundChoices().crossfade
+        save()
+    }
+
+    private func save() {
+        if let data = try? JSONEncoder().encode(choices) { UserDefaults.standard.set(data, forKey: Self.key) }
+    }
 
     /// Also for the sound engine, which gets ready off the main thread.
     nonisolated static func saved() -> PlayerSoundChoices {

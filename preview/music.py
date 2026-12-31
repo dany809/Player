@@ -239,9 +239,9 @@ def queue(body):
 
 
 def radio(body):
-    """Songs that go with one of the library, which comes first itself. One lasts an hour."""
+    """Songs that go with one of the library or a real one, which comes first itself. One lasts an hour."""
     id = body.get("videoId", "")
-    if not id.startswith("demo"):
+    if not id.startswith("demo") and id not in ("fXFLjct5agw", "dQw4w9WgXcQ", "uPudE8nDog0"):
         return None
     itself = {"playlistPanelVideoRenderer": {"videoId": id, "title": words("Itself"), "lengthText": words("3:20"), "longBylineText": words(by("UCnova")), "navigationEndpoint": play(id, "ATV")}}
     first = sum(map(ord, id))

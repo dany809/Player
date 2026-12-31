@@ -56,7 +56,8 @@ extension PlayerService {
     /// crossfade, almost nothing for an album. Nil when the next one just follows.
     private var overlap: Double? {
         guard !PlayerSleepTimer.shared.stopsAfterSong, state.queueMode != .repeatOne, let song = state.currentVideo, !song.isLive,
-              settingsManager?.queueAutoPlayNext != false, let next = state.queue.first?.video, !next.isLive,
+              settingsManager?.queueAutoPlayNext != false, (settingsManager?.queueAutoPlayCountdown ?? 0) == 0,
+              let next = state.queue.first?.video, !next.isLive,
               // A picture can't cross into another one.
               state.currentStream?.isAudioOnly == true, state.pipState != .active, state.rate == .x1 else { return nil }
         let isAlbum = sound.joinsAlbums && song.isArtTrack && next.isArtTrack && song.author.id == next.author.id
@@ -79,6 +80,13 @@ extension PlayerService {
         engine.delegate = nil
         letGoOfBackend()
         isCrossing = true
+        state.keepsPlaying = true
+        // When the next one takes longer than this one still plays, it shows that it loads.
+        engine.onSongOver = { [weak self] in
+            guard let self, state.keepsPlaying else { return }
+            state.keepsPlaying = false
+            state.setPlaybackState(.loading)
+        }
         songEnded()
     }
 
@@ -93,14 +101,17 @@ extension PlayerService {
 
     /// The next song starts now.
     func startAfterLeavingSong(_ engine: MPVBackend) {
+        state.keepsPlaying = false
         level(engine)
         guard let leaving else { return }
         if leaving.overlap >= 1 {
-            engine.startSoftly(over: leaving.overlap)
-            leaving.engine.fade(to: 0, over: min(leaving.overlap, max(0.3, leaving.engine.timeLeft))) { [weak self] in self?.finishLeaving() }
+            // The next one may have come late. Then there is less time for both.
+            let seconds = min(leaving.overlap, max(0.4, leaving.engine.timeLeft))
+            engine.startSoftly(over: seconds)
+            leaving.engine.fade(to: 0, over: seconds) { [weak self] in self?.finishLeaving() }
         } else {
-            // The album goes on at full loudness.
-            engine.startSoftly(over: 0.03)
+            // The album goes on at full loudness, from the first moment.
+            engine.startSoftly(over: 0.01)
             let last = leaving.engine
             Task { [weak self] in
                 try? await Task.sleep(for: .milliseconds(400))
@@ -109,8 +120,18 @@ extension PlayerService {
         }
     }
 
+    /// The next one can't be played. The last one still ends as it should.
+    func letLeavingSongEnd() {
+        state.keepsPlaying = false
+        guard let engine = leaving?.engine else { return }
+        engine.fade(to: 0, over: min(3, engine.timeLeft)) { [weak self] in
+            if self?.leaving?.engine === engine { self?.finishLeaving() }
+        }
+    }
+
     /// The last song is over, or it has to be: somebody paused, skipped or closed.
     func finishLeaving() {
+        state.keepsPlaying = false
         guard let engine = leaving?.engine else { return }
         leaving = nil
         engine.stop()
