@@ -8,3 +8,10 @@ WARN 2026-12-31 11:09:51.848 appintentsmetadataprocessor[3034:983692] warning: M
 
 11:10:06 phone iPhone 15 Pro Max 32FAC78A-A9A6-4FD4-A3B4-7ED4B0D202D7
 11:10:16 taps on        1 tests
+11:18:16 xcodebuild test: 65
+/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 79:  3855 Terminated: 15          ( while sleep 20; do
+    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
+done )
+/Users/runner/work/_temp/bench/tests/Tests/TapTests.swift:186: error: -[TapTests.TapTests testLyricsScrollForLong] : Failed to get matching snapshot: Unable to perform work on main run loop, process main thread busy for 30.0s
+Test Case '-[TapTests.TapTests testLyricsScrollForLong]' failed (384.141 seconds).
+** TEST FAILED **
