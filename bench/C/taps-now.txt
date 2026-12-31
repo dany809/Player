@@ -3,6 +3,7 @@ Test Case '-[TapTests.VideoTests testAwayAndBack]' passed (106.065 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:639: error: -[TapTests.VideoTests testCrossing] : failed - the next one comes in
 /Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:641: error: -[TapTests.VideoTests testCrossing] : failed - video 3 plays: ended video 1280x720 at 26 s, waits for picture: 0, Don't You Want Me
 Test Case '-[TapTests.VideoTests testCrossing]' failed (247.315 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:669: error: -[TapTests.VideoTests testCrossingElsewhere] : failed - the next one comes in sideways
 
 ok      a video plays: playing video 1280x720 at 1 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      Audio: playing audio  at 27 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
@@ -25,3 +26,5 @@ ok      video 2 plays: playing video 1280x720 at 9 s, waits for picture: 0, Don'
 FAILED  the next one comes in
 FAILED  video 3 plays: ended video 1280x720 at 26 s, waits for picture: 0, Don't You Want Me
 ok      a video plays: playing video 1280x720 at 1 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+FAILED  the next one comes in sideways
+ok      and it stays sideways
