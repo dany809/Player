@@ -3,6 +3,7 @@ Test Case '-[TapTests.VideoTests testAwayAndBack]' passed (53.805 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:337: error: -[TapTests.VideoTests testCrossingWhileAway] : failed - away, song 3 plays: ended video 1280x720 at 25 s, waits for picture: 0, Don't You Want Me
 Test Case '-[TapTests.VideoTests testCrossingWhileAway]' failed (98.007 seconds).
 Test Case '-[TapTests.VideoTests testCrossingWithACover]' passed (64.334 seconds).
+Test Case '-[TapTests.VideoTests testQuality]' passed (44.142 seconds).
 
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      the arrow makes the player small: playing video 1280x720 at 6 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
@@ -34,3 +35,7 @@ ok      360p: playing video 640x360 at 18 s, waits for picture: 0, עומר אד
         360p: no sound for 0.00 s, no picture for 0.00 s, the time stood still for 0.14 s, sound and picture 0.02 s apart
 ok      the video has settings
 ok      one can choose 720p
+ok      720p: playing video 1280x720 at 35 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        720p: no sound for 0.00 s, no picture for 0.00 s, the time stood still for 0.23 s, sound and picture 0.06 s apart
+ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      a video turns with the phone
