@@ -7,6 +7,7 @@ Test Case '-[TapTests.ScreenTests testSwipePlaysNext]' passed (29.282 seconds).
 Test Case '-[TapTests.ScreenTests testUpNextStaysWithFavorites]' passed (32.141 seconds).
 Test Case '-[TapTests.TapTests testSongsFollowEachOther]' passed (25.962 seconds).
 Test Case '-[TapTests.TapTests testStopsAfterThisSong]' passed (35.995 seconds).
+Test Case '-[TapTests.TapTests testVideoComesWhenAskedFor]' passed (28.417 seconds).
 
 ok      it plays
 ok      the next one comes in before the end
@@ -116,3 +117,5 @@ ok      from Favorites
 from 7.5 s into a 9 s song to the next one playing: 2.6 s
 after the end of the song: ended audio  at 9 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 audio mode: playing audio  at 1 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+after a tap on Video: playing video 1280x720 at 10 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+after a tap on Audio: playing audio  at 15 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
