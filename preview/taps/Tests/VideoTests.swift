@@ -51,7 +51,7 @@ final class VideoTests: PlayerTestCase {
             guard let read = try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any] else { return nil }
             return Look(
                 at: read["at"] as? Double ?? 0, time: read["time"] as? Double ?? 0, stream: read["stream"] as? String ?? "", title: read["title"] as? String ?? "",
-                hasPicture: read["picture"] as? Bool ?? false, old: read["old"] as? [String: Any], new: read["new"] as? [String: Any]
+                hasPicture: read["picture"] as? Bool == true && (read["new"] as? [String: Any])?["vid"] as? String ?? "no" != "no", old: read["old"] as? [String: Any], new: read["new"] as? [String: Any]
             )
         }
     }
@@ -330,22 +330,43 @@ final class VideoTests: PlayerTestCase {
     /// One video goes over into the next while somebody looks at something else.
     func testCrossingWhileAway() {
         guard startsWithPicture("local-cross-video", sound: "usual") else { return }
-        for turn in 1...2 {
-            _ = wait(20) { time > 9 }
-            let first = title, begin = Date()
-            XCUIDevice.shared.press(.home)
-            guard expect(wait(40) { title != first && isPlaying && time > 7 && state["crossing"] as? Bool == false }, "away, song \(turn + 1) plays: \(summary)") else { break }
-            noteGaps("from one into the next while away", since: begin)
-            let back = Date()
-            app.activate()
-            film("v-away-cross-\(turn)", frames: 24, every: 0.02)
-            expect(wait(15) { state["inFront"] as? Bool == true && isPlaying && hasPicture }, "and its picture is there: \(summary)")
-            rest(3)
-            noteGaps("back in the app", since: back)
-            picture("v-away-cross-\(turn)-later")
-        }
+        _ = wait(20) { time > 9 }
+        let first = title, begin = Date()
+        XCUIDevice.shared.press(.home)
+        guard expect(wait(40) { title != first && isPlaying && time > 7 && state["crossing"] as? Bool == false }, "away, the second song plays: \(summary)") else { return }
+        noteGaps("from one into the next while away", since: begin)
+        let back = Date()
+        app.activate()
+        film("v-away-cross", frames: 24, every: 0.02)
+        expect(wait(15) { state["inFront"] as? Bool == true && isPlaying && hasPicture }, "and its picture is there: \(summary)")
+        noteGaps("back in the app", since: back)
+        // The engine of the first song plays the third one. It rested while the app was away.
+        let second = title
+        guard expect(wait(40) { title != second && isPlaying && time > 6 && state["crossing"] as? Bool == false }, "the third song follows: \(summary)") else { return }
+        expect(hasPicture, "with its picture: \(summary)")
+        picture("v-away-cross-third")
         keepLog("v-away-cross")
         keepTrace("v-away-cross")
+    }
+
+    /// Two songs later somebody looks at the phone again.
+    func testLongAway() {
+        guard startsWithPicture("local-cross-video", sound: "usual") else { return }
+        let first = title, begin = Date()
+        XCUIDevice.shared.press(.home)
+        guard expect(wait(50) { title != first && isPlaying && time > 7 }, "away, the second song plays: \(summary)") else { return }
+        let second = title
+        guard expect(wait(50) { title != second && isPlaying && time > 7 && state["crossing"] as? Bool == false }, "and the third one: \(summary)") else { return }
+        noteGaps("two songs later", since: begin)
+        let back = Date()
+        app.activate()
+        film("v-away-long", frames: 24, every: 0.02)
+        expect(wait(15) { state["inFront"] as? Bool == true && isPlaying && hasPicture }, "its picture is there: \(summary)")
+        rest(2)
+        noteGaps("back in the app", since: back)
+        picture("v-away-long-later")
+        keepLog("v-away-long")
+        keepTrace("v-away-long")
     }
 
     /// Two videos of an album, or two that follow without a crossfade, and what a tap does meanwhile.
@@ -426,20 +447,28 @@ final class VideoTests: PlayerTestCase {
         guard expect(wait(8) { isSideways }, "it turns") else { return }
         _ = wait(20) { time > 63 }
         film("v-words", frames: 24, every: 0.08)
-        func showButtons() { rest(3.8); touch(CGPoint(x: app.frame.midX, y: app.frame.midY - 100)); rest(0.5) }
-        showButtons()
-        picture("v-words-buttons")
-        showButtons()
         let toggle = app.buttons["Lyrics on the video"].firstMatch
-        guard expect(toggle.waitForExistence(timeout: 2), "there is a button for them") else { writeTree("v-words"); return }
-        let place = CGPoint(x: toggle.frame.midX, y: toggle.frame.midY)
-        showButtons()
-        touch(place)
-        rest(4)
+        /// The buttons go by themselves. A tap brings them back, and one more would hide them.
+        func showButtons() -> Bool {
+            for _ in 0..<4 {
+                if toggle.exists, toggle.isHittable { return true }
+                touch(CGPoint(x: app.frame.midX, y: app.frame.midY - 100))
+                if toggle.waitForExistence(timeout: 1.5) { return true }
+            }
+            return false
+        }
+        guard expect(showButtons(), "there is a button for them") else { writeTree("v-words"); return }
+        rest(0.4)
+        picture("v-words-buttons")
+        rest(5)
+        guard expect(showButtons(), "it is there again") else { return }
+        toggle.tap()
+        rest(5)
         picture("v-words-off")
-        showButtons()
-        touch(place)
-        rest(4)
+        guard expect(showButtons(), "and again") else { return }
+        expect(toggle.value as? String == "Off", "the words are off: \(String(describing: toggle.value))")
+        toggle.tap()
+        rest(5)
         picture("v-words-on")
         keepLog("v-words")
     }

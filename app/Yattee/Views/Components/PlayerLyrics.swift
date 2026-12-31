@@ -442,6 +442,7 @@ struct PlayerVideoLyrics: View {
     let isRaised: Bool
     @State private var store = PlayerLyricsStore.shared
     @State private var active: Int?
+    @State private var width: CGFloat = 0
     @AppStorage(Self.key) private var isOn = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -470,10 +471,16 @@ struct PlayerVideoLyrics: View {
                     .shadow(color: .black.opacity(0.35), radius: 18)
                     .frame(maxWidth: 640)
                     .padding(.horizontal, 24)
-                    .id(active)
-                    .transition(reduceMotion ? .opacity : .asymmetric(insertion: .opacity.combined(with: .offset(y: 10)), removal: .opacity.combined(with: .offset(y: -6))))
+                    // A line that was laid out while the phone turned would keep the breaks it had.
+                    .id([CGFloat(active), width])
+                    // One line is gone before the next one comes. Two at once can't be read.
+                    .transition(.asymmetric(
+                        insertion: .opacity.combined(with: .offset(y: reduceMotion ? 0 : 8)).animation(.easeOut(duration: 0.24).delay(0.1)),
+                        removal: .opacity.animation(.easeIn(duration: 0.1))
+                    ))
             }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .padding(.bottom, isRaised ? 92 : 30)
         .animation(.easeOut(duration: 0.28), value: active)
         .animation(.easeInOut(duration: 0.25), value: isRaised)

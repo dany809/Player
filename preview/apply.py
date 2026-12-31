@@ -38,11 +38,19 @@ edit("Services/Player/LocalYouTubeKit.swift", (
         let source = YouTube(videoID: videoID, methods: [.local])"""))
 
 # A test can ask what mpv itself is doing, for each of two songs that cross
-edit("Services/Player/MPV/MPVClient.swift", ("    /// Internal property setter (must be called on mpvQueue).\n", """    func demoSound() -> [String: String] {
+edit("Services/Player/MPV/MPVClient.swift", ("    /// Internal property setter (must be called on mpvQueue).\n", """    func demoTrack() -> String {
+        mpvQueue.sync {
+            guard let mpv, !isDestroyed, let text = mpv_get_property_string(mpv, "vid") else { return "no" }
+            defer { mpv_free(text) }
+            return String(cString: text)
+        }
+    }
+
+    func demoSound() -> [String: String] {
         mpvQueue.sync {
             guard let mpv, !isDestroyed else { return [:] }
             var found: [String: String] = [:]
-            for name in ["time-pos", "duration", "pause", "core-idle", "eof-reached", "ao-volume", "ao-mute", "volume", "current-ao", "af", "avsync", "mc", "autosync", "audio-pts", "frame-drop-count", "container-fps"] {
+            for name in ["time-pos", "duration", "pause", "core-idle", "eof-reached", "ao-volume", "ao-mute", "volume", "current-ao", "af", "vid", "avsync", "mc", "autosync", "audio-pts", "frame-drop-count", "container-fps"] {
                 if let text = mpv_get_property_string(mpv, name) { found[name] = String(cString: text); mpv_free(text) }
             }
             return found
@@ -51,7 +59,9 @@ edit("Services/Player/MPV/MPVClient.swift", ("    /// Internal property setter (
 
     /// Internal property setter (must be called on mpvQueue).
 """))
-edit("Services/Player/MPVBackend.swift", ("    // MARK: - Sound\n", """    func demoSound() -> [String: Any] {
+edit("Services/Player/MPVBackend.swift", ("    // MARK: - Sound\n", """    var demoHasPicture: Bool { mpvClient?.demoTrack() ?? "no" != "no" }
+
+    func demoSound() -> [String: Any] {
         var found: [String: Any] = mpvClient?.demoSound() ?? [:]
         for (name, value) in ["time": currentTime, "left": timeLeft.isFinite ? timeLeft : -1, "level": Double(fadeLevel)] as [String: Double] { found[name] = value }
         found["plays"] = isPlaying

@@ -427,8 +427,6 @@ final class AppEnvironment {
             await layoutService.setCloudKitSync(cloudKit)
         }
 
-        // Wire up player controls layout service to player service (for preset-based settings)
-
         // Cache active preset's center settings and keep them in sync
         Task { await self.refreshActiveControlsSettings() }
         for name: Notification.Name in [.playerControlsActivePresetDidChange, .playerControlsPresetsDidChange] {

@@ -1,1 +1,1 @@
-compile demo && taps "ScreenTests/testFarSwipePlaysNext ScreenTests/testSwipePlaysNext ScreenTests/testQueue ScreenTests/testClosingKeepsTheQueue ScreenTests/testShuffleFavorites ScreenTests/testUpNextStaysWithFavorites ScreenTests/testTips VideoTests/testCrossingWithACover"
+compile demo && taps "VideoTests/testCrossingWhileAway VideoTests/testLongAway VideoTests/testWordsOnTheVideo ScreenTests/testUpNextStaysWithFavorites"

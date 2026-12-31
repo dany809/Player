@@ -452,7 +452,8 @@ final class MPVBackend: PlayerBackend {
         // Wait for setup to complete before loading
         MPVLogging.log("MPVBackend.load: waiting for setup")
         // While the app is away only the sound is needed, and the view for the picture can't be made.
-        if !stream.isAudioOnly, !isPiPActive, UIApplication.shared.applicationState == .background { isVideoDisabledForBackground = true }
+        // An engine that rested meanwhile still has it off from its last song.
+        isVideoDisabledForBackground = !stream.isAudioOnly && !isPiPActive && UIApplication.shared.applicationState == .background
         if stream.isAudioOnly && audioStream == nil || isVideoDisabledForBackground {
             try await waitForEngine()
         } else {

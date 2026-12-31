@@ -137,7 +137,9 @@ enum DemoHarness {
                     "queue": state.queue.map(\.video.title), "label": env.queueManager.currentQueueSourceLabel ?? "",
                     "lookups": lookups, "expanded": env.navigationCoordinator.isPlayerExpanded,
                     "mode": state.queueMode.rawValue, "history": state.history.count, "crossing": env.playerService.leaving != nil,
-                    "picture": state.showsPicture, "pip": state.pipState == .active ? "active" : "no", "pipPossible": state.isPiPPossible,
+                    // Not only the player says so, mpv has one as well
+                    "picture": state.showsPicture && (env.playerService.currentBackend as? MPVBackend)?.demoHasPicture == true,
+                    "pip": state.pipState == .active ? "active" : "no", "pipPossible": state.isPiPPossible,
                     "signed": PlayerIdentity.signed ?? "nobody",
                     "ready": isReady, "heardAfter": heardAfter, "inFront": UIApplication.shared.applicationState == .active,
                     "libraryProblem": env.dataManager.storeProblem != nil,
