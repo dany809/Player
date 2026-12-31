@@ -4,6 +4,10 @@ Test Case '-[TapTests.VideoTests testCrossingWhileAway]' passed (65.852 seconds)
 Test Case '-[TapTests.VideoTests testPictureThatIsGone]' passed (107.518 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:772: error: -[TapTests.VideoTests testQuickChanges] : failed - and with the sound: playing video 1280x720 at 3 s, waits for picture: 0, Paper Moon
 Test Case '-[TapTests.VideoTests testQuickChanges]' failed (55.728 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:791: error: -[TapTests.VideoTests testSecondTapOnTheSwitch] : failed - after Show video, the song is the same: playing video 1280x720 at 0 s, waits for picture: 0, Paper Moon
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:791: error: -[TapTests.VideoTests testSecondTapOnTheSwitch] : failed - after Audio only, the song is the same: playing audio  at 9 s, waits for picture: 0, Paper Moon
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:791: error: -[TapTests.VideoTests testSecondTapOnTheSwitch] : failed - after Show video, the song is the same: playing video 1280x720 at 1 s, waits for picture: 0, Rock & Roll Lullaby (Don't Stop)
+Test Case '-[TapTests.VideoTests testSecondTapOnTheSwitch]' failed (56.014 seconds).
 
 ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      Audio: playing audio  at 22 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
@@ -37,3 +41,11 @@ ok      it ends with the video: playing video 1280x720 at 16 s, waits for pictur
         to and fro: no sound for 0.00 s, no picture for 2.68 s, the time stood still for 0.58 s, sound and picture 0.18 s apart
 ok      and stays there: playing video 1280x720 at 21 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 FAILED  and with the sound: playing video 1280x720 at 3 s, waits for picture: 0, Paper Moon
+ok      a song plays: playing audio  at 6 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      there is Show video
+FAILED  after Show video, the song is the same: playing video 1280x720 at 0 s, waits for picture: 0, Paper Moon
+ok      there is Audio only
+FAILED  after Audio only, the song is the same: playing audio  at 9 s, waits for picture: 0, Paper Moon
+ok      there is Show video
+FAILED  after Show video, the song is the same: playing video 1280x720 at 1 s, waits for picture: 0, Rock & Roll Lullaby (Don't Stop)
+ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
