@@ -165,4 +165,10 @@ run() { # name, app id, parent
 run match "ABCDE12345.stream.yattee.probe" ""
 run star "ABCDE12345.*" ""
 run starfixed "ABCDE12345.*" "stream.yattee.probe"
+say "now the app itself"
+compile demo
+app="$(app_of demo)"
+LC_ALL=C perl -pi -e 's/78Z5H3M6RJ\.stream\.yattee\.app/78Z5H3M6RJ.com.somebody.else/g' "$app/Yattee"
+codesign -f -s - --preserve-metadata=identifier,flags "$app" 2>&1 | tail -1
+taps "ScreenTests/testTheIslandOpensTheApp ScreenTests/testCrossfade ScreenTests/testSongsEndWhole"
 say "all done"

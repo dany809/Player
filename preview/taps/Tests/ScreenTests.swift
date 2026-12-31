@@ -800,7 +800,8 @@ final class ScreenTests: PlayerTestCase {
         expect(wait(4) { !isPlaying && state["crossing"] as? Bool == false }, "Pause ends the last one")
         let stopped = time
         rest(2)
-        expect(!isPlaying && abs(time - stopped) < 0.4, "and it stays quiet: \(stopped) and \(time)")
+        // The sound fades out for a moment, and the time goes on with it
+        expect(!isPlaying && abs(time - stopped) < 0.9, "and it stays quiet: \(stopped) and \(time)")
         tap("Play")
         expect(wait(5) { isPlaying && title != first && time > stopped + 0.8 }, "Play goes on with the new one")
         // And while the next one is still being loaded
