@@ -1,5 +1,6 @@
 Test Case '-[TapTests.ScreenTests testAlbumSongThatIsAVideo]' passed (23.361 seconds).
 Test Case '-[TapTests.ScreenTests testArtistAndAlbum]' passed (77.772 seconds).
+Test Case '-[TapTests.ScreenTests testComingBackToAVideo]' passed (48.305 seconds).
 
 ok      the album opens
 ok      Half a World Away from an album in Video mode plays
@@ -36,3 +37,13 @@ ok      the song itself plays, not its video: id=find0000013
 ok      a pull closes the player
 ok      an album is saved as a playlist
 ok      the name leads to the artist
+ok      the video plays
+ok      the sound goes on while the app is away: from 11 to 27 s
+ok      the app is in front again
+        in front 0.0 s after the tap on its icon
+        0.4 s after coming back: playing video 1280x720 at 29 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        1.0 s after coming back: playing video 1280x720 at 29 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        2.0 s after coming back: playing video 1280x720 at 29 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        4.0 s after coming back: playing video 1280x720 at 33 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        8.0 s after coming back: playing video 1280x720 at 38 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      it goes on from the same place: 27 to 38 s
