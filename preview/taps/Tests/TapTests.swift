@@ -235,6 +235,23 @@ final class TapTests: PlayerTestCase {
         }
     }
 
+    /// No other long page stands still either.
+    func testPagesScrollForLong() {
+        for screen in ["big-home", "big-favorites", "big-history", "artist", "search-results"] {
+            start(screen, opensPlayer: false)
+            rest(2)
+            for pause in [0.0, 0.7, 2.0, 0.2] { fling(8); rest(pause) }
+            XCTAssertTrue(app.buttons["Search"].firstMatch.waitForExistence(timeout: 20), screen)
+            app.terminate()
+        }
+        start("big-player")
+        for pause in [0.0, 0.7, 2.0, 0.2] { fling(8, from: 0.9, to: 0.55); rest(pause) }
+        tap("Queue")
+        rest(1)
+        for pause in [0.0, 0.7, 2.0, 0.2] { fling(8); rest(pause) }
+        XCTAssertTrue(app.buttons["Shuffle and repeat"].waitForExistence(timeout: 20), "the queue")
+    }
+
     func testSmoothSearch() {
         start("big-search", opensPlayer: false)
         let field = app.searchFields.firstMatch
