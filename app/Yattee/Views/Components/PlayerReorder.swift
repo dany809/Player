@@ -78,7 +78,7 @@ struct PlayerReorderStack<Item: Identifiable, Row: View>: View {
     private func handle(_ item: Item, _ index: Int) -> PlayerReorderHandle {
         PlayerReorderHandle(isHeld: held?.id == item.id) { finger in
             if held == nil {
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                PlayerHaptics.knock(.medium)
                 order = items.map(\.id)
                 held = Held(id: item.id, from: index, start: finger + page.top)
             }
@@ -108,7 +108,7 @@ struct PlayerReorderStack<Item: Identifiable, Row: View>: View {
         }
         held = now
         guard next != order else { return }
-        UISelectionFeedbackGenerator().selectionChanged()
+        PlayerHaptics.tick()
         withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { order = next }
     }
 

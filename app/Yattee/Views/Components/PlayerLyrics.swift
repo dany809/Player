@@ -641,7 +641,7 @@ struct PlayerLyricsView: View {
         HStack(spacing: 8) {
             ForEach(PlayerLyricStyle.allCases, id: \.self) { item in
                 Button {
-                    UISelectionFeedbackGenerator().selectionChanged()
+                    PlayerHaptics.tick()
                     style = item
                     Task {
                         try? await Task.sleep(for: .milliseconds(700))
@@ -749,7 +749,7 @@ struct PlayerLyricsView: View {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(lines) { line in
                         Button {
-                            UISelectionFeedbackGenerator().selectionChanged()
+                            PlayerHaptics.tick()
                             isBrowsing = false
                             Task { await player.seek(to: line.time) }
                         } label: {
@@ -850,7 +850,7 @@ struct PlayerLyricsView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             if let next, !next.isBreak {
                 Button {
-                    UISelectionFeedbackGenerator().selectionChanged()
+                    PlayerHaptics.tick()
                     Task { await player.seek(to: next.time) }
                 } label: {
                     Text(verbatim: next.text).font(.headline).multilineTextAlignment(.center).opacity(0.5)

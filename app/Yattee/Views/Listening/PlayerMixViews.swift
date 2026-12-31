@@ -140,7 +140,7 @@ struct PlayerMixView: View {
         guard let appEnvironment, !isSaved else { return }
         appEnvironment.dataManager.savePlaylist(named: mix.title + ", " + Date().formatted(.dateTime.day().month()), songs: mix.videos)
         isSaved = true
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        PlayerHaptics.tell(.success)
         appEnvironment.toastManager.showSuccess(String(localized: "Saved to Playlists"))
     }
 }

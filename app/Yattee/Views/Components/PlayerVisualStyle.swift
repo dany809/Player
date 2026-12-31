@@ -178,7 +178,7 @@ struct PlayerFavoriteButton: View {
             guard let data = appEnvironment?.dataManager else { return }
             if saved { data.removeBookmark(for: video.id.videoID) }
             else { data.addBookmark(for: video) }
-            UISelectionFeedbackGenerator().selectionChanged()
+            PlayerHaptics.tick()
         } label: {
             Image(icon: saved ? "heart.fill" : "heart")
                 .font(.system(size: compact ? 16 : 21, weight: .medium))
@@ -376,7 +376,7 @@ struct PlayerScrubber: View {
                 if !isDragging {
                     dragStart = position
                     isDragging = true
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    PlayerHaptics.knock()
                 }
                 dragValue = min(duration, max(0, dragStart + Double(value.translation.width / width) * duration))
             }
@@ -428,7 +428,7 @@ struct PlayerTransport: View {
             }
             skip("Previous", icon: "backward.fill") { Task { await player.playPrevious() } }
             Button {
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                PlayerHaptics.knock(.medium)
                 player.togglePlayPause()
             } label: {
                 ZStack {
@@ -476,7 +476,7 @@ struct PlayerTransport: View {
 
     private func skip(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
         Button {
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            PlayerHaptics.knock()
             action()
         } label: {
             Image(icon: icon).font(.system(size: 27, weight: .semibold))
@@ -492,7 +492,7 @@ struct PlayerTransport: View {
     private func mode(_ title: String, icon: String, isOn: Bool, action: @escaping () -> Void) -> some View {
         Button {
             action()
-            UISelectionFeedbackGenerator().selectionChanged()
+            PlayerHaptics.tick()
         } label: {
             Image(icon: icon).font(.system(size: 17, weight: .semibold))
                 .frame(width: 40, height: 40)
@@ -552,7 +552,7 @@ struct PlayerPinnedControls: View {
 
     private func button(_ title: String, icon: String, size: CGFloat = 17, action: @escaping () -> Void) -> some View {
         Button {
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            PlayerHaptics.knock()
             action()
         } label: {
             Image(icon: icon).font(.system(size: size, weight: .semibold))
@@ -666,7 +666,7 @@ struct PlayerMusicDeck: View {
         HStack(spacing: 0) {
             PlayerModeSwitch(isAudio: audioOnly, isWaiting: state.isAwaitingVideo || state.isPictureReturning) {
                 changingMode = true
-                UISelectionFeedbackGenerator().selectionChanged()
+                PlayerHaptics.tick()
                 Task { @MainActor in
                     await player.setAudioMode(!audioOnly)
                     changingMode = false
@@ -763,7 +763,7 @@ private struct PlayerSleepTimerSheet: View {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 4), spacing: 10) {
                     ForEach([5, 10, 15, 30, 45, 60, 90, 120], id: \.self) { minutes in
                         Button {
-                            UISelectionFeedbackGenerator().selectionChanged()
+                            PlayerHaptics.tick()
                             timer.start(minutes: minutes, player: player)
                             dismiss()
                         } label: {
@@ -782,7 +782,7 @@ private struct PlayerSleepTimerSheet: View {
                 }
                 if !timer.stopsAfterSong {
                     Button {
-                        UISelectionFeedbackGenerator().selectionChanged()
+                        PlayerHaptics.tick()
                         timer.stopAfterSong()
                         dismiss()
                     } label: { Label("Stop after this song", icon: "music.note") }

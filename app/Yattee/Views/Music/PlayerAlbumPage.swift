@@ -149,7 +149,7 @@ struct PlayerAlbumPage: View {
         guard let appEnvironment, !songs.isEmpty else { return }
         appEnvironment.dataManager.savePlaylist(named: shown.title, songs: songs)
         withAnimation { isSaved = true }
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        PlayerHaptics.tell(.success)
         appEnvironment.toastManager.showSuccess("Saved to Playlists", subtitle: shown.title)
     }
 }
