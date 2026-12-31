@@ -7,3 +7,53 @@ Preview build prepared.
 
 07:01:42 phone iPhone 15 Pro Max F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8
 07:01:47 taps on        2 tests
+07:05:15 xcodebuild test: 65
+/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 79: 67814 Terminated: 15          ( while sleep 20; do
+    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
+done )
+Test Case '-[TapTests.ScreenTests testCrossfade]' passed (77.594 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:778: error: -[TapTests.ScreenTests testCrossfadeOnTheHomeScreen] : failed - song 4 plays
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:783: error: -[TapTests.ScreenTests testCrossfadeOnTheHomeScreen] : failed - and the app shows it when it is back
+Test Case '-[TapTests.ScreenTests testCrossfadeOnTheHomeScreen]' failed (108.411 seconds).
+** TEST FAILED **
+ok      it plays
+ok      the next one comes in before the end
+ok      song 2 plays
+ok      both songs are heard together: 46 looks
+        together for 4.9 s; the last song 99 → 2 %, the next 1 → 99 %, the last one got to 25.96 of 26 s
+ok      for about five seconds
+ok      the last one fades out
+ok      the next one swells
+ok      and the last one is played to its end
+ok      then the next one goes on alone
+ok      song 3 plays
+ok      both songs are heard together: 48 looks
+        together for 4.9 s; the last song 100 → 3 %, the next 0 → 99 %, the last one got to 25.98 of 26 s
+ok      for about five seconds
+ok      the last one fades out
+ok      the next one swells
+ok      and the last one is played to its end
+ok      then the next one goes on alone
+ok      the music goes on after it: from 6.807476864462562 to 9.060517614462615
+ok      the player stays open
+ok      it plays
+ok      song 2 plays
+ok      with the app out of sight
+ok      both songs are heard together: 47 looks
+        together for 4.9 s; the last song 100 → 4 %, the next 0 → 99 %, the last one got to 25.92 of 26 s
+ok      for about five seconds
+ok      the last one fades out
+ok      the next one swells
+ok      and the last one is played to its end
+ok      then the next one goes on alone
+ok      song 3 plays
+ok      with the app out of sight
+ok      both songs are heard together: 47 looks
+        together for 4.9 s; the last song 99 → 1 %, the next 1 → 99 %, the last one got to 25.98 of 26 s
+ok      for about five seconds
+ok      the last one fades out
+ok      the next one swells
+ok      and the last one is played to its end
+ok      then the next one goes on alone
+FAILED  song 4 plays
+FAILED  and the app shows it when it is back
