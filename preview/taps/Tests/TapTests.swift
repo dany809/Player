@@ -222,6 +222,18 @@ final class TapTests: PlayerTestCase {
         picture("big-queue")
     }
 
+    /// The lyrics stay alive, however long somebody scrolls through them while they move on.
+    func testLyricsScrollForLong() {
+        for turn in 0..<8 {
+            start("big-player")
+            tap("Lyrics")
+            rest(turn % 2 == 0 ? 1 : 4)
+            for pause in [0.0, 3.3, 0.8] { fling(8); rest(pause) }
+            XCTAssertTrue(app.buttons["Close lyrics"].waitForExistence(timeout: 20), "round \(turn + 1)")
+            app.terminate()
+        }
+    }
+
     func testSmoothSearch() {
         start("big-search", opensPlayer: false)
         let field = app.searchFields.firstMatch
