@@ -4,6 +4,7 @@ Test Case '-[TapTests.VideoTests testArrow]' failed (37.666 seconds).
 Test Case '-[TapTests.VideoTests testAudioAndVideo]' passed (68.657 seconds).
 Test Case '-[TapTests.VideoTests testAwayAndBack]' passed (61.359 seconds).
 Test Case '-[TapTests.VideoTests testCrossingWithALatePicture]' passed (60.572 seconds).
+Test Case '-[TapTests.VideoTests testNextAndPrevious]' passed (58.870 seconds).
 
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      the arrow makes the player small: playing video 1280x720 at 6 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
@@ -38,3 +39,5 @@ ok      Previous goes to the start: playing video 1280x720 at 1 s, waits for pic
         to the start: no sound for 0.11 s, no picture for 0.00 s, the time stood still for 0.11 s, sound and picture 0.05 s apart
 ok      Previous: playing video 1280x720 at 10 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
         Previous: no sound for 0.78 s, no picture for 0.70 s, the time stood still for 0.39 s, sound and picture 0.05 s apart
+ok      Next: playing video 1280x720 at 9 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+        Next: no sound for 0.82 s, no picture for 0.31 s, the time stood still for 0.51 s, sound and picture 0.15 s apart
