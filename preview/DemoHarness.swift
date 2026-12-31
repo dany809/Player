@@ -82,8 +82,9 @@ enum DemoHarness {
         lookups += 1
         if lookup > 0 { try await Task.sleep(for: .seconds(lookup)) }
         let base = "http://127.0.0.1:8123/"
+        let sound = ["local-short": "short.m4a", "local-cross": "cross.m4a", "local-album": "cross.m4a"][screen] ?? "tone.m4a"
         return [
-            (Stream(url: URL(string: base + (screen == "local-short" ? "short.m4a" : "tone.m4a") + "?id=" + id)!, format: "m4a", audioCodec: "mp4a", bitrate: 128_000, isAudioOnly: true), 0),
+            (Stream(url: URL(string: base + sound + "?id=" + id)!, format: "m4a", audioCodec: "mp4a", bitrate: 128_000, isAudioOnly: true), 0),
             (Stream(url: URL(string: base + "clip.mp4?id=" + id)!, resolution: StreamResolution(width: 1280, height: 720), format: "mp4", videoCodec: "avc1"), 9)
         ]
     }
@@ -122,6 +123,8 @@ enum DemoHarness {
                     "videoMode": !env.settingsManager.audioOnlyModeEnabled, "awaitsPicture": state.isAwaitingVideo,
                     "queue": state.queue.map(\.video.title), "label": env.queueManager.currentQueueSourceLabel ?? "",
                     "lookups": lookups, "expanded": env.navigationCoordinator.isPlayerExpanded,
+                    "mode": state.queueMode.rawValue, "history": state.history.count, "crossing": env.playerService.leaving != nil,
+                    "signed": PlayerIdentity.signed ?? "nobody",
                     "ready": isReady, "heardAfter": heardAfter, "inFront": UIApplication.shared.applicationState == .active,
                     "libraryProblem": env.dataManager.storeProblem != nil,
                     "favorites": env.dataManager.bookmarksCount(), "playlists": env.dataManager.playlists().count,
@@ -132,6 +135,30 @@ enum DemoHarness {
                     try? data.write(to: URL(fileURLWithPath: path), options: .atomic)
                 }
                 if round % 40 == 0 { writeLog(beside: path) }
+            }
+        }
+    }
+
+    /// What both songs are doing while one goes over into the next, as mpv has it.
+    private static func traceCrossing(_ env: AppEnvironment) {
+        guard let path = ProcessInfo.processInfo.environment["PLAYER_REPORT"], !path.isEmpty else { return }
+        let file = URL(fileURLWithPath: path).deletingLastPathComponent().appendingPathComponent("crossing.txt")
+        try? Data().write(to: file)
+        Task { @MainActor in
+            var after = 0
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(100))
+                let player = env.playerService, state = player.state
+                let isNearEnd = state.duration > 0 && state.duration - state.currentTime < 9 && state.playbackState == .playing
+                if player.leaving != nil || isNearEnd { after = 25 } else { after -= 1 }
+                guard after > 0 else { continue }
+                var line: [String: Any] = [
+                    "at": Date().timeIntervalSince1970, "playback": "\(state.playbackState)", "title": state.currentVideo?.title ?? "", "time": state.currentTime
+                ]
+                if let old = player.leaving?.engine { line["old"] = old.demoSound() }
+                if let new = player.currentBackend as? MPVBackend { line["new"] = new.demoSound() }
+                guard let data = try? JSONSerialization.data(withJSONObject: line, options: .sortedKeys), let handle = try? FileHandle(forWritingTo: file) else { continue }
+                handle.seekToEndOfFile(); handle.write(data + Data("\n".utf8)); try? handle.close()
             }
         }
     }
@@ -286,6 +313,7 @@ enum DemoHarness {
         // Every run starts as the app comes, whatever the last one left.
         env.settingsManager.audioOnlyModeEnabled = ProcessInfo.processInfo.environment["PLAYER_MODE"] != "video"
         report(env)
+        traceCrossing(env)
         watchForStalls()
         Task { @MainActor in
             while !Task.isCancelled {
@@ -298,8 +326,11 @@ enum DemoHarness {
         let nav = env.navigationCoordinator
         UserDefaults.standard.removeObject(forKey: PlayerLyricStyle.key)
         PlayerLookStore.shared.choose(.cover)
+        // Songs cross only where a test asks for it. "usual" is what comes with the app.
         PlayerSound.shared.choices = PlayerSoundChoices()
-        if ProcessInfo.processInfo.environment["PLAYER_SOUND"] == "crossfade" { PlayerSound.shared.choices.crossfade = 3 }
+        let sound = ProcessInfo.processInfo.environment["PLAYER_SOUND"]
+        if sound != "usual" { PlayerSound.shared.choices.crossfade = sound == "crossfade" ? 5 : 0 }
+        env.playerService.state.queueMode = .normal
         if screen == "backup-empty" {
             for bookmark in env.dataManager.bookmarks(limit: 1000) { env.dataManager.removeBookmark(for: bookmark.videoID) }
             for playlist in env.dataManager.playlists() { env.dataManager.deletePlaylist(playlist) }
@@ -375,7 +406,18 @@ enum DemoHarness {
             nav.expandPlayer(animated: false)
             try? await Task.sleep(for: .seconds(2))
             nav.presenter.present(.queue(halfHeight: false))
-        case "local", "local-video", "local-short":
+        case "local-album":
+            // Songs of one album, which follow without a pause
+            let videos = ["Harbour Lights", "Slow Harbour", "Tidewater"].enumerated().map { index, name in
+                Video(
+                    id: .global("album0000\(String(format: "%02d", index))"), title: name, description: nil, author: Author(id: "UClanterns", name: "The Lanterns"),
+                    duration: 26, publishedAt: nil, publishedText: nil, viewCount: nil, likeCount: nil,
+                    thumbnails: [Thumbnail(url: URL(string: "https://lh3.googleusercontent.com/cover\(index)")!, quality: .maxres)],
+                    isLive: false, isUpcoming: false, scheduledStartTime: nil
+                )
+            }
+            env.queueManager.playFromList(videos: videos, index: 0, queueSource: .playlist(playlistID: "MPREbharbour", continuation: nil), sourceLabel: "Harbour Lights")
+        case "local", "local-video", "local-short", "local-cross":
             env.settingsManager.audioOnlyModeEnabled = screen != "local-video"
             env.playerService.state.queueMode = .normal
             let videos = realSongs.map { song in
@@ -387,7 +429,7 @@ enum DemoHarness {
                 )
             }
             // Short ones follow each other, so without the hour-long mix.
-            let list = screen == "local-short" ? videos.filter { $0.duration < 600 } : videos
+            let list = screen == "local-short" || screen == "local-cross" ? videos.filter { $0.duration < 600 } : videos
             env.queueManager.playFromList(videos: list, index: 0, queueSource: .manual, sourceLabel: String(localized: "queue.source.history"))
         case "lyrics-long": play(env, 14, audio: true); showLyrics.wrappedValue = true
         case "lyrics": play(env, 0, audio: true); showLyrics.wrappedValue = true

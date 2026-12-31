@@ -26,6 +26,14 @@ an update would lose everybody's library.
 - Colors come from the cover: use `PlayerAccent` and `PlayerPalette`, not a fixed blue.
 - Icons: `Image(icon:)` and `Label(_, icon:)` pick the app's own ones. New ones go to `icons/source`.
 - Every button that is only a picture needs an `accessibilityLabel`.
+- mpv says that a song is over two to four seconds before its end is heard. `MPVBackend.playEnd`
+  plays them out, so nothing may pause or load a song when mpv says so.
+- Two songs that cross play in two engines. mpv turns the sound of the whole app off when one of
+  them closes, which `PlayerAudioSession` holds back. A crossfade is only tested when both songs
+  are seen to play: `testCrossfade` reads what mpv itself says about them.
+- The app is installed with tools that sign it with somebody else's certificate. iOS then doesn't
+  know whose song is on the Lock Screen, so `PlayerIdentity` says it. That is not a public call.
+- Favorites and playlists are `QueueSource.library`: Shuffle plays all of them and nothing else.
 - New files need no change to the Xcode project: its folders follow the disk.
 
 ## Checking a change
