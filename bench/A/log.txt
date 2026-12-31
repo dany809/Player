@@ -1,24 +1,23 @@
-07:36:52 phone iPhone 15 Pro Max F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8
-07:36:58 taps on        2 tests
-07:38:35 xcodebuild test: 65
-/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 79: 19874 Terminated: 15          ( while sleep 20; do
-    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
-done )
-/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:1225: error: -[TapTests.ScreenTests testArtistFromThePlayer] : failed - with songs
-Test Case '-[TapTests.ScreenTests testArtistFromThePlayer]' failed (25.208 seconds).
-Test Case '-[TapTests.ScreenTests testBackupWithACode]' passed (50.349 seconds).
-** TEST FAILED **
-ok      the artist under the song is a button
-ok      it opens their page
-FAILED  with songs
-ok      and the player steps aside
-ok      Settings have Backup
-ok      it can make one
-ok      a code comes
-ok      with 12 signs: 12
-ok      a phone without favorites
-ok      Settings have Backup
-ok      it asks for the code
-ok      it finds the backup
-ok      8 favorites and 3 playlists are back: 8 3
-ok      and the server forgets it
+07:39:04 the server
+       4 /Users/runner/work/_temp/bench/server.log
+/youtubei/v1/next?prettyPrint=false POST /youtubei/v1/next?prettyPrint=false HTTP/1.1
+/youtubei/v1/search?prettyPrint=false POST /youtubei/v1/search?prettyPrint=false HTTP/1.1
+/youtubei/v1/next?prettyPrint=false POST /youtubei/v1/next?prettyPrint=false HTTP/1.1
+/youtubei/v1/search?prettyPrint=false POST /youtubei/v1/search?prettyPrint=false HTTP/1.1
+runner           19549   0.0  0.2 435278704  25984   ??  S<    7:36AM   0:00.10 /opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python /Users/runner/work/_temp/bench/serving/server.py art
+total 43752
+drwxr-xr-x  16 runner  staff      512 Dec 31 07:38 .
+drwx------+ 63 runner  staff     2016 Dec 31 07:37 ..
+-rw-r--r--@  1 runner  staff     2317 Dec 31 07:38 applog.txt
+-rw-r--r--   1 runner  staff  3061579 Dec 31 07:37 artist-from-player.png
+ls: /Users/runner/Library/Caches/player-taps/offline: No such file or directory
+200 0.023578
+
+real	0m0.037s
+user	0m0.004s
+sys	0m0.005s
+200 0.003548
+
+real	0m0.021s
+user	0m0.005s
+sys	0m0.006s
