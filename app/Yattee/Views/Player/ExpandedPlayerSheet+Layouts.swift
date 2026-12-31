@@ -864,10 +864,7 @@ extension ExpandedPlayerSheet {
                     onShowQueue: { [self] in
                         presentSheet(.queue())
                     },
-                    onVolumeChanged: { [weak appEnvironment] volume in
-                        playerService.currentBackend?.volume = volume
-                        appEnvironment?.settingsManager.playerVolume = volume
-                    },
+                    onVolumeChanged: { playerService.currentBackend?.volume = $0 },
                     onMuteToggled: {
                         let newMuted = !playerState.isMuted
                         playerService.currentBackend?.isMuted = newMuted
@@ -996,10 +993,7 @@ extension ExpandedPlayerSheet {
                 videoFitHeight: videoFitHeight,
                 topBarOffset: topBarOffset,
                 horizontalSafeArea: horizontalSafeArea,
-                onVolumeChanged: { [weak appEnvironment] volume in
-                    playerService.currentBackend?.volume = volume
-                    appEnvironment?.settingsManager.playerVolume = volume
-                },
+                onVolumeChanged: { playerService.currentBackend?.volume = $0 },
                 onMuteToggled: {
                     let newMuted = !playerState.isMuted
                     playerService.currentBackend?.isMuted = newMuted
@@ -1353,10 +1347,7 @@ extension ExpandedPlayerSheet {
                     videoAreaTop: (availableHeight - videoHeight) / 2,
                     videoAreaHeight: videoHeight,
                     videoFitHeight: fitSize.height,
-                    onVolumeChanged: { [weak appEnvironment] volume in
-                        playerService.currentBackend?.volume = volume
-                        appEnvironment?.settingsManager.playerVolume = volume
-                    },
+                    onVolumeChanged: { playerService.currentBackend?.volume = $0 },
                     onMuteToggled: {
                         let newMuted = !playerState.isMuted
                         playerService.currentBackend?.isMuted = newMuted
