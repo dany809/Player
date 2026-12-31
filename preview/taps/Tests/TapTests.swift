@@ -270,6 +270,19 @@ final class TapTests: PlayerTestCase {
         }
     }
 
+    func testLyricsFrames() {
+        for turn in 0..<2 {
+            let file = folder.appendingPathComponent("frames.txt")
+            try? FileManager.default.removeItem(at: file)
+            start("lyrics-scrolling", opensPlayer: false)
+            rest(20)
+            picture("frames-\(turn)")
+            _ = wait(40) { FileManager.default.fileExists(atPath: file.path) }
+            for line in ((try? String(contentsOf: file, encoding: .utf8)) ?? "nothing").split(separator: "\n") { note(String(line)) }
+            app.terminate()
+        }
+    }
+
     func testSmoothSearch() {
         start("big-search", opensPlayer: false)
         let field = app.searchFields.firstMatch
