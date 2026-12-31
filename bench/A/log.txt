@@ -1,4 +1,54 @@
-05:55:01 /Users/runner/work/_temp/bench/plain/app/build/SourcePackages/artifacts/mpvkit/Libmpv-GPL/Libmpv.xcframework/ios-arm64/Libmpv.framework/Libmpv
-/Users/runner/work/_temp/bench/plain/app/build/SourcePackages/artifacts/mpvkit/Libmpv-GPL/Libmpv.xcframework/ios-arm64/Libmpv.framework/Libmpv: Mach-O universal binary with 1 architecture: [arm64:current ar archive random library]
-/Users/runner/work/_temp/bench/plain/app/build/SourcePackages/artifacts/mpvkit/Libmpv-GPL/Libmpv.xcframework/ios-arm64/Libmpv.framework/Libmpv (for architecture arm64):	current ar archive
-       0 members.txt
+thin.a: current ar archive random library
+     214 members.txt
+audio_out_ao_audiounit.m.o
+audio_out_ao_avfoundation.m.o
+audio_out_ao_coreaudio_chmap.c.o
+audio_out_ao_coreaudio_utils.c.o
+audio_out_ao_coreaudio_properties.c.o
+== audio_out_ao_audiounit.m.o
+A@q!
+AU channel layout tag: %x (%x)
+audiounit
+AudioUnit (iOS)
+can't start audio unit
+can't stop audio unit
+channel map: %i: %u
+max channels: %ld, requested: %d
+unable to find audio component
+unable to initialize audio unit
+unable to open audio component
+unable to retrieve audio unit channel layout
+unable to set render callback on audio unit
+unable to set the input format on the audio unit
+uouacoirlppa
+using standard channel mapping
+using stereo output
+== audio_out_ao_avfoundation.m.o
+avfoundation
+AVFoundation AVSampleBufferAudioRenderer
+avfoundation does not support SPDIF
+avfoundation event
+AVObserver
+AVSampleBufferAudioRenderer failed to initialize
+AVSampleBufferRenderSynchronizer failed to initialize
+CMAudioFormatDescriptionCreate returned %d
+CMBlockBufferCreateWithMemoryBlock returned %d
+CMSampleBufferCreateReady returned %d
+dispatch_queue_create failed
+failed to create audio format description
+failed to create audio renderer
+failed to create block buffer
+failed to create dispatch queue
+failed to create rendering synchronizer
+failed to create sample buffer
+handleRestartNotification:
+init
+initWithAO:
+Lii8k
+notification name: %s
+planar audio formats are unsupported
+restarting due to system notification; this will cause desync
+system notification while not streaming; ignoring
+system notification while paused; reloading
+v24@0:8@16
+v8@?0
