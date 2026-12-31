@@ -2,6 +2,7 @@ Test Case '-[TapTests.VideoTests testArrow]' passed (44.414 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:337: error: -[TapTests.VideoTests testCrossingWhileAway] : failed - away, song 3 plays: ended video 1280x720 at 25 s, waits for picture: 0, Don't You Want Me
 Test Case '-[TapTests.VideoTests testCrossingWhileAway]' failed (98.017 seconds).
 Test Case '-[TapTests.VideoTests testCrossingWithACover]' passed (62.433 seconds).
+Test Case '-[TapTests.VideoTests testLastVideoEnds]' passed (41.553 seconds).
 
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      the arrow makes the player small: playing video 1280x720 at 6 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
@@ -21,4 +22,7 @@ ok      song 2 plays: playing audio  at 15 s, waits for picture: 0, Rick Astley 
 ok      the next one comes in
 ok      song 3 plays: playing video 1280x720 at 13 s, waits for picture: 0, Don't You Want Me
         from a cover into a video: no sound for 0.00 s, no picture for 3.84 s, the time stood still for 1.32 s, sound and picture 0.15 s apart
+ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      the last video ends: ended video 1280x720 at 26 s, waits for picture: 0, Don't You Want Me
+        ended video 1280x720 at 26 s, waits for picture: 0, Don't You Want Me
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
