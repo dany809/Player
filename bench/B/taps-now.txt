@@ -15,6 +15,8 @@ Test Case '-[TapTests.TapTests testRow1Lyrics]' passed (48.255 seconds).
 Test Case '-[TapTests.TapTests testRow2Queue]' passed (52.264 seconds).
 Test Case '-[TapTests.TapTests testRow3SleepTimer]' passed (45.517 seconds).
 Test Case '-[TapTests.TapTests testRow4Share]' passed (73.990 seconds).
+Test Case '-[TapTests.TapTests testRow5AirPlay]' passed (16.408 seconds).
+Test Case '-[TapTests.TapTests testVideoComesWhenAskedFor]' passed (24.250 seconds).
 
 ok      Settings have Backup
 ok      it can make one
@@ -177,3 +179,7 @@ Sleep timer {{301.33333333333331, 732.66666666666663}, {48.333333333333371, 50}}
 Share {{349.66666666666669, 732.66666666666663}, {48.333333333333258, 50}} middle: opens, lyrics: false
 Share {{349.66666666666669, 732.66666666666663}, {48.333333333333258, 50}} top left: opens, lyrics: false
 Share {{349.66666666666669, 732.66666666666663}, {48.333333333333258, 50}} bottom right: opens, lyrics: false
+audio mode: playing audio  at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+after a tap on Video: playing video 1280x720 at 10 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+after a tap on Audio: playing audio  at 14 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+video mode, start: playing audio  at 1 s, waits for picture: 1, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
