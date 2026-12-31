@@ -2,6 +2,7 @@ Test Case '-[TapTests.ScreenTests testAlbumWithoutPauses]' passed (33.204 second
 Test Case '-[TapTests.ScreenTests testArtistAndAlbum]' passed (67.619 seconds).
 Test Case '-[TapTests.ScreenTests testCrossfade]' passed (55.877 seconds).
 Test Case '-[TapTests.ScreenTests testFarSwipePlaysNext]' passed (44.953 seconds).
+Test Case '-[TapTests.ScreenTests testFavorites]' passed (25.812 seconds).
 
 ok      it plays
 ok      the next song plays
@@ -76,3 +77,10 @@ ok      with the length of each song
 ok      Favorites has clean texts []
 ok      Favorites shows Violet Hour
 ok      Violet Hour from Favorites plays
+        heard 1.17 s after the tap
+ok      the other favorites follow: 6
+ok      a pull closes the player
+ok      a long press opens a song's menu
+ok      the menu speaks of songs []
+ok      Go to Artist opens their page
+ok      with songs
