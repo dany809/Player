@@ -1,0 +1,21 @@
+_allowedApplicationBundleIDs
+_bundleID
+_initWithName:bundleID:pid:subsystem:reason:flags:
+%@ %p, bundleID = %@, pid = %lu, subsystem = %@, name = %@, uuid = %@, valid = %@>
+%@ is invalid. You must provide bundleID with %@ or a PID with %@.
+allowedApplicationBundleIDs
+application-identifier
+bundleID
+bundleIdentifier
+initWithBundleIdentifier:flags:reason:name:
+initWithName:bundleID:subsystem:reason:flags:
+initWithName:pid:bundleID:subsystem:reason:flags:
+MSVAuditTokenForCurrentProcess() failed: %{public}s (0x%x)
+MSVBundleIDForTCCIdentity() invalid input - returning nil. [clientIdentity=nil]
+MSVTCCIdentityForAuditToken failed. error=%@
+NSString *_MSVBundleIDForSecTask(SecTaskRef, pid_t, BOOL)
+NSString *MSVBundleIDForAuditToken(audit_token_t)
+Processed teamID from %{public}@: teamIDIsValid=%{BOOL}u bundleID=%{public}@
+setAllowedApplicationBundleIDs:
+T@"NSArray",C,N,V_allowedApplicationBundleIDs
+T@"NSString",R,N,V_bundleID
