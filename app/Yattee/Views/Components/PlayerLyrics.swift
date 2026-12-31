@@ -431,6 +431,65 @@ struct PlayerLyricStrip: View {
     }
 }
 
+// MARK: - Over a video
+
+/// The line being sung, over a video that fills the screen. Only lyrics that are timed for
+/// this very upload show, and a button beside the queue turns them off.
+struct PlayerVideoLyrics: View {
+    let player: PlayerService
+    let video: Video
+    /// The buttons show and need the room below.
+    let isRaised: Bool
+    @State private var store = PlayerLyricsStore.shared
+    @State private var active: Int?
+    @AppStorage(Self.key) private var isOn = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    static let key = "player.lyricsOnVideo"
+
+    static func hasLines(_ video: Video?) -> Bool {
+        if let video, case .loaded(.synced) = PlayerLyricsStore.shared.status(for: video) { true } else { false }
+    }
+
+    private var lines: [PlayerLyricLine] {
+        if case .loaded(.synced(let lines)) = store.status(for: video) { lines } else { [] }
+    }
+
+    var body: some View {
+        let lines = self.lines
+        ZStack(alignment: .bottom) {
+            Color.clear
+            if isOn, let active, lines.indices.contains(active), !lines[active].isBreak {
+                PlayerKaraokeText(line: lines[active], state: player.state, isActive: true, dim: 0.5, dotSize: 0)
+                    .font(.system(size: 27, weight: .bold))
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .shadow(color: .black.opacity(0.75), radius: 6, y: 1)
+                    .shadow(color: .black.opacity(0.35), radius: 18)
+                    .frame(maxWidth: 640)
+                    .padding(.horizontal, 24)
+                    .id(active)
+                    // One line is gone before the next one comes. Two at once can't be read.
+                    .transition(.asymmetric(
+                        insertion: .opacity.combined(with: .offset(y: reduceMotion ? 0 : 8)).animation(.easeOut(duration: 0.24).delay(0.1)),
+                        removal: .opacity.animation(.easeIn(duration: 0.1))
+                    ))
+            }
+        }
+        .padding(.bottom, isRaised ? 92 : 30)
+        .animation(.easeOut(duration: 0.28), value: active)
+        .animation(.easeInOut(duration: 0.25), value: isRaised)
+        .animation(.easeInOut(duration: 0.2), value: isOn)
+        .environment(\.layoutDirection, PlayerLyricsMatcher.isRightToLeft(lines) ? .rightToLeft : .leftToRight)
+        .background { if !lines.isEmpty { PlayerLyricClock(state: player.state, lines: lines, active: $active) } }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .onChange(of: video.id.videoID) { active = nil }
+        .loadsLyrics(for: player)
+    }
+}
+
 /// The line being sung, and under it the one that follows. A line stays the same
 /// view while it moves up and lights up, so its words are never seen twice.
 private struct PlayerRollingLines: View {

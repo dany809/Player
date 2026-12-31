@@ -72,7 +72,7 @@ struct PlayerControlsSettingsView: View {
                 get: { controls.gestures.panscanGesture.isEnabled }, set: { isOn in controls.changeGestures { $0.panscanGesture.isEnabled = isOn } }
             ))
         } header: {
-            Text("Full-screen video")
+            Text("Video")
         }
     }
 

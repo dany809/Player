@@ -796,6 +796,11 @@ extension ExpandedPlayerSheet {
                 ))
             }
 
+            if isFullscreen, let playerService, let playerState, let video = playerState.currentVideo, playerState.showsPicture, playerState.pipState != .active {
+                PlayerVideoLyrics(player: playerService, video: video, isRaised: playerState.controlsVisible)
+                    .frame(width: safeScreenWidth, height: safeScreenHeight)
+            }
+
             // Controls layer - covers full screen in fullscreen mode, fit size otherwise
             // Only render here if showControls is true (controls will be rendered externally otherwise)
             if showControls,
@@ -824,7 +829,7 @@ extension ExpandedPlayerSheet {
                     isFullscreen: !isPortraitPanelVisible,
                     isWidescreenVideo: playerState.displayAspectRatio > 1.0,
                     onClose: { [self] in
-                        closeVideo()
+                        makeSmall()
                     },
                     onTogglePiP: {
                         if let mpvBackend = playerService.currentBackend as? MPVBackend {
@@ -939,7 +944,7 @@ extension ExpandedPlayerSheet {
                 isFullscreen: !isPortraitPanelVisible,
                 isWidescreenVideo: playerState.displayAspectRatio > 1.0,
                 onClose: { [self] in
-                    closeVideo()
+                    makeSmall()
                 },
                 onTogglePiP: {
                     if let mpvBackend = backend as? MPVBackend {
@@ -1271,6 +1276,11 @@ extension ExpandedPlayerSheet {
                     )
                     .frame(width: availableWidth, height: availableHeight)
                 }
+
+                if let playerService, let playerState, let video = playerState.currentVideo, playerState.showsPicture, playerState.pipState != .active {
+                    PlayerVideoLyrics(player: playerService, video: video, isRaised: playerState.controlsVisible)
+                        .frame(width: availableWidth, height: availableHeight)
+                }
             }
             .frame(width: availableWidth, height: availableHeight)
             .position(x: leadingSafeArea + availableWidth / 2, y: availableHeight / 2)
@@ -1305,7 +1315,7 @@ extension ExpandedPlayerSheet {
                     isFullscreen: true, // In widescreen layout = fullscreen
                     isWidescreenVideo: playerState.displayAspectRatio > 1.0,
                     onClose: { [self] in
-                        closeVideo()
+                        makeSmall()
                     },
                     onTogglePiP: {
                         if let mpvBackend = playerService.currentBackend as? MPVBackend {
