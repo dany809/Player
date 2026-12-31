@@ -13,6 +13,7 @@ Test Case '-[TapTests.ScreenTests testVideoModeFromAList]' passed (26.215 second
 Test Case '-[TapTests.ScreenTests testWidgets]' passed (16.078 seconds).
 Test Case '-[TapTests.TapTests testRow1Lyrics]' passed (48.255 seconds).
 Test Case '-[TapTests.TapTests testRow2Queue]' passed (52.264 seconds).
+Test Case '-[TapTests.TapTests testRow3SleepTimer]' passed (45.517 seconds).
 
 ok      Settings have Backup
 ok      it can make one
@@ -171,3 +172,4 @@ Queue {{253, 732.66666666666663}, {48.333333333333314, 50}} top left: opens, lyr
 Queue {{253, 732.66666666666663}, {48.333333333333314, 50}} bottom right: opens, lyrics: false
 Sleep timer {{301.33333333333331, 732.66666666666663}, {48.333333333333371, 50}} middle: opens, lyrics: false
 Sleep timer {{301.33333333333331, 732.66666666666663}, {48.333333333333371, 50}} top left: opens, lyrics: false
+Sleep timer {{301.33333333333331, 732.66666666666663}, {48.333333333333371, 50}} bottom right: opens, lyrics: false
