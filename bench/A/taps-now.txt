@@ -1,5 +1,6 @@
 Test Case '-[TapTests.ScreenTests testCrossfade]' passed (77.478 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:790: error: -[TapTests.ScreenTests testPauseWhileSongsCross] : failed - and it stays quiet: 1.563382614462565 and 2.0793074474625564
+Test Case '-[TapTests.ScreenTests testPauseWhileSongsCross]' failed (53.749 seconds).
 
 ok      it plays
 ok      song 2 plays
@@ -25,3 +26,6 @@ ok      two songs cross
 ok      Pause ends the last one
 FAILED  and it stays quiet: 1.563382614462565 and 2.0793074474625564
 ok      Play goes on with the new one
+ok      the next two cross
+ok      a tap on the button in that moment pauses too: paused audio  at 0 s, waits for picture: 0, Don't You Want Me
+        now Don't You Want Me, before Rick Astley - Never Gonna Give You Up (Official Video)
