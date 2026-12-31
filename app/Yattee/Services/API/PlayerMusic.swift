@@ -142,7 +142,12 @@ enum PlayerMusic {
 
     static func hints(for text: String) async -> PlayerMusicHints {
         (try? await answer("hints|" + text.lowercased()) {
-            try await ask(PlayerMusicCatalog.hints(for: text)) { PlayerMusicCatalog.hints(in: $0) }
+            // Now and then the answer is empty, and right a moment later. An empty one isn't kept.
+            for _ in 0..<2 {
+                let hints = try await ask(PlayerMusicCatalog.hints(for: text)) { PlayerMusicCatalog.hints(in: $0) }
+                if !hints.searches.isEmpty { return hints }
+            }
+            throw PlayerMusicError.noAnswer
         }) ?? PlayerMusicHints()
     }
 
