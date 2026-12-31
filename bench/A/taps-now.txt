@@ -1,5 +1,6 @@
 Test Case '-[TapTests.ScreenTests testAlbumWithoutPauses]' passed (33.204 seconds).
 Test Case '-[TapTests.ScreenTests testArtistAndAlbum]' passed (67.619 seconds).
+Test Case '-[TapTests.ScreenTests testCrossfade]' passed (55.877 seconds).
 
 ok      it plays
 ok      the next song plays
@@ -46,3 +47,21 @@ ok      the last one fades out
 ok      the next one swells
 ok      and the last one is played to its end
 ok      then the next one goes on alone
+ok      song 3 plays
+ok      both songs are heard together: 46 looks
+        together for 4.8 s; the last song 99 → 4 %, the next 2 → 99 %, the last one got to 25.89 of 26 s
+ok      for about five seconds
+ok      the last one fades out
+ok      the next one swells
+ok      and the last one is played to its end
+ok      then the next one goes on alone
+ok      the music goes on after it: from 6.595080073462559 to 8.671281198462609
+ok      the player stays open
+ok      Favorites open
+ok      with nothing on, the song plays at once: playing audio  at 0 s, waits for picture: 0, Say It Plain
+ok      a pull closes the player
+ok      it says so
+ok      and the song is next: ["Marigold | Official Visualizer"]
+ok      once is enough: ["Marigold | Official Visualizer"]
+ok      and it does play next: playing audio  at 0 s, waits for picture: 0, Marigold | Official Visualizer
+ok      a song plays: playing audio  at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
