@@ -805,8 +805,6 @@ struct PlayerLyricsView: View {
     private func scroll(_ lines: [PlayerLyricLine]) -> some View {
         ScrollViewReader { proxy in
             ScrollView {
-                // Not a lazy one. That guesses how high the lines above are, and corrects itself while
-                // the page follows the song. Now and then it never came to an end, and the app froze.
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(lines) { line in
                         Button {

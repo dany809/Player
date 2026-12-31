@@ -246,8 +246,6 @@ final class TapTests: PlayerTestCase {
         }
         start("big-player")
         for pause in [0.0, 0.7, 2.0, 0.2] { fling(8, from: 0.9, to: 0.55); rest(pause) }
-        app.terminate()
-        start("big-player")
         tap("Queue")
         rest(1)
         for pause in [0.0, 0.7, 2.0, 0.2] { fling(8); rest(pause) }
@@ -261,8 +259,10 @@ final class TapTests: PlayerTestCase {
             rest(4)
             step("open lyrics") { tap("Lyrics"); rest(2) }
             step("lyrics playing") { rest(6) }
+            picture("smooth-playing-\(turn)")
             step("scroll lyrics") { fling(8) }
             rest(1)
+            picture("smooth-lyrics-\(turn)")
             let steps = (try? String(contentsOf: folder.appendingPathComponent("steps.txt"), encoding: .utf8)) ?? ""
             let stalls = (try? String(contentsOf: folder.appendingPathComponent("stalls.txt"), encoding: .utf8)) ?? ""
             try? (steps + "== stalls\n" + stalls).write(to: folder.appendingPathComponent("log-smooth-lyrics-\(turn).txt"), atomically: true, encoding: .utf8)

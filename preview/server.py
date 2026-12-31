@@ -19,6 +19,8 @@ Tickets fading in my pocket
 Names of cities I outgrew
 All the maps were only paper
 Every road was only you"""
+# LONG: as many lines as a real song has
+MOON = "\n\n".join([MOON] * 5)
 GARDEN = """Nothing here is made for keeping
 Still we water every pane
 Light comes in and light goes sleeping
@@ -41,11 +43,11 @@ YAREACH = """ירח מלא מעל העיר
 מהלילה הארוך"""
 
 
-def timed(text, start=62.0, step=4.2):
+def timed(text, start=62.0, step=2.1):
     out, t = [], start
     for line in text.split("\n"):
         out.append("[%02d:%05.2f] %s" % (int(t // 60), t % 60, line))
-        t += step if line else 5.0
+        t += step if line else 2.5
     return "\n".join(out)
 
 
@@ -59,7 +61,7 @@ def by_word(song):
             at += 0.16 + 0.07 * len(word)
         if line:
             rows.append({"start": round(t * 1000), "end": round((at + 0.2) * 1000), "text": line, "isBg": False, "words": words})
-        t += 4.2 if line else 5.0
+        t += 2.1 if line else 2.5
     return {"title": song["trackName"], "artist": song["artistName"], "durationMs": song["duration"] * 1000, "syncType": "word", "source": "lastwave", "lines": rows}
 
 

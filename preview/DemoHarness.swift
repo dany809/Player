@@ -333,6 +333,9 @@ enum DemoHarness {
     /// Runs before the library is opened.
     static func beforeLibrary() {
         guard !screen.isEmpty else { return }
+        // forgets the words of another run
+        let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        for file in (try? FileManager.default.subpathsOfDirectory(atPath: caches.path)) ?? [] where file.lowercased().contains("lyric") { try? FileManager.default.removeItem(at: caches.appendingPathComponent(file)) }
         // The hints for new listeners only show where a test asks for them
         let known = ProcessInfo.processInfo.environment["PLAYER_TIPS"] == "yes" ? [] : PlayerTip.allCases.map(\.rawValue)
         UserDefaults.standard.set(known, forKey: PlayerTips.key)
