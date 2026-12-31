@@ -728,6 +728,14 @@ final class MPVClient: @unchecked Sendable {
         commandAsync(["seek", String(time), mode])
     }
 
+    // MARK: - The picture of a song that plays
+
+    /// Adds a picture from an address of its own and shows it. mpv opens it beside the
+    /// song, which goes on being heard, and starts it where the song is by then.
+    func addPictureAsync(_ url: URL) {
+        commandAsync(["video-add", url.absoluteString, "select"])
+    }
+
     // MARK: - Subtitles
 
     /// Add an external subtitle file asynchronously (does not block caller).

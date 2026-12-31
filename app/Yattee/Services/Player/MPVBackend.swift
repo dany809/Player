@@ -198,6 +198,13 @@ final class MPVBackend: PlayerBackend {
     // Video dimensions for aspect ratio detection
     private var videoWidth: Int = 0
     private var videoHeight: Int = 0
+    /// mpv opened this file, and has everything for its start. Until then the size is that of the last one.
+    private var hasLoadedFile = false
+    private var hasRestarted = false
+    /// A frame of the picture was really drawn since it was asked for.
+    private var hasDrawnPicture = false
+    /// mpv told the size of a picture that was added to the song.
+    private var knowsPictureSize = false
     // Coalesces separate width/height property events into one PiP size update
     private var pipVideoSizeUpdateTask: Task<Void, Never>?
     // Cached video FPS to avoid sync fetch on main thread
@@ -389,6 +396,8 @@ final class MPVBackend: PlayerBackend {
             try client.initialize()
             isEngineRunning = true
 
+            // iOS doesn't let an app draw while it is away, and may end it for trying.
+            await Self.untilInFront()
             MPVLogging.log("setupMPVAsync: setting up render view (OpenGL)")
             let glSetupStart = Date()
             try await view.setupAsync(with: client) // NEW: async version moves OpenGL off main thread
@@ -416,6 +425,12 @@ final class MPVBackend: PlayerBackend {
         }
     }
 
+    /// Waits until the app is on the screen.
+    static func untilInFront() async {
+        guard UIApplication.shared.applicationState == .background else { return }
+        for await _ in NotificationCenter.default.notifications(named: UIApplication.willEnterForegroundNotification) { break }
+    }
+
     private func cleanup() {
         // Stop buffer stall detection
         stopBufferStallDetection()
@@ -436,7 +451,9 @@ final class MPVBackend: PlayerBackend {
     func load(stream: Stream, audioStream: Stream?, autoplay: Bool, useEDL: Bool) async throws {
         // Wait for setup to complete before loading
         MPVLogging.log("MPVBackend.load: waiting for setup")
-        if stream.isAudioOnly, audioStream == nil {
+        // While the app is away only the sound is needed, and the view for the picture can't be made.
+        if !stream.isAudioOnly, !isPiPActive, UIApplication.shared.applicationState == .background { isVideoDisabledForBackground = true }
+        if stream.isAudioOnly && audioStream == nil || isVideoDisabledForBackground {
             try await waitForEngine()
         } else {
             try await waitForSetup()
@@ -494,6 +511,10 @@ final class MPVBackend: PlayerBackend {
         mpvClient?.clearRecentLogLines()
         isSeeking = false
         hasDisplayedVideo = false
+        (hasLoadedFile, hasRestarted) = (false, false)
+        hasDrawnPicture = false
+        hasPictureOff = false
+        pictureTrack = "auto"
         hasStartedPlayback = false
         hasReachedEOF = false
         pendingPlayAfterSeek = false
@@ -818,6 +839,7 @@ final class MPVBackend: PlayerBackend {
         bufferedTime = 0
         currentStream = nil
         loadedStreamHasVideo = false
+        hasPictureOff = false
         isPictureReturning = false
         resetHwdecFallbackTracking()
         delegate?.backend(self, didChangeState: .idle)
@@ -1021,6 +1043,10 @@ final class MPVBackend: PlayerBackend {
     /// Whether the loaded stream has a video track to decode. (`currentStream`
     /// is only kept for retries and is cleared once loading succeeds.)
     private var loadedStreamHasVideo = false
+    /// Which of its pictures mpv shows. One that was added has a number.
+    private var pictureTrack = "auto"
+    /// The loaded song has a picture, which is turned off because only its sound is wanted.
+    private(set) var hasPictureOff = false
 
     private func scheduleBackgroundVideoDisable() {
         backgroundVideoDisableWork?.cancel()
@@ -1054,10 +1080,73 @@ final class MPVBackend: PlayerBackend {
         // player was black and silent for as long as that took.
         renderView?.resetFirstFrameTracking()
         isPictureReturning = true
-        mpvClient?.setProperty("vid", "auto")
         pictureReturnTask?.cancel()
-        pictureReturnTask = Task { @MainActor [weak self] in await self?.followReturningPicture() }
+        pictureReturnTask = Task { @MainActor [weak self] in
+            // An engine that was made while the app was away has nothing to draw on yet.
+            if self?.isSetupComplete == false { try? await self?.waitForSetup() }
+            guard let self, !Task.isCancelled, !isVideoDisabledForBackground else { return }
+            mpvClient?.setProperty("vid", pictureTrack)
+            await followReturningPicture()
+        }
     }
+
+    // MARK: - Turning the picture on and off
+
+    /// Only the sound goes on, without a break.
+    func turnPictureOff() {
+        pictureReturnTask?.cancel()
+        backgroundVideoDisableWork?.cancel()
+        backgroundVideoDisableWork = nil
+        hasPictureOff = loadedStreamHasVideo
+        loadedStreamHasVideo = false
+        isVideoDisabledForBackground = false
+        isPictureReturning = false
+        mpvClient?.setProperty("vid", "no")
+        #if !targetEnvironment(simulator)
+        renderView?.hasNoVideo = true
+        #endif
+    }
+
+    /// Shows a picture with the song that plays, which goes on being heard: the one that was
+    /// turned off, or a new one. False when it doesn't come.
+    func turnPictureOn(_ stream: Stream? = nil) async -> Bool {
+        guard let client = mpvClient, isReady, stream != nil || hasPictureOff else { return false }
+        try? await waitForSetup()
+        let loadingID = currentLoadingID
+        pictureReturnTask?.cancel()
+        (hasDrawnPicture, knowsPictureSize) = (false, false)
+        (hasPictureOff, isVideoDisabledForBackground, isPictureReturning) = (false, false, false)
+        loadedStreamHasVideo = true
+        renderView?.resetFirstFrameTracking()
+        #if !targetEnvironment(simulator)
+        renderView?.hasNoVideo = false
+        #endif
+        if let stream {
+            LoggingService.shared.logMPV("MPV adds the picture", details: "\(stream.qualityLabel) - \(stream.format)\n\(stream.url.absoluteString)")
+            client.addPictureAsync(stream.url)
+        } else {
+            client.setProperty("vid", pictureTrack)
+        }
+        let start = Date()
+        while Date().timeIntervalSince(start) < 12 {
+            try? await Task.sleep(for: .milliseconds(16))
+            guard currentLoadingID == loadingID, loadedStreamHasVideo else { return false }
+            guard !Task.isCancelled, !isVideoDisabledForBackground else { break }
+            // Nobody draws it while the player isn't on the screen.
+            guard hasDrawnPicture || (knowsPictureSize && _playerView?.window == nil) else { continue }
+            LoggingService.shared.logMPV("MPV: The picture is there after \(String(format: "%.1f", Date().timeIntervalSince(start)))s")
+            if stream != nil, let track = await client.getStringAsync("vid"), Int(track) != nil { pictureTrack = track }
+            guard currentLoadingID == loadingID, loadedStreamHasVideo else { return false }
+            pictureReturnTask = Task { @MainActor [weak self] in await self?.followReturningPicture() }
+            return true
+        }
+        turnPictureOff()
+        hasPictureOff = false
+        return false
+    }
+
+    /// What the picture is as wide as it is high, when there is one.
+    var pictureShape: Double? { videoWidth > 0 && videoHeight > 0 ? Double(videoWidth) / Double(videoHeight) : nil }
 
     /// Checks that the picture came back, and in step with the sound.
     private func followReturningPicture() async {
@@ -1270,6 +1359,7 @@ final class MPVBackend: PlayerBackend {
         }
 
         hasDisplayedVideo = true
+        hasDrawnPicture = true
         isPictureReturning = false
         LoggingService.shared.debug("MPV: First frame rendered, hasDisplayedVideo = true, pendingInitialSeek = \(pendingInitialSeek), cacheTime = \(demuxerCacheTime)s", category: .mpv)
 
@@ -1391,8 +1481,26 @@ final class MPVBackend: PlayerBackend {
             LoggingService.shared.debug("MPV: External audio track loaded", category: .mpv)
         }
 
-        delegate?.backendDidBecomeReady(self)
         delegate?.backend(self, didChangeState: .ready)
+        await announcePicture(for: loadingID)
+    }
+
+    /// The cover stays until there really is a picture, or the player would be black for a
+    /// moment. The song doesn't wait for it. Nobody draws one while the player isn't on the screen.
+    private func announcePicture(for loadingID: UUID) async {
+        guard loadedStreamHasVideo, !isVideoDisabledForBackground, !hasDrawnPicture, _playerView?.window != nil else {
+            delegate?.backendDidBecomeReady(self)
+            return
+        }
+        Task { @MainActor [weak self] in
+            let latest = Date().addingTimeInterval(2)
+            while let self, !hasDrawnPicture, Date() < latest {
+                guard currentLoadingID == loadingID else { return }
+                try? await Task.sleep(for: .milliseconds(16))
+            }
+            guard let self, currentLoadingID == loadingID else { return }
+            delegate?.backendDidBecomeReady(self)
+        }
     }
 }
 
@@ -1577,12 +1685,14 @@ extension MPVBackend: MPVClientDelegate {
         case "width":
             if let width = value as? Int64, width > 0 {
                 videoWidth = Int(width)
+                knowsPictureSize = true
                 notifyVideoSizeIfReady()
             }
 
         case "height":
             if let height = value as? Int64, height > 0 {
                 videoHeight = Int(height)
+                knowsPictureSize = true
                 notifyVideoSizeIfReady()
             }
 
@@ -1694,7 +1804,7 @@ extension MPVBackend: MPVClientDelegate {
     /// Mark as ready if we have video dimensions and aren't seeking
     /// This is a fallback for when the render view's first-frame callback doesn't fire
     private func checkAndMarkReadyIfVideoAvailable() {
-        guard !isReady, !isSeeking, videoWidth > 0, videoHeight > 0 else { return }
+        guard !isReady, !isSeeking, hasRestarted, videoWidth > 0, videoHeight > 0 else { return }
 
         LoggingService.shared.debug("MPV: Marking ready based on video size detection", category: .mpv)
         isReady = true
@@ -1748,6 +1858,7 @@ extension MPVBackend: MPVClientDelegate {
         switch event {
         case MPV_EVENT_FILE_LOADED:
             LoggingService.shared.debug("MPV: File loaded", category: .mpv)
+            hasLoadedFile = true
             hwdecTrackingArmed = true
             startWatchingDecoder()
             // Log hwdec diagnostics on tvOS (use cached values to avoid sync fetch)
@@ -1760,6 +1871,8 @@ extension MPVBackend: MPVClientDelegate {
             if isWaitingForExternalAudio {
                 isWaitingForExternalAudio = false
             }
+            hasRestarted = hasLoadedFile
+            checkAndMarkReadyIfVideoAvailable()
 
             // Audio-only streams become ready when playback can begin
             // (no video frames or dimensions to wait for)

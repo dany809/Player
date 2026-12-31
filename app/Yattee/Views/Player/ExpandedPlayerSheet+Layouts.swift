@@ -764,16 +764,8 @@ extension ExpandedPlayerSheet {
                 }
 
                 // Video player layer - fades in when ready
-                if let backend = playerService?.currentBackend as? MPVBackend,
-                   let playerState,
-                   info.hasBackend {
-                    MPVVideoView(backend: backend, playerState: playerState)
-                        .frame(width: safeVideoWidth, height: safeVideoHeight)
-                        // Only show video when both first frame is ready AND buffer is ready
-                        // This prevents showing a frozen frame before playback can start smoothly
-                        // Hide for audio-only streams - show thumbnail instead
-                        .opacity(info.hasBackend && playerState.showsPicture ? 1 : 0)
-                        .animation(.easeInOut(duration: 0.2), value: info.hasBackend && playerState.showsPicture)
+                if let playerService {
+                    PlayerPictures(player: playerService, hasPicture: info.hasBackend, size: CGSize(width: safeVideoWidth, height: safeVideoHeight))
                 }
 
                 // Fallback when no video is set
@@ -1257,16 +1249,8 @@ extension ExpandedPlayerSheet {
                     }
 
                     // Video player layer - fades in when ready
-                    if let backend = playerService?.currentBackend as? MPVBackend,
-                       let playerState,
-                       info.hasBackend {
-                        MPVVideoView(backend: backend, playerState: playerState)
-                            .frame(width: videoWidth, height: videoHeight)
-                            // Only show video when both first frame is ready AND buffer is ready
-                            // This prevents showing a frozen frame before playback can start smoothly
-                            // Hide for audio-only streams - show thumbnail instead
-                            .opacity(info.hasBackend && playerState.showsPicture ? 1 : 0)
-                            .animation(.easeInOut(duration: 0.2), value: info.hasBackend && playerState.showsPicture)
+                    if let playerService {
+                        PlayerPictures(player: playerService, hasPicture: info.hasBackend, size: CGSize(width: videoWidth, height: videoHeight))
                     }
 
                     // Fallback when no video is set
