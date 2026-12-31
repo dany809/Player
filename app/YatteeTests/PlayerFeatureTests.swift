@@ -435,3 +435,15 @@ struct PlaylistOrderTests {
         #expect(library.playlist(forID: list.id)?.sortedItems.map(\.videoID) == expected)
     }
 }
+
+// MARK: - The song on the Lock Screen
+
+@Suite("Signature")
+struct SignatureTests {
+    @Test("The team is not part of the app's ID")
+    func team() {
+        #expect(PlayerIdentity.withoutTeam("ABCDE12345.stream.yattee.app") == "stream.yattee.app")
+        #expect(PlayerIdentity.withoutTeam("ABCDE12345.*") == "*")
+        #expect(PlayerIdentity.withoutTeam("nothing") == "nothing")
+    }
+}
