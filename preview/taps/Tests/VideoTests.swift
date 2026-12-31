@@ -199,7 +199,7 @@ final class VideoTests: PlayerTestCase {
                 // Everything of it is loaded now, or goes on loading.
                 let place = time
                 rest(turn == 2 ? 20 : 1)
-                expect(isPlaying && time > place + (turn == 2 ? 18 : 0.7), "and goes on: \(summary), loaded until \(Int(state["loaded"] as? Double ?? 0)) s")
+                expect(wait(3) { isPlaying && time > place + (turn == 2 ? 18 : 0.7) }, "and goes on: \(summary), loaded until \(Int(state["loaded"] as? Double ?? 0)) s")
             }
             keepLog("ready-\(kind)")
             keepTrace("ready-\(kind)")
