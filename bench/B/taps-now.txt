@@ -1,6 +1,7 @@
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:958: error: -[TapTests.ScreenTests testBackupWithACode] : failed - it finds the backup
 Test Case '-[TapTests.ScreenTests testBackupWithACode]' failed (97.367 seconds).
 Test Case '-[TapTests.ScreenTests testShuffleFavorites]' passed (81.099 seconds).
+Test Case '-[TapTests.ScreenTests testUpNextStaysWithFavorites]' passed (33.079 seconds).
 
 ok      Settings have Backup
 ok      it can make one
@@ -39,3 +40,9 @@ ok      Violet Hour from the search in Favorites plays
 ok      all the other favorites follow: ["Slow Harbour", "Mira Sol - Copper Sky [Official Music Video]", "Marigold | Official Visualizer", "Glass Garden (Lyric Video)", "Nova Lane - Paper Moon (Official Audio)", "Half a World Away From the Place We Used to Call Home", "Say It Plain"]
 ok      Favorites open
 ok      Favorites shows Violet Hour
+ok      Violet Hour from Favorites plays
+        heard 1.60 s after the tap
+ok      Shuffle brings in all the others: ["Nova Lane - Paper Moon (Official Audio)", "Half a World Away From the Place We Used to Call Home", "Glass Garden (Lyric Video)", "Say It Plain", "Slow Harbour", "Mira Sol - Copper Sky [Official Music Video]", "Marigold | Official Visualizer"]
+ok      a tap on song 4 under Up Next plays it: Say It Plain
+ok      and after it come the favorites that waited there: ["Slow Harbour", "Mira Sol - Copper Sky [Official Music Video]", "Marigold | Official Visualizer"]
+ok      from Favorites
