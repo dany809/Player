@@ -9,6 +9,8 @@ Test Case '-[TapTests.ScreenTests testPlayerGoesOn]' passed (36.653 seconds).
 Test Case '-[TapTests.ScreenTests testPlayerKeepsItsButtonsWhileScrolling]' passed (24.891 seconds).
 Test Case '-[TapTests.ScreenTests testSettings]' passed (92.758 seconds).
 Test Case '-[TapTests.ScreenTests testSoundSettings]' passed (54.536 seconds).
+Test Case '-[TapTests.ScreenTests testVideoModeFromAList]' passed (26.215 seconds).
+Test Case '-[TapTests.ScreenTests testWidgets]' passed (16.078 seconds).
 
 ok      Settings have Backup
 ok      it can make one
@@ -139,3 +141,23 @@ ok      with a crossfade
 ok      which can be set: 7 seconds
 ok      the equalizer offers presets
 ok      the song goes on with it: from 40.77763907146258 to 44.70635465546258
+ok      Favorites open
+ok      Favorites in Video mode shows Violet Hour
+ok      Violet Hour from Favorites in Video mode plays
+        heard 1.41 s after the tap
+        playing audio  at 1 s, waits for picture: 1, Violet Hour
+ok      the picture joins: playing video 1280x720 at 3 s, waits for picture: 0, Violet Hour
+ok      and the song goes on: playing video 1280x720 at 6 s, waits for picture: 0, Violet Hour
+ok      a song from Next in Video mode plays
+        heard 11.25 s after the tap, more than 3.0
+        playing video 1280x720 at 2 s, waits for picture: 0, Half a World Away From the Place We Used to Call Home
+ok      the widgets know the song: (
+    "Paper Moon",
+    true,
+    8
+)
+ok      and what was played before: (
+    "Paper Moon",
+    true,
+    8
+)
