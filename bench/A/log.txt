@@ -1,8 +1,9 @@
-08:48:58 compile demo
+08:52:07 compile demo
 Ready for Xcode 26.
 Preview build prepared.
-22 files changed
-08:49:16 DOES NOT COMPILE demo
-Yattee/Views/Player/PlayerControlsView.swift:1486:20: error: value of optional type 'Bool?' must be unwrapped to a value of type 'Bool'
+9 files changed
+08:52:21 DOES NOT COMPILE demo
+Yattee/Views/Player/PlayerControlsView.swift:1485:87: error: instance method 'dropFirst' is not available due to missing import of defining module 'Combine'
+Yattee/Views/Player/PlayerControlsView.swift:1485:99: error: instance method 'receive(on:options:)' is not available due to missing import of defining module 'Combine'
 	Building project Yattee with scheme Yattee and configuration Debug
 (3 failures)
