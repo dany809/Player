@@ -3,6 +3,8 @@ Test Case '-[TapTests.ScreenTests testArtistAndAlbum]' passed (67.619 seconds).
 Test Case '-[TapTests.ScreenTests testCrossfade]' passed (55.877 seconds).
 Test Case '-[TapTests.ScreenTests testFarSwipePlaysNext]' passed (44.953 seconds).
 Test Case '-[TapTests.ScreenTests testFavorites]' passed (25.812 seconds).
+Test Case '-[TapTests.ScreenTests testHebrewTitles]' passed (46.309 seconds).
+Test Case '-[TapTests.ScreenTests testHistory]' passed (13.058 seconds).
 
 ok      it plays
 ok      the next song plays
@@ -87,3 +89,11 @@ ok      with songs
 ok      home-playing shows Hebrew names
 ok      favorites shows Hebrew names
 ok      search shows Hebrew names
+ok      History opens
+ok      with the last song
+ok      a finished song doesn't say 0:00 remaining
+ok      History has clean texts []
+ok      History shows Cassette Summer
+ok      Cassette Summer from History plays
+        heard 0.89 s after the tap
+ok      Home opens
