@@ -102,3 +102,9 @@ ok      and it is still the same song: playing audio  at 66 s, waits for picture
 14:33:40 compile plain
 Ready for Xcode 26.
 12 files changed
+/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 34: 60370 Killed: 9               ( cd "$base/$1/app" && xcodebuild -project Yattee.xcodeproj -scheme Yattee -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS="$(uname -m)" "${fixed[@]}" build ) > "$base/$1.log" 2>&1
+14:34:30 DOES NOT COMPILE plain
+error: unexpected service error: The Xcode build system has crashed. Build again to continue.
+	Building project Yattee with scheme Yattee and configuration Debug
+(22 failures)
+/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 60: 41776 Killed: 9               nohup python3 "$base/serving/server.py" art > "$base/server.log" 2>&1
