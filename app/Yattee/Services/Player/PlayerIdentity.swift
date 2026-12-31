@@ -29,7 +29,8 @@ enum PlayerIdentity {
     }
 
     /// Tells iOS which app a tap on the song opens. Not needed, and not done, when the
-    /// signature already says so. Asked for with every song: iOS forgets it with the last one.
+    /// signature already says so. Said again with every song and whenever the app goes
+    /// away, because iOS may have forgotten it.
     static func claimSong() {
         guard let own = Bundle.main.bundleIdentifier, signed != own else { return }
         guard let origin = call("MRMediaRemoteGetLocalOrigin", as: (@convention(c) () -> Unmanaged<CFTypeRef>?).self)?()?.takeUnretainedValue(),

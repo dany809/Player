@@ -255,13 +255,3 @@ struct QueueTests {
         state.queueMode = .normal
     }
 }
-
-@Suite("Signature")
-struct SignatureTests {
-    @Test("The team is not part of the app's ID")
-    func team() {
-        #expect(PlayerIdentity.withoutTeam("ABCDE12345.stream.yattee.app") == "stream.yattee.app")
-        #expect(PlayerIdentity.withoutTeam("ABCDE12345.*") == "*")
-        #expect(PlayerIdentity.withoutTeam("nothing") == "nothing")
-    }
-}

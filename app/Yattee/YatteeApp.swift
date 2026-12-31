@@ -37,6 +37,8 @@ struct YatteeApp: App {
                 .accentColor(appEnvironment.settingsManager.resolvedAccentColor)
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
                     restoreNowPlayingOnForeground = true
+                    // From here on somebody may tap the song outside of the app
+                    if appEnvironment.playerService.state.currentVideo != nil { PlayerIdentity.claimSong() }
                     appEnvironment.sessions.keep(appEnvironment)
                     LoggingService.shared.logPlayer("Media activation: application entered background")
                 }
