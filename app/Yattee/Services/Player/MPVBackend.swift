@@ -58,19 +58,29 @@ final class MPVBackend: PlayerBackend {
     // MARK: - Fades
 
     /// From 0, silent, to 1. On top of the volume.
-    private var fadeLevel: Float = 1
+    private var fadeLevel: Float {
+        get {
+            let part = fading.seconds > 0 ? (ContinuousClock.now - fading.start) / .seconds(fading.seconds) : 1
+            return Float(MPVClient.fadeLevel(from: fading.from, to: fading.to, part: part))
+        }
+        set { fading = (Double(newValue), Double(newValue), 0, .now) }
+    }
+    private var fading: (from: Double, to: Double, seconds: Double, start: ContinuousClock.Instant) = (1, 1, 0, .now)
     private var fadeTask: Task<Void, Never>?
     /// How long the next start takes to swell.
     private var swell = 0.0
 
     private func applyVolume() {
-        mpvClient?.setVolume(Double(_volume * 100), fade: Double(fadeLevel), muted: _isMuted || trackTransitionMuted)
+        // A fade that is on its way goes on.
+        mpvClient?.setVolume(Double(_volume * 100), fade: fadeTask == nil ? Double(fadeLevel) : nil, muted: _isMuted || trackTransitionMuted)
     }
 
     /// Moves the loudness evenly for the ear. The last call wins, and what an
-    /// earlier one wanted to do afterwards doesn't happen.
+    /// earlier one wanted to do afterwards doesn't happen. The steps are made
+    /// beside the app's own work, which would hold them up.
     func fade(to target: Float, over seconds: Double, then done: (@MainActor () -> Void)? = nil) {
         fadeTask?.cancel()
+        fadeTask = nil
         let from = fadeLevel
         guard seconds > 0.02, abs(from - target) > 0.01 else {
             fadeLevel = target
@@ -78,20 +88,13 @@ final class MPVBackend: PlayerBackend {
             done?()
             return
         }
+        fading = (Double(from), Double(target), seconds, .now)
+        mpvClient?.fade(from: Double(from), to: Double(target), over: seconds)
         fadeTask = Task { @MainActor [weak self] in
-            let start = ContinuousClock.now
-            while !Task.isCancelled {
-                guard let self else { return }
-                let part = min(1, (ContinuousClock.now - start) / .seconds(seconds))
-                // Two songs that cross stay as loud together as each was alone.
-                let way = target > from ? sin(part * .pi / 2) : 1 - cos(part * .pi / 2)
-                fadeLevel = from + (target - from) * Float(way)
-                applyVolume()
-                if part >= 1 { break }
-                try? await Task.sleep(for: .milliseconds(30))
-            }
+            try? await Task.sleep(for: .seconds(seconds))
             guard !Task.isCancelled else { return }
             self?.fadeTask = nil
+            self?.fadeLevel = target
             done?()
         }
     }
@@ -100,8 +103,8 @@ final class MPVBackend: PlayerBackend {
     func startSoftly(over seconds: Double) { swell = seconds }
 
     private func startFade() {
-        let choices = PlayerSound.shared.choices
-        let seconds = swell > 0 ? swell : choices.fades ? 0.3 : 0
+        // A song that begins has a beginning of its own. One that goes on swells.
+        let seconds = swell > 0 ? swell : PlayerSound.shared.choices.fades && currentTime > 0.3 ? 0.3 : 0
         swell = 0
         // A song that just fades out comes back from where it is.
         if !isPlaying, seconds > 0 { if fadeTask == nil || fadeLevel >= 1 { fadeLevel = 0 } } else { fadeLevel = 1 }

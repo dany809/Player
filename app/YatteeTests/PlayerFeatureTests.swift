@@ -162,6 +162,14 @@ struct SoundTests {
         #expect(PlayerSound.filter(choices) == "lavfi=[volume=-5.0dB,equalizer=f=64:t=o:w=1:g=5.0,equalizer=f=16000:t=o:w=1:g=-3.5]")
     }
 
+    @Test("Two songs that cross are as loud together as each was alone", arguments: [0.0, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0])
+    func crossing(part: Double) {
+        let leaves = MPVClient.fadeLevel(from: 1, to: 0, part: part), comes = MPVClient.fadeLevel(from: 0, to: 1, part: part)
+        #expect(abs(leaves * leaves + comes * comes - 1) < 0.001)
+        #expect(MPVClient.fadeLevel(from: 0.4, to: 1, part: 0) == 0.4)
+        #expect(MPVClient.fadeLevel(from: 1, to: 0, part: 1.5) < 0.001)
+    }
+
     @Test("Every preset has a band for each frequency")
     func presets() {
         #expect(PlayerSound.presets.allSatisfy { $0.bands.count == PlayerSound.frequencies.count })
