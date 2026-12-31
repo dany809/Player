@@ -24,6 +24,7 @@ Test Case '-[TapTests.TapTests testLyricLinesChange]' passed (62.705 seconds).
 Test Case '-[TapTests.TapTests testLyricsCardAndStyles]' passed (18.003 seconds).
 Test Case '-[TapTests.TapTests testSongsFollowEachOther]' passed (16.661 seconds).
 Test Case '-[TapTests.VideoTests testPictureThatIsRefusedOnce]' passed (23.741 seconds).
+Test Case '-[TapTests.VideoTests testStart]' passed (23.369 seconds).
 
 ok      it plays
 ok      the next song plays
@@ -273,3 +274,7 @@ ok      favorites can be sorted
 from 7.5 s into a 9 s song to the next one playing: 3.1 s
 ok      it comes the second time: playing video 1280x720 at 15 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
         until the picture is there: no sound for 0.50 s, no picture for 9.04 s, the time stood still for 0.71 s, sound and picture 0.00 s apart
+ok      the picture joins the sound: playing video 1280x720 at 14 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        from the start until the picture is there: no sound for 0.00 s, no picture for 0.00 s, the time stood still for 0.11 s, sound and picture 0.20 s apart
+ok      a video plays: playing video 1280x720 at 61 s, waits for picture: 0, Mira Sol - Copper Sky [Official Music Video]
+ok      it turns
