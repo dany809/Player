@@ -3,6 +3,7 @@ Test Case '-[TapTests.ScreenTests testCrossfade]' passed (60.282 seconds).
 Test Case '-[TapTests.ScreenTests testFavoritesOnTheHomeScreen]' passed (212.271 seconds).
 Test Case '-[TapTests.ScreenTests testPauseWhileSongsCross]' passed (57.708 seconds).
 Test Case '-[TapTests.ScreenTests testPlayerGoesOn]' passed (34.536 seconds).
+Test Case '-[TapTests.ScreenTests testSearch]' passed (51.416 seconds).
 
 ok      it plays
 ok      the next song plays
@@ -140,3 +141,12 @@ ok      there is a tab for videos
 ok      videos are found
 ok      videos has clean texts []
 ok      there is a tab for artists
+ok      artists are found
+ok      artists has clean texts []
+ok      there is a tab for albums
+ok      albums are found
+ok      albums has clean texts []
+ok      Search shows Slow Harbour
+ok      Slow Harbour from Search plays
+        heard 0.41 s after the tap
+ok      it plays
