@@ -4,6 +4,7 @@ Test Case '-[TapTests.ScreenTests testUpNextStaysWithFavorites]' passed (21.340 
 Test Case '-[TapTests.VideoTests testArrow]' passed (42.158 seconds).
 Test Case '-[TapTests.VideoTests testAudioAndVideo]' passed (65.227 seconds).
 Test Case '-[TapTests.VideoTests testAwayAndBack]' passed (50.941 seconds).
+Test Case '-[TapTests.VideoTests testCrossing]' passed (62.425 seconds).
 
 ok      Favorites open
 ok      with nothing on, the song plays at once: playing audio  at 0 s, waits for picture: 0, Say It Plain
@@ -73,3 +74,9 @@ ok      after 14 s away the picture is back: playing video 1280x720 at 42 s, wai
         back after 14 s: no sound for 0.00 s, no picture for 0.22 s, the time stood still for 0.22 s, sound and picture 0.02 s apart
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      the next one comes in
+ok      video 2 plays: playing video 1280x720 at 14 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+        from one video into the next: no sound for 0.00 s, no picture for 0.26 s, the time stood still for 1.38 s, sound and picture 0.14 s apart
+ok      the next one comes in
+ok      video 3 plays: playing video 1280x720 at 14 s, waits for picture: 0, Don't You Want Me
+        from one video into the next: no sound for 0.00 s, no picture for 0.27 s, the time stood still for 1.39 s, sound and picture 0.15 s apart
+ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
