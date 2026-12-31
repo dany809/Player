@@ -11,6 +11,7 @@ Test Case '-[TapTests.ScreenTests testPlaylists]' passed (17.167 seconds).
 Test Case '-[TapTests.ScreenTests testQueue]' passed (23.189 seconds).
 Test Case '-[TapTests.ScreenTests testShuffleFavorites]' passed (51.118 seconds).
 Test Case '-[TapTests.ScreenTests testSongsEndWhole]' passed (31.783 seconds).
+Test Case '-[TapTests.ScreenTests testSoundSettings]' passed (39.057 seconds).
 
 ok      it plays
 ok      the next song plays
@@ -177,3 +178,15 @@ ok      a pull closes the player
 ok      Settings have Sound
 ok      with a crossfade
 ok      which can be set: 7 seconds
+ok      the equalizer offers presets
+ok      the song goes on with it: from 30.251526865462584 to 34.00657344846259
+ok      Favorites open
+ok      a row has no hidden buttons
+ok      Favorites shows Say It Plain
+ok      Say It Plain from Favorites plays
+        heard 0.76 s after the tap
+ok      a pull closes the player
+ok      a swipe offers Play Next
+ok      and no download
+ok      it says so
+ok      and the song is next: Marigold | Official Visualizer
