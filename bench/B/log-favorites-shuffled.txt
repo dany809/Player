@@ -1,0 +1,569 @@
+07:13:00.782 Player Loaded 0 storyboards, preferred: 0x0
+07:13:00.782 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:00.782 MPV MPV loading stream | Audio - m4a
+http://127.0.0.1:8123/tone.m4a?id=demo0000006
+EDL: false (requested: false, isLive: false)
+Stream info: videoCodec=nil, audioCodec=mp4a
+07:13:00.819 MPV MPV: Waiting for stream ready (timeout: 5s, attempt 1/2)
+07:13:01.187 MPV Async command | sub-remove
+07:13:01.194 MPV loadFile | http://127.0.0.1:8123/tone.m4a?id=demo0000006
+07:13:01.194 MPV Command | loadfile http://127.0.0.1:8123/tone.m4a?id=demo0000006
+07:13:01.194 MPV Command | loadfile http://127.0.0.1:8123/tone.m4a?id=demo0000006
+07:13:01.458 MPV MPV: pause = true, isReady = false, hasReachedEOF = false
+07:13:01.458 MPV MPV: Previous stream stopped (loading new stream)
+07:13:01.479 Player Setting Now Playing info with 12 keys: MPNowPlayingInfoPropertyPlaybackQueueCount, MPNowPlayingInfoPropertyPlaybackRate, title, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyPlaybackQueueIndex, artwork, playbackDuration, artist, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyExternalContentIdentifier, MPNowPlayingInfoPropertyElapsedPlaybackTime
+07:13:01.479 Player Updated Now Playing: global:youtube:demo0000006 - title: Violet Hour, duration: 252.0, time: 0.0, playing: false, live: false
+07:13:01.611 MPV MPV: File loaded
+07:13:01.611 MPV MPV: Audio session reactivated for Now Playing
+07:13:01.612 MPV MPV: Marking ready for audio-only stream (no video track detected)
+07:13:01.612 Player Backend state changed to: ready
+07:13:01.709 Player Backend state changed to: ready
+07:13:01.709 MPV MPV stream loaded successfully
+07:13:01.709 Player Startup: native backend load 0.93s
+07:13:01.709 Player Ensuring audio session active before Now Playing setup
+07:13:01.709 MPV MPV: Audio session reactivated for Now Playing
+07:13:01.709 Player Setting up Now Playing info before backend.play()
+07:13:01.709 Player Setting Now Playing info with 12 keys: title, artist, MPNowPlayingInfoPropertyExternalContentIdentifier, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyPlaybackQueueIndex, artwork, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyPlaybackQueueCount, MPNowPlayingInfoPropertyDefaultPlaybackRate, playbackDuration
+07:13:01.709 Player Updated Now Playing: global:youtube:demo0000006 - title: Violet Hour, duration: 252.0, time: 0.0, playing: true, live: false
+07:13:01.709 Player Calling backend.play(), playbackState: ready
+07:13:01.709 MPV MPV: play() called, isReady=true, cacheTime=180.0475283446712s
+07:13:01.709 Player Backend state changed to: playing
+07:13:01.710 Player Startup: play command after 0.93s
+07:13:01.714 Player Playback started: global:youtube:demo0000006 | Stream: Audio
+07:13:01.714 Player Playback startup took 0.93s
+07:13:01.822 MPV MPV: seeking = true, hasDisplayedVideo = false, isReady = true
+07:13:01.822 MPV MPV: paused-for-cache = false, cache-time = 180.0475283446712s
+07:13:01.822 MPV MPV: cache-buffering-state = 100%
+07:13:01.824 MPV MPV: Playback restart event (waitingForAudio=false)
+07:13:01.824 MPV MPV: Audio session reactivated for Now Playing
+07:13:01.824 MPV MPV: seeking = false, hasDisplayedVideo = false, isReady = true
+07:13:01.831 Player Startup: first position advance generation 3 after 1.05s
+07:13:01.831 MPV MPV: pause = false, isReady = true, hasReachedEOF = false
+07:13:01.831 Player Backend state changed to: playing
+07:13:02.076 Player Preload: metadata ready for 2 candidates in 0.00s
+07:13:02.459 MPV MPV: After loadfile - idle-active=false, core-idle=false, seeking=false
+07:13:03.987 Player Backend state changed to: paused
+07:13:03.995 Player updatePlaybackRate called: isPlaying=false, currentTime=1.8982489894625667
+07:13:03.996 Player updatePlaybackRate completed: rate=0.0, info keys=12
+07:13:03.996 Player [SubtitleDebug] playQueuedVideo called, isFromMediaSource=false, videoID=demo0000009
+07:13:03.996 Player [SubtitleDebug] Using fallback path, queuedVideo has 0 pre-loaded captions
+07:13:03.996 Player Setting Now Playing info with 11 keys: artist, MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyExternalContentIdentifier, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyIsLiveStream, playbackDuration, MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyDefaultPlaybackRate, title, MPNowPlayingInfoPropertyPlaybackQueueCount
+07:13:03.996 Player Updated Now Playing: global:youtube:demo0000009 - title: Say It Plain, duration: 169.0, time: 0.0, playing: false, live: false
+07:13:03.996 Player Remote UI: published selected track before stream load
+07:13:04.009 Player Local lookup: candidate cache hit
+07:13:04.009 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:04.009 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:04.010 Player Local lookup: 2 ready candidates out of 2
+07:13:04.010 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:04.010 Player YouTubeKit local lookup took 0.00s
+07:13:04.010 Player Stream lookup took 0.00s
+07:13:04.011 Player Loaded 0 storyboards, preferred: 0x0
+07:13:04.011 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:04.011 MPV MPV loading stream | Audio - m4a
+http://127.0.0.1:8123/tone.m4a?id=demo0000009
+EDL: false (requested: false, isLive: false)
+Stream info: videoCodec=nil, audioCodec=mp4a
+07:13:04.051 MPV MPV: Waiting for stream ready (timeout: 5s, attempt 1/2)
+07:13:04.131 Player Songs like demo0000006: 20
+07:13:04.326 MPV Async command | sub-remove
+07:13:04.326 MPV loadFile | http://127.0.0.1:8123/tone.m4a?id=demo0000009
+07:13:04.326 MPV Command | loadfile http://127.0.0.1:8123/tone.m4a?id=demo0000009
+07:13:04.326 MPV Command | loadfile http://127.0.0.1:8123/tone.m4a?id=demo0000009
+07:13:04.591 MPV MPV: Previous stream stopped (loading new stream)
+07:13:04.591 MPV MPV: pause = true, isReady = false, hasReachedEOF = false
+07:13:04.605 Player Setting Now Playing info with 12 keys: MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyDefaultPlaybackRate, playbackDuration, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyExternalContentIdentifier, MPNowPlayingInfoPropertyPlaybackQueueCount, artwork, title, artist, MPNowPlayingInfoPropertyPlaybackQueueIndex
+07:13:04.605 Player Updated Now Playing: global:youtube:demo0000009 - title: Say It Plain, duration: 169.0, time: 0.0, playing: false, live: false
+07:13:04.605 MPV MPV: File loaded
+07:13:04.605 MPV MPV: Audio session reactivated for Now Playing
+07:13:04.605 MPV MPV: Marking ready for audio-only stream (no video track detected)
+07:13:04.605 Player Backend state changed to: ready
+07:13:04.605 MPV MPV: seeking = true, hasDisplayedVideo = false, isReady = true
+07:13:04.605 MPV MPV: paused-for-cache = false, cache-time = 180.0475283446712s
+07:13:04.605 MPV MPV: cache-buffering-state = 100%
+07:13:04.605 MPV MPV: Playback restart event (waitingForAudio=false)
+07:13:04.606 MPV MPV: Audio session reactivated for Now Playing
+07:13:04.606 MPV MPV: seeking = false, hasDisplayedVideo = false, isReady = true
+07:13:04.666 Player Backend state changed to: ready
+07:13:04.666 MPV MPV stream loaded successfully
+07:13:04.666 Player Startup: native backend load 0.66s
+07:13:04.666 Player Ensuring audio session active before Now Playing setup
+07:13:04.666 MPV MPV: Audio session reactivated for Now Playing
+07:13:04.666 Player Setting up Now Playing info before backend.play()
+07:13:04.667 Player Setting Now Playing info with 12 keys: MPNowPlayingInfoPropertyPlaybackQueueCount, MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyDefaultPlaybackRate, artwork, playbackDuration, title, artist, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyExternalContentIdentifier
+07:13:04.667 Player Updated Now Playing: global:youtube:demo0000009 - title: Say It Plain, duration: 169.0, time: 0.0, playing: true, live: false
+07:13:04.667 Player Calling backend.play(), playbackState: ready
+07:13:04.667 MPV MPV: play() called, isReady=true, cacheTime=4.272471655328799s
+07:13:04.667 Player Backend state changed to: playing
+07:13:04.667 Player Startup: play command after 0.66s
+07:13:04.668 Player Playback started: global:youtube:demo0000009 | Stream: Audio
+07:13:04.668 Player Playback startup took 0.66s
+07:13:04.786 Player Startup: first position advance generation 4 after 0.78s
+07:13:04.787 MPV MPV: pause = false, isReady = true, hasReachedEOF = false
+07:13:04.787 Player Backend state changed to: playing
+07:13:05.153 Player Preload: metadata ready for 2 candidates in 0.11s
+07:13:05.275 MPV MPV: After loadfile - idle-active=false, core-idle=false, seeking=false
+07:13:07.335 Player Backend state changed to: paused
+07:13:07.344 Player updatePlaybackRate called: isPlaying=false, currentTime=2.504062198462556
+07:13:07.344 Player updatePlaybackRate completed: rate=0.0, info keys=12
+07:13:07.344 Player [SubtitleDebug] playQueuedVideo called, isFromMediaSource=false, videoID=demo0000002
+07:13:07.344 Player [SubtitleDebug] Using fallback path, queuedVideo has 0 pre-loaded captions
+07:13:07.344 Player Setting Now Playing info with 11 keys: MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyExternalContentIdentifier, MPNowPlayingInfoPropertyPlaybackQueueCount, title, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyPlaybackRate, playbackDuration, artist, MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyDefaultPlaybackRate
+07:13:07.344 Player Updated Now Playing: global:youtube:demo0000002 - title: Copper Sky, duration: 236.0, time: 0.0, playing: false, live: false
+07:13:07.344 Player Remote UI: published selected track before stream load
+07:13:07.350 Player Local lookup: candidate cache hit
+07:13:07.350 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:07.350 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:07.351 Player Local lookup: 2 ready candidates out of 2
+07:13:07.351 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:07.351 Player YouTubeKit local lookup took 0.00s
+07:13:07.351 Player Stream lookup took 0.00s
+07:13:07.351 Player Loaded 0 storyboards, preferred: 0x0
+07:13:07.351 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:07.352 MPV MPV loading stream | Audio - m4a
+http://127.0.0.1:8123/tone.m4a?id=demo0000002
+EDL: false (requested: false, isLive: false)
+Stream info: videoCodec=nil, audioCodec=mp4a
+07:13:07.390 MPV MPV: Waiting for stream ready (timeout: 5s, attempt 1/2)
+07:13:07.668 MPV Async command | sub-remove
+07:13:07.668 MPV loadFile | http://127.0.0.1:8123/tone.m4a?id=demo0000002
+07:13:07.668 MPV Command | loadfile http://127.0.0.1:8123/tone.m4a?id=demo0000002
+07:13:07.668 MPV Command | loadfile http://127.0.0.1:8123/tone.m4a?id=demo0000002
+07:13:07.832 MPV MPV: pause = true, isReady = false, hasReachedEOF = false
+07:13:07.833 MPV MPV: Previous stream stopped (loading new stream)
+07:13:07.844 MPV MPV: File loaded
+07:13:07.844 MPV MPV: Audio session reactivated for Now Playing
+07:13:07.844 MPV MPV: Marking ready for audio-only stream (no video track detected)
+07:13:07.844 Player Backend state changed to: ready
+07:13:07.844 MPV MPV: seeking = true, hasDisplayedVideo = false, isReady = true
+07:13:07.844 MPV MPV: paused-for-cache = false, cache-time = 180.0475283446712s
+07:13:07.844 MPV MPV: cache-buffering-state = 100%
+07:13:07.845 MPV MPV: Playback restart event (waitingForAudio=false)
+07:13:07.845 MPV MPV: Audio session reactivated for Now Playing
+07:13:07.845 MPV MPV: seeking = false, hasDisplayedVideo = false, isReady = true
+07:13:07.847 Player Backend state changed to: ready
+07:13:07.847 MPV MPV stream loaded successfully
+07:13:07.848 Player Startup: native backend load 0.50s
+07:13:07.848 Player Ensuring audio session active before Now Playing setup
+07:13:07.848 MPV MPV: Audio session reactivated for Now Playing
+07:13:07.848 Player Setting up Now Playing info before backend.play()
+07:13:07.848 Player Setting Now Playing info with 11 keys: MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyElapsedPlaybackTime, artist, MPNowPlayingInfoPropertyPlaybackQueueCount, playbackDuration, title, MPNowPlayingInfoPropertyExternalContentIdentifier, MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyPlaybackRate
+07:13:07.848 Player Updated Now Playing: global:youtube:demo0000002 - title: Copper Sky, duration: 236.0, time: 0.0, playing: true, live: false
+07:13:07.848 Player Calling backend.play(), playbackState: ready
+07:13:07.848 MPV MPV: play() called, isReady=true, cacheTime=44.860952380952384s
+07:13:07.848 Player Backend state changed to: playing
+07:13:07.848 Player Startup: play command after 0.50s
+07:13:07.850 Player Playback started: global:youtube:demo0000002 | Stream: Audio
+07:13:07.850 Player Playback startup took 0.50s
+07:13:08.038 Player Setting Now Playing info with 12 keys: MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyPlaybackQueueCount, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyExternalContentIdentifier, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyPlaybackRate, artist, artwork, title, playbackDuration, MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyIsLiveStream
+07:13:08.038 Player Updated Now Playing: global:youtube:demo0000002 - title: Copper Sky, duration: 236.0, time: 0.0, playing: true, live: false
+07:13:08.046 Player Startup: first position advance generation 5 after 0.70s
+07:13:08.047 MPV MPV: pause = false, isReady = true, hasReachedEOF = false
+07:13:08.047 Player Backend state changed to: playing
+07:13:08.386 Player Preload: metadata ready for 2 candidates in 0.01s
+07:13:10.293 Player Songs like demo0000002: 20
+07:13:10.903 Player Backend state changed to: paused
+07:13:10.912 Player updatePlaybackRate called: isPlaying=false, currentTime=3.0739647804625387
+07:13:10.912 Player updatePlaybackRate completed: rate=0.0, info keys=12
+07:13:10.912 Player [SubtitleDebug] playQueuedVideo called, isFromMediaSource=false, videoID=demo0000004
+07:13:10.912 Player [SubtitleDebug] Using fallback path, queuedVideo has 0 pre-loaded captions
+07:13:10.912 Player Setting Now Playing info with 11 keys: MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyPlaybackQueueCount, playbackDuration, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyExternalContentIdentifier, title, artist, MPNowPlayingInfoPropertyElapsedPlaybackTime
+07:13:10.912 Player Updated Now Playing: global:youtube:demo0000004 - title: Glass Garden, duration: 178.0, time: 0.0, playing: false, live: false
+07:13:10.912 Player Remote UI: published selected track before stream load
+07:13:10.924 Player Local lookup: candidate cache hit
+07:13:10.924 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:10.924 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:10.924 Player Local lookup: 1 ready candidates out of 2
+07:13:10.925 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:10.925 Player YouTubeKit local lookup took 0.00s
+07:13:10.925 Player Stream lookup took 0.00s
+07:13:10.926 Player Loaded 0 storyboards, preferred: 0x0
+07:13:10.926 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:10.926 MPV MPV loading stream | Audio - m4a
+http://127.0.0.1:8123/tone.m4a?id=demo0000004
+EDL: false (requested: false, isLive: false)
+Stream info: videoCodec=nil, audioCodec=mp4a
+07:13:10.963 MPV MPV: Waiting for stream ready (timeout: 5s, attempt 1/2)
+07:13:11.319 MPV Async command | sub-remove
+07:13:11.326 MPV loadFile | http://127.0.0.1:8123/tone.m4a?id=demo0000004
+07:13:11.326 MPV Command | loadfile http://127.0.0.1:8123/tone.m4a?id=demo0000004
+07:13:11.326 MPV Command | loadfile http://127.0.0.1:8123/tone.m4a?id=demo0000004
+07:13:11.610 MPV MPV: pause = true, isReady = false, hasReachedEOF = false
+07:13:11.610 MPV MPV: Previous stream stopped (loading new stream)
+07:13:11.628 Player Setting Now Playing info with 12 keys: MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyExternalContentIdentifier, playbackDuration, MPNowPlayingInfoPropertyPlaybackQueueIndex, artwork, artist, MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyPlaybackQueueCount, MPNowPlayingInfoPropertyMediaType, title
+07:13:11.628 Player Updated Now Playing: global:youtube:demo0000004 - title: Glass Garden, duration: 178.0, time: 0.0, playing: false, live: false
+07:13:11.793 MPV MPV: File loaded
+07:13:11.794 MPV MPV: Audio session reactivated for Now Playing
+07:13:11.795 MPV MPV: Marking ready for audio-only stream (no video track detected)
+07:13:11.795 Player Backend state changed to: ready
+07:13:11.795 MPV MPV: seeking = true, hasDisplayedVideo = false, isReady = true
+07:13:11.795 MPV MPV: paused-for-cache = false, cache-time = 180.0475283446712s
+07:13:11.795 MPV MPV: cache-buffering-state = 100%
+07:13:11.894 Player Backend state changed to: ready
+07:13:11.894 MPV MPV stream loaded successfully
+07:13:11.894 Player Startup: native backend load 0.97s
+07:13:11.894 Player Ensuring audio session active before Now Playing setup
+07:13:11.894 MPV MPV: Audio session reactivated for Now Playing
+07:13:11.894 Player Setting up Now Playing info before backend.play()
+07:13:11.894 Player Setting Now Playing info with 12 keys: MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyPlaybackQueueCount, MPNowPlayingInfoPropertyDefaultPlaybackRate, playbackDuration, artist, artwork, title, MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyExternalContentIdentifier, MPNowPlayingInfoPropertyIsLiveStream
+07:13:11.894 Player Updated Now Playing: global:youtube:demo0000004 - title: Glass Garden, duration: 178.0, time: 0.0, playing: true, live: false
+07:13:11.894 Player Calling backend.play(), playbackState: ready
+07:13:11.894 MPV MPV: play() called, isReady=true, cacheTime=180.0475283446712s
+07:13:11.894 Player Backend state changed to: playing
+07:13:11.894 Player Startup: play command after 0.97s
+07:13:11.898 Player Playback started: global:youtube:demo0000004 | Stream: Audio
+07:13:11.898 Player Playback startup took 0.97s
+07:13:12.006 MPV MPV: Playback restart event (waitingForAudio=false)
+07:13:12.006 MPV MPV: Audio session reactivated for Now Playing
+07:13:12.006 MPV MPV: seeking = false, hasDisplayedVideo = false, isReady = true
+07:13:12.202 Player Startup: first position advance generation 6 after 1.28s
+07:13:12.202 MPV MPV: pause = false, isReady = true, hasReachedEOF = false
+07:13:12.202 Player Backend state changed to: playing
+07:13:14.222 Player Backend state changed to: paused
+07:13:14.234 Player updatePlaybackRate called: isPlaying=false, currentTime=2.3076919484625593
+07:13:14.234 Player updatePlaybackRate completed: rate=0.0, info keys=12
+07:13:14.234 Player [SubtitleDebug] playQueuedVideo called, isFromMediaSource=false, videoID=demo0000007
+07:13:14.234 Player [SubtitleDebug] Using fallback path, queuedVideo has 0 pre-loaded captions
+07:13:14.234 Player Setting Now Playing info with 11 keys: MPNowPlayingInfoPropertyDefaultPlaybackRate, playbackDuration, MPNowPlayingInfoPropertyExternalContentIdentifier, MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyPlaybackQueueCount, title, artist, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyPlaybackQueueIndex
+07:13:14.234 Player Updated Now Playing: global:youtube:demo0000007 - title: Marigold, duration: 193.0, time: 0.0, playing: false, live: false
+07:13:14.235 Player Remote UI: published selected track before stream load
+07:13:14.249 Player Local lookup: candidate cache hit
+07:13:14.249 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:14.249 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:14.250 Player Local lookup: 2 ready candidates out of 2
+07:13:14.250 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:14.250 Player YouTubeKit local lookup took 0.00s
+07:13:14.251 Player Stream lookup took 0.00s
+07:13:14.251 Player Loaded 0 storyboards, preferred: 0x0
+07:13:14.251 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:14.251 MPV MPV loading stream | Audio - m4a
+http://127.0.0.1:8123/tone.m4a?id=demo0000007
+EDL: false (requested: false, isLive: false)
+Stream info: videoCodec=nil, audioCodec=mp4a
+07:13:14.253 Player Songs like demo0000004: 20
+07:13:14.281 MPV MPV: Waiting for stream ready (timeout: 5s, attempt 1/2)
+07:13:14.556 MPV Async command | sub-remove
+07:13:14.556 MPV loadFile | http://127.0.0.1:8123/tone.m4a?id=demo0000007
+07:13:14.556 MPV Command | loadfile http://127.0.0.1:8123/tone.m4a?id=demo0000007
+07:13:14.556 MPV Command | loadfile http://127.0.0.1:8123/tone.m4a?id=demo0000007
+07:13:14.818 MPV MPV: pause = true, isReady = false, hasReachedEOF = false
+07:13:14.819 MPV MPV: Previous stream stopped (loading new stream)
+07:13:14.848 Player Setting Now Playing info with 12 keys: MPNowPlayingInfoPropertyElapsedPlaybackTime, artwork, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyExternalContentIdentifier, MPNowPlayingInfoPropertyPlaybackQueueCount, title, artist, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyPlaybackRate, playbackDuration
+07:13:14.848 Player Updated Now Playing: global:youtube:demo0000007 - title: Marigold, duration: 193.0, time: 0.0, playing: false, live: false
+07:13:14.905 MPV MPV: File loaded
+07:13:14.905 MPV MPV: Audio session reactivated for Now Playing
+07:13:14.905 MPV MPV: Marking ready for audio-only stream (no video track detected)
+07:13:14.905 Player Backend state changed to: ready
+07:13:14.936 MPV MPV: seeking = true, hasDisplayedVideo = false, isReady = true
+07:13:14.936 MPV MPV: paused-for-cache = false, cache-time = 180.0475283446712s
+07:13:14.936 MPV MPV: cache-buffering-state = 100%
+07:13:14.986 Player Backend state changed to: ready
+07:13:14.987 MPV MPV stream loaded successfully
+07:13:14.987 Player Startup: native backend load 0.74s
+07:13:14.987 Player Ensuring audio session active before Now Playing setup
+07:13:14.987 MPV MPV: Audio session reactivated for Now Playing
+07:13:14.987 Player Setting up Now Playing info before backend.play()
+07:13:14.987 Player Setting Now Playing info with 12 keys: playbackDuration, MPNowPlayingInfoPropertyPlaybackRate, artist, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyElapsedPlaybackTime, title, MPNowPlayingInfoPropertyPlaybackQueueCount, MPNowPlayingInfoPropertyExternalContentIdentifier, artwork, MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyDefaultPlaybackRate
+07:13:14.987 Player Updated Now Playing: global:youtube:demo0000007 - title: Marigold, duration: 193.0, time: 0.0, playing: true, live: false
+07:13:14.988 Player Calling backend.play(), playbackState: ready
+07:13:14.988 MPV MPV: play() called, isReady=true, cacheTime=180.0475283446712s
+07:13:14.988 Player Backend state changed to: playing
+07:13:14.988 Player Startup: play command after 0.74s
+07:13:14.996 Player Playback started: global:youtube:demo0000007 | Stream: Audio
+07:13:14.996 Player Playback startup took 0.75s
+07:13:15.074 MPV MPV: Playback restart event (waitingForAudio=false)
+07:13:15.074 MPV MPV: Audio session reactivated for Now Playing
+07:13:15.074 MPV MPV: seeking = false, hasDisplayedVideo = false, isReady = true
+07:13:15.192 Player Startup: first position advance generation 7 after 0.94s
+07:13:15.192 MPV MPV: pause = false, isReady = true, hasReachedEOF = false
+07:13:15.192 Player Backend state changed to: playing
+07:13:17.135 Player Backend state changed to: paused
+07:13:17.141 Player updatePlaybackRate called: isPlaying=false, currentTime=1.8054659904625687
+07:13:17.141 Player updatePlaybackRate completed: rate=0.0, info keys=12
+07:13:17.141 Player [SubtitleDebug] playQueuedVideo called, isFromMediaSource=false, videoID=demo0000012
+07:13:17.141 Player [SubtitleDebug] Using fallback path, queuedVideo has 0 pre-loaded captions
+07:13:17.141 Player Setting Now Playing info with 11 keys: title, playbackDuration, MPNowPlayingInfoPropertyExternalContentIdentifier, artist, MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyPlaybackQueueCount, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyMediaType
+07:13:17.141 Player Updated Now Playing: global:youtube:demo0000012 - title: Half a World Away From the Place We Used to Call Home, duration: 243.0, time: 0.0, playing: false, live: false
+07:13:17.141 Player Remote UI: published selected track before stream load
+07:13:17.155 Player Local lookup: candidate cache hit
+07:13:17.155 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:17.155 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:17.155 Player Local lookup: 1 ready candidates out of 2
+07:13:17.155 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:17.156 Player YouTubeKit local lookup took 0.00s
+07:13:17.156 Player Stream lookup took 0.00s
+07:13:17.156 Player Loaded 0 storyboards, preferred: 0x0
+07:13:17.156 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:17.157 MPV MPV loading stream | Audio - m4a
+http://127.0.0.1:8123/tone.m4a?id=demo0000012
+EDL: false (requested: false, isLive: false)
+Stream info: videoCodec=nil, audioCodec=mp4a
+07:13:17.193 MPV MPV: Waiting for stream ready (timeout: 5s, attempt 1/2)
+07:13:17.453 MPV Async command | sub-remove
+07:13:17.454 MPV loadFile | http://127.0.0.1:8123/tone.m4a?id=demo0000012
+07:13:17.454 MPV Command | loadfile http://127.0.0.1:8123/tone.m4a?id=demo0000012
+07:13:17.454 MPV Command | loadfile http://127.0.0.1:8123/tone.m4a?id=demo0000012
+07:13:17.571 Player Songs like demo0000007: 20
+07:13:17.719 MPV MPV: pause = true, isReady = false, hasReachedEOF = false
+07:13:17.719 MPV MPV: Previous stream stopped (loading new stream)
+07:13:17.747 Player Setting Now Playing info with 12 keys: MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyPlaybackRate, title, MPNowPlayingInfoPropertyExternalContentIdentifier, artwork, MPNowPlayingInfoPropertyMediaType, playbackDuration, MPNowPlayingInfoPropertyPlaybackQueueCount, artist, MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyIsLiveStream
+07:13:17.747 Player Updated Now Playing: global:youtube:demo0000012 - title: Half a World Away From the Place We Used to Call Home, duration: 243.0, time: 0.0, playing: false, live: false
+07:13:17.832 MPV MPV: File loaded
+07:13:17.832 MPV MPV: Audio session reactivated for Now Playing
+07:13:17.832 MPV MPV: Marking ready for audio-only stream (no video track detected)
+07:13:17.833 Player Backend state changed to: ready
+07:13:17.833 MPV MPV: seeking = true, hasDisplayedVideo = false, isReady = true
+07:13:17.833 MPV MPV: paused-for-cache = false, cache-time = 180.0475283446712s
+07:13:17.833 MPV MPV: cache-buffering-state = 100%
+07:13:17.887 Player Backend state changed to: ready
+07:13:17.887 MPV MPV stream loaded successfully
+07:13:17.887 Player Startup: native backend load 0.73s
+07:13:17.887 Player Ensuring audio session active before Now Playing setup
+07:13:17.887 MPV MPV: Audio session reactivated for Now Playing
+07:13:17.887 Player Setting up Now Playing info before backend.play()
+07:13:17.887 Player Setting Now Playing info with 12 keys: title, MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyPlaybackQueueIndex, artist, playbackDuration, MPNowPlayingInfoPropertyMediaType, artwork, MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyExternalContentIdentifier, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyPlaybackQueueCount
+07:13:17.887 Player Updated Now Playing: global:youtube:demo0000012 - title: Half a World Away From the Place We Used to Call Home, duration: 243.0, time: 0.0, playing: true, live: false
+07:13:17.887 Player Calling backend.play(), playbackState: ready
+07:13:17.887 MPV MPV: play() called, isReady=true, cacheTime=180.0475283446712s
+07:13:17.887 Player Backend state changed to: playing
+07:13:17.887 Player Startup: play command after 0.73s
+07:13:17.893 Player Shuffle: all 8 songs of the list again
+07:13:17.893 Player Playback started: global:youtube:demo0000012 | Stream: Audio
+07:13:17.893 Player Playback startup took 0.74s
+07:13:17.999 MPV MPV: Playback restart event (waitingForAudio=false)
+07:13:17.999 MPV MPV: Audio session reactivated for Now Playing
+07:13:17.999 MPV MPV: seeking = false, hasDisplayedVideo = false, isReady = true
+07:13:18.038 MPV MPV: pause = false, isReady = true, hasReachedEOF = false
+07:13:18.038 Player Backend state changed to: playing
+07:13:18.155 Player Startup: first position advance generation 8 after 1.00s
+07:13:20.236 Player Backend state changed to: paused
+07:13:20.244 Player updatePlaybackRate called: isPlaying=false, currentTime=2.2003063224625614
+07:13:20.244 Player updatePlaybackRate completed: rate=0.0, info keys=12
+07:13:20.244 Player [SubtitleDebug] playQueuedVideo called, isFromMediaSource=false, videoID=demo0000000
+07:13:20.244 Player [SubtitleDebug] Using fallback path, queuedVideo has 0 pre-loaded captions
+07:13:20.244 Player Setting Now Playing info with 11 keys: MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyPlaybackQueueIndex, playbackDuration, MPNowPlayingInfoPropertyMediaType, title, MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyPlaybackQueueCount, artist, MPNowPlayingInfoPropertyExternalContentIdentifier, MPNowPlayingInfoPropertyIsLiveStream
+07:13:20.244 Player Updated Now Playing: global:youtube:demo0000000 - title: Paper Moon, duration: 214.0, time: 0.0, playing: false, live: false
+07:13:20.244 Player Remote UI: published selected track before stream load
+07:13:20.254 Player Local lookup: candidate cache hit
+07:13:20.254 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:20.254 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:20.254 Player Local lookup: 2 ready candidates out of 2
+07:13:20.254 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:20.254 Player YouTubeKit local lookup took 0.00s
+07:13:20.254 Player Stream lookup took 0.00s
+07:13:20.255 Player Loaded 0 storyboards, preferred: 0x0
+07:13:20.255 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:20.255 MPV MPV loading stream | Audio - m4a
+http://127.0.0.1:8123/tone.m4a?id=demo0000000
+EDL: false (requested: false, isLive: false)
+Stream info: videoCodec=nil, audioCodec=mp4a
+07:13:20.297 MPV MPV: Waiting for stream ready (timeout: 5s, attempt 1/2)
+07:13:20.332 Player Songs like demo0000012: 20
+07:13:20.633 MPV Async command | sub-remove
+07:13:20.633 MPV loadFile | http://127.0.0.1:8123/tone.m4a?id=demo0000000
+07:13:20.633 MPV Command | loadfile http://127.0.0.1:8123/tone.m4a?id=demo0000000
+07:13:20.633 MPV Command | loadfile http://127.0.0.1:8123/tone.m4a?id=demo0000000
+07:13:20.912 MPV MPV: pause = true, isReady = false, hasReachedEOF = false
+07:13:20.912 MPV MPV: Previous stream stopped (loading new stream)
+07:13:20.950 Player Setting Now Playing info with 12 keys: MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyPlaybackQueueCount, artist, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyExternalContentIdentifier, playbackDuration, title, MPNowPlayingInfoPropertyElapsedPlaybackTime, artwork
+07:13:20.950 Player Updated Now Playing: global:youtube:demo0000000 - title: Paper Moon, duration: 214.0, time: 0.0, playing: false, live: false
+07:13:20.978 MPV MPV: File loaded
+07:13:20.978 MPV MPV: Audio session reactivated for Now Playing
+07:13:20.984 MPV MPV: Marking ready for audio-only stream (no video track detected)
+07:13:20.984 Player Backend state changed to: ready
+07:13:20.984 MPV MPV: seeking = true, hasDisplayedVideo = false, isReady = true
+07:13:20.984 MPV MPV: paused-for-cache = false, cache-time = 180.0475283446712s
+07:13:20.984 MPV MPV: cache-buffering-state = 100%
+07:13:21.047 Player Backend state changed to: ready
+07:13:21.047 MPV MPV stream loaded successfully
+07:13:21.047 Player Startup: native backend load 0.79s
+07:13:21.047 Player Ensuring audio session active before Now Playing setup
+07:13:21.047 MPV MPV: Audio session reactivated for Now Playing
+07:13:21.047 Player Setting up Now Playing info before backend.play()
+07:13:21.047 Player Setting Now Playing info with 12 keys: title, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyExternalContentIdentifier, MPNowPlayingInfoPropertyPlaybackQueueCount, MPNowPlayingInfoPropertyPlaybackRate, artist, MPNowPlayingInfoPropertyPlaybackQueueIndex, playbackDuration, artwork
+07:13:21.047 Player Updated Now Playing: global:youtube:demo0000000 - title: Paper Moon, duration: 214.0, time: 0.0, playing: true, live: false
+07:13:21.047 Player Calling backend.play(), playbackState: ready
+07:13:21.047 MPV MPV: play() called, isReady=true, cacheTime=1.207437641723356s
+07:13:21.047 Player Backend state changed to: playing
+07:13:21.048 Player Startup: play command after 0.79s
+07:13:21.051 Player Playback started: global:youtube:demo0000000 | Stream: Audio
+07:13:21.051 Player Playback startup took 0.80s
+07:13:21.116 MPV MPV: Playback restart event (waitingForAudio=false)
+07:13:21.117 MPV MPV: Audio session reactivated for Now Playing
+07:13:21.117 MPV MPV: seeking = false, hasDisplayedVideo = false, isReady = true
+07:13:21.141 MPV MPV: pause = false, isReady = true, hasReachedEOF = false
+07:13:21.141 Player Backend state changed to: playing
+07:13:21.142 Player Startup: first position advance generation 9 after 0.89s
+07:13:23.489 Player Songs like demo0000000: 20
+07:13:24.104 Player Backend state changed to: paused
+07:13:24.114 Player updatePlaybackRate called: isPlaying=false, currentTime=2.9890868224625415
+07:13:24.115 Player updatePlaybackRate completed: rate=0.0, info keys=12
+07:13:24.115 Player [SubtitleDebug] playQueuedVideo called, isFromMediaSource=false, videoID=demo0000009
+07:13:24.115 Player [SubtitleDebug] Using fallback path, queuedVideo has 0 pre-loaded captions
+07:13:24.115 Player Setting Now Playing info with 11 keys: title, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyElapsedPlaybackTime, playbackDuration, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyPlaybackQueueCount, MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyExternalContentIdentifier, artist
+07:13:24.115 Player Updated Now Playing: global:youtube:demo0000009 - title: Say It Plain, duration: 169.0, time: 0.0, playing: false, live: false
+07:13:24.115 Player Remote UI: published selected track before stream load
+07:13:24.130 Player Local lookup: candidate cache hit
+07:13:24.130 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:24.130 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:24.130 Player Local lookup: 2 ready candidates out of 2
+07:13:24.130 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:24.130 Player YouTubeKit local lookup took 0.00s
+07:13:24.131 Player Stream lookup took 0.00s
+07:13:24.131 Player Loaded 0 storyboards, preferred: 0x0
+07:13:24.131 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:24.131 MPV MPV loading stream | Audio - m4a
+http://127.0.0.1:8123/tone.m4a?id=demo0000009
+EDL: false (requested: false, isLive: false)
+Stream info: videoCodec=nil, audioCodec=mp4a
+07:13:24.169 MPV MPV: Waiting for stream ready (timeout: 5s, attempt 1/2)
+07:13:24.420 MPV Async command | sub-remove
+07:13:24.422 MPV loadFile | http://127.0.0.1:8123/tone.m4a?id=demo0000009
+07:13:24.422 MPV Command | loadfile http://127.0.0.1:8123/tone.m4a?id=demo0000009
+07:13:24.422 MPV Command | loadfile http://127.0.0.1:8123/tone.m4a?id=demo0000009
+07:13:24.692 MPV MPV: pause = true, isReady = false, hasReachedEOF = false
+07:13:24.692 MPV MPV: Previous stream stopped (loading new stream)
+07:13:24.701 Player Setting Now Playing info with 12 keys: MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyPlaybackQueueCount, artist, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyExternalContentIdentifier, playbackDuration, title, MPNowPlayingInfoPropertyElapsedPlaybackTime, artwork
+07:13:24.701 Player Updated Now Playing: global:youtube:demo0000009 - title: Say It Plain, duration: 169.0, time: 0.0, playing: false, live: false
+07:13:24.994 MPV MPV: File loaded
+07:13:24.995 MPV MPV: Audio session reactivated for Now Playing
+07:13:24.995 MPV MPV: Marking ready for audio-only stream (no video track detected)
+07:13:24.995 Player Backend state changed to: ready
+07:13:24.995 MPV MPV: seeking = true, hasDisplayedVideo = false, isReady = true
+07:13:24.995 MPV MPV: paused-for-cache = false, cache-time = 180.0475283446712s
+07:13:24.995 MPV MPV: cache-buffering-state = 100%
+07:13:24.995 MPV MPV: Playback restart event (waitingForAudio=false)
+07:13:24.995 MPV MPV: Audio session reactivated for Now Playing
+07:13:24.995 MPV MPV: seeking = false, hasDisplayedVideo = false, isReady = true
+07:13:25.053 Player Backend state changed to: ready
+07:13:25.054 MPV MPV stream loaded successfully
+07:13:25.054 Player Startup: native backend load 0.92s
+07:13:25.054 Player Ensuring audio session active before Now Playing setup
+07:13:25.054 MPV MPV: Audio session reactivated for Now Playing
+07:13:25.054 Player Setting up Now Playing info before backend.play()
+07:13:25.054 Player Setting Now Playing info with 12 keys: MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyPlaybackQueueIndex, artwork, MPNowPlayingInfoPropertyPlaybackRate, title, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyExternalContentIdentifier, playbackDuration, artist, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyPlaybackQueueCount
+07:13:25.054 Player Updated Now Playing: global:youtube:demo0000009 - title: Say It Plain, duration: 169.0, time: 0.0, playing: true, live: false
+07:13:25.054 Player Calling backend.play(), playbackState: ready
+07:13:25.055 MPV MPV: play() called, isReady=true, cacheTime=1.0216780045351475s
+07:13:25.055 Player Backend state changed to: playing
+07:13:25.055 Player Startup: play command after 0.93s
+07:13:25.056 Player Playback started: global:youtube:demo0000009 | Stream: Audio
+07:13:25.057 Player Playback startup took 0.93s
+07:13:25.277 Player Startup: first position advance generation 10 after 1.15s
+07:13:25.277 MPV MPV: pause = false, isReady = true, hasReachedEOF = false
+07:13:25.277 Player Backend state changed to: playing
+07:13:27.392 MPV MPV: After loadfile - idle-active=false, core-idle=false, seeking=false
+07:13:27.720 Player Backend state changed to: paused
+07:13:27.733 Player updatePlaybackRate called: isPlaying=false, currentTime=2.3073561974625596
+07:13:27.733 Player updatePlaybackRate completed: rate=0.0, info keys=12
+07:13:27.733 Player [SubtitleDebug] playQueuedVideo called, isFromMediaSource=false, videoID=demo0000006
+07:13:27.733 Player [SubtitleDebug] Using fallback path, queuedVideo has 0 pre-loaded captions
+07:13:27.733 Player Setting Now Playing info with 11 keys: MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyExternalContentIdentifier, MPNowPlayingInfoPropertyIsLiveStream, playbackDuration, title, MPNowPlayingInfoPropertyElapsedPlaybackTime, artist, MPNowPlayingInfoPropertyPlaybackQueueCount, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyPlaybackQueueIndex
+07:13:27.733 Player Updated Now Playing: global:youtube:demo0000006 - title: Violet Hour, duration: 252.0, time: 0.0, playing: false, live: false
+07:13:27.734 Player Remote UI: published selected track before stream load
+07:13:27.744 Player Local lookup: candidate cache hit
+07:13:27.744 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:27.744 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:27.744 Player Local lookup: 2 ready candidates out of 2
+07:13:27.744 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:27.744 Player YouTubeKit local lookup took 0.00s
+07:13:27.745 Player Stream lookup took 0.00s
+07:13:27.745 Player Loaded 0 storyboards, preferred: 0x0
+07:13:27.745 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:13:27.745 MPV MPV loading stream | Audio - m4a
+http://127.0.0.1:8123/tone.m4a?id=demo0000006
+EDL: false (requested: false, isLive: false)
+Stream info: videoCodec=nil, audioCodec=mp4a
+07:13:27.774 MPV MPV: Waiting for stream ready (timeout: 5s, attempt 1/2)
+07:13:28.087 MPV Async command | sub-remove
+07:13:28.088 MPV loadFile | http://127.0.0.1:8123/tone.m4a?id=demo0000006
+07:13:28.088 MPV Command | loadfile http://127.0.0.1:8123/tone.m4a?id=demo0000006
+07:13:28.088 MPV Command | loadfile http://127.0.0.1:8123/tone.m4a?id=demo0000006
+07:13:28.361 MPV MPV: pause = true, isReady = false, hasReachedEOF = false
+07:13:28.361 MPV MPV: Previous stream stopped (loading new stream)
+07:13:28.397 Player Setting Now Playing info with 12 keys: MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyExternalContentIdentifier, playbackDuration, artwork, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyIsLiveStream, title, artist, MPNowPlayingInfoPropertyPlaybackQueueCount
+07:13:28.397 Player Updated Now Playing: global:youtube:demo0000006 - title: Violet Hour, duration: 252.0, time: 0.0, playing: false, live: false
+07:13:28.417 MPV MPV: File loaded
+07:13:28.418 MPV MPV: Audio session reactivated for Now Playing
+07:13:28.418 MPV MPV: Marking ready for audio-only stream (no video track detected)
+07:13:28.418 Player Backend state changed to: ready
+07:13:28.459 MPV MPV: seeking = true, hasDisplayedVideo = false, isReady = true
+07:13:28.459 MPV MPV: paused-for-cache = false, cache-time = 180.0475283446712s
+07:13:28.459 MPV MPV: cache-buffering-state = 100%
+07:13:28.460 Player Backend state changed to: ready
+07:13:28.460 MPV MPV stream loaded successfully
+07:13:28.460 Player Startup: native backend load 0.72s
+07:13:28.460 Player Ensuring audio session active before Now Playing setup
+07:13:28.460 MPV MPV: Audio session reactivated for Now Playing
+07:13:28.460 Player Setting up Now Playing info before backend.play()
+07:13:28.461 Player Setting Now Playing info with 12 keys: title, MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyPlaybackQueueCount, artist, MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyExternalContentIdentifier, playbackDuration, MPNowPlayingInfoPropertyElapsedPlaybackTime, artwork
+07:13:28.461 Player Updated Now Playing: global:youtube:demo0000006 - title: Violet Hour, duration: 252.0, time: 0.0, playing: true, live: false
+07:13:28.461 Player Calling backend.play(), playbackState: ready
+07:13:28.461 MPV MPV: play() called, isReady=true, cacheTime=180.0475283446712s
+07:13:28.461 Player Backend state changed to: playing
+07:13:28.461 Player Startup: play command after 0.72s
+07:13:28.462 Player Playback started: global:youtube:demo0000006 | Stream: Audio
+07:13:28.463 Player Playback startup took 0.72s
+07:13:28.510 MPV MPV: Playback restart event (waitingForAudio=false)
+07:13:28.510 MPV MPV: Audio session reactivated for Now Playing
+07:13:28.510 MPV MPV: seeking = false, hasDisplayedVideo = false, isReady = true
+07:13:28.523 Player Startup: first position advance generation 11 after 0.78s
+07:13:28.523 MPV MPV: pause = false, isReady = true, hasReachedEOF = false
+07:13:28.523 Player Backend state changed to: playing
+07:13:29.515 MPV MPV: After loadfile - idle-active=false, core-idle=false, seeking=false
+07:13:29.518 MPV MPV: After loadfile - idle-active=false, core-idle=false, seeking=false
+07:13:29.518 MPV MPV: After loadfile - idle-active=false, core-idle=false, seeking=false
+07:13:29.518 MPV MPV: After loadfile - idle-active=false, core-idle=false, seeking=false
+07:13:35.354 MPV MPV: After loadfile - idle-active=false, core-idle=false, seeking=false
+07:13:35.357 MPV MPV: After loadfile - idle-active=false, core-idle=false, seeking=false
+07:13:36.017 Player [ExpandedPlayerWindowManager] hide called, expandedWindow=true, animated=true
+07:13:36.194 Player [ExpandedPlayerWindowManager] hide called, expandedWindow=true, animated=false
+07:13:36.194 Player [ExpandedPlayerWindowManager] hide: isPlayerWindowVisible=false, isPlayerCollapsing=true
+07:13:36.199 Player [ExpandedPlayerWindowManager] hide: cleanup
+07:13:36.207 Player PlayerService: playerSheetDidDisappear - backend=mpv, playbackState=playing
+07:13:36.207 Player PlayerService: sheetDidDisappear checks - mpvPiPActive=false
+07:13:36.207 Player Player sheet dismissed - disabling video for background playback (MPV)
+07:13:36.207 MPV MPV: handlePlayerSheetVisibility(isVisible=false) - hasDisplayedVideo=false, isPlaying=true, isReady=true, _playerView=true
+07:13:36.207 MPV MPV: Pausing rendering - sheet dismissed
+07:13:36.213 Player [ExpandedPlayerWindowManager] hide complete
+
+== stalls
+07:13:26.736 favorites 134 ms
+07:13:26.917 favorites 137 ms
+07:13:27.072 favorites 139 ms
+07:13:27.228 favorites 223 ms
+07:13:27.469 favorites 143 ms
+07:13:27.719 favorites 113 ms
+07:13:27.879 favorites 217 ms
+07:13:28.116 favorites 261 ms
+07:13:28.557 favorites 140 ms
+07:13:28.816 favorites 136 ms
+07:13:29.845 favorites 128 ms
+07:13:30.156 favorites 170 ms
+07:13:30.431 favorites 100 ms
+07:13:30.553 favorites 283 ms
+07:13:30.858 favorites 141 ms
+07:13:31.021 favorites 111 ms
+07:13:31.166 favorites 146 ms
+07:13:31.434 favorites 131 ms
+07:13:31.744 favorites 134 ms
+07:13:32.057 favorites 101 ms
+07:13:32.318 favorites 123 ms
+07:13:32.584 favorites 172 ms
+07:13:32.887 favorites 102 ms
+07:13:33.105 favorites 160 ms
+07:13:33.306 favorites 144 ms
+07:13:33.635 favorites 134 ms
+07:13:33.813 favorites 136 ms
+07:13:33.996 favorites 110 ms
+07:13:34.266 favorites 146 ms
+07:13:35.918 favorites 273 ms
+07:13:40.357 favorites 731 ms
+07:13:41.113 favorites 457 ms
+07:13:42.814 favorites 124 ms
+07:13:43.089 favorites 108 ms
+07:13:45.477 favorites 107 ms
+07:13:47.924 favorites 113 ms
+07:13:50.343 favorites 110 ms
+07:13:56.880 favorites 109 ms
+07:13:57.005 favorites 114 ms
+07:13:59.324 favorites 122 ms
