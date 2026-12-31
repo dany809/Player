@@ -46,6 +46,14 @@ edit("Services/Player/MPV/MPVClient.swift", ("    /// Internal property setter (
         }
     }
 
+    func demoPath() -> String {
+        mpvQueue.sync {
+            guard let mpv, !isDestroyed, let text = mpv_get_property_string(mpv, "path") else { return "" }
+            defer { mpv_free(text) }
+            return String(cString: text)
+        }
+    }
+
     func demoSound() -> [String: String] {
         mpvQueue.sync {
             guard let mpv, !isDestroyed else { return [:] }
@@ -60,6 +68,7 @@ edit("Services/Player/MPV/MPVClient.swift", ("    /// Internal property setter (
     /// Internal property setter (must be called on mpvQueue).
 """))
 edit("Services/Player/MPVBackend.swift", ("    // MARK: - Sound\n", """    var demoHasPicture: Bool { mpvClient?.demoTrack() ?? "no" != "no" }
+    var demoPath: String { mpvClient?.demoPath() ?? "" }
 
     func demoSound() -> [String: Any] {
         var found: [String: Any] = mpvClient?.demoSound() ?? [:]

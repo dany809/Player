@@ -168,6 +168,113 @@ final class VideoTests: PlayerTestCase {
         keepTrace("v-next")
     }
 
+    // MARK: The next song stands ready
+
+    private var isNextReady: Bool { let next = state["next"] as? String ?? ""; return !next.isEmpty && state["ahead"] as? String == next }
+    /// What mpv has open is the song that the player shows.
+    private var isRightSong: Bool {
+        let id = state["id"] as? String ?? ""
+        return !id.isEmpty && (state["opened"] as? String ?? "").contains(id)
+    }
+
+    /// Next is heard at once, with only sound and with a video, and it is always the right song.
+    func testNextStandsReady() {
+        for video in [false, true] {
+            let kind = video ? "video" : "sound"
+            start(video ? "local-video" : "local", pictureAfter: 0, traced: true)
+            guard expect(wait(40) { isPlaying && time > 1 && stream == (video ? "video" : "audio") }, "\(kind) plays: \(summary)") else { return }
+            // There are three songs of a usual length.
+            for turn in 1...2 {
+                let since = Date()
+                guard expect(wait(20) { isNextReady }, "the next \(kind) stands ready") else { break }
+                note(String(format: "        it was ready %.1f s later, at %.1f s", Date().timeIntervalSince(since), time))
+                let before = title
+                // One of them stands there for longer than the server waits
+                rest(turn == 2 ? 35 : 1.5)
+                let begin = Date()
+                tap("Next")
+                expect(wait(10) { title != before && isPlaying && time > 0.6 && isRightSong && (!video || hasPicture) }, "it plays: \(summary)")
+                noteGaps("Next, \(kind) \(turn)", since: begin)
+                expect(gaps(since: begin).sound < 0.35, "it is heard at once")
+                picture("ready-\(kind)-\(turn)")
+                // Everything of it is loaded now, or goes on loading.
+                let place = time
+                rest(turn == 2 ? 20 : 1)
+                expect(wait(3) { isPlaying && time > place + (turn == 2 ? 18 : 0.7) }, "and goes on: \(summary), loaded until \(Int(state["loaded"] as? Double ?? 0)) s")
+            }
+            keepLog("ready-\(kind)")
+            keepTrace("ready-\(kind)")
+            app.terminate()
+        }
+    }
+
+    /// The connection breaks off in the middle. The song goes on from there, and doesn't make way for the next one.
+    func testSongThatBreaksOff() {
+        start("local", clip: "breaks", pictureAfter: 0, traced: true)
+        guard expect(wait(40) { isPlaying && time > 1 }, "a song plays: \(summary)") else { return }
+        let song = title
+        note("        loaded until \(Int(state["loaded"] as? Double ?? 0)) s")
+        expect(wait(90) { time > 66 || title != song }, "it goes on: \(summary)")
+        expect(title == song && isPlaying && isRightSong, "and it is still the same song: \(summary)")
+        noteGaps("where it broke off", since: Date().addingTimeInterval(-20))
+        keepLog("breaks-off")
+        keepTrace("breaks-off")
+    }
+
+    /// Something else comes next, after one stood ready already. It never plays under the wrong name.
+    func testNextChangesItsMind() {
+        start("local", pictureAfter: 0, traced: true)
+        guard expect(wait(40) { isPlaying && time > 1 }, "a song plays: \(summary)"), expect(wait(20) { isNextReady }, "the next one stands ready") else { return }
+        // Another mode
+        tap("Show video")
+        expect(wait(20) { stream == "video" && hasPicture && isPlaying }, "its video shows: \(summary)")
+        expect(wait(20) { isNextReady }, "the next video stands ready")
+        tap("Audio only")
+        rest(0.3)
+        var before = title
+        tap("Next")
+        expect(wait(12) { title != before && stream == "audio" && isPlaying && time > 0.6 && isRightSong }, "Next right after a change to Audio: \(summary)")
+        // Another order
+        expect(wait(20) { isNextReady }, "the next one stands ready")
+        let ready = state["ahead"] as? String ?? ""
+        tap("Shuffle")
+        rest(2.5)
+        note("        shuffled: \(state["next"] as? String == ready ? "the same one comes next" : "another one comes next")")
+        before = title
+        tap("Next")
+        expect(wait(12) { title != before && isPlaying && time > 0.6 && isRightSong }, "Next in another order: \(summary)")
+        // Quickly, before anything can be ready
+        for turn in 1...4 {
+            before = title
+            guard state["next"] as? String != "" else { break }
+            tap("Next")
+            expect(wait(12) { title != before && isPlaying && time > 0.2 && isRightSong }, "Next in a hurry, \(turn): \(summary)")
+        }
+        // Away and back
+        app.terminate()
+        guard startsWithPicture() else { return }
+        expect(wait(20) { isNextReady }, "the next video stands ready")
+        XCUIDevice.shared.press(.home)
+        rest(6)
+        app.activate()
+        expect(wait(20) { hasPicture && isPlaying }, "the picture is back: \(summary)")
+        before = title
+        var begin = Date()
+        tap("Next")
+        expect(wait(15) { title != before && isPlaying && hasPicture && time > 0.6 && isRightSong }, "Next right after coming back: \(summary)")
+        noteGaps("Next after coming back", since: begin)
+        // It stood ready while the connection went away
+        expect(wait(20) { isNextReady }, "the next video stands ready")
+        before = title
+        begin = Date()
+        tap("Previous")
+        rest(1)
+        tap("Previous")
+        expect(wait(15) { title != before && isPlaying && hasPicture && isRightSong }, "Previous: \(summary)")
+        keepLog("ready-other")
+        keepTrace("ready-other")
+    }
+
     func testSmallAndLargeAgain() {
         guard startsWithPicture() else { return }
         rest(2)
