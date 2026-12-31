@@ -1,6 +1,12 @@
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:575: error: -[TapTests.ScreenTests testUpNextStaysWithFavorites] : failed - a tap on song 2 under Up Next plays it: Say It Plain
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:577: error: -[TapTests.ScreenTests testUpNextStaysWithFavorites] : failed - and after it come the favorites that waited there: ["Half a World Away From the Place We Used to Call Home", "Nova Lane - Paper Moon (Official Audio)", "Glass Gard
+Test Case '-[TapTests.ScreenTests testUpNextStaysWithFavorites]' failed (29.891 seconds).
 
 ok      Favorites open
 ok      Favorites shows Violet Hour
 ok      Violet Hour from Favorites plays
         heard 1.06 s after the tap
 ok      Shuffle brings in all the others: ["Marigold | Official Visualizer", "Slow Harbour", "Mira Sol - Copper Sky [Official Music Video]", "Say It Plain", "Half a World Away From the Place We Used to Call Home", "Nova Lane - Paper Moon (Official Audio)", "Glass Garden (Lyric Video)"]
+FAILED  a tap on song 2 under Up Next plays it: Say It Plain
+FAILED  and after it come the favorites that waited there: ["Half a World Away From the Place We Used to Call Home", "Nova Lane - Paper Moon (Official Audio)", "Glass Garden (Lyric Video)"]
+ok      from Favorites
