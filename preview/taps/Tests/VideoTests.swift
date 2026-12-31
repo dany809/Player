@@ -73,7 +73,10 @@ final class VideoTests: PlayerTestCase {
     private func noteGaps(_ what: String, since start: Date) {
         rest(0.3)
         let found = gaps(since: start)
-        note(String(format: "        %@: no sound for %.2f s, no picture for %.2f s, the time stood still for %.2f s", what, found.sound, found.picture, found.clock))
+        let part = looks.filter { $0.at > start.timeIntervalSince1970 && $0.hasPicture }
+        // How far the picture was behind the sound, and how much faster than the clock it went
+        let behind = part.map { abs(Double($0.new?["avsync"] as? String ?? "") ?? 0) }.max() ?? 0
+        note(String(format: "        %@: no sound for %.2f s, no picture for %.2f s, the time stood still for %.2f s, sound and picture %.2f s apart", what, found.sound, found.picture, found.clock, behind))
     }
 
     private func keepTrace(_ name: String) {

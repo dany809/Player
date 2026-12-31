@@ -1506,7 +1506,7 @@ struct PlayerControlsView: View {
             .frame(width: 32)
             .frame(minHeight: 40, maxHeight: 180)
             .onReceive(AVAudioSession.sharedInstance().publisher(for: \.outputVolume).dropFirst().receive(on: DispatchQueue.main)) { _ in
-                if showControls { resetHideTimer() }
+                if shouldShowControls { resetHideTimer() }
             }
         case .brightness:
             VerticalSlider(

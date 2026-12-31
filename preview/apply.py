@@ -42,7 +42,7 @@ edit("Services/Player/MPV/MPVClient.swift", ("    /// Internal property setter (
         mpvQueue.sync {
             guard let mpv, !isDestroyed else { return [:] }
             var found: [String: String] = [:]
-            for name in ["time-pos", "duration", "pause", "core-idle", "eof-reached", "ao-volume", "ao-mute", "volume", "current-ao", "af"] {
+            for name in ["time-pos", "duration", "pause", "core-idle", "eof-reached", "ao-volume", "ao-mute", "volume", "current-ao", "af", "avsync", "mc", "autosync", "audio-pts", "frame-drop-count", "container-fps"] {
                 if let text = mpv_get_property_string(mpv, name) { found[name] = String(cString: text); mpv_free(text) }
             }
             return found

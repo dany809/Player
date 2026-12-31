@@ -515,6 +515,7 @@ final class MPVBackend: PlayerBackend {
         hasDrawnPicture = false
         hasPictureOff = false
         pictureTrack = "auto"
+        pictureIsInStep()
         hasStartedPlayback = false
         hasReachedEOF = false
         pendingPlayAfterSeek = false
@@ -1033,6 +1034,7 @@ final class MPVBackend: PlayerBackend {
         }
     }
     private var pictureReturnTask: Task<Void, Never>?
+    private var pictureJoinTask: Task<Void, Never>?
 
     /// Video decoding is off (`vid=no`) because the app is in the background
     /// without PiP. Pausing rendering alone keeps mpv decoding every frame
@@ -1085,9 +1087,30 @@ final class MPVBackend: PlayerBackend {
             // An engine that was made while the app was away has nothing to draw on yet.
             if self?.isSetupComplete == false { try? await self?.waitForSetup() }
             guard let self, !Task.isCancelled, !isVideoDisabledForBackground else { return }
+            pictureJoins()
             mpvClient?.setProperty("vid", pictureTrack)
             await followReturningPicture()
         }
+    }
+
+    /// A picture is about to join the song that plays. Some sixty frames later both are in step.
+    private func pictureJoins() {
+        pictureJoinTask?.cancel()
+        mpvClient?.letPictureFollowClock(true)
+        pictureJoinTask = Task { @MainActor [weak self] in
+            let latest = Date().addingTimeInterval(12)
+            while let self, !knowsPictureSize, Date() < latest, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(50)) }
+            let rate = self?.containerFps ?? 0
+            try? await Task.sleep(for: .seconds(min(max(60 / (rate > 0 ? rate : 25), 2), 8)))
+            if !Task.isCancelled { self?.pictureIsInStep() }
+        }
+    }
+
+    private func pictureIsInStep() {
+        guard pictureJoinTask != nil else { return }
+        pictureJoinTask?.cancel()
+        pictureJoinTask = nil
+        mpvClient?.letPictureFollowClock(false)
     }
 
     // MARK: - Turning the picture on and off
@@ -1097,6 +1120,7 @@ final class MPVBackend: PlayerBackend {
         pictureReturnTask?.cancel()
         backgroundVideoDisableWork?.cancel()
         backgroundVideoDisableWork = nil
+        pictureIsInStep()
         hasPictureOff = loadedStreamHasVideo
         loadedStreamHasVideo = false
         isVideoDisabledForBackground = false
@@ -1116,6 +1140,7 @@ final class MPVBackend: PlayerBackend {
         pictureReturnTask?.cancel()
         (hasDrawnPicture, knowsPictureSize) = (false, false)
         (hasPictureOff, isVideoDisabledForBackground, isPictureReturning) = (false, false, false)
+        pictureJoins()
         loadedStreamHasVideo = true
         renderView?.resetFirstFrameTracking()
         #if !targetEnvironment(simulator)
@@ -1148,7 +1173,7 @@ final class MPVBackend: PlayerBackend {
     /// What the picture is as wide as it is high, when there is one.
     var pictureShape: Double? { videoWidth > 0 && videoHeight > 0 ? Double(videoWidth) / Double(videoHeight) : nil }
 
-    /// Checks that the picture came back, and in step with the sound.
+    /// Checks that the picture came back.
     private func followReturningPicture() async {
         let loadingID = currentLoadingID
         let start = Date()
@@ -1162,15 +1187,7 @@ final class MPVBackend: PlayerBackend {
             try? await Task.sleep(for: .milliseconds(200))
             guard !Task.isCancelled, currentLoadingID == loadingID, !isVideoDisabledForBackground else { return }
         }
-        let wait = Date().timeIntervalSince(start)
-        try? await Task.sleep(for: .seconds(1.5))
-        guard !Task.isCancelled, currentLoadingID == loadingID, !isVideoDisabledForBackground, isPlaying,
-              let client = mpvClient, let offset = await client.getDoubleAsync("avsync") else { return }
-        LoggingService.shared.info(
-            "MPV: Picture back after \(String(format: "%.1f", wait))s, avsync=\(String(format: "%.3f", offset))s", category: .mpv
-        )
-        // Both are in memory by now, so this doesn't have to load anything.
-        if abs(offset) > 0.25 { client.seekAsync(to: currentTime, mode: "absolute+exact") }
+        LoggingService.shared.info("MPV: Picture back after \(String(format: "%.1f", Date().timeIntervalSince(start)))s", category: .mpv)
     }
 
     /// Handles player sheet visibility changes for background audio playback.
