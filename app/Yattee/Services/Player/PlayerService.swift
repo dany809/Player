@@ -172,6 +172,8 @@ final class PlayerService {
     @ObservationIgnored private var failedOffline = false
     /// Where a song broke off the last time
     @ObservationIgnored private var brokeOff: (song: VideoID, time: TimeInterval)?
+    /// How often the picture of a song had to be asked for again
+    @ObservationIgnored private var pictureRescues: (song: VideoID, count: Int)?
     private var currentPlayTask: Task<Void, Never>?
 
     /// Video ID that we're currently loading - used to ignore stale time updates from previous video.
@@ -3153,6 +3155,33 @@ extension PlayerService: PlayerBackendDelegate {
             await LocalYouTubeKit.invalidate(song)
             guard !Task.isCancelled else { return }
             await self?.play(video: song, startTime: time)
+        }
+    }
+
+    /// The picture comes again from a new address, while the sound goes on.
+    func backendPictureStandsStill(_ backend: any PlayerBackend) {
+        guard let currentBackend, currentBackend === backend, loadingVideoID == nil, let song = state.currentVideo, song.isOnYouTube,
+              settingsManager?.audioOnlyModeEnabled != true, connectivityMonitor?.isOnline != false, !state.isAwaitingVideo else { return }
+        let count = pictureRescues?.song == song.id ? pictureRescues?.count ?? 0 : 0
+        guard count < 3 else { return }
+        pictureRescues = (song.id, count + 1)
+        LoggingService.shared.logPlayer("Video mode: the picture stands still at \(Int(state.currentTime)) s, asking for it again")
+        pictureTask?.cancel()
+        state.isAwaitingVideo = true
+        pictureTask = Task { @MainActor [weak self] in
+            defer { if self?.state.currentVideo?.id == song.id { self?.state.isAwaitingVideo = false } }
+            await LocalYouTubeKit.invalidate(song)
+            guard let self, !Task.isCancelled, let streams = await streamsWithVideo(for: song) else { return }
+            let choice = selectStreamAndBackend(from: streams, sharp: true)
+            guard !Task.isCancelled, state.currentVideo?.id == song.id, settingsManager?.audioOnlyModeEnabled != true,
+                  let stream = choice.stream, !stream.isAudioOnly else { return }
+            availableStreams = streams
+            if await showPicture(stream) { return }
+            // The sound is worth more. It goes on, and the cover takes the place of the picture.
+            guard !Task.isCancelled, state.currentVideo?.id == song.id, let sound = state.currentAudioStream else { return }
+            state.setCurrentVideo(state.currentVideo, stream: sound, audioStream: nil)
+            state.videoAspectRatio = nil
+            updateSleepPrevention()
         }
     }
 

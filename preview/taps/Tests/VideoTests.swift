@@ -34,7 +34,7 @@ final class VideoTests: PlayerTestCase {
 
     /// One look at every engine that has a song, as mpv has it.
     private struct Look {
-        let at: Double, time: Double, stream: String, title: String, hasPicture: Bool, old: [String: Any]?, new: [String: Any]?
+        let at: Double, time: Double, stream: String, title: String, hasPicture: Bool, frameAge: Double, old: [String: Any]?, new: [String: Any]?
 
         static func isHeard(_ song: [String: Any]?) -> Bool {
             guard let song, song["plays"] as? Bool == true, song["pause"] as? String == "no", song["ao-mute"] as? String != "yes" else { return false }
@@ -51,7 +51,7 @@ final class VideoTests: PlayerTestCase {
             guard let read = try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any] else { return nil }
             return Look(
                 at: read["at"] as? Double ?? 0, time: read["time"] as? Double ?? 0, stream: read["stream"] as? String ?? "", title: read["title"] as? String ?? "",
-                hasPicture: read["picture"] as? Bool == true && (read["new"] as? [String: Any])?["vid"] as? String ?? "no" != "no", old: read["old"] as? [String: Any], new: read["new"] as? [String: Any]
+                hasPicture: read["picture"] as? Bool == true && (read["new"] as? [String: Any])?["vid"] as? String ?? "no" != "no", frameAge: read["frameAge"] as? Double ?? 0, old: read["old"] as? [String: Any], new: read["new"] as? [String: Any]
             )
         }
     }
@@ -77,6 +77,11 @@ final class VideoTests: PlayerTestCase {
         // How far the picture was behind the sound, and how much faster than the clock it went
         let behind = part.map { abs(Double($0.new?["avsync"] as? String ?? "") ?? 0) }.max() ?? 0
         note(String(format: "        %@: no sound for %.2f s, no picture for %.2f s, the time stood still for %.2f s, sound and picture %.2f s apart", what, found.sound, found.picture, found.clock, behind))
+    }
+
+    /// The player asked for a picture again that stood still. Only a broken connection may lead to that.
+    private var asksForPicture: Bool {
+        ((try? String(contentsOf: folder.appendingPathComponent("applog.txt"), encoding: .utf8)) ?? "").contains("the picture stands still")
     }
 
     private func keepTrace(_ name: String) {
@@ -221,6 +226,33 @@ final class VideoTests: PlayerTestCase {
         keepTrace("breaks-off")
     }
 
+    /// The connection of the picture breaks off, as on the way out of the house. The sound has all that it needs.
+    func testPictureThatStandsStill() {
+        guard startsWithPicture(clip: "halts") else { return }
+        let song = title, begin = Date()
+        expect(wait(120) { time > 80 || title != song }, "it goes on: \(summary)")
+        expect(title == song && isPlaying && hasPicture, "and it is still the same video: \(summary)")
+        expect((state["frameAge"] as? Double ?? 99) < 1.5, "the picture moves: the last frame came \(state["frameAge"] ?? "?") s ago")
+        let part = looks.filter { $0.at > begin.timeIntervalSince1970 + 3 }
+        note(String(format: "        it stood still for %.1f s at most, and there was no sound for %.2f s", part.map(\.frameAge).max() ?? 0, gaps(since: begin).sound))
+        picture("v-halts")
+        expect(asksForPicture, "the player noticed it")
+        keepLog("v-halts")
+        keepTrace("v-halts")
+    }
+
+    /// The rest of the picture can't be had at all. The sound goes on, under the cover.
+    func testPictureThatIsGone() {
+        guard startsWithPicture(clip: "ends") else { return }
+        let song = title, begin = Date()
+        expect(wait(120) { time > 90 || title != song }, "it goes on: \(summary)")
+        expect(title == song && isPlaying && stream == "audio" && !hasPicture, "only the sound, and the same song: \(summary)")
+        note(String(format: "        there was no sound for %.2f s", gaps(since: begin).sound))
+        picture("v-gone")
+        keepLog("v-gone")
+        keepTrace("v-gone")
+    }
+
     /// Something else comes next, after one stood ready already. It never plays under the wrong name.
     func testNextChangesItsMind() {
         start("local", pictureAfter: 0, traced: true)
@@ -267,9 +299,8 @@ final class VideoTests: PlayerTestCase {
         expect(wait(20) { isNextReady }, "the next video stands ready")
         before = title
         begin = Date()
-        tap("Previous")
-        rest(1)
-        tap("Previous")
+        // Back to the start of this one, and then to the one before. On a slow Mac it takes more than two taps.
+        for _ in 1...4 where title == before { tap("Previous"); rest(0.7) }
         expect(wait(15) { title != before && isPlaying && hasPicture && isRightSong }, "Previous: \(summary)")
         keepLog("ready-other")
         keepTrace("ready-other")
@@ -439,6 +470,7 @@ final class VideoTests: PlayerTestCase {
             expect(wait(20) { state["inFront"] as? Bool == true && isPlaying && hasPicture }, "after \(Int(seconds)) s away the picture is back: \(summary)")
             rest(3)
             noteGaps("back after \(Int(seconds)) s", since: begin)
+            expect(!asksForPicture, "the picture never counted as standing still")
             picture("v-back-\(Int(seconds))-later")
         }
         keepLog("v-away")
@@ -654,6 +686,7 @@ final class VideoTests: PlayerTestCase {
             guard expect(wait(50) { title != first && isPlaying && time > 6.5 && hasPicture }, "video \(turn + 1) plays: \(summary)") else { break }
             noteGaps("from one video into the next", since: begin)
         }
+        expect(!asksForPicture, "no picture counted as standing still")
         keepLog("v-cross")
         keepTrace("v-cross")
     }
@@ -722,7 +755,8 @@ final class VideoTests: PlayerTestCase {
         let begin = Date()
         for name in ["Audio only", "Show video", "Audio only", "Show video", "Audio only", "Show video"] {
             tap(name)
-            // The buttons are somewhere else then
+            // The buttons are somewhere else then. A slow Mac needs a while to notice.
+            _ = wait(3) { (stream == "video") == (name == "Show video") }
             rest(0.6)
         }
         expect(wait(15) { stream == "video" && isPlaying && hasPicture }, "it ends with the video: \(summary)")
