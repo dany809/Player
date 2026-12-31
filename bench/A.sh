@@ -7,10 +7,10 @@ for n in 1 2; do
   python3 - "$base/s.txt" "$out/scroll-$n.txt" <<'P'
 import sys,re
 t=open(sys.argv[1],errors='replace').read()
-i=t.index('com.apple.main-thread'); i=t.rfind('\n',0,i)+1
+m=re.search(r'\n    \d+ Thread_[^\n]*(?:Main Thread|com.apple.main-thread)',t); i=m.start()+1
 j=re.search(r'\n    \d+ Thread_',t[i+10:]); part=t[i:i+10+(j.start() if j else len(t))]
 open(sys.argv[2],'w').write(part[:3500000])
-k=t.find('Sort by top of stack'); open(sys.argv[2].replace('scroll','tops'),'w').write(t[k:k+9000])
+k=t.find('Sort by top of stack'); open(sys.argv[2].replace('scroll-','tops-'),'w').write(t[k:k+9000])
 P
-  sleep 14
+  sleep 12
 done
