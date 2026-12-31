@@ -728,6 +728,22 @@ final class ScreenTests: PlayerTestCase {
         try? FileManager.default.copyItem(at: folder.appendingPathComponent("crossing.txt"), to: folder.appendingPathComponent("log-\(name)-trace.txt"))
     }
 
+    /// Looks whether the song before this one was heard together with it, long enough and to its end.
+    private func expectCrossing(from first: String) {
+        let looks = crossings, recent = (looks.last?.at ?? 0) - 9
+        let both: [Crossing] = looks.filter { $0.at > recent && $0.title != first && Crossing.sounds($0.old) && Crossing.sounds($0.new) }
+        guard expect(both.count > 10, "both songs are heard together: \(both.count) looks"), let begin = both.first, let end = both.last else { return }
+        let volumes = [begin.old, end.old, begin.new, end.new].map { "\(Int(Crossing.volume($0)))" }
+        note("        together for " + String(format: "%.1f", end.at - begin.at) + " s; the last song \(volumes[0]) → \(volumes[1]) %, the next \(volumes[2]) → \(volumes[3]) %"
+            + ", the last one got to " + String(format: "%.2f", Crossing.time(end.old)) + " of 26 s")
+        expect(end.at - begin.at > 4, "for about five seconds")
+        expect(Crossing.volume(begin.old) > 85 && Crossing.volume(end.old) < 25, "the last one fades out")
+        expect(Crossing.volume(begin.new) < 30 && Crossing.volume(end.new) > 85, "the next one swells")
+        expect(Crossing.time(end.old) > 25.4, "and the last one is played to its end")
+        let after = crossings.filter { $0.title == title && $0.old == nil && $0.at > end.at }
+        expect(after.isEmpty || after.contains { Crossing.sounds($0.new) }, "then the next one goes on alone")
+    }
+
     /// With a crossfade both songs are heard for a while: the last one to its very end,
     /// getting quieter, and the next one getting louder. "usual" is what comes with the app.
     func testCrossfade() {
@@ -741,18 +757,7 @@ final class ScreenTests: PlayerTestCase {
                 film("crossfade", frames: 14, every: 0.05)
             }
             guard expect(wait(50) { title != first && isPlaying && time > 6.5 }, "song \(turn + 1) plays") else { break }
-            let looks = crossings, recent = (looks.last?.at ?? 0) - 9
-            let both: [Crossing] = looks.filter { $0.at > recent && $0.title != first && Crossing.sounds($0.old) && Crossing.sounds($0.new) }
-            guard expect(both.count > 10, "both songs are heard together: \(both.count) looks"), let begin = both.first, let end = both.last else { continue }
-            let volumes = [begin.old, end.old, begin.new, end.new].map { "\(Int(Crossing.volume($0)))" }
-            note("        together for " + String(format: "%.1f", end.at - begin.at) + " s; the last song \(volumes[0]) → \(volumes[1]) %, the next \(volumes[2]) → \(volumes[3]) %"
-                + ", the last one got to " + String(format: "%.2f", Crossing.time(end.old)) + " of 26 s")
-            expect(end.at - begin.at > 4, "for about five seconds")
-            expect(Crossing.volume(begin.old) > 85 && Crossing.volume(end.old) < 25, "the last one fades out")
-            expect(Crossing.volume(begin.new) < 30 && Crossing.volume(end.new) > 85, "the next one swells")
-            expect(Crossing.time(end.old) > 25.4, "and the last one is played to its end")
-            let after = crossings.filter { $0.title == title && $0.old == nil && $0.at > end.at }
-            expect(after.isEmpty || after.contains { Crossing.sounds($0.new) }, "then the next one goes on alone")
+            expectCrossing(from: first)
             if turn == 1 { picture("crossfade") }
         }
         let before = time
@@ -761,6 +766,23 @@ final class ScreenTests: PlayerTestCase {
         expect(state["expanded"] as? Bool == true, "the player stays open")
         keepLog("crossfade")
         keepCrossings("crossfade")
+    }
+
+    /// The same with the app out of sight, when finding the next song takes as long as it does with YouTube.
+    func testCrossfadeOnTheHomeScreen() {
+        start("local-cross", lookup: 2.5, sound: "usual")
+        expect(wait(30) { isPlaying && time > 1 }, "it plays")
+        XCUIDevice.shared.press(.home)
+        for turn in 1...3 {
+            let first = title
+            guard expect(wait(50) { title != first && isPlaying && time > 6.5 }, "song \(turn + 1) plays") else { break }
+            expect(state["inFront"] as? Bool == false, "with the app out of sight")
+            expectCrossing(from: first)
+        }
+        app.activate()
+        expect(wait(8) { state["inFront"] as? Bool == true } && isPlaying, "and the app shows it when it is back")
+        keepLog("crossfade-home")
+        keepCrossings("crossfade-home")
     }
 
     /// Without a crossfade a song is heard to its last second, and then the next one comes.
