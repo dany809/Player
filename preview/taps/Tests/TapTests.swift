@@ -230,6 +230,7 @@ final class TapTests: PlayerTestCase {
             rest(turn % 2 == 0 ? 1 : 4)
             for pause in [0.0, 3.3, 0.8] { fling(8); rest(pause) }
             XCTAssertTrue(app.buttons["Close lyrics"].waitForExistence(timeout: 20), "round \(turn + 1)")
+            keepLog("lyrics-long-\(turn)")
             app.terminate()
         }
     }
