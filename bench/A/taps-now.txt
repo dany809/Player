@@ -8,6 +8,7 @@ Test Case '-[TapTests.ScreenTests testMixesAndRecap]' passed (52.345 seconds).
 Test Case '-[TapTests.ScreenTests testPauseWhileSongsCross]' passed (52.291 seconds).
 Test Case '-[TapTests.ScreenTests testPlayerGoesOn]' passed (23.163 seconds).
 Test Case '-[TapTests.ScreenTests testPlaylists]' passed (17.167 seconds).
+Test Case '-[TapTests.ScreenTests testQueue]' passed (23.189 seconds).
 
 ok      it plays
 ok      the next song plays
@@ -129,3 +130,11 @@ ok      a playlist opens with its songs
 ok      the playlist shows Low Winter Sun
 ok      Low Winter Sun from the playlist plays
         heard 1.51 s after the tap
+ok      the queue opens
+ok      with what plays now
+ok      the queue has clean texts []
+ok      songs wait: ["Slow Harbour", "Mira Sol - Copper Sky [Official Music Video]", "Marigold | Official Visualizer", "Night Bus Home", "Cassette Summer"]
+ok      a song can be dragged to another place: ["Mira Sol - Copper Sky [Official Music Video]", "Marigold | Official Visualizer", "Slow Harbour", "Night Bus Home", "Cassette Summer"]
+ok      Clear empties it
+ok      with a way back
+ok      Undo brings it back
