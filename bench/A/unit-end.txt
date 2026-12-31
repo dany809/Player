@@ -1,0 +1,274 @@
+tee.app/PlugIns/YatteeTests.xctest --extracted-metadata-path /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app/PlugIns/YatteeTests.xctest/Metadata.appintents --metadata-file-list /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/YatteeTests.DependencyMetadataFileList --source-file /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app/PlugIns/YatteeTests.xctest/Info.plist --archive-ssu-assets
+2026-12-31 06:28:08.010 appintentsnltrainingprocessor[30563:326486] Parsing options for appintentsnltrainingprocessor
+2026-12-31 06:28:08.010 appintentsnltrainingprocessor[30563:326486] Starting AppIntents SSU YAML Generation
+2026-12-31 06:28:08.010 appintentsnltrainingprocessor[30563:326486] No AppShortcuts found - Skipping.
+
+CodeSign /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app/PlugIns/YatteeTests.xctest (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app/PlugIns/YatteeTests.xctest
+
+RegisterExecutionPolicyException /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app/PlugIns/YatteeTests.xctest (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    builtin-RegisterExecutionPolicyException /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app/PlugIns/YatteeTests.xctest
+
+Touch /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app/PlugIns/YatteeTests.xctest (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    /usr/bin/touch -c /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app/PlugIns/YatteeTests.xctest
+
+CodeSign /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app/Yattee.debug.dylib (in target 'Yattee' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app/Yattee.debug.dylib
+
+CodeSign /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app/__preview.dylib (in target 'Yattee' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app/__preview.dylib
+
+CodeSign /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app (in target 'Yattee' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/Yattee.build/Yattee.app.xcent --timestamp\=none --generate-entitlement-der /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app
+
+ValidateEmbeddedBinary /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app/PlugIns/YatteeShareExtension.appex (in target 'Yattee' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app/PlugIns/YatteeShareExtension.appex -signing-cert - -info-plist-path /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app/Info.plist
+
+ValidateEmbeddedBinary /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app/PlugIns/PlayerWidgets.appex (in target 'Yattee' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app/PlugIns/PlayerWidgets.appex -signing-cert - -info-plist-path /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app/Info.plist
+
+RegisterExecutionPolicyException /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app (in target 'Yattee' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    builtin-RegisterExecutionPolicyException /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app
+
+Validate /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app (in target 'Yattee' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    builtin-validationUtility /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app (in target 'Yattee' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    /usr/bin/touch -c /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app
+
+2026-12-31 06:28:15.257321+0000 Yattee[30616:326957] [Connection] Unable to find entitlement for KVS store
+2026-12-31 06:28:15.257707+0000 Yattee[30616:326957] [Connection] BUG IN CLIENT OF KVS: Trying to initialize NSUbiquitousKeyValueStore without a store identifier. Please specify your store identifier in the 'com.apple.developer.ubiquity-kvstore-identifier' entitlement.
+2026-12-31 06:28:15.273905+0000 Yattee[30616:326957] [LoggingService] [CloudKit] iCloud container entitlement missing (re-signed build) - CloudKit sync unavailable
+2026-12-31 06:28:15.338046+0000 Yattee[30616:326957] [LoggingService] [General] Hardware decode capabilities: H.264/AVC: No, HEVC/H.265: No, HEVC with Alpha: No, Dolby Vision HEVC: No, VP9: No, AV1: No, ProRes: No
+2026-12-31 06:28:15.338203+0000 Yattee[30616:326957] [LoggingService] [General] Preferred codec order: H.264
+2026-12-31 06:28:15.348801+0000 Yattee[30616:326957] [LoggingService] [ImageLoading] Image pipeline configured - Memory: 100MB, Disk: 300MB
+2026-12-31 06:28:15.387669+0000 Yattee[30616:326957] [LoggingService] [Diagnostics] Diagnostics started - app: state=active protectedData=locked scenes=[] idleTimerDisabled=false
+device: thermal=nominal battery=? batteryState=unknown lowPower=false
+mainRunLoop: wakeups=0 since last sample
+player: state=idle pip=inactive backend=mpv video=none time=0/0 publishesTime=true
+audio: category=AVAudioSessionCategorySoloAmbient mode=AVAudioSessionModeDefault otherAudioPlaying=false silenceSecondaryHint=false route=[Speaker(Speaker)]
+render: no MPV render views
+2026-12-31 06:28:15.412626+0000 Yattee[30616:326957] [LoggingService] [Diagnostics] didFinishLaunching - applicationState: 2, prewarm: false, assertion: true
+2026-12-31 06:28:15.478302+0000 Yattee[30616:326957] [LoggingService] [CloudKit] SwiftData initialized with local storage (CloudKit sync via CKSyncEngine) - store: /Users/runner/Library/Developer/CoreSimulator/Devices/F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8/data/Containers/Data/Application/C5D05EF7-523F-4644-B18A-E8AE3DD68589/Library/Application Support/Player/library.store, existed: true
+2026-12-31 06:28:15.478697+0000 Yattee[30616:326957] [LoggingService] [Diagnostics] SwiftData store opened - trigger: didFinishLaunching, duration: 0.066s, afterInit: 0.148s, didFinishLaunching: true, prewarm: false, existed: true, store: /Users/runner/Library/Developer/CoreSimulator/Devices/F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8/data/Containers/Data/Application/C5D05EF7-523F-4644-B18A-E8AE3DD68589/Library/Application Support/Player/library.store
+2026-12-31 06:28:15.561192+0000 Yattee[30616:326957] [MenuBuilder] Inserted elements conflict with existing elements:
+
+Keyboard Shortcut (duplicate modifierFlags: command, input: ,):
+- Existing keyboard shortcut: <UIKeyCommand: 0x104ab7640; title = Player Settings…; action: orderFrontPreferencesPanel:; input: ,; modifierFlags: Cmd>
+- Conflicting keyboard shortcut: <UIKeyCommand: 0x105d6db20; title = Go to Settings; action: _performMainMenuShortcutKeyCommand:; input: ,; modifierFlags: Cmd>
+Ensure all keyboard shortcuts are unique to avoid undefined behavior.
+
+Make a symbolic breakpoint at _UIMenuBuilderError to catch this in the debugger.
+2026-12-31 06:28:15.632091+0000 Yattee[30616:326957] [LoggingService] [Diagnostics] App will enter foreground - app: state=inactive protectedData=available scenes=[foregroundInactive] idleTimerDisabled=false
+device: thermal=nominal battery=? batteryState=unknown lowPower=false
+mainRunLoop: wakeups=0 since last sample
+player: state=idle pip=inactive backend=mpv video=none time=0/0 publishesTime=true
+audio: category=AVAudioSessionCategorySoloAmbient mode=AVAudioSessionModeDefault otherAudioPlaying=false silenceSecondaryHint=false route=[Speaker(Speaker)]
+render: no MPV render views
+2026-12-31 06:28:16.317492+0000 Yattee[30616:327152] [] nw_protocol_instance_set_output_handler Not calling remove_input_handler on 0x1261c6000:socket
+2026-12-31 06:28:16.319707+0000 Yattee[30616:327152] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C1] Connection has no local endpoint
+2026-12-31 06:28:16.320102+0000 Yattee[30616:327152] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C1] Connection has no local endpoint
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+2026-12-31 06:28:16.408214+0000 Yattee[30616:326957] [LoggingService] [CloudKit] CloudKit sync disabled at startup, skipping engine setup
+2026-12-31 06:28:16.421427+0000 Yattee[30616:326957] [LoggingService] [General] [ScenePhase] Transition to: active
+2026-12-31 06:28:16.434200+0000 Yattee[30616:326957] [LoggingService] [Diagnostics] App did become active - app: state=active protectedData=available scenes=[foregroundActive] idleTimerDisabled=false
+device: thermal=nominal battery=? batteryState=unknown lowPower=false
+mainRunLoop: wakeups=0 since last sample
+player: state=idle pip=inactive backend=mpv video=none time=0/0 publishesTime=true
+audio: category=AVAudioSessionCategorySoloAmbient mode=AVAudioSessionModeDefault otherAudioPlaying=false silenceSecondaryHint=false route=[Speaker(Speaker)]
+render: no MPV render views
+2026-12-31 06:28:16.434741+0000 Yattee[30616:326957] [LoggingService] [Player] Media activation: application did become active; bundle=stream.yattee.app
+2026-12-31 06:28:16.445240+0000 Yattee[30616:327153] [LoggingService] [General] Loaded 2 player controls presets
+2026-12-31 06:28:17.081240+0000 Yattee[30616:326957] [LoggingService] [Diagnostics] Heartbeat [active] - cpu: process=139.8% over 1s threads=12 footprint=62MB
+hotThreads: main 80.4%, unnamed 45.7%
+wakeups 43/s (idle 0, interrupt 43) | gpu 0.0%
+mainThread: latency=360ms
+app: state=active protectedData=available scenes=[foregroundActive] idleTimerDisabled=false
+device: thermal=nominal battery=? batteryState=unknown lowPower=false
+mainRunLoop: wakeups=0 since last sample
+player: state=idle pip=inactive backend=mpv video=none time=0/0 publishesTime=true
+audio: category=AVAudioSessionCategorySoloAmbient mode=AVAudioSessionModeDefault otherAudioPlaying=false silenceSecondaryHint=false route=[Speaker(Speaker)]
+render: no MPV render views
+2026-12-31 06:28:17.203254+0000 Yattee[30616:326957] [LoggingService] [MPV] Creating handle...
+2026-12-31 06:28:17.203440+0000 Yattee[30616:326957] [LoggingService] [MPV] Handle created, configuring options...
+2026-12-31 06:28:17.203507+0000 Yattee[30616:326957] [LoggingService] [MPV] Failed to set option sw-fast=yes - option not found
+2026-12-31 06:28:17.214550+0000 Yattee[30616:326957] [LoggingService] [MPV] Failed to set option vf=scale=w=min(iw\,1280):h=min(ih\,720) - error setting option
+2026-12-31 06:28:17.214742+0000 Yattee[30616:326957] [LoggingService] [MPV] Applying subtitle option - sub-font=sans-serif
+2026-12-31 06:28:17.214940+0000 Yattee[30616:326957] [LoggingService] [MPV] Applying subtitle option - sub-border-color=#FF000000
+2026-12-31 06:28:17.215051+0000 Yattee[30616:326957] [LoggingService] [MPV] Applying subtitle option - sub-border-size=2.5
+2026-12-31 06:28:17.215186+0000 Yattee[30616:326957] [LoggingService] [MPV] Applying subtitle option - sub-color=#FFFFFFFF
+2026-12-31 06:28:17.215251+0000 Yattee[30616:326957] [LoggingService] [MPV] Applying subtitle option - sub-italic=no
+2026-12-31 06:28:17.215451+0000 Yattee[30616:326957] [LoggingService] [MPV] Applying subtitle option - sub-bold=no
+2026-12-31 06:28:17.215578+0000 Yattee[30616:326957] [LoggingService] [MPV] Applying subtitle option - sub-border-style=outline-and-shadow
+2026-12-31 06:28:17.222922+0000 Yattee[30616:326957] [LoggingService] [MPV] Applying subtitle option - sub-font-size=60
+2026-12-31 06:28:17.223073+0000 Yattee[30616:326957] [LoggingService] [MPV] Applying subtitle option - sub-back-color=#00000000
+2026-12-31 06:28:17.223289+0000 Yattee[30616:326957] [LoggingService] [MPV] Applying subtitle option - sub-margin-y=30
+2026-12-31 06:28:17.223357+0000 Yattee[30616:326957] [LoggingService] [MPV] Options configured, initializing...
+2026-12-31 06:28:17.223571+0000 Yattee[30616:326957] [LoggingService] [MPV] Initialized, setting up property observers...
+2026-12-31 06:28:17.223663+0000 Yattee[30616:326957] [LoggingService] [MPV] Starting event loop...
+2026-12-31 06:28:17.223780+0000 Yattee[30616:326957] [LoggingService] [MPV] Fully initialized
+2026-12-31 06:28:17.223913+0000 Yattee[30616:326957] [LoggingService] [MPV] MPV version info - MPV: mpv v0.41.0-dirty
+FFmpeg: n8.1.2
+API: 2.5
+2026-12-31 06:28:17.224568+0000 Yattee[30616:326957] [LoggingService] [MPV] Creating software render context...
+2026-12-31 06:28:17.224895+0000 Yattee[30616:326957] [LoggingService] [MPV] Software render context created successfully
+2026-12-31 06:28:17.225358+0000 Yattee[30616:326957] [LoggingService] [MPV] MPV backend initialized - setup=0.041s, sinceInit=0.110s, gl=0.026s
+Test Suite 'Selected tests' started at 2026-12-31 06:28:17.266.
+Test Suite 'YatteeTests.xctest' started at 2026-12-31 06:28:17.266.
+Test Suite 'YatteeTests.xctest' passed at 2026-12-31 06:28:17.266.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-31 06:28:17.266.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 1902
+↳ Target Platform: arm64-apple-ios13.0-simulator
+◇ Suite "Library store" started.
+◇ Test "Comes along from where earlier versions kept it, and stays there too" started.
+2026-12-31 06:28:17.334150+0000 Yattee[30616:326957] [LoggingService] [Diagnostics] Library copied to the app's own folder - from: /Users/runner/Library/Developer/CoreSimulator/Devices/F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8/data/Containers/Data/Application/C5D05EF7-523F-4644-B18A-E8AE3DD68589/tmp/library-01E1CA13-25B2-40B3-8B58-CC661AACD506/shared/default.store
+✔ Test "Comes along from where earlier versions kept it, and stays there too" passed after 0.008 seconds.
+◇ Test "Is only brought over once" started.
+✔ Test "Is only brought over once" passed after 0.002 seconds.
+◇ Test "Starts empty where there was none" started.
+✔ Test "Starts empty where there was none" passed after 0.001 seconds.
+◇ Test "Is set aside and not deleted" started.
+✔ Test "Is set aside and not deleted" passed after 0.003 seconds.
+◇ Test "Still has its songs after it moved" started.
+2026-12-31 06:28:17.409682+0000 Yattee[30616:326957] [LoggingService] [Diagnostics] Library copied to the app's own folder - from: /Users/runner/Library/Developer/CoreSimulator/Devices/F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8/data/Containers/Data/Application/C5D05EF7-523F-4644-B18A-E8AE3DD68589/tmp/library-7DC66580-BD87-4384-BEC6-9014E1FA6700/shared/default.store
+✔ Test "Still has its songs after it moved" passed after 0.094 seconds.
+◇ Test "A damaged one is told apart from an empty one" started.
+2026-12-31 06:28:17.447413+0000 Yattee[30616:326957] [error] CoreData: error: addPersistentStoreWithType:configuration:URL:options:error: returned error NSCocoaErrorDomain (259)
+CoreData: error: addPersistentStoreWithType:configuration:URL:options:error: returned error NSCocoaErrorDomain (259)
+2026-12-31 06:28:17.448019+0000 Yattee[30616:326957] [error] CoreData: error: userInfo:
+CoreData: error: userInfo:
+2026-12-31 06:28:17.448196+0000 Yattee[30616:326957] [error] CoreData: error: 	NSFilePath : /Users/runner/Library/Developer/CoreSimulator/Devices/F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8/data/Containers/Data/Application/C5D05EF7-523F-4644-B18A-E8AE3DD68589/tmp/library-B7353D1D-3DD0-4975-BF71-584D52A21B90/own/library.store
+CoreData: error: 	NSFilePath : /Users/runner/Library/Developer/CoreSimulator/Devices/F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8/data/Containers/Data/Application/C5D05EF7-523F-4644-B18A-E8AE3DD68589/tmp/library-B7353D1D-3DD0-4975-BF71-584D52A21B90/own/library.store
+2026-12-31 06:28:17.457227+0000 Yattee[30616:326957] [error] CoreData: error: 	NSSQLiteErrorDomain : 26
+CoreData: error: 	NSSQLiteErrorDomain : 26
+2026-12-31 06:28:17.457557+0000 Yattee[30616:326957] [error] CoreData: error: storeType: SQLite
+CoreData: error: storeType: SQLite
+2026-12-31 06:28:17.457774+0000 Yattee[30616:326957] [error] CoreData: error: configuration: default
+CoreData: error: configuration: default
+2026-12-31 06:28:17.457894+0000 Yattee[30616:326957] [error] CoreData: error: URL: file:///Users/runner/Library/Developer/CoreSimulator/Devices/F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8/data/Containers/Data/Application/C5D05EF7-523F-4644-B18A-E8AE3DD68589/tmp/library-B7353D1D-3DD0-4975-BF71-584D52A21B90/own/library.store
+CoreData: error: URL: file:///Users/runner/Library/Developer/CoreSimulator/Devices/F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8/data/Containers/Data/Application/C5D05EF7-523F-4644-B18A-E8AE3DD68589/tmp/library-B7353D1D-3DD0-4975-BF71-584D52A21B90/own/library.store
+CoreData: annotation: options:
+CoreData: annotation: 	NSMigratePersistentStoresAutomaticallyOption : 1
+CoreData: annotation: 	NSInferMappingModelAutomaticallyOption : 1
+CoreData: annotation: 	NSPersistentStoreRemoteChangeNotificationOptionKey : 1
+CoreData: annotation: 	NSPersistentHistoryTrackingKey : 1
+2026-12-31 06:28:17.479218+0000 Yattee[30616:326957] [error] CoreData: error: <NSPersistentStoreCoordinator: 0x1260fa380>: Attempting recovery from error encountered during addPersistentStore: 0x1081ae490 Error Domain=NSCocoaErrorDomain Code=259 "The file “library.store” couldn’t be opened because it isn’t in the correct format." UserInfo={NSFilePath=/Users/runner/Library/Developer/CoreSimulator/Devices/F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8/data/Containers/Data/Application/C5D05EF7-523F-4644-B18A-E8AE3DD68589/tmp/library-B7353D1D-3DD0-4975-BF71-584D52A21B90/own/library.store, NSSQLiteErrorDomain=26}
+CoreData: error: <NSPersistentStoreCoordinator: 0x1260fa380>: Attempting recovery from error encountered during addPersistentStore: 0x1081ae490 Error Domain=NSCocoaErrorDomain Code=259 "The file “library.store” couldn’t be opened because it isn’t in the correct format." UserInfo={NSFilePath=/Users/runner/Library/Developer/CoreSimulator/Devices/F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8/data/Containers/Data/Application/C5D05EF7-523F-4644-B18A-E8AE3DD68589/tmp/library-B7353D1D-3DD0-4975-BF71-584D52A21B90/own/library.store, NSSQLiteErrorDomain=26}
+2026-12-31 06:28:17.480001+0000 Yattee[30616:326957] [error] CoreData: error: Store failed to load.  <NSPersistentStoreDescription: 0x1081aed30> (type: SQLite, url: file:///Users/runner/Library/Developer/CoreSimulator/Devices/F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8/data/Containers/Data/Application/C5D05EF7-523F-4644-B18A-E8AE3DD68589/tmp/library-B7353D1D-3DD0-4975-BF71-584D52A21B90/own/library.store) with error = Error Domain=NSCocoaErrorDomain Code=259 "The file “library.store” couldn’t be opened because it isn’t in the correct format." UserInfo={NSFilePath=/Users/runner/Library/Developer/CoreSimulator/Devices/F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8/data/Containers/Data/Application/C5D05EF7-523F-4644-B18A-E8AE3DD68589/tmp/library-B7353D1D-3DD0-4975-BF71-584D52A21B90/own/library.store, NSSQLiteErrorDomain=26} with userInfo {
+    NSFilePath = "/Users/runner/Library/Developer/CoreSimulator/Devices/F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8/data/Containers/Data/Application/C5D05EF7-523F-4644-B18A-E8AE3DD68589/tmp/library-B7353D1D-3DD0-4975-BF71-584D52A21B90/own/library.store";
+    NSSQLiteErrorDomain = 26;
+}
+CoreData: error: Store failed to load.  <NSPersistentStoreDescription: 0x1081aed30> (type: SQLite, url: file:///Users/runner/Library/Developer/CoreSimulator/Devices/F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8/data/Containers/Data/Application/C5D05EF7-523F-4644-B18A-E8AE3DD68589/tmp/library-B7353D1D-3DD0-4975-BF71-584D52A21B90/own/library.store) with error = Error Domain=NSCocoaErrorDomain Code=259 "The file “library.store” couldn’t be opened because it isn’t in the correct format." UserInfo={NSFilePath=/Users/runner/Library/Developer/CoreSimulator/Devices/F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8/data/Containers/Data/Application/C5D05EF7-523F-4644-B18A-E8AE3DD68589/tmp/library-B7353D1D-3DD0-4975-BF71-584D52A21B90/own/library.store, NSSQLiteErrorDomain=26} with userInfo {
+    NSFilePath = "/Users/runner/Library/Developer/CoreSimulator/Devices/F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8/data/Containers/Data/Application/C5D05EF7-523F-4644-B18A-E8AE3DD68589/tmp/library-B7353D1D-3DD0-4975-BF71-584D52A21B90/own/library.store";
+    NSSQLiteErrorDomain = 26;
+}
+2026-12-31 06:28:17.481642+0000 Yattee[30616:326957] [DataStore] Repair of Optional(file:///Users/runner/Library/Developer/CoreSimulator/Devices/F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8/data/Containers/Data/Application/C5D05EF7-523F-4644-B18A-E8AE3DD68589/tmp/library-B7353D1D-3DD0-4975-BF71-584D52A21B90/own/library.store) was not required
+2026-12-31 06:28:17.483206+0000 Yattee[30616:326957] [DataStore] Unresolved error loading container Error Domain=NSCocoaErrorDomain Code=259 "The file “library.store” couldn’t be opened because it isn’t in the correct format." UserInfo={NSFilePath=/Users/runner/Library/Developer/CoreSimulator/Devices/F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8/data/Containers/Data/Application/C5D05EF7-523F-4644-B18A-E8AE3DD68589/tmp/library-B7353D1D-3DD0-4975-BF71-584D52A21B90/own/library.store, NSSQLiteErrorDomain=26}
+✔ Test "A damaged one is told apart from an empty one" passed after 0.061 seconds.
+◇ Test "A session comes back with its queue" started.
+✔ Test "A session comes back with its queue" passed after 0.015 seconds.
+✔ Suite "Library store" passed after 0.192 seconds.
+◇ Suite "Sound" started.
+◇ Test "The equalizer is left out while it is off or flat" started.
+✔ Test "The equalizer is left out while it is off or flat" passed after 0.001 seconds.
+◇ Test "What is raised is made quieter as a whole, so that it doesn't distort" started.
+✔ Test "What is raised is made quieter as a whole, so that it doesn't distort" passed after 0.001 seconds.
+◇ Test "Every preset has a band for each frequency" started.
+✔ Test "Every preset has a band for each frequency" passed after 0.001 seconds.
+◇ Test "Loud songs are turned down, quiet ones up only a little" started.
+✔ Test "Loud songs are turned down, quiet ones up only a little" passed after 0.001 seconds.
+◇ Test "Songs cross unless somebody doesn't want it" started.
+✔ Test "Songs cross unless somebody doesn't want it" passed after 0.001 seconds.
+◇ Test "Choices of another version are read as far as they go" started.
+✔ Test "Choices of another version are read as far as they go" passed after 0.001 seconds.
+✔ Suite "Sound" passed after 0.005 seconds.
+◇ Suite "Queue" started.
+◇ Test "Without Shuffle a list goes on below the song that was tapped" started.
+✔ Test "Without Shuffle a list goes on below the song that was tapped" passed after 0.004 seconds.
+◇ Test "Shuffle that is on already plays all of Favorites, also what is above the tapped song" started.
+✔ Test "Shuffle that is on already plays all of Favorites, also what is above the tapped song" passed after 0.007 seconds.
+◇ Test "Shuffle that is turned on later brings in what is above, once each" started.
+✔ Test "Shuffle that is turned on later brings in what is above, once each" passed after 0.008 seconds.
+◇ Test "Two favorites take turns" started.
+2026-12-31 06:28:17.552020+0000 Yattee[30616:326957] [LoggingService] [Player] Shuffle: all 2 songs of the list again
+2026-12-31 06:28:17.555633+0000 Yattee[30616:326957] [LoggingService] [Player] Shuffle: all 2 songs of the list again
+2026-12-31 06:28:17.557894+0000 Yattee[30616:326957] [LoggingService] [Player] Shuffle: all 2 songs of the list again
+2026-12-31 06:28:17.560902+0000 Yattee[30616:326957] [LoggingService] [Player] Shuffle: all 2 songs of the list again
+2026-12-31 06:28:17.562890+0000 Yattee[30616:326957] [LoggingService] [Player] Shuffle: all 2 songs of the list again
+✔ Test "Two favorites take turns" passed after 0.021 seconds.
+◇ Test "Favorites begin again when all were on, and no other song ever comes" started.
+2026-12-31 06:28:17.582347+0000 Yattee[30616:326957] [LoggingService] [Player] Shuffle: all 6 songs of the list again
+2026-12-31 06:28:17.589642+0000 Yattee[30616:326957] [LoggingService] [Player] Shuffle: all 6 songs of the list again
+2026-12-31 06:28:17.595595+0000 Yattee[30616:326957] [LoggingService] [Player] Shuffle: all 6 songs of the list again
+2026-12-31 06:28:17.603814+0000 Yattee[30616:326957] [LoggingService] [Player] Shuffle: all 6 songs of the list again
+2026-12-31 06:28:17.613751+0000 Yattee[30616:326957] [LoggingService] [Player] Shuffle: all 6 songs of the list again
+✔ Test "Favorites begin again when all were on, and no other song ever comes" passed after 0.048 seconds.
+◇ Test "A favorite that is added meanwhile is one of them, one that is taken away isn't" started.
+✔ Test "A favorite that is added meanwhile is one of them, one that is taken away isn't" passed after 0.005 seconds.
+◇ Test "When Shuffle is turned off, the list goes on after the song that plays" started.
+✔ Test "When Shuffle is turned off, the list goes on after the song that plays" passed after 0.009 seconds.
+◇ Test "Songs that were added by hand stay in front" started.
+✔ Test "Songs that were added by hand stay in front" passed after 0.008 seconds.
+◇ Test "A list that repeats comes back to what was above the tapped song" started.
+✔ Test "A list that repeats comes back to what was above the tapped song" passed after 0.013 seconds.
+◇ Test "More favorites than the history holds all repeat" started.
+✔ Test "More favorites than the history holds all repeat" passed after 0.005 seconds.
+◇ Test "From Shuffle to Repeat, the whole list repeats" started.
+✔ Test "From Shuffle to Repeat, the whole list repeats" passed after 0.004 seconds.
+◇ Test "An album is shuffled as a whole too" started.
+✔ Test "An album is shuffled as a whole too" passed after 0.005 seconds.
+◇ Test "A part of Favorites, such as what a search found, stays among itself" started.
+2026-12-31 06:28:17.677473+0000 Yattee[30616:326957] [LoggingService] [Player] Shuffle: all 3 songs of the list again
+2026-12-31 06:28:17.680535+0000 Yattee[30616:326957] [LoggingService] [Player] Shuffle: all 3 songs of the list again
+2026-12-31 06:28:17.685570+0000 Yattee[30616:326957] [LoggingService] [Player] Shuffle: all 3 songs of the list again
+✔ Test "A part of Favorites, such as what a search found, stays among itself" passed after 0.018 seconds.
+◇ Test "A kept session still knows that it was Favorites" started.
+✔ Test "A kept session still knows that it was Favorites" passed after 0.005 seconds.
+◇ Test "A session of the version before keeps its songs, and Favorites are recognized" started.
+✔ Test "A session of the version before keeps its songs, and Favorites are recognized" passed after 0.010 seconds.
+◇ Test "Clearing the queue can be undone, list and all" started.
+✔ Test "Clearing the queue can be undone, list and all" passed after 0.006 seconds.
+◇ Test "A long list is shuffled in no time" started.
+✔ Test "A long list is shuffled in no time" passed after 0.098 seconds.
+✔ Suite "Queue" passed after 0.288 seconds.
+◇ Suite "Signature" started.
+◇ Test "The team is not part of the app's ID" started.
+✔ Test "The team is not part of the app's ID" passed after 0.001 seconds.
+✔ Suite "Signature" passed after 0.001 seconds.
+✔ Test run with 31 tests in 4 suites passed after 0.488 seconds.
+2026-12-31 06:28:18.278 xcodebuild[27978:320685] [MT] IDETestOperationsObserverDebug: 8.511 elapsed -- Testing started completed.
+2026-12-31 06:28:18.278 xcodebuild[27978:320685] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 06:28:18.278 xcodebuild[27978:320685] [MT] IDETestOperationsObserverDebug: 8.511 sec, +8.511 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/_temp/bench/plain/app/build/Logs/Test/Test-Yattee-2026.12.31_06-27-39-+0000.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
