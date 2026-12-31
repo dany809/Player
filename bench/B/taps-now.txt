@@ -9,6 +9,7 @@ Test Case '-[TapTests.TapTests testMenuInQueue]' passed (20.928 seconds).
 Test Case '-[TapTests.TapTests testMenuOfASong]' passed (22.784 seconds).
 Test Case '-[TapTests.TapTests testMenuOnHome]' passed (24.465 seconds).
 Test Case '-[TapTests.TapTests testRow1Lyrics]' passed (45.480 seconds).
+Test Case '-[TapTests.TapTests testRow2Queue]' passed (53.640 seconds).
 
 ok      Settings have Backup
 ok      it can make one
@@ -61,3 +62,6 @@ Lyrics {{204.66666666666666, 732.66666666666663}, {48.333333333333343, 50}} midd
 Lyrics {{204.66666666666666, 732.66666666666663}, {48.333333333333343, 50}} top left: opens, lyrics: true
 Lyrics {{204.66666666666666, 732.66666666666663}, {48.333333333333343, 50}} bottom right: opens, lyrics: true
 Queue {{253, 732.66666666666663}, {48.333333333333314, 50}} middle: opens, lyrics: false
+Queue {{253, 732.66666666666663}, {48.333333333333314, 50}} top left: opens, lyrics: false
+Queue {{253, 732.66666666666663}, {48.333333333333314, 50}} bottom right: opens, lyrics: false
+Sleep timer {{301.33333333333331, 732.66666666666663}, {48.333333333333371, 50}} middle: opens, lyrics: false
