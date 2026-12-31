@@ -10,6 +10,8 @@ Test Case '-[TapTests.ScreenTests testCrossfade]' failed (101.220 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:567: error: -[TapTests.ScreenTests testShuffleFavorites] : failed - all the other favorites follow: ["Half a World Away From the Place We Used to Call Home", "Glass Garden (Lyric Video)", "Marigold | Official Visualizer", "Slow Harbour", "
 Test Case '-[TapTests.ScreenTests testShuffleFavorites]' failed (105.113 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:750: error: -[TapTests.ScreenTests testSongsEndWhole] : failed - it plays
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:752: error: -[TapTests.ScreenTests testSongsEndWhole] : failed - the next song plays
+Test Case '-[TapTests.ScreenTests testSongsEndWhole]' failed (97.879 seconds).
 
 FAILED  it plays
 FAILED  the next song plays
@@ -42,3 +44,4 @@ ok      Violet Hour from the search in Favorites plays
         heard 0.91 s after the tap
 FAILED  all the other favorites follow: ["Half a World Away From the Place We Used to Call Home", "Glass Garden (Lyric Video)", "Marigold | Official Visualizer", "Slow Harbour", "Mira Sol - Copper Sky [Official Music Video]", "Nova Lane - Paper Moon (Official Audio)"]
 FAILED  it plays
+FAILED  the next song plays
