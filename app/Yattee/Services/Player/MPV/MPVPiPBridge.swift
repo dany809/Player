@@ -155,6 +155,18 @@ final class MPVPiPBridge: NSObject {
         LoggingService.shared.debug("MPVPiPBridge: Setup complete", category: .mpv)
     }
 
+    /// Puts the layer into the view that holds the picture now. One that stays behind in a
+    /// view that is gone can't open the small window any more.
+    func move(to view: PlatformView) {
+        guard !isPiPActive, sampleBufferLayer.superlayer !== view.layer else { return }
+        containerView = view
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        view.layer.addSublayer(sampleBufferLayer)
+        if !view.bounds.isEmpty { sampleBufferLayer.frame = view.bounds }
+        CATransaction.commit()
+    }
+
     /// Manually notify current isPiPPossible state.
     /// Call this after setting up onPiPPossibleChanged callback.
     func notifyPiPPossibleState() {
