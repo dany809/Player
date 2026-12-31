@@ -66,6 +66,8 @@ struct PortraitDetailsPanel: View {
     /// The page with the controls and Up Next, and whether its controls are scrolled away.
     @State private var musicPage = ScrollPosition()
     @State private var showsPinnedControls = false
+    /// The page is getting shorter or longer, because a video took the place of the cover or went away.
+    @State private var isMoving = false
     @Environment(\.presentAppSheet) private var presentAppSheet
 
     private var settingsManager: SettingsManager? { appEnvironment?.settingsManager }
@@ -214,9 +216,19 @@ struct PortraitDetailsPanel: View {
                             }
                         }
                         .padding(.vertical, -8)
+                        // A second tap on the switch between Audio and Video would land on a song
+                        // that has just come up under the finger.
+                        .allowsHitTesting(!isMoving)
                     }
                 }
                 .padding(.bottom, 40)
+            }
+            .onChange(of: [playerService.state.showsPicture, appEnvironment?.settingsManager.audioOnlyModeEnabled ?? false]) { _, _ in
+                isMoving = true
+                Task {
+                    try? await Task.sleep(for: .milliseconds(800))
+                    isMoving = false
+                }
             }
             .scrollPosition($musicPage)
             .scrollIndicators(.hidden)

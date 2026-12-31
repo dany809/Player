@@ -1,1 +1,1 @@
-compile demo; put_on; taps "VideoTests/testPictureThatIsGone VideoTests/testPictureThatStandsStill VideoTests/testAwayAndBack VideoTests/testAudioAndVideo VideoTests/testSideways VideoTests/testWordsOnTheVideo VideoTests/testCrossingWhileAway"
+compile demo; put_on; taps "VideoTests/testSecondTapOnTheSwitch VideoTests/testPictureThatIsGone VideoTests/testQuickChanges VideoTests/testAwayAndBack VideoTests/testAudioAndVideo VideoTests/testSideways VideoTests/testWordsOnTheVideo VideoTests/testCrossingWhileAway"
