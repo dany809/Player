@@ -1,3 +1,5 @@
+Test Case '-[TapTests.ScreenTests testCrossfade]' passed (77.478 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:790: error: -[TapTests.ScreenTests testPauseWhileSongsCross] : failed - and it stays quiet: 1.563382614462565 and 2.0793074474625564
 
 ok      it plays
 ok      song 2 plays
@@ -8,3 +10,18 @@ ok      the last one fades out
 ok      the next one swells
 ok      and the last one is played to its end
 ok      then the next one goes on alone
+ok      song 3 plays
+ok      both songs are heard together: 43 looks
+        together for 4.8 s; the last song 99 → 1 %, the next 1 → 99 %, the last one got to 25.99 of 26 s
+ok      for about five seconds
+ok      the last one fades out
+ok      the next one swells
+ok      and the last one is played to its end
+ok      then the next one goes on alone
+ok      the music goes on after it: from 6.507839196462556 to 8.502578779462597
+ok      the player stays open
+ok      it plays
+ok      two songs cross
+ok      Pause ends the last one
+FAILED  and it stays quiet: 1.563382614462565 and 2.0793074474625564
+ok      Play goes on with the new one
