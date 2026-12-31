@@ -10,6 +10,7 @@ Test Case '-[TapTests.ScreenTests testLyricsByTheOtherName]' passed (16.392 seco
 Test Case '-[TapTests.ScreenTests testMusicVideoOfASong]' passed (38.428 seconds).
 Test Case '-[TapTests.ScreenTests testPauseWhileSongsCross]' passed (52.798 seconds).
 Test Case '-[TapTests.ScreenTests testPlaylists]' passed (17.754 seconds).
+Test Case '-[TapTests.ScreenTests testQueue]' passed (22.743 seconds).
 
 ok      it plays
 ok      the next song plays
@@ -155,3 +156,12 @@ ok      the queue opens
 ok      with what plays now
 ok      the queue has clean texts []
 ok      songs wait: ["Slow Harbour", "Mira Sol - Copper Sky [Official Music Video]", "Marigold | Official Visualizer", "Night Bus Home", "Cassette Summer"]
+ok      a song can be dragged to another place: ["Mira Sol - Copper Sky [Official Music Video]", "Marigold | Official Visualizer", "Slow Harbour", "Night Bus Home", "Cassette Summer"]
+ok      Clear empties it
+ok      with a way back
+ok      Undo brings it back
+ok      recent searches show
+ok      with what was searched
+ok      nothing asks for a key
+ok      there is a search field
+ok      a tap on it opens the keyboard
