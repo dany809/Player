@@ -1,5 +1,6 @@
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:741: error: -[TapTests.ScreenTests testFavoritesOnTheHomeScreen] : failed - the next one swells
 Test Case '-[TapTests.ScreenTests testFavoritesOnTheHomeScreen]' failed (214.790 seconds).
+Test Case '-[TapTests.ScreenTests testShuffleFavorites]' passed (87.759 seconds).
 
 ok      Favorites open
 ok      Favorites shows Glass Garden
@@ -104,3 +105,6 @@ ok      the rest of the list follows: ["Half a World Away From the Place We Used
 ok      a pull closes the player
 ok      Favorites can be searched
 ok      the search in Favorites shows Violet Hour
+ok      Violet Hour from the search in Favorites plays
+        heard 0.57 s after the tap
+ok      all the other favorites follow: ["Slow Harbour", "Marigold | Official Visualizer", "Glass Garden (Lyric Video)", "Mira Sol - Copper Sky [Official Music Video]", "Half a World Away From the Place We Used to Call Home", "Nova Lane - Paper Moon (Official Audio)", "Say It Plain"]
