@@ -2,6 +2,8 @@ Test Case '-[TapTests.ScreenTests testAlbumSongThatIsAVideo]' passed (15.898 sec
 Test Case '-[TapTests.ScreenTests testComingBackToAVideo]' passed (44.550 seconds).
 Test Case '-[TapTests.ScreenTests testLandscape]' passed (82.272 seconds).
 Test Case '-[TapTests.ScreenTests testMusicVideoOfASong]' passed (37.849 seconds).
+Test Case '-[TapTests.ScreenTests testVideoModeFromAList]' passed (20.724 seconds).
+Test Case '-[TapTests.TapTests testVideoComesWhenAskedFor]' passed (21.928 seconds).
 
 ok      the album opens
 ok      Half a World Away from an album in Video mode plays
@@ -47,3 +49,11 @@ ok      Violet Hour from Favorites in Video mode plays
         heard 0.81 s after the tap
         playing audio  at 1 s, waits for picture: 1, Violet Hour
 ok      the picture joins: playing video 1280x720 at 4 s, waits for picture: 0, Violet Hour
+ok      and the song goes on: playing video 1280x720 at 7 s, waits for picture: 0, Violet Hour
+ok      a song from Next in Video mode plays
+        heard 10.27 s after the tap, more than 3.0
+        playing video 1280x720 at 1 s, waits for picture: 0, Half a World Away From the Place We Used to Call Home
+audio mode: playing audio  at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+after a tap on Video: playing video 1280x720 at 11 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+after a tap on Audio: playing audio  at 15 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+video mode, start: playing audio  at 3 s, waits for picture: 1, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
