@@ -11,6 +11,7 @@ Test Case '-[TapTests.ScreenTests testSettings]' passed (92.758 seconds).
 Test Case '-[TapTests.ScreenTests testSoundSettings]' passed (54.536 seconds).
 Test Case '-[TapTests.ScreenTests testVideoModeFromAList]' passed (26.215 seconds).
 Test Case '-[TapTests.ScreenTests testWidgets]' passed (16.078 seconds).
+Test Case '-[TapTests.TapTests testRow1Lyrics]' passed (48.255 seconds).
 
 ok      Settings have Backup
 ok      it can make one
@@ -163,3 +164,5 @@ ok      and what was played before: (
 )
 Lyrics {{204.66666666666666, 732.66666666666663}, {48.333333333333343, 50}} middle: opens, lyrics: true
 Lyrics {{204.66666666666666, 732.66666666666663}, {48.333333333333343, 50}} top left: opens, lyrics: true
+Lyrics {{204.66666666666666, 732.66666666666663}, {48.333333333333343, 50}} bottom right: opens, lyrics: true
+Queue {{253, 732.66666666666663}, {48.333333333333314, 50}} middle: opens, lyrics: false
