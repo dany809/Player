@@ -13,6 +13,7 @@ Test Case '-[TapTests.ScreenTests testPlaylists]' passed (17.754 seconds).
 Test Case '-[TapTests.ScreenTests testQueue]' passed (22.743 seconds).
 Test Case '-[TapTests.ScreenTests testSearch]' passed (45.593 seconds).
 Test Case '-[TapTests.ScreenTests testShuffleFavorites]' passed (51.325 seconds).
+Test Case '-[TapTests.ScreenTests testSongsEndWhole]' passed (32.529 seconds).
 
 ok      it plays
 ok      the next song plays
@@ -214,3 +215,7 @@ ok      Violet Hour from the search in Favorites plays
         heard 0.83 s after the tap
 ok      all the other favorites follow: ["Slow Harbour", "Half a World Away From the Place We Used to Call Home", "Marigold | Official Visualizer", "Glass Garden (Lyric Video)", "Say It Plain", "Nova Lane - Paper Moon (Official Audio)", "Mira Sol - Copper Sky [Official Music Video]"]
 ok      it plays
+ok      the next song plays
+        the song was heard to 25.93 of 26 s
+ok      the song was heard to its end
+ok      and no other one over it
