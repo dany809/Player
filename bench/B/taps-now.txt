@@ -4,6 +4,7 @@ Test Case '-[TapTests.VideoTests testCrossing]' passed (92.052 seconds).
 Test Case '-[TapTests.VideoTests testCrossingWithALatePicture]' passed (86.095 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:143: error: -[TapTests.VideoTests testNextAndPrevious] : failed - Previous: playing video 1280x720 at 36 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
 Test Case '-[TapTests.VideoTests testNextAndPrevious]' failed (110.387 seconds).
+Test Case '-[TapTests.VideoTests testShapes]' passed (112.665 seconds).
 
 ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      Audio: playing audio  at 21 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
@@ -41,6 +42,7 @@ FAILED  Previous: playing video 1280x720 at 36 s, waits for picture: 0, Rick Ast
         Previous: no sound for 0.17 s, no picture for 0.00 s, the time stood still for 0.43 s
 ok      Next: playing video 1280x720 at 14 s, waits for picture: 0, Don't You Want Me
         Next: no sound for 1.91 s, no picture for 1.55 s, the time stood still for 1.46 s
+ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
