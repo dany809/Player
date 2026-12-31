@@ -3,6 +3,7 @@
 Test Case '-[TapTests.VideoTests testArrow]' failed (37.453 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:333: error: -[TapTests.VideoTests testCrossingWhileAway] : failed - away, song 2 plays: failed(Yattee.BackendError.loadFailed("Failed to load stream: no audio or video data played: [cplayer/fatal] No video or audio streams selected.")) vide
 Test Case '-[TapTests.VideoTests testCrossingWhileAway]' failed (55.159 seconds).
+Test Case '-[TapTests.VideoTests testNextAndPrevious]' passed (59.279 seconds).
 
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      the arrow makes the player small: playing video 1280x720 at 6 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
@@ -16,3 +17,6 @@ ok      Next: playing video 1280x720 at 9 s, waits for picture: 0, Rick Astley -
 ok      Previous goes to the start: playing video 1280x720 at 1 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
         to the start: no sound for 0.05 s, no picture for 0.00 s, the time stood still for 0.10 s, sound and picture 0.05 s apart
 ok      Previous: playing video 1280x720 at 9 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        Previous: no sound for 1.03 s, no picture for 0.97 s, the time stood still for 0.65 s, sound and picture 0.15 s apart
+ok      Next: playing video 1280x720 at 9 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+        Next: no sound for 1.20 s, no picture for 1.13 s, the time stood still for 0.94 s, sound and picture 0.15 s apart
