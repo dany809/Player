@@ -485,6 +485,18 @@ enum DemoHarness {
             // Short ones follow each other, so without the hour-long mix.
             let list = screen == "local-short" || screen.hasPrefix("local-cross") ? videos.filter { $0.duration < 600 } : videos
             env.queueManager.playFromList(videos: list, index: 0, queueSource: .manual, sourceLabel: String(localized: "queue.source.history"))
+        case "related":
+            // What it costs when the songs under the player arrive
+            play(env, 0, audio: true)
+            try? await Task.sleep(for: .seconds(8))
+            let songs = env.dataManager.bookmarks(limit: 200).map { $0.toVideo() }
+            for turn in 0..<24 {
+                if let song = env.playerService.state.currentVideo {
+                    let some = Array((songs + songs + songs).dropFirst(turn).prefix(20))
+                    env.playerService.state.setCurrentVideo(PlayerDirectCatalog.withRelated(song, some), stream: env.playerService.state.currentStream, audioStream: env.playerService.state.currentAudioStream)
+                }
+                try? await Task.sleep(for: .milliseconds(400))
+            }
         case "lyrics-long": play(env, 14, audio: true); showLyrics.wrappedValue = true
         case "lyrics": play(env, 0, audio: true); showLyrics.wrappedValue = true
         case "lyrics-stage", "lyrics-booklet":
