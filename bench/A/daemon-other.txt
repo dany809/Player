@@ -1,0 +1,19 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-31 06:04:56.999 Df mediaremoted[12189:1983b] [com.apple.runningboard:process] Hit the server for a process handle ecb325b00008c92 that resolved to: [app<stream.yattee.probe((null))>:35986]
+2026-12-31 06:04:56.999 Df mediaremoted[12189:1983b] [com.apple.runningboard:monitor] Received state update for 35986 (app<stream.yattee.probe((null))>, running-active-Visible
+2026-12-31 06:04:56.999 I  mediaremoted[12189:1983b] [com.apple.runningboard:monitor] Update delivered for [app<stream.yattee.probe((null))>:35986] with taskState 4
+2026-12-31 06:04:57.126 I  mediaremoted[12189:1983b] [com.apple.runningboard:monitor] Update skipped for [app<stream.yattee.probe((null))>:35986]
+2026-12-31 06:04:57.907 Df mediaremoted[12189:1b00e] [com.apple.runningboard:monitor] Received state update for 35986 (app<stream.yattee.probe((null))>, running-active-Visible
+2026-12-31 06:04:57.907 I  mediaremoted[12189:1b00e] [com.apple.runningboard:monitor] Update skipped for [app<stream.yattee.probe((null))>:35986]
+2026-12-31 06:04:58.198 Df mediaremoted[12189:1983b] [com.apple.amp.MediaServices:Entitlements] Retrieved application-identifier from SecTask: applicationID=ABCDE12345.com.somebody.else
+2026-12-31 06:04:58.198 Df mediaremoted[12189:1983b] [com.apple.amp.MediaServices:Entitlements] Processed teamID from application-identifier: teamIDIsValid=YES bundleID=com.somebody.else
+2026-12-31 06:04:58.333 Df mediaremoted[12189:1983a] [com.apple.amp.mediaremote:MediaRemote] Removing PlayerPathInvalidationHandler 0x105e43540 for 【 􁊸 LOCL (iPhone) ❯ 􀐥 */stream.yattee.probe (32200) Probe ❯ 􀽍 default 】
+2026-12-31 06:04:58.361 I  mediaremoted[12189:1bc96] [com.apple.runningboard:monitor] Update skipped for [app<stream.yattee.probe((null))>:35986]
+2026-12-31 06:04:58.362 Df mediaremoted[12189:1983a] [com.apple.runningboard:monitor] Received state update for 35986 (app<stream.yattee.probe((null))>, running-active-Visible
+2026-12-31 06:04:58.363 I  mediaremoted[12189:1983a] [com.apple.runningboard:monitor] Update skipped for [app<stream.yattee.probe((null))>:35986]
+2026-12-31 06:05:03.411 Df mediaremoted[12189:1b00e] [com.apple.runningboard:monitor] Received state update for 35986 (app<stream.yattee.probe((null))>, running-active-NotVisible
+2026-12-31 06:05:03.412 I  mediaremoted[12189:1b00e] [com.apple.runningboard:monitor] Update delivered for [app<stream.yattee.probe((null))>:35986] with taskState 4
+2026-12-31 06:05:03.632 Df mediaremoted[12189:1983a] [com.apple.runningboard:monitor] Received state update for 35986 (app<stream.yattee.probe((null))>, running-active-NotVisible
+2026-12-31 06:05:03.765 Df mediaremoted[12189:1777c] [com.apple.runningboard:monitor] Received state update for 35986 (app<stream.yattee.probe((null))>, running-active-NotVisible
+2026-12-31 06:05:14.435 Df mediaremoted[12189:1bc96] [com.apple.runningboard:monitor] Received state update for 35986 (app<stream.yattee.probe((null))>, running-active-NotVisible
+2026-12-31 06:05:14.435 I  mediaremoted[12189:1c44e] [com.apple.runningboard:monitor] Update skipped for [app<stream.yattee.probe((null))>:35986]

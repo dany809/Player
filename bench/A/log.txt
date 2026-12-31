@@ -45,3 +45,14 @@ phase background
 [starfixed] lock 2: the song is missing
 [starfixed] after a tap on the lock screen: not open (3)
 06:04:47 == other: signed as ABCDE12345.com.somebody.else, parent ''
+06:05:32 test: 0
+** TEST SUCCEEDED **
+plays true
+bundle stream.yattee.probe app-id ABCDE12345.com.somebody.else
+phase active
+phase inactive
+phase background
+[other] after a tap on the island: not open (3)
+[other] lock 1: the song is missing
+[other] lock 2: the song is missing
+[other] after a tap on the lock screen: not open (3)
