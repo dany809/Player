@@ -1,6 +1,7 @@
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:575: error: -[TapTests.ScreenTests testUpNextStaysWithFavorites] : failed - a tap on song 2 under Up Next plays it: Say It Plain
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:577: error: -[TapTests.ScreenTests testUpNextStaysWithFavorites] : failed - and after it come the favorites that waited there: ["Half a World Away From the Place We Used to Call Home", "Nova Lane - Paper Moon (Official Audio)", "Glass Gard
 Test Case '-[TapTests.ScreenTests testUpNextStaysWithFavorites]' failed (29.891 seconds).
+Test Case '-[TapTests.VideoTests testCrossingWhileAway]' passed (53.571 seconds).
 
 ok      Favorites open
 ok      Favorites shows Violet Hour
@@ -10,4 +11,11 @@ ok      Shuffle brings in all the others: ["Marigold | Official Visualizer", "Sl
 FAILED  a tap on song 2 under Up Next plays it: Say It Plain
 FAILED  and after it come the favorites that waited there: ["Half a World Away From the Place We Used to Call Home", "Nova Lane - Paper Moon (Official Audio)", "Glass Garden (Lyric Video)"]
 ok      from Favorites
+ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      away, the second song plays: playing audio  at 7 s, waits for picture: 1, Rick Astley - Never Gonna Give You Up (Official Video)
+        from one into the next while away: no sound for 0.00 s, no picture for 13.11 s, the time stood still for 1.31 s, sound and picture 0.05 s apart
+ok      and its picture is there: playing video 1280x720 at 18 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+        back in the app: no sound for 0.00 s, no picture for 0.98 s, the time stood still for 0.48 s, sound and picture 0.22 s apart
+ok      the third song follows: playing video 1280x720 at 6 s, waits for picture: 0, Don't You Want Me
+ok      with its picture: playing video 1280x720 at 6 s, waits for picture: 0, Don't You Want Me
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
