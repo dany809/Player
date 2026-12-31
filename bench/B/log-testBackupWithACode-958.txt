@@ -1,0 +1,92 @@
+07:27:57.769 MPV BackendFactory: pre-warming all backends
+07:27:58.493 Player Media activation: application did become active; bundle=stream.yattee.app
+07:27:58.495 MPV BackendFactory: pre-warming MPV
+07:27:58.945 MPV Creating handle...
+07:27:58.945 MPV Handle created, configuring options...
+07:27:58.945 MPV Failed to set option sw-fast=yes | option not found
+07:27:58.945 MPV Failed to set option vf=scale=w=min(iw\,1280):h=min(ih\,720) | error setting option
+07:27:58.947 MPV Applying subtitle option | sub-border-color=#FF000000
+07:27:58.947 MPV Applying subtitle option | sub-border-style=outline-and-shadow
+07:27:58.947 MPV Applying subtitle option | sub-font=sans-serif
+07:27:58.947 MPV Applying subtitle option | sub-bold=no
+07:27:58.947 MPV Applying subtitle option | sub-margin-y=30
+07:27:58.947 MPV Applying subtitle option | sub-color=#FFFFFFFF
+07:27:58.947 MPV Applying subtitle option | sub-font-size=60
+07:27:58.947 MPV Applying subtitle option | sub-italic=no
+07:27:58.948 MPV Applying subtitle option | sub-back-color=#00000000
+07:27:58.948 MPV Applying subtitle option | sub-border-size=2.5
+07:27:58.948 MPV Options configured, initializing...
+07:27:58.948 MPV Initialized, setting up property observers...
+07:27:58.948 MPV Starting event loop...
+07:27:58.948 MPV Fully initialized
+07:27:58.948 MPV MPV version info | MPV: mpv v0.41.0-dirty
+FFmpeg: n8.1.2
+API: 2.5
+07:27:58.949 MPV Creating software render context...
+07:27:58.949 MPV Software render context created successfully
+07:27:58.949 MPV MPV backend initialized | setup=0.160s, sinceInit=0.365s, gl=0.125s
+07:27:59.012 MPV MPV: pause = true, isReady = false, hasReachedEOF = false
+07:27:59.013 MPV BackendFactory: MPV pre-warmed in 0.518s
+07:27:59.013 MPV BackendFactory: all backends pre-warmed in 1.244s
+07:28:03.032 Player Kit stage: availability check (includes watch page) 0.75s
+07:28:03.033 Player Kit stage: configuration parsing 0.23s
+07:28:03.033 Player Kit stage: parallel player requests 0.76s
+07:28:03.033 Player Kit stage: player timestamp parsing 0.01s
+07:28:03.033 Player Kit stage: quick lookup 0.65s
+07:28:03.033 Player Kit stage: watch page 0.67s
+07:28:04.154 Player Songs like fXFLjct5agw: no answer
+07:28:04.515 Player Local lookup: library network and extraction 1.21s
+07:28:04.517 Player Kit stage: parallel player requests 0.24s
+07:28:04.517 Player Kit stage: quick lookup 0.83s
+07:28:04.540 Player Preload: metadata ready for 28 candidates in 1.41s
+07:28:09.342 Player Kit stage: availability check (includes watch page) 1.01s
+07:28:09.342 Player Kit stage: configuration parsing 0.27s
+07:28:09.343 Player Kit stage: parallel player requests 0.20s
+07:28:09.343 Player Kit stage: player timestamp parsing 0.00s
+07:28:09.343 Player Kit stage: quick lookup 0.08s
+07:28:09.343 Player Kit stage: watch page 0.96s
+07:28:09.832 Player Kit stage: parallel player requests 0.09s
+07:28:09.832 Player Kit stage: quick lookup 0.09s
+07:28:09.832 Player Kit stage: watch page 0.18s
+
+== stalls
+07:28:19.899 backup-empty 260 ms
+07:28:20.902 backup-empty 304 ms
+07:28:21.844 backup-empty 315 ms
+07:28:22.893 backup-empty 324 ms
+07:28:23.849 backup-empty 260 ms
+07:28:24.839 backup-empty 235 ms
+07:28:25.827 backup-empty 296 ms
+07:28:26.885 backup-empty 286 ms
+07:28:27.830 backup-empty 265 ms
+07:28:28.843 backup-empty 278 ms
+07:28:29.866 backup-empty 246 ms
+07:28:30.884 backup-empty 257 ms
+07:28:31.808 backup-empty 260 ms
+07:28:32.816 backup-empty 287 ms
+07:28:33.846 backup-empty 241 ms
+07:28:34.840 backup-empty 262 ms
+07:28:35.839 backup-empty 249 ms
+07:28:36.824 backup-empty 250 ms
+07:28:37.814 backup-empty 270 ms
+07:28:38.833 backup-empty 233 ms
+07:28:39.807 backup-empty 231 ms
+07:28:40.897 backup-empty 298 ms
+07:28:41.822 backup-empty 269 ms
+07:28:42.838 backup-empty 257 ms
+07:28:43.838 backup-empty 309 ms
+07:28:44.899 backup-empty 241 ms
+07:28:45.886 backup-empty 323 ms
+07:28:46.848 backup-empty 245 ms
+07:28:47.846 backup-empty 406 ms
+07:28:48.803 backup-empty 274 ms
+07:28:49.827 backup-empty 274 ms
+07:28:50.840 backup-empty 327 ms
+07:28:51.815 backup-empty 278 ms
+07:28:52.845 backup-empty 311 ms
+07:28:53.806 backup-empty 262 ms
+07:28:54.817 backup-empty 302 ms
+07:28:55.138 backup-empty 261 ms
+07:28:55.413 backup-empty 209 ms
+07:28:55.818 backup-empty 155 ms
+07:28:57.198 backup-empty 165 ms
