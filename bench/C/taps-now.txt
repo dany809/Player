@@ -3,6 +3,7 @@ Test Case '-[TapTests.VideoTests testCrossingElsewhere]' passed (70.524 seconds)
 Test Case '-[TapTests.VideoTests testCrossingWhileAway]' failed (107.456 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:669: error: -[TapTests.VideoTests testCrossingWithACover] : failed - song 2 plays: ended video 1280x720 at 26 s, waits for picture: 0, Don't You Want Me
 Test Case '-[TapTests.VideoTests testCrossingWithACover]' failed (113.165 seconds).
+Test Case '-[TapTests.VideoTests testLastVideoEnds]' passed (52.348 seconds).
 
 ok      a video plays: playing video 1280x720 at 4 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      the next one comes in sideways
@@ -21,3 +22,10 @@ ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עו
 ok      the next one comes in
 FAILED  song 2 plays: ended video 1280x720 at 26 s, waits for picture: 0, Don't You Want Me
 ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      the last video ends: ended video 1280x720 at 26 s, waits for picture: 0, Don't You Want Me
+        ended video 1280x720 at 26 s, waits for picture: 0, Don't You Want Me
+ok      a video plays: playing video 1280x720 at 1 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      two videos cross: playing video 1280x720 at 1 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+ok      Next while they cross: playing video 1280x720 at 8 s, waits for picture: 0, Don't You Want Me
+ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      two videos cross again: playing video 1280x720 at 1 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
