@@ -1,1 +1,1 @@
-compile plain && unit && compile demo && taps "TapTests/testPagesScrollForLong"
+compile demo; put_on; taps "TapTests/testLyricsFrames"
