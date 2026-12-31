@@ -7,6 +7,7 @@ Test Case '-[TapTests.ScreenTests testHebrewTitles]' passed (46.309 seconds).
 Test Case '-[TapTests.ScreenTests testHistory]' passed (13.058 seconds).
 Test Case '-[TapTests.ScreenTests testHome]' passed (48.204 seconds).
 Test Case '-[TapTests.ScreenTests testLyricsByTheOtherName]' passed (16.392 seconds).
+Test Case '-[TapTests.ScreenTests testMusicVideoOfASong]' passed (38.428 seconds).
 
 ok      it plays
 ok      the next song plays
@@ -128,3 +129,7 @@ ok      and the picture joins: playing video 1280x720 at 5 s, waits for picture:
 ok      from the same video: id=clip0000004
 ok      a pull closes the player
 ok      Search, which has no music video shows Say It Plain
+ok      Say It Plain from Search, which has no music video plays
+        heard 1.01 s after the tap
+ok      stays with its cover: playing audio  at 14 s, waits for picture: 0, Say It Plain id=find0000008
+ok      and waits for nothing
