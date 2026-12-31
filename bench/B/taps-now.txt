@@ -7,6 +7,8 @@ Test Case '-[TapTests.ScreenTests testOffline]' passed (38.132 seconds).
 Test Case '-[TapTests.ScreenTests testSongsStartFast]' passed (41.970 seconds).
 Test Case '-[TapTests.ScreenTests testTheIslandOpensTheApp]' passed (27.041 seconds).
 Test Case '-[TapTests.ScreenTests testVideoModeFromAList]' passed (25.729 seconds).
+Test Case '-[TapTests.ScreenTests testWidgetOnTheHomeScreen]' passed (74.766 seconds).
+Test Case '-[TapTests.TapTests testMenuOfASong]' passed (18.954 seconds).
 
 ok      the album opens
 ok      Half a World Away from an album in Video mode plays
@@ -122,3 +124,5 @@ ok      which pauses: paused
 ok      and becomes play
 ok      next plays the next song: Slow Harbour
 ok      and the widget shows it
+menu of a song: opens
+Queue {{253, 732.66666666666663}, {48.333333333333314, 50}} middle: opens, lyrics: false
