@@ -1,80 +1,9 @@
-06:52:55 compile demo
+07:01:31 compile demo
 Ready for Xcode 26.
 Preview build prepared.
-13 files changed
-06:53:20 COMPILES demo
+7 files changed
+07:01:41 COMPILES demo
 ** BUILD SUCCEEDED **
 
-/Users/runner/work/_temp/bench/demo/app/build/Build/Products/Debug-iphonesimulator/Yattee.app: replacing existing signature
-06:53:22 phone iPhone 15 Pro Max F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8
-06:53:28 taps on        3 tests
-06:56:03 xcodebuild test: 0
-/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 79: 33461 Terminated: 15          ( while sleep 20; do
-    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
-done )
-Test Case '-[TapTests.ScreenTests testCrossfade]' passed (77.569 seconds).
-Test Case '-[TapTests.ScreenTests testShuffleFavorites]' passed (50.308 seconds).
-Test Case '-[TapTests.ScreenTests testTheIslandOpensTheApp]' passed (19.173 seconds).
-** TEST SUCCEEDED **
-ok      it plays
-ok      the next one comes in before the end
-ok      song 2 plays
-ok      both songs are heard together: 47 looks
-        together for 4.9 s; the last song 99 → 1 %, the next 1 → 99 %, the last one got to 25.99 of 26 s
-ok      for about five seconds
-ok      the last one fades out
-ok      the next one swells
-ok      and the last one is played to its end
-ok      then the next one goes on alone
-ok      song 3 plays
-ok      both songs are heard together: 47 looks
-        together for 4.9 s; the last song 99 → 2 %, the next 2 → 99 %, the last one got to 26.00 of 26 s
-ok      for about five seconds
-ok      the last one fades out
-ok      the next one swells
-ok      and the last one is played to its end
-ok      then the next one goes on alone
-ok      the music goes on after it: from 6.509903531462556 to 8.504710365462598
-ok      the player stays open
-ok      Favorites open
-ok      Favorites shows Slow Harbour
-ok      Slow Harbour from Favorites plays
-        heard 0.79 s after the tap
-ok      without Shuffle the ones below it follow: ["Mira Sol - Copper Sky [Official Music Video]", "Nova Lane - Paper Moon (Official Audio)"]
-ok      with it, all the others: ["Mira Sol - Copper Sky [Official Music Video]", "Half a World Away From the Place We Used to Call Home", "Nova Lane - Paper Moon (Official Audio)", "Violet Hour", "Glass Garden (Lyric Video)", "Marigold | Official Visualizer", "Say It Plain"]
-ok      every favorite is there, and only favorites
-ok      and nothing else came: ["Mira Sol - Copper Sky [Official Music Video]", "Half a World Away From the Place We Used to Call Home", "Nova Lane - Paper Moon (Official Audio)", "Violet Hour", "Glass Garden (Lyric Video)", "Marigold | Official Visualizer", "Say It Plain"]
-ok      Next plays Mira Sol - Copper Sky [Official Music Video]
-ok      Next plays Half a World Away From the Place We Used to Call Home
-ok      Next plays Nova Lane - Paper Moon (Official Audio)
-ok      Next plays Violet Hour
-ok      Next plays Glass Garden (Lyric Video)
-ok      Next plays Marigold | Official Visualizer
-ok      Next plays Say It Plain
-ok      Next plays Glass Garden (Lyric Video)
-ok      Next plays Nova Lane - Paper Moon (Official Audio)
-ok      after 10 songs still only favorites: ["Slow Harbour", "Mira Sol - Copper Sky [Official Music Video]", "Half a World Away From the Place We Used to Call Home", "Nova Lane - Paper Moon (Official Audio)", "Violet Hour", "Glass Garden (Lyric Video)", "Marigold | Official Visualizer", "Say It Plain", "Glass Garden (Lyric Video)", "Nova Lane - Paper Moon (Official Audio)"]
-ok      and they begin again: ["Slow Harbour", "Half a World Away From the Place We Used to Call Home", "Violet Hour", "Mira Sol - Copper Sky [Official Music Video]", "Marigold | Official Visualizer", "Say It Plain"]
-ok      Shuffle goes off again
-ok      the rest of the list follows: []
-ok      a pull closes the player
-ok      Favorites can be searched
-ok      the search in Favorites shows Violet Hour
-ok      Violet Hour from the search in Favorites plays
-        heard 0.38 s after the tap
-ok      all the other favorites follow: ["Mira Sol - Copper Sky [Official Music Video]", "Nova Lane - Paper Moon (Official Audio)", "Half a World Away From the Place We Used to Call Home", "Slow Harbour", "Say It Plain", "Glass Garden (Lyric Video)", "Marigold | Official Visualizer"]
-ok      it plays
-        signed as com.somebody.else
-ok      a pull closes the player
-ok      a tap on the song opens the app
-ok      with the player open
-ok      and the music goes on
-2026-12-31 06:53:35.827 Df mediaremoted[12189:88c1a] [com.apple.amp.mediaremote:NowPlaying] Set: 【 􁊸 LOCL (iPhone) ❯ 􀐥 com.somebody.else (33544) ❯ 􀽍 default 】 setting effectiveBundleIdentifier to <com.somebody.else>
-2026-12-31 06:53:38.119 Df mediaremoted[12189:88c1a] [com.apple.amp.mediaremote:NowPlaying] [MRDNowPlayingClient] ParentAppBundleIdentifier changed from (null) to stream.yattee.app for 【 􁊸 LOCL (iPhone) ❯ 􀐥 com.somebody.else/stream.yattee.app (33544) ❯ 􀽍 default 】
-2026-12-31 06:53:38.119 Df mediaremoted[12189:88c1a] [com.apple.amp.mediaremote:NowPlaying] Set: 【 􁊸 LOCL (iPhone) ❯ 􀐥 com.somebody.else/stream.yattee.app (33544) ❯ 􀽍 default 】 setting effectiveBundleIdentifier to <stream.yattee.app>
-2026-12-31 06:54:53.434 Df mediaremoted[12189:8bb00] [com.apple.amp.mediaremote:NowPlaying] Set: 【 􁊸 LOCL (iPhone) ❯ 􀐥 com.somebody.else (38396) ❯ 􀽍 default 】 setting effectiveBundleIdentifier to <com.somebody.else>
-2026-12-31 06:55:00.497 Df mediaremoted[12189:8bafe] [com.apple.amp.mediaremote:NowPlaying] [MRDNowPlayingClient] ParentAppBundleIdentifier changed from (null) to stream.yattee.app for 【 􁊸 LOCL (iPhone) ❯ 􀐥 com.somebody.else/stream.yattee.app (38396) ❯ 􀽍 default 】
-2026-12-31 06:55:00.497 Df mediaremoted[12189:8bafe] [com.apple.amp.mediaremote:NowPlaying] Set: 【 􁊸 LOCL (iPhone) ❯ 􀐥 com.somebody.else/stream.yattee.app (38396) ❯ 􀽍 default 】 setting effectiveBundleIdentifier to <stream.yattee.app>
-2026-12-31 06:55:43.609 Df mediaremoted[12189:8dd58] [com.apple.amp.mediaremote:NowPlaying] Set: 【 􁊸 LOCL (iPhone) ❯ 􀐥 com.somebody.else (41478) ❯ 􀽍 default 】 setting effectiveBundleIdentifier to <com.somebody.else>
-2026-12-31 06:55:45.596 Df mediaremoted[12189:8dd58] [com.apple.amp.mediaremote:NowPlaying] [MRDNowPlayingClient] ParentAppBundleIdentifier changed from (null) to stream.yattee.app for 【 􁊸 LOCL (iPhone) ❯ 􀐥 com.somebody.else/stream.yattee.app (41478) ❯ 􀽍 default 】
-2026-12-31 06:55:45.596 Df mediaremoted[12189:8dd58] [com.apple.amp.mediaremote:NowPlaying] Set: 【 􁊸 LOCL (iPhone) ❯ 􀐥 com.somebody.else/stream.yattee.app (41478) ❯ 􀽍 default 】 setting effectiveBundleIdentifier to <stream.yattee.app>
+07:01:42 phone iPhone 15 Pro Max F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8
+07:01:47 taps on        2 tests
