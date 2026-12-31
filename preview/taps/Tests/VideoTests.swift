@@ -453,13 +453,12 @@ final class VideoTests: PlayerTestCase {
         XCUIDevice.shared.press(.home)
         guard expect(wait(40) { title != first && isPlaying && time > 7 && state["crossing"] as? Bool == false }, "away, the second song plays: \(summary)") else { return }
         noteGaps("from one into the next while away", since: begin)
-        let back = Date()
+        let back = Date(), second = title
         app.activate()
         film("v-away-cross", frames: 24, every: 0.02)
         expect(wait(15) { state["inFront"] as? Bool == true && isPlaying && hasPicture }, "and its picture is there: \(summary)")
         noteGaps("back in the app", since: back)
         // The engine of the first song plays the third one. It rested while the app was away.
-        let second = title
         guard expect(wait(40) { title != second && isPlaying && time > 6 && state["crossing"] as? Bool == false }, "the third song follows: \(summary)") else { return }
         expect(hasPicture, "with its picture: \(summary)")
         picture("v-away-cross-third")
@@ -651,7 +650,7 @@ final class VideoTests: PlayerTestCase {
         for turn in 1...2 {
             let first = title, begin = Date()
             expect(wait(40) { title != first || state["crossing"] as? Bool == true }, "the next one comes in")
-            film("v-cross-\(turn)", frames: 40, every: 0.05)
+            film("v-cross-\(turn)", frames: 24, every: 0.05)
             guard expect(wait(50) { title != first && isPlaying && time > 6.5 && hasPicture }, "video \(turn + 1) plays: \(summary)") else { break }
             noteGaps("from one video into the next", since: begin)
         }
@@ -665,7 +664,7 @@ final class VideoTests: PlayerTestCase {
         for turn in 1...2 {
             let first = title, begin = Date()
             expect(wait(40) { title != first || state["crossing"] as? Bool == true }, "the next one comes in")
-            film("v-mixed-\(turn)", frames: 40, every: 0.05)
+            film("v-mixed-\(turn)", frames: 24, every: 0.05)
             guard expect(wait(50) { title != first && isPlaying && time > 6.5 && hasPicture == (turn == 2) }, "song \(turn + 1) plays: \(summary)") else { break }
             noteGaps("from \(turn == 1 ? "a video into a cover" : "a cover into a video")", since: begin)
             picture("v-mixed-\(turn)-later")
