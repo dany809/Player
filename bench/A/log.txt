@@ -16,3 +16,14 @@ phase background
 [match] lock 2: the song is missing
 [match] after a tap on the lock screen: not open (3)
 06:03:19 == star: signed as ABCDE12345.*, parent ''
+06:04:00 test: 0
+** TEST SUCCEEDED **
+plays true
+bundle stream.yattee.probe app-id ABCDE12345.*
+phase active
+phase inactive
+phase background
+[star] after a tap on the island: not open (3)
+[star] lock 1: the song is missing
+[star] lock 2: the song is missing
+[star] after a tap on the lock screen: not open (3)
