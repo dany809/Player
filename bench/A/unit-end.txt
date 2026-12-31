@@ -1,0 +1,180 @@
+Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/DerivedSources -Xcc -DDEBUG\=1 -no-auto-bridging-header-chaining -module-name YatteeTests -frontend-parseable-output -disable-clang-spi -clang-target arm64-apple-ios26.5-simulator -target-sdk-version 26.5 -target-sdk-name iphonesimulator26.5 -in-process-plugin-server-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/libSwiftInProcPluginServer.dylib -o /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/GestureSettingsTests.o -o /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/InstancesManagerTests.o -o /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/LibraryStoreTests.o -o /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/LocalNamespaceImportTests.o -o /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/ModelTests.o -o /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/MPVTrackFormatTests.o -o /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/MPVTrackTests.o -o /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/NavigationTests.o -index-unit-output-path /Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/GestureSettingsTests.o -index-unit-output-path /Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/InstancesManagerTests.o -index-unit-output-path /Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/LibraryStoreTests.o -index-unit-output-path /Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/LocalNamespaceImportTests.o -index-unit-output-path /Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/ModelTests.o -index-unit-output-path /Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/MPVTrackFormatTests.o -index-unit-output-path /Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/MPVTrackTests.o -index-unit-output-path /Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/NavigationTests.o
+
+SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/GestureSettingsTests.swift (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    
+/Users/runner/work/_temp/bench/plain/app/YatteeTests/LibraryStoreTests.swift:102:92: error: extra argument 'order' in call
+            shelf: .init(source: .manual, label: "Late drives", fillers: [next.id], order: [next.id], isOwnList: true)
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/InstancesManagerTests.swift (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    
+/Users/runner/work/_temp/bench/plain/app/YatteeTests/LibraryStoreTests.swift:102:92: error: extra argument 'order' in call
+            shelf: .init(source: .manual, label: "Late drives", fillers: [next.id], order: [next.id], isOwnList: true)
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/LibraryStoreTests.swift (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    
+/Users/runner/work/_temp/bench/plain/app/YatteeTests/LibraryStoreTests.swift:102:92: error: extra argument 'order' in call
+            shelf: .init(source: .manual, label: "Late drives", fillers: [next.id], order: [next.id], isOwnList: true)
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/LocalNamespaceImportTests.swift (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    
+/Users/runner/work/_temp/bench/plain/app/YatteeTests/LibraryStoreTests.swift:102:92: error: extra argument 'order' in call
+            shelf: .init(source: .manual, label: "Late drives", fillers: [next.id], order: [next.id], isOwnList: true)
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/ModelTests.swift (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    
+/Users/runner/work/_temp/bench/plain/app/YatteeTests/LibraryStoreTests.swift:102:92: error: extra argument 'order' in call
+            shelf: .init(source: .manual, label: "Late drives", fillers: [next.id], order: [next.id], isOwnList: true)
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/MPVTrackFormatTests.swift (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    
+/Users/runner/work/_temp/bench/plain/app/YatteeTests/LibraryStoreTests.swift:102:92: error: extra argument 'order' in call
+            shelf: .init(source: .manual, label: "Late drives", fillers: [next.id], order: [next.id], isOwnList: true)
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/MPVTrackTests.swift (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    
+/Users/runner/work/_temp/bench/plain/app/YatteeTests/LibraryStoreTests.swift:102:92: error: extra argument 'order' in call
+            shelf: .init(source: .manual, label: "Late drives", fillers: [next.id], order: [next.id], isOwnList: true)
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/NavigationTests.swift (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    
+/Users/runner/work/_temp/bench/plain/app/YatteeTests/LibraryStoreTests.swift:102:92: error: extra argument 'order' in call
+            shelf: .init(source: .manual, label: "Late drives", fillers: [next.id], order: [next.id], isOwnList: true)
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+SwiftCompile normal arm64 Compiling\ ChapterParserTests.swift,\ CloudKitSyncTests.swift,\ CloudKitZoneRecoveryTests.swift,\ CredentialProbeTests.swift,\ CredentialsTests.swift,\ DataTests.swift,\ DescriptionTextTests.swift,\ DirectMediaProbeTests.swift /Users/runner/work/_temp/bench/plain/app/YatteeTests/ChapterParserTests.swift /Users/runner/work/_temp/bench/plain/app/YatteeTests/CloudKitSyncTests.swift /Users/runner/work/_temp/bench/plain/app/YatteeTests/CloudKitZoneRecoveryTests.swift /Users/runner/work/_temp/bench/plain/app/YatteeTests/CredentialProbeTests.swift /Users/runner/work/_temp/bench/plain/app/YatteeTests/CredentialsTests.swift /Users/runner/work/_temp/bench/plain/app/YatteeTests/DataTests.swift /Users/runner/work/_temp/bench/plain/app/YatteeTests/DescriptionTextTests.swift /Users/runner/work/_temp/bench/plain/app/YatteeTests/DirectMediaProbeTests.swift (in target 'YatteeTests' from project 'Yattee')
+
+SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/ChapterParserTests.swift (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    
+
+SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/CloudKitSyncTests.swift (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    
+
+SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/CloudKitZoneRecoveryTests.swift (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    
+
+SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/CredentialProbeTests.swift (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    
+
+SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/CredentialsTests.swift (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    
+
+SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/DataTests.swift (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    
+
+SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/DescriptionTextTests.swift (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    
+
+SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/DirectMediaProbeTests.swift (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    
+
+ConstructStubExecutorLinkFileList /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/Yattee.build/Yattee-ExecutorLinkFileList-normal-arm64.txt (in target 'Yattee' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    construct-stub-executor-link-file-list /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app/Yattee.debug.dylib /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/Yattee.build/Yattee-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'Yattee' from project 'Yattee')
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for YatteeTests (in target 'YatteeTests' from project 'Yattee')
+
+SwiftDriver\ Compilation\ Requirements YatteeTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name YatteeTests -Onone @/Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/YatteeTests.SwiftFileList -DDEBUG -Xcc -fmodule-map-file\=/Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/_FFmpeg-GPL.modulemap -Xcc -fmodule-map-file\=/Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/_MPVKit-GPL.modulemap -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-upcoming-feature DisableOutwardActorInference -enable-upcoming-feature InferSendableFromCaptures -enable-upcoming-feature GlobalActorIsolatedTypesUsability -enable-upcoming-feature MemberImportVisibility -enable-upcoming-feature InferIsolatedConformances -enable-upcoming-feature NonisolatedNonsendingByDefault -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios18.0-simulator -g -module-cache-path /Users/runner/work/_temp/bench/plain/app/build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -c -j5 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/_temp/bench/plain/app/build/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/YatteeTests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/_temp/bench/plain/app/build/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/_temp/bench/plain/app/build/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/YatteeTests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/_temp/bench/plain/app/build/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/YatteeTests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/YatteeTests-generated-files.hmap -Xcc -I/Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/YatteeTests-own-target-headers.hmap -Xcc -I/Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/YatteeTests-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/Yattee-464b580e458486b32b180a2ba0295971-VFS-iphonesimulator/all-product-headers.yaml -Xcc -iquote -Xcc /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/YatteeTests-project-headers.hmap -Xcc -I/Users/runner/work/_temp/bench/plain/app/build/SourcePackages/checkouts/MPVKit/Sources/_FFmpeg-GPL/include -Xcc -I/Users/runner/work/_temp/bench/plain/app/build/SourcePackages/checkouts/MPVKit/Sources/_MPVKit-GPL/include -Xcc -I/Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/YatteeTests-Swift.h -working-directory /Users/runner/work/_temp/bench/plain/app -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app/Yattee normal (in target 'Yattee' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios18.0-simulator -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator -F/Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/PackageFrameworks -F/Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/PackageFrameworks -F/Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/PackageFrameworks -F/Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/PackageFrameworks -F/Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/PackageFrameworks -F/Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/PackageFrameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -debug_variant -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/Yattee.build/Yattee-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/Yattee.build/Yattee-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/Yattee.build/Yattee-ExecutorLinkFileList-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/Yattee.build/Yattee.app-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/Yattee.build/Yattee.app-Simulated.xcent.der /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app/Yattee.debug.dylib -Xlinker -no_adhoc_codesign -o /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/Yattee.app/Yattee
+
+SwiftMergeGeneratedHeaders /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/DerivedSources/YatteeTests-Swift.h /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/YatteeTests-Swift.h (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/YatteeTests-Swift.h -o /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/DerivedSources/YatteeTests-Swift.h
+
+Copy /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/YatteeTests.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/YatteeTests.swiftmodule (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/YatteeTests.swiftmodule /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/YatteeTests.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/YatteeTests.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/YatteeTests.swiftdoc (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/YatteeTests.swiftdoc /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/YatteeTests.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/YatteeTests.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/YatteeTests.abi.json (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/YatteeTests.abi.json /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/YatteeTests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/YatteeTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/YatteeTests.swiftsourceinfo (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/_temp/bench/plain/app/build/Build/Intermediates.noindex/Yattee.build/Debug-iphonesimulator/YatteeTests.build/Objects-normal/arm64/YatteeTests.swiftsourceinfo /Users/runner/work/_temp/bench/plain/app/build/Build/Products/Debug-iphonesimulator/YatteeTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftCompile normal arm64 Compiling\ QueueTests.swift,\ RemotePlaylistEntryTests.swift,\ SearchHistoryTests.swift,\ SeekGestureTests.swift,\ ServiceTests.swift,\ SettingsTests.swift,\ WatchHistorySyncTests.swift /Users/runner/work/_temp/bench/plain/app/YatteeTests/QueueTests.swift /Users/runner/work/_temp/bench/plain/app/YatteeTests/RemotePlaylistEntryTests.swift /Users/runner/work/_temp/bench/plain/app/YatteeTests/SearchHistoryTests.swift /Users/runner/work/_temp/bench/plain/app/YatteeTests/SeekGestureTests.swift /Users/runner/work/_temp/bench/plain/app/YatteeTests/ServiceTests.swift /Users/runner/work/_temp/bench/plain/app/YatteeTests/SettingsTests.swift /Users/runner/work/_temp/bench/plain/app/YatteeTests/WatchHistorySyncTests.swift (in target 'YatteeTests' from project 'Yattee')
+
+SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/QueueTests.swift (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    
+
+SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/RemotePlaylistEntryTests.swift (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    
+
+SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/SearchHistoryTests.swift (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    
+
+SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/SeekGestureTests.swift (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    
+
+SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/ServiceTests.swift (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    
+
+SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/SettingsTests.swift (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    
+
+SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/WatchHistorySyncTests.swift (in target 'YatteeTests' from project 'Yattee')
+    cd /Users/runner/work/_temp/bench/plain/app
+    
+
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/_temp/bench/plain/app/build/Logs/Test/Test-Yattee-2026.12.31_06-24-27-+0000.xcresult
+
+Testing failed:
+	Extra argument 'order' in call
+	Testing cancelled because the build failed.
+
+** TEST FAILED **
+
+
+The following build commands failed:
+	SwiftCompile normal arm64 Compiling\ GestureSettingsTests.swift,\ InstancesManagerTests.swift,\ LibraryStoreTests.swift,\ LocalNamespaceImportTests.swift,\ ModelTests.swift,\ MPVTrackFormatTests.swift,\ MPVTrackTests.swift,\ NavigationTests.swift /Users/runner/work/_temp/bench/plain/app/YatteeTests/GestureSettingsTests.swift /Users/runner/work/_temp/bench/plain/app/YatteeTests/InstancesManagerTests.swift /Users/runner/work/_temp/bench/plain/app/YatteeTests/LibraryStoreTests.swift /Users/runner/work/_temp/bench/plain/app/YatteeTests/LocalNamespaceImportTests.swift /Users/runner/work/_temp/bench/plain/app/YatteeTests/ModelTests.swift /Users/runner/work/_temp/bench/plain/app/YatteeTests/MPVTrackFormatTests.swift /Users/runner/work/_temp/bench/plain/app/YatteeTests/MPVTrackTests.swift /Users/runner/work/_temp/bench/plain/app/YatteeTests/NavigationTests.swift (in target 'YatteeTests' from project 'Yattee')
+	SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/GestureSettingsTests.swift (in target 'YatteeTests' from project 'Yattee')
+	SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/InstancesManagerTests.swift (in target 'YatteeTests' from project 'Yattee')
+	SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/LibraryStoreTests.swift (in target 'YatteeTests' from project 'Yattee')
+	SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/LocalNamespaceImportTests.swift (in target 'YatteeTests' from project 'Yattee')
+	SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/ModelTests.swift (in target 'YatteeTests' from project 'Yattee')
+	SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/MPVTrackFormatTests.swift (in target 'YatteeTests' from project 'Yattee')
+	SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/MPVTrackTests.swift (in target 'YatteeTests' from project 'Yattee')
+	SwiftCompile normal arm64 /Users/runner/work/_temp/bench/plain/app/YatteeTests/NavigationTests.swift (in target 'YatteeTests' from project 'Yattee')
+	Testing project Yattee with scheme Yattee
+(10 failures)
