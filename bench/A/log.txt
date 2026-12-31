@@ -1,54 +1,66 @@
-thin.a: current ar archive random library
-     214 members.txt
-audio_out_ao_audiounit.m.o
-audio_out_ao_avfoundation.m.o
-audio_out_ao_coreaudio_chmap.c.o
-audio_out_ao_coreaudio_utils.c.o
-audio_out_ao_coreaudio_properties.c.o
-== audio_out_ao_audiounit.m.o
-A@q!
-AU channel layout tag: %x (%x)
-audiounit
-AudioUnit (iOS)
-can't start audio unit
-can't stop audio unit
-channel map: %i: %u
-max channels: %ld, requested: %d
-unable to find audio component
-unable to initialize audio unit
-unable to open audio component
-unable to retrieve audio unit channel layout
-unable to set render callback on audio unit
-unable to set the input format on the audio unit
-uouacoirlppa
-using standard channel mapping
-using stereo output
-== audio_out_ao_avfoundation.m.o
-avfoundation
-AVFoundation AVSampleBufferAudioRenderer
-avfoundation does not support SPDIF
-avfoundation event
-AVObserver
-AVSampleBufferAudioRenderer failed to initialize
-AVSampleBufferRenderSynchronizer failed to initialize
-CMAudioFormatDescriptionCreate returned %d
-CMBlockBufferCreateWithMemoryBlock returned %d
-CMSampleBufferCreateReady returned %d
-dispatch_queue_create failed
-failed to create audio format description
-failed to create audio renderer
-failed to create block buffer
-failed to create dispatch queue
-failed to create rendering synchronizer
-failed to create sample buffer
-handleRestartNotification:
-init
-initWithAO:
-Lii8k
-notification name: %s
-planar audio formats are unsupported
-restarting due to system notification; this will cause desync
-system notification while not streaming; ignoring
-system notification while paused; reloading
-v24@0:8@16
-v8@?0
+05:56:53 /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot
+/Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/MediaRemote.framework:
+_CodeSignature
+ar.lproj
+bg.lproj
+bn.lproj
+ca.lproj
+cs.lproj
+da.lproj
+de.lproj
+el.lproj
+en_AU.lproj
+en_GB.lproj
+en.lproj
+es_419.lproj
+es_US.lproj
+es.lproj
+fi.lproj
+fr_CA.lproj
+fr.lproj
+gu.lproj
+he.lproj
+hi.lproj
+hr.lproj
+hu.lproj
+id.lproj
+Info.plist
+it.lproj
+ja.lproj
+kk.lproj
+kn.lproj
+ko.lproj
+lt.lproj
+MediaRemote
+ml.lproj
+mr.lproj
+ms.lproj
+nl.lproj
+no.lproj
+or.lproj
+pa.lproj
+pl.lproj
+pt_BR.lproj
+pt_PT.lproj
+RemoteControlBlacklist.plist
+ro.lproj
+ru.lproj
+sk.lproj
+sl.lproj
+Support
+sv.lproj
+ta.lproj
+te.lproj
+th.lproj
+tr.lproj
+uk.lproj
+ur.lproj
+vi.lproj
+zh_CN.lproj
+zh_HK.lproj
+zh_TW.lproj
+
+/Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/MediaRemote.framework/Support:
+mediaremoted
+05:57:07 daemon /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/MediaRemote.framework/Support/mediaremoted
+-rwxr-xr-x  1 root  wheel  17184208 May  6  2026 /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/MediaRemote.framework/MediaRemote
