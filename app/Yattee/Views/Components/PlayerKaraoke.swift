@@ -185,11 +185,13 @@ struct PlayerKaraokeText: View {
     /// no room for the second half. One point more at each side is enough to draw it whole.
     var slack: CGFloat = 0
     @State private var clock = PlayerSongClock()
+    /// Whether the line is on the screen. Nobody sees the light run through one that was scrolled away.
+    @State private var isSeen = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let isPlaying = state.playbackState == .playing
-        TimelineView(.animation(minimumInterval: 1 / 60, paused: !isActive || !isPlaying)) { timeline in
+        TimelineView(.animation(minimumInterval: 1 / 60, paused: !isActive || !isPlaying || !isSeen)) { timeline in
             let now = time(at: timeline.date, isPlaying: isPlaying)
             // The quiet words, the sung ones and the dot are one drawing. Words that
             // were a layer of their own came after the line while that moved, and
@@ -215,6 +217,14 @@ struct PlayerKaraokeText: View {
                 }
                 .animation(.easeOut(duration: 0.35), value: isActive)
                 .animation(.easeOut(duration: 0.35), value: dim)
+        }
+        .background {
+            if isActive {
+                Color.clear.onGeometryChange(for: Bool.self) { place in
+                    guard let window = place.bounds(of: .scrollView) else { return true }
+                    return window.insetBy(dx: 0, dy: -40).intersects(CGRect(origin: .zero, size: place.size))
+                } action: { isSeen = $0 }
+            }
         }
         // Moves as one piece.
         .geometryGroup()
