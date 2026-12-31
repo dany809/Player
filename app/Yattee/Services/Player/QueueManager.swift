@@ -352,8 +352,11 @@ final class QueueManager {
             let songs = wholeList()
             guard songs.count > 1 else { return }
             // Those that were just on, or are about to be, come last this time.
+            let last = playerState.queue.last?.video ?? current
             heardOfList = Set(playerState.queue.map(\.video.id) + [current.id])
-            let next = anew(inNewOrder(songs, after: playerState.queue.last?.video ?? current))
+            var next = anew(inNewOrder(songs, after: last))
+            // In a list of two, the same song could be on twice in a row.
+            if next.first?.video.id == last.id { next.append(next.removeFirst()) }
             fillers.formUnion(next.map(\.id))
             playerState.setQueue(playerState.queue + next)
             LoggingService.shared.logPlayer("Shuffle: all \(songs.count) songs of the list again")
