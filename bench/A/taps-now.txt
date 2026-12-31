@@ -5,6 +5,7 @@ Test Case '-[TapTests.ScreenTests testFavorites]' passed (26.018 seconds).
 Test Case '-[TapTests.ScreenTests testHistory]' passed (15.612 seconds).
 Test Case '-[TapTests.ScreenTests testHome]' passed (45.362 seconds).
 Test Case '-[TapTests.ScreenTests testMixesAndRecap]' passed (52.345 seconds).
+Test Case '-[TapTests.ScreenTests testPauseWhileSongsCross]' passed (52.291 seconds).
 
 ok      it plays
 ok      the next song plays
@@ -107,3 +108,6 @@ ok      two songs cross
 ok      Pause ends the last one
 ok      and it stays quiet: 2.0000329494625646 and 2.3943021164625566
 ok      Play goes on with the new one
+ok      the next two cross
+ok      a tap on the button in that moment pauses too: paused audio  at 0 s, waits for picture: 0, Don't You Want Me
+        now Don't You Want Me, before Rick Astley - Never Gonna Give You Up (Official Video)
