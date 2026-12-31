@@ -11,6 +11,7 @@ Test Case '-[TapTests.VideoTests testCrossingWithACover]' passed (63.764 seconds
 Test Case '-[TapTests.VideoTests testCrossingWithALatePicture]' passed (62.206 seconds).
 Test Case '-[TapTests.VideoTests testDoubleTaps]' passed (34.172 seconds).
 Test Case '-[TapTests.VideoTests testLastVideoEnds]' passed (42.233 seconds).
+Test Case '-[TapTests.VideoTests testLongAway]' passed (65.981 seconds).
 
 ok      Favorites open
 ok      with nothing on, the song plays at once: playing audio  at 0 s, waits for picture: 0, Say It Plain
@@ -127,3 +128,5 @@ ok      away, the second song plays: playing audio  at 7 s, waits for picture: 1
 ok      and the third one: playing audio  at 7 s, waits for picture: 1, Don't You Want Me
         two songs later: no sound for 0.00 s, no picture for 39.73 s, the time stood still for 1.29 s, sound and picture 0.05 s apart
 ok      its picture is there: playing video 1280x720 at 16 s, waits for picture: 0, Don't You Want Me
+        back in the app: no sound for 0.00 s, no picture for 0.61 s, the time stood still for 0.46 s, sound and picture 0.09 s apart
+ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
