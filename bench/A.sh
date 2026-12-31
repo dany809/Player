@@ -1,1 +1,1 @@
-compile plain && unit; compile demo; put_on; taps "VideoTests/testSongThatBreaksOff ScreenTests/testSongsEndWhole ScreenTests/testAlbumWithoutPauses ScreenTests/testCrossfadeOnTheHomeScreen ScreenTests/testOffline ScreenTests/testFavoritesOnTheHomeScreen"
+compile demo; put_on; taps "VideoTests/testCrossingWithACover VideoTests/testCrossingWhileAway VideoTests/testLastVideoEnds VideoTests/testTouchingWhileCrossing VideoTests/testCrossingWithALatePicture"
