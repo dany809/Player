@@ -2,7 +2,8 @@
 //  SwipeActionModifier.swift
 //  Yattee
 //
-//  ViewModifier implementing swipe-to-reveal action buttons.
+//  ViewModifier implementing swipe-to-reveal action buttons. A swipe that goes
+//  far does what the first of them does, without a tap.
 //
 
 import SwiftUI
@@ -51,6 +52,9 @@ struct SwipeActionModifier: ViewModifier {
     @State private var lastStoredOffsetX: CGFloat = 0
     @State private var bounceOffset: CGFloat = 0
     @State private var progress: CGFloat = 0
+    /// The row was pulled so far that letting go does the first action.
+    @State private var isPulledFar = false
+    @State private var width: CGFloat = 0
 
     // Scroll tracking for auto-close on scroll
     @State private var storedScrollOffset: CGFloat?
@@ -71,6 +75,7 @@ struct SwipeActionModifier: ViewModifier {
             .onChange(of: resetPositionTrigger) { _, _ in
                 reset()
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
             .onGeometryChange(for: CGFloat.self) {
                 $0.frame(in: .scrollView).minY
             } action: { newValue in
@@ -114,6 +119,8 @@ struct SwipeActionModifier: ViewModifier {
         ZStack {
             ForEach(actions.indices, id: \.self) { index in
                 let action = actions[index]
+                // Pulled far, the first one takes the place of all of them.
+                let isFirst = index == 0, own = isFirst && isPulledFar ? max(action.size.width, -offsetX - config.trailingPadding * 2) : action.size.width
 
                 GeometryReader { proxy in
                     let size = proxy.size
@@ -125,16 +132,21 @@ struct SwipeActionModifier: ViewModifier {
                             resetPositionTrigger.toggle()
                         }
                     } label: {
-                        Image(icon: action.symbolImage)
-                            .font(action.font)
-                            .foregroundStyle(action.tint)
-                            .frame(width: size.width, height: size.height)
-                            .background(action.background, in: Circle())
+                        HStack(spacing: 8) {
+                            Image(icon: action.symbolImage).font(action.font)
+                            if isFirst, isPulledFar {
+                                Text(verbatim: action.spokenName).font(.subheadline.weight(.semibold)).lineLimit(1).fixedSize().transition(.opacity)
+                            }
+                        }
+                        .foregroundStyle(action.tint)
+                        .frame(width: own, height: size.height)
+                        .background(action.background, in: Capsule())
                     }
                     .accessibilityLabel(Text(verbatim: action.spokenName))
                     .offset(x: offset * progress)
+                    .opacity(isFirst || !isPulledFar ? 1 : 0)
                 }
-                .frame(width: action.size.width, height: action.size.height)
+                .frame(width: action.size.width, height: action.size.height, alignment: .leading)
             }
         }
         .visualEffect { content, proxy in
@@ -151,12 +163,23 @@ struct SwipeActionModifier: ViewModifier {
     }
 
     private func gestureDidChange(translation: CGSize) {
-        offsetX = min(max(translation.width + lastStoredOffsetX, -maxOffsetWidth), 0)
-        progress = -offsetX / maxOffsetWidth
-        bounceOffset = min(translation.width - (offsetX - lastStoredOffsetX), 0) / 10
+        // The buttons first, and then the row goes on with the finger
+        let pull = max(0, -(translation.width + lastStoredOffsetX))
+        offsetX = -(pull <= maxOffsetWidth ? pull : maxOffsetWidth + (pull - maxOffsetWidth) * 0.75)
+        progress = min(1, pull / maxOffsetWidth)
+        let isFar = !actions.isEmpty && pull > farPull
+        guard isFar != isPulledFar else { return }
+        PlayerHaptics.knock(isFar ? .medium : .light)
+        withAnimation(.snappy(duration: 0.22)) { isPulledFar = isFar }
     }
 
     private func gestureDidEnded(translation: CGSize, velocity: CGSize) {
+        if isPulledFar, let first = actions.first {
+            first.action { reset() }
+            // An action that opens something else may not say when it is done.
+            reset()
+            return
+        }
         let endTarget = velocity.width + offsetX
 
         withAnimation(.snappy(duration: 0.3, extraBounce: 0)) {
@@ -180,10 +203,14 @@ struct SwipeActionModifier: ViewModifier {
             lastStoredOffsetX = 0
             progress = 0
             bounceOffset = 0
+            isPulledFar = false
         }
 
         storedScrollOffset = nil
     }
+
+    /// How far a row has to be pulled for its first action.
+    private var farPull: CGFloat { max(maxOffsetWidth + 60, width * 0.5) }
 
     /// Maximum offset width based on action sizes and spacing.
     private var maxOffsetWidth: CGFloat {

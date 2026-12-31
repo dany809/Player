@@ -194,6 +194,7 @@ struct PlayerRecapView: View {
             .contentShape(Rectangle())
             .accessibilityElement(children: .combine)
             .tappableVideo(videos[index], queueSource: .manual, sourceLabel: recap.title, videoList: videos, videoIndex: index)
+            .videoSwipeActions(video: videos[index])
         }
     }
 

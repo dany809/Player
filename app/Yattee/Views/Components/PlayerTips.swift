@@ -35,7 +35,7 @@ struct PlayerSwipeTip: View {
             let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
             HStack(spacing: 14) {
                 Image(systemName: "hand.draw.fill").font(.title3).foregroundStyle(.secondary).accessibilityHidden(true)
-                Text("Swipe a song to the left to play it next or share it. Hold it for more.")
+                Text("Swipe a song far to the left to play it next. Hold it for more.")
                     .font(.footnote)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
