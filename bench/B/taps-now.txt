@@ -1,4 +1,5 @@
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:115: error: -[TapTests.ScreenTests testClosingKeepsTheQueue] : failed - two songs are up next ["Violet Hour", "Ember", "עומר אדם – קאקדילה (Prod. By Moshe & Ofek)"]
+Test Case '-[TapTests.ScreenTests testClosingKeepsTheQueue]' failed (49.406 seconds).
 
 ok      a playlist shows Low Winter Sun
 ok      Low Winter Sun from a playlist plays
@@ -15,3 +16,10 @@ ok      in the mini player, as before
 ok      Low Winter Sun from Home plays
         heard 1.85 s after the tap
 ok      Home plays it with its queue ["Violet Hour", "Ember", "עומר אדם – קאקדילה (Prod. By Moshe & Ofek)"]
+ok      Favorites open
+ok      with nothing on, the song plays at once: playing audio  at 0 s, waits for picture: 0, Say It Plain
+ok      a pull closes the player
+ok      it says so
+ok      and the song is next: ["Marigold | Official Visualizer"]
+ok      once is enough: ["Marigold | Official Visualizer"]
+ok      and it does play next: playing audio  at 0 s, waits for picture: 0, Marigold | Official Visualizer
