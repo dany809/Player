@@ -1,5 +1,5 @@
 """Local stand-in for artwork, lyrics and search while screenshots are taken."""
-import http.server, json, pathlib, re, sys, time, urllib.parse
+import http.server, json, pathlib, re, socketserver, sys, time, urllib.parse
 import music
 
 ART = pathlib.Path(sys.argv[1])
@@ -198,4 +198,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
         print(self.path, args[1], flush=True)
 
 
-http.server.ThreadingHTTPServer(("127.0.0.1", 8123), Handler).serve_forever()
+class Server(http.server.ThreadingHTTPServer):
+    request_queue_size = 64
+
+    def server_bind(self):
+        """Python looks up this Mac's name here, which can take half a minute."""
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
+Server(("127.0.0.1", 8123), Handler).serve_forever()
