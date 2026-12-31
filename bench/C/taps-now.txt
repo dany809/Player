@@ -1,6 +1,8 @@
 Test Case '-[TapTests.VideoTests testCrossingElsewhere]' passed (70.524 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:463: error: -[TapTests.VideoTests testCrossingWhileAway] : failed - the third song follows: ended video 1280x720 at 26 s, waits for picture: 0, Don't You Want Me
 Test Case '-[TapTests.VideoTests testCrossingWhileAway]' failed (107.456 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:669: error: -[TapTests.VideoTests testCrossingWithACover] : failed - song 2 plays: ended video 1280x720 at 26 s, waits for picture: 0, Don't You Want Me
+Test Case '-[TapTests.VideoTests testCrossingWithACover]' failed (113.165 seconds).
 
 ok      a video plays: playing video 1280x720 at 4 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      the next one comes in sideways
@@ -17,3 +19,5 @@ ok      and its picture is there: playing video 1280x720 at 6 s, waits for pictu
 FAILED  the third song follows: ended video 1280x720 at 26 s, waits for picture: 0, Don't You Want Me
 ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      the next one comes in
+FAILED  song 2 plays: ended video 1280x720 at 26 s, waits for picture: 0, Don't You Want Me
+ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
