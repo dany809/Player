@@ -3,6 +3,7 @@ Test Case '-[TapTests.ScreenTests testSettings]' passed (77.557 seconds).
 Test Case '-[TapTests.ScreenTests testUpNextStaysWithFavorites]' passed (21.340 seconds).
 Test Case '-[TapTests.VideoTests testArrow]' passed (42.158 seconds).
 Test Case '-[TapTests.VideoTests testAudioAndVideo]' passed (65.227 seconds).
+Test Case '-[TapTests.VideoTests testAwayAndBack]' passed (50.941 seconds).
 
 ok      Favorites open
 ok      with nothing on, the song plays at once: playing audio  at 0 s, waits for picture: 0, Say It Plain
@@ -68,3 +69,6 @@ ok      Video: playing video 1280x720 at 56 s, waits for picture: 0, עומר א
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      after 2 s away the picture is back: playing video 1280x720 at 15 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
         back after 2 s: no sound for 0.00 s, no picture for 0.00 s, the time stood still for 0.07 s, sound and picture 0.00 s apart
+ok      after 14 s away the picture is back: playing video 1280x720 at 42 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        back after 14 s: no sound for 0.00 s, no picture for 0.22 s, the time stood still for 0.22 s, sound and picture 0.02 s apart
+ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
