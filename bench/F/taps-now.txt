@@ -1,2 +1,29 @@
+Test Case '-[TapTests.ScreenTests testAlbumWithoutPauses]' passed (44.672 seconds).
+Test Case '-[TapTests.ScreenTests testCrossfade]' passed (61.723 seconds).
 
+ok      it plays
+ok      the next song plays
+        the song was heard to 26.04 of 26 s, the next one began -0.04 s after its end
+ok      without a pause
+ok      at full loudness
+ok      it plays
+ok      the next one comes in before the end
+ok      song 2 plays
+ok      both songs are heard together: 42 looks
+        together for 4.6 s; the last song 100 → 4 %, the next 0 → 99 %, the last one got to 25.91 of 26 s
+ok      for about five seconds
+ok      the last one fades out
+ok      the next one swells
+ok      and the last one is played to its end
+ok      then the next one goes on alone
+ok      song 3 plays
+ok      both songs are heard together: 39 looks
+        together for 4.7 s; the last song 100 → 2 %, the next 0 → 99 %, the last one got to 25.95 of 26 s
+ok      for about five seconds
+ok      the last one fades out
+ok      the next one swells
+ok      and the last one is played to its end
+ok      then the next one goes on alone
+ok      the music goes on after it: from 6.508439489462557 to 8.503295031462597
+ok      the player stays open
 ok      it plays
