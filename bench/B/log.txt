@@ -9,3 +9,9 @@ WARN Yattee/Views/Components/PlayerVisualStyle.swift:869:14: warning: 'showsRout
 
 10:16:15 phone iPhone 15 Pro Max 32FAC78A-A9A6-4FD4-A3B4-7ED4B0D202D7
 10:16:26 taps on        1 tests
+10:17:41 xcodebuild test: 0
+/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 79: 76987 Terminated: 15          ( while sleep 20; do
+    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
+done )
+Test Case '-[TapTests.VideoTests testWordsExperiment]' passed (18.874 seconds).
+** TEST SUCCEEDED **
