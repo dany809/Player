@@ -20,6 +20,7 @@ Test Case '-[TapTests.VideoTests testShapes]' passed (69.635 seconds).
 Test Case '-[TapTests.VideoTests testSideways]' passed (47.592 seconds).
 Test Case '-[TapTests.VideoTests testSmallAndLargeAgain]' passed (47.590 seconds).
 Test Case '-[TapTests.VideoTests testStart]' passed (23.219 seconds).
+Test Case '-[TapTests.VideoTests testTouchingWhileCrossing]' passed (105.941 seconds).
 
 ok      Favorites open
 ok      with nothing on, the song plays at once: playing audio  at 0 s, waits for picture: 0, Say It Plain
@@ -191,3 +192,8 @@ ok      it pauses: paused video 1280x720 at 2 s, waits for picture: 0, Rick Astl
 ok      and stays there: paused video 1280x720 at 2 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
 ok      and goes on: playing video 1280x720 at 3 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      two videos cross a third time: playing video 1280x720 at 1 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+ok      Audio while they cross: playing audio  at 7 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+        Audio while they cross: no sound for 0.00 s, no picture for 9.69 s, the time stood still for 0.48 s, sound and picture 0.05 s apart
+ok      a video plays: playing video 1280x720 at 61 s, waits for picture: 0, Mira Sol - Copper Sky [Official Music Video]
+ok      it turns
