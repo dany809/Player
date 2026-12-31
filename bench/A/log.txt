@@ -10,3 +10,27 @@ Ready for Xcode 26.
 2 files changed
 10:42:24 phone iPhone 15 Pro Max 9DDF57F9-F65D-46F9-A93A-ADFCE3D7D0F0
 10:42:25 unit tests
+10:43:37 xcodebuild test: 0
+2026-12-31 10:43:23.884380+0000 Yattee[48869:1324694] [error] CoreData: error: addPersistentStoreWithType:configuration:URL:options:error: returned error NSCocoaErrorDomain (259)
+2026-12-31 10:43:23.884851+0000 Yattee[48869:1324694] [error] CoreData: error: userInfo:
+2026-12-31 10:43:23.884927+0000 Yattee[48869:1324694] [error] CoreData: error: 	NSFilePath : /Users/runner/Library/Developer/CoreSimulator/Devices/9DDF57F9-F65D-46F9-A93A-ADFCE3D7D0F0/data/Containers/Data/Application/FF0E79A3-B3F3-457C-A826-9C678A514660/tmp/library-FD314FFF-C985-493F-A6E6-ED5DE105ABE3/own/library.store
+2026-12-31 10:43:23.885034+0000 Yattee[48869:1324694] [error] CoreData: error: 	NSSQLiteErrorDomain : 26
+2026-12-31 10:43:23.885126+0000 Yattee[48869:1324694] [error] CoreData: error: storeType: SQLite
+2026-12-31 10:43:23.885202+0000 Yattee[48869:1324694] [error] CoreData: error: configuration: default
+2026-12-31 10:43:23.885282+0000 Yattee[48869:1324694] [error] CoreData: error: URL: file:///Users/runner/Library/Developer/CoreSimulator/Devices/9DDF57F9-F65D-46F9-A93A-ADFCE3D7D0F0/data/Containers/Data/Application/FF0E79A3-B3F3-457C-A826-9C678A514660/tmp/library-FD314FFF-C985-493F-A6E6-ED5DE105ABE3/own/library.store
+2026-12-31 10:43:23.885972+0000 Yattee[48869:1324694] [error] CoreData: error: <NSPersistentStoreCoordinator: 0x12d3dbb00>: Attempting recovery from error encountered during addPersistentStore: 0x12e217720 Error Domain=NSCocoaErrorDomain Code=259 "The file “library.store” couldn’t be opened because it isn’t in the correct format." UserInfo={NSFilePath=/Users/runner/Library/Developer/CoreSimulator/Devices/9DDF57F9-F65D-46F9-A93A-ADFCE3D7D0F0/data/Containers/Data/Application/FF0E79A3-B3F3-457C-A826-9C678A514660/tmp/library-FD314FFF-C985-493F-A6E6-ED5DE105ABE3/own/library.store, NSSQLiteErrorDomain=26}
+2026-12-31 10:43:23.886382+0000 Yattee[48869:1324694] [error] CoreData: error: Store failed to load.  <NSPersistentStoreDescription: 0x12e217690> (type: SQLite, url: file:///Users/runner/Library/Developer/CoreSimulator/Devices/9DDF57F9-F65D-46F9-A93A-ADFCE3D7D0F0/data/Containers/Data/Application/FF0E79A3-B3F3-457C-A826-9C678A514660/tmp/library-FD314FFF-C985-493F-A6E6-ED5DE105ABE3/own/library.store) with error = Error Domain=NSCocoaErrorDomain Code=259 "The file “library.store” couldn’t be opened because it isn’t in the correct format." UserInfo={NSFilePath=/Users/runner/Library/Developer/CoreSimulator/Devices/9DDF57F9-F65D-46F9-A93A-ADFCE3D7D0F0/data/Containers/Data/Application/FF0E79A3-B3F3-457C-A826-9C678A514660/tmp/library-FD314FFF-C985-493F-A6E6-ED5DE105ABE3/own/library.store, NSSQLiteErrorDomain=26} with userInfo {
+CoreData: error: 	NSFilePath : /Users/runner/Library/Developer/CoreSimulator/Devices/9DDF57F9-F65D-46F9-A93A-ADFCE3D7D0F0/data/Containers/Data/Application/FF0E79A3-B3F3-457C-A826-9C678A514660/tmp/library-FD314FFF-C985-493F-A6E6-ED5DE105ABE3/own/library.store
+CoreData: error: 	NSSQLiteErrorDomain : 26
+CoreData: error: <NSPersistentStoreCoordinator: 0x12d3dbb00>: Attempting recovery from error encountered during addPersistentStore: 0x12e217720 Error Domain=NSCocoaErrorDomain Code=259 "The file “library.store” couldn’t be opened because it isn’t in the correct format." UserInfo={NSFilePath=/Users/runner/Library/Developer/CoreSimulator/Devices/9DDF57F9-F65D-46F9-A93A-ADFCE3D7D0F0/data/Containers/Data/Application/FF0E79A3-B3F3-457C-A826-9C678A514660/tmp/library-FD314FFF-C985-493F-A6E6-ED5DE105ABE3/own/library.store, NSSQLiteErrorDomain=26}
+CoreData: error: addPersistentStoreWithType:configuration:URL:options:error: returned error NSCocoaErrorDomain (259)
+CoreData: error: configuration: default
+CoreData: error: Store failed to load.  <NSPersistentStoreDescription: 0x12e217690> (type: SQLite, url: file:///Users/runner/Library/Developer/CoreSimulator/Devices/9DDF57F9-F65D-46F9-A93A-ADFCE3D7D0F0/data/Containers/Data/Application/FF0E79A3-B3F3-457C-A826-9C678A514660/tmp/library-FD314FFF-C985-493F-A6E6-ED5DE105ABE3/own/library.store) with error = Error Domain=NSCocoaErrorDomain Code=259 "The file “library.store” couldn’t be opened because it isn’t in the correct format." UserInfo={NSFilePath=/Users/runner/Library/Developer/CoreSimulator/Devices/9DDF57F9-F65D-46F9-A93A-ADFCE3D7D0F0/data/Containers/Data/Application/FF0E79A3-B3F3-457C-A826-9C678A514660/tmp/library-FD314FFF-C985-493F-A6E6-ED5DE105ABE3/own/library.store, NSSQLiteErrorDomain=26} with userInfo {
+CoreData: error: storeType: SQLite
+CoreData: error: URL: file:///Users/runner/Library/Developer/CoreSimulator/Devices/9DDF57F9-F65D-46F9-A93A-ADFCE3D7D0F0/data/Containers/Data/Application/FF0E79A3-B3F3-457C-A826-9C678A514660/tmp/library-FD314FFF-C985-493F-A6E6-ED5DE105ABE3/own/library.store
+CoreData: error: userInfo:
+10:43:37 890 passed, 0 failed
+10:43:37 compile demo
+Ready for Xcode 26.
+Preview build prepared.
+11 files changed
