@@ -5,6 +5,7 @@ Test Case '-[TapTests.VideoTests testLongAway]' passed (80.736 seconds).
 Test Case '-[TapTests.VideoTests testPictureThatIsRefusedOnce]' passed (27.408 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/PlayerTestCase.swift:155: error: -[TapTests.VideoTests testQuickChanges] : failed - no button Audio only
 Test Case '-[TapTests.VideoTests testQuickChanges]' failed (61.464 seconds).
+Test Case '-[TapTests.VideoTests testSmallWindow]' passed (78.953 seconds).
 
 ok      a video plays: playing video 1280x720 at 1 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      after 2 s away the picture is back: playing video 1280x720 at 23 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
@@ -33,3 +34,5 @@ ok      and with the sound: playing audio  at 21 s, waits for picture: 0, Paper 
 ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
         a small window is not possible
         round 1: the small window doesn't open: playing video 1280x720 at 49 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        a small window is not possible
+        round 2: the small window doesn't open: playing video 1280x720 at 61 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
