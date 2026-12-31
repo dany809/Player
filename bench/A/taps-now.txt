@@ -1,5 +1,6 @@
 Test Case '-[TapTests.ScreenTests testAlbumWithoutPauses]' passed (33.073 seconds).
 Test Case '-[TapTests.ScreenTests testCrossfadeOnTheHomeScreen]' passed (56.776 seconds).
+Test Case '-[TapTests.ScreenTests testFavoritesOnTheHomeScreen]' passed (207.647 seconds).
 
 ok      it plays
 ok      the next song plays
@@ -95,3 +96,18 @@ ok      the last one fades out
 ok      the next one swells
 ok      and the last one is played to its end
 ok      then the next one goes on alone
+ok      song 10 plays by itself: Violet Hour
+ok      both songs are heard together: 46 looks
+        together for 4.9 s; the last song 100 → 2 %, the next 0 → 99 %, the last one got to 25.95 of 26 s
+ok      for about five seconds
+ok      the last one fades out
+ok      the next one swells
+ok      and the last one is played to its end
+ok      then the next one goes on alone
+ok      the first eight were all eight favorites, none twice: ["Glass Garden (Lyric Video)", "Half a World Away From the Place We Used to Call Home", "Violet Hour", "Marigold | Official Visualizer", "Say It Plain", "Mira Sol - Copper Sky [Official Music Video]", "Slow Harbour", "Nova Lane - Paper Moon (Official Audio)", "Say It Plain", "Violet Hour"]
+ok      and nothing else came after them
+ok      the search says that there is no connection
+ok      and shows the songs that are here
+ok      it offers to try again
+ok      more songs come by themselves with the connection
+ok      an artist's page says it too
