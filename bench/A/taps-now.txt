@@ -4,6 +4,7 @@ Test Case '-[TapTests.ScreenTests testDamagedLibrary]' passed (23.872 seconds).
 Test Case '-[TapTests.ScreenTests testEndsOfPages]' passed (168.905 seconds).
 Test Case '-[TapTests.ScreenTests testGoToAlbum]' passed (17.164 seconds).
 Test Case '-[TapTests.ScreenTests testHomeOpensHistoryAndSettings]' passed (13.954 seconds).
+Test Case '-[TapTests.ScreenTests testLyricsByTheOtherName]' passed (15.103 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -40,3 +41,8 @@ ok      Home has a History button
 ok      it opens History
 ok      back on Home
 ok      the gear opens Settings
+ok      Search shows כל הדרכים מובילות
+ok      כל הדרכים מובילות from Search plays
+        heard 0.96 s after the tap
+ok      its lyrics are found by the artist's other name
+ok      there is a button for a new playlist
