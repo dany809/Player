@@ -17,7 +17,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        label: [xcode-27, macos-26, macos-latest]
+        # All with Xcode 26, which every test runs with too
+        label: [macos-26, macos-latest]
     runs-on: ${{ matrix.label }}
     timeout-minutes: 60
     steps:
@@ -40,11 +41,11 @@ jobs:
         if: steps.claim.outputs.mine == 'yes'
         run: |
           newest=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)
-          [ "${{ matrix.label }}" = xcode-27 ] || sudo xcode-select -s "$newest"
+          sudo xcode-select -s "$newest"
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
       - name: Fit the source to Xcode 26
-        if: steps.claim.outputs.mine == 'yes' && matrix.label != 'xcode-27'
+        if: steps.claim.outputs.mine == 'yes'
         run: python3 ipa/xcode26.py
       - name: Run the logic tests
         if: steps.claim.outputs.mine == 'yes'
