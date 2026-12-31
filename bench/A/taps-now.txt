@@ -1,3 +1,4 @@
+Test Case '-[TapTests.ScreenTests testCrossfadeOnTheHomeScreen]' passed (76.286 seconds).
 
 ok      it plays
 ok      song 2 plays
@@ -9,3 +10,18 @@ ok      the last one fades out
 ok      the next one swells
 ok      and the last one is played to its end
 ok      then the next one goes on alone
+ok      song 3 plays
+ok      with the app out of sight
+ok      both songs are heard together: 47 looks
+        together for 4.9 s; the last song 99 → 2 %, the next 0 → 99 %, the last one got to 25.98 of 26 s
+ok      for about five seconds
+ok      the last one fades out
+ok      the next one swells
+ok      and the last one is played to its end
+ok      then the next one goes on alone
+ok      and the app shows it when it is back
+ok      Favorites open
+ok      Favorites shows Glass Garden
+ok      Glass Garden from Favorites plays
+        heard 2.71 s after the tap
+ok      Shuffle brings in all the others: ["Half a World Away From the Place We Used to Call Home", "Marigold | Official Visualizer", "Nova Lane - Paper Moon (Official Audio)", "Slow Harbour", "Mira Sol - Copper Sky [Official Music Video]", "Say It Plain", "Violet Hour"]
