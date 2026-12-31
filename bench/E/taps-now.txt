@@ -1,4 +1,5 @@
 Test Case '-[TapTests.VideoTests testAudioAndVideo]' passed (116.449 seconds).
+Test Case '-[TapTests.VideoTests testAwayAndBack]' passed (82.517 seconds).
 
 ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      Audio: playing audio  at 22 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
@@ -13,3 +14,7 @@ ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עו
 ok      after 2 s away the picture is back: playing video 1280x720 at 26 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
         back after 2 s: no sound for 0.00 s, no picture for 0.00 s, the time stood still for 0.37 s, sound and picture 0.29 s apart
 ok      the picture never counted as standing still
+ok      after 14 s away the picture is back: playing video 1280x720 at 61 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        back after 14 s: no sound for 0.00 s, no picture for 1.45 s, the time stood still for 0.33 s, sound and picture 0.16 s apart
+ok      the picture never counted as standing still
+ok      a video plays: playing video 1280x720 at 1 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
