@@ -3,6 +3,11 @@ Test Case '-[TapTests.VideoTests testNextChangesItsMind]' failed (178.996 second
 Test Case '-[TapTests.VideoTests testNextStandsReady]' passed (194.461 seconds).
 Test Case '-[TapTests.VideoTests testPictureThatIsGone]' passed (109.357 seconds).
 Test Case '-[TapTests.VideoTests testPictureThatIsRefusedOnce]' passed (43.368 seconds).
+Test Case '-[TapTests.VideoTests testPictureThatStandsStill]' passed (103.256 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:791: error: -[TapTests.VideoTests testSecondTapOnTheSwitch] : failed - after Show video, the song is the same: paused none  at 0 s, waits for picture: 0, Paper Moon
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:791: error: -[TapTests.VideoTests testSecondTapOnTheSwitch] : failed - after Audio only, the song is the same: playing audio  at 17 s, waits for picture: 0, Paper Moon
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:791: error: -[TapTests.VideoTests testSecondTapOnTheSwitch] : failed - after Show video, the song is the same: playing video 1280x720 at 1 s, waits for picture: 0, Rock & Roll Lullaby (Don't Stop)
+Test Case '-[TapTests.VideoTests testSecondTapOnTheSwitch]' failed (76.106 seconds).
 
 ok      a song plays: playing audio  at 1 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      the next one stands ready
@@ -61,3 +66,12 @@ ok      and it is still the same video: playing video 1280x720 at 80 s, waits fo
 ok      the picture moves: the last frame came 0.039072541000000002 s ago
         it stood still for 6.3 s at most, and there was no sound for 0.00 s
 ok      the player noticed it
+ok      a song plays: playing audio  at 6 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      there is Show video
+FAILED  after Show video, the song is the same: paused none  at 0 s, waits for picture: 0, Paper Moon
+ok      there is Audio only
+FAILED  after Audio only, the song is the same: playing audio  at 17 s, waits for picture: 0, Paper Moon
+ok      there is Show video
+FAILED  after Show video, the song is the same: playing video 1280x720 at 1 s, waits for picture: 0, Rock & Roll Lullaby (Don't Stop)
+ok      a video plays: playing video 1280x720 at 1 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      a pull closes the player
