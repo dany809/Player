@@ -1,1 +1,1 @@
-taps "ScreenTests/testBackupWithACode"
+compile demo

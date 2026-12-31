@@ -1,1 +1,2 @@
-taps "ScreenTests/testAlbumSongThatIsAVideo ScreenTests/testArtistFromThePlayer TapTests/testShuffleFitsTheSong TapTests/testSongsFollowEachOther ScreenTests/testHome"
+compile demo
+taps "TapTests/testVideoComesWhenAskedFor TapTests/testVideoModeFromTheStart ScreenTests/testVideoModeFromAList ScreenTests/testLandscape ScreenTests/testMusicVideoOfASong ScreenTests/testComingBackToAVideo ScreenTests/testAlbumSongThatIsAVideo"
