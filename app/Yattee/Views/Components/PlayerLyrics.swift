@@ -843,8 +843,17 @@ struct PlayerLyricsView: View {
         let isActive = distance == 0
         let isPlaying = player.state.playbackState == .playing
         let dim = isActive ? 0.36 : isBrowsing ? 0.62 : max(0.16, 0.46 - Double(distance) * 0.06)
+        // Nothing moves in the lines further away than a screen. Plain text there keeps a page
+        // of eighty lines as light under a finger as one of ten.
+        let isStill = distance > 12
         return Group {
-            if line.isBreak {
+            if isStill, !line.isBreak {
+                PlayerKaraokeText.words(of: line)
+                    .font(lineFont)
+                    .lineSpacing(isPaper ? 7 : 4)
+                    .multilineTextAlignment(.leading)
+                    .opacity(dim)
+            } else if line.isBreak {
                 PlayerMark(isPlaying: isActive && isPlaying, height: 26, tint: ink)
                     .opacity(isActive ? 1 : dim)
                     .padding(.vertical, 6)
@@ -862,12 +871,12 @@ struct PlayerLyricsView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         // Lines further away fall out of focus, or shrink on paper.
-        .blur(radius: isPaper || isBrowsing || reduceMotion ? CGFloat(0) : min(2.6, CGFloat(max(0, distance - 1)) * 0.75))
+        .blur(radius: isPaper || isBrowsing || isStill || reduceMotion ? CGFloat(0) : min(2.6, CGFloat(max(0, distance - 1)) * 0.75))
         .scaleEffect(isActive || reduceMotion ? 1 : isPaper ? 0.80 : 0.965, anchor: start)
         .padding(.vertical, isPaper ? 7 : 11)
         .contentShape(Rectangle())
         .animation(.spring(response: 0.45, dampingFraction: 0.85), value: isActive)
-        .animation(.easeOut(duration: 0.3), value: isBrowsing)
+        .animation(isStill ? nil : .easeOut(duration: 0.3), value: isBrowsing)
         .accessibilityAddTraits(isActive ? .isSelected : [])
     }
 
