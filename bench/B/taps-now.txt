@@ -15,6 +15,7 @@ Test Case '-[TapTests.VideoTests testCrossingWhileAway]' failed (102.729 seconds
 /Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:490: error: -[TapTests.VideoTests testCrossingWithACover] : failed - song 2 plays: ended video 1280x720 at 26 s, waits for picture: 0, Don't You Want Me
 Test Case '-[TapTests.VideoTests testCrossingWithACover]' failed (107.288 seconds).
 Test Case '-[TapTests.VideoTests testLastVideoEnds]' passed (47.832 seconds).
+Test Case '-[TapTests.VideoTests testQuickChanges]' passed (43.958 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -120,3 +121,7 @@ ok      a video plays: playing video 1280x720 at 1 s, waits for picture: 0, עו
 ok      the last video ends: ended video 1280x720 at 26 s, waits for picture: 0, Don't You Want Me
         ended video 1280x720 at 26 s, waits for picture: 0, Don't You Want Me
 ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      it ends with the video: playing video 1280x720 at 17 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        to and fro: no sound for 0.00 s, no picture for 2.84 s, the time stood still for 0.52 s, sound and picture 0.21 s apart
+ok      and stays there: playing video 1280x720 at 22 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      and with the sound: playing audio  at 33 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
