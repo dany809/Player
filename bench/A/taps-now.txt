@@ -4,6 +4,8 @@ Test Case '-[TapTests.VideoTests testLastVideoEnds]' passed (42.357 seconds).
 Test Case '-[TapTests.VideoTests testNextAndPrevious]' passed (58.469 seconds).
 Test Case '-[TapTests.VideoTests testQuickChanges]' passed (34.186 seconds).
 Test Case '-[TapTests.VideoTests testShapes]' passed (73.685 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:94: error: -[TapTests.VideoTests testWordsOnTheVideo] : failed - a video plays: playing audio  at 101 s, waits for picture: 0, Mira Sol - Copper Sky [Official Music Video]
+Test Case '-[TapTests.VideoTests testWordsOnTheVideo]' failed (50.795 seconds).
 
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      Audio: playing audio  at 17 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
@@ -42,3 +44,4 @@ ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עו
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+FAILED  a video plays: playing audio  at 101 s, waits for picture: 0, Mira Sol - Copper Sky [Official Music Video]
