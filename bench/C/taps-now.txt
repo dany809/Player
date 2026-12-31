@@ -1,5 +1,6 @@
 Test Case '-[TapTests.VideoTests testAudioAndVideo]' passed (132.152 seconds).
 Test Case '-[TapTests.VideoTests testAwayAndBack]' passed (106.065 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:639: error: -[TapTests.VideoTests testCrossing] : failed - the next one comes in
 
 ok      a video plays: playing video 1280x720 at 1 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      Audio: playing audio  at 27 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
@@ -19,3 +20,4 @@ ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עו
 ok      the next one comes in
 ok      video 2 plays: playing video 1280x720 at 9 s, waits for picture: 0, Don't You Want Me
         from one video into the next: no sound for 0.00 s, no picture for 1.20 s, the time stood still for 0.88 s, sound and picture 0.14 s apart
+FAILED  the next one comes in
