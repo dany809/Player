@@ -3,6 +3,9 @@ Test Case '-[TapTests.VideoTests testArrow]' passed (44.414 seconds).
 Test Case '-[TapTests.VideoTests testCrossingWhileAway]' failed (98.017 seconds).
 Test Case '-[TapTests.VideoTests testCrossingWithACover]' passed (62.433 seconds).
 Test Case '-[TapTests.VideoTests testLastVideoEnds]' passed (41.553 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/PlayerTestCase.swift:155: error: -[TapTests.VideoTests testQuickChanges] : failed - no button Show video
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:508: error: -[TapTests.VideoTests testQuickChanges] : failed - and with the sound: playing video 1280x720 at 15 s, waits for picture: 0, Paper Moon
+Test Case '-[TapTests.VideoTests testQuickChanges]' failed (32.508 seconds).
 
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      the arrow makes the player small: playing video 1280x720 at 6 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
@@ -25,4 +28,9 @@ ok      song 3 plays: playing video 1280x720 at 13 s, waits for picture: 0, Don'
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      the last video ends: ended video 1280x720 at 26 s, waits for picture: 0, Don't You Want Me
         ended video 1280x720 at 26 s, waits for picture: 0, Don't You Want Me
+ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      it ends with the video: playing video 1280x720 at 3 s, waits for picture: 0, Paper Moon
+        to and fro: no sound for 1.11 s, no picture for 1.34 s, the time stood still for 0.90 s, sound and picture 0.17 s apart
+ok      and stays there: playing video 1280x720 at 7 s, waits for picture: 0, Paper Moon
+FAILED  and with the sound: playing video 1280x720 at 15 s, waits for picture: 0, Paper Moon
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
