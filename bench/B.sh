@@ -1,1 +1,4 @@
-say "release build"; source_of plain; packages plain; ( cd "$base/plain/app" && xcodebuild -project Yattee.xcodeproj -scheme Yattee -configuration Release -destination "generic/platform=iOS" -derivedDataPath build CODE_SIGNING_ALLOWED=NO build ) > "$base/release.log" 2>&1; say "release: $?"; tail -2 "$base/release.log"; rm -rf "$base/pack"; mkdir -p "$base/pack/Payload"; cp -R "$base/plain/app/build/Build/Products/Release-iphoneos/Yattee.app" "$base/pack/Payload/"; ( cd "$base/pack" && zip -qry Player.ipa Payload && python3 "$fresh/ipa/audit.py"; ls -l Player.ipa; shasum -a 256 Player.ipa ); bring
+xcrun simctl list runtimes; xcodebuild -version
+compile demo
+put_on
+bring
