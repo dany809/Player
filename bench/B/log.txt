@@ -1,2 +1,16 @@
 06:14:18 phone iPhone 15 Pro Max A11F5E68-23AB-4D1B-A6B0-3857E705D5BF
 06:14:28 taps on        1 tests
+06:16:08 xcodebuild test: 0
+/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 81: 63374 Terminated: 15          ( while sleep 20; do
+    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
+done )
+Test Case '-[TapTests.ScreenTests testCrossfade]' passed (34.635 seconds).
+** TEST SUCCEEDED **
+ok      it plays
+ok      song 2 plays
+        the one before was at 5.0 s of 9
+ok      it started before the other one was over
+ok      song 3 plays
+        the one before was at 4.7 s of 9
+ok      it started before the other one was over
+ok      the player stays open
