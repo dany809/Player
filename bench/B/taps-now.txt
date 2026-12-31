@@ -1,6 +1,22 @@
 Test Case '-[TapTests.ScreenTests testArtistFromThePlayer]' passed (20.171 seconds).
+Test Case '-[TapTests.ScreenTests testClosingKeepsTheQueue]' passed (43.877 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
 ok      with songs
 ok      and the player steps aside
+ok      a playlist shows Low Winter Sun
+ok      Low Winter Sun from a playlist plays
+        heard 1.81 s after the tap
+ok      two songs are up next ["Violet Hour", "Ember"]
+ok      a pull closes the player
+ok      the mini player is there
+ok      closing it offers Undo
+ok      the player is empty
+ok      Low Winter Sun from Undo plays
+        heard 15.54 s after the tap, more than 5.0
+ok      the queue is back ["Violet Hour", "Ember"]
+ok      in the mini player, as before
+ok      Low Winter Sun from Home plays
+        heard 1.39 s after the tap
+ok      Home plays it with its queue ["Violet Hour", "Ember"]
