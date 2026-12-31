@@ -14,6 +14,7 @@ Test Case '-[TapTests.TapTests testRow5AirPlay]' passed (16.875 seconds).
 Test Case '-[TapTests.TapTests testSleepTimerIsSet]' passed (29.226 seconds).
 Test Case '-[TapTests.TapTests testSongsFollowEachOther]' passed (24.405 seconds).
 Test Case '-[TapTests.TapTests testStopsAfterThisSong]' passed (32.019 seconds).
+Test Case '-[TapTests.TapTests testVideoComesWhenAskedFor]' passed (26.518 seconds).
 
 ok      the album opens
 ok      Half a World Away from an album in Video mode plays
@@ -135,3 +136,6 @@ Queue {{253, 732.66666666666663}, {48.333333333333314, 50}} top left: opens, lyr
 Queue {{253, 732.66666666666663}, {48.333333333333314, 50}} bottom right: opens, lyrics: false
 from 7.5 s into a 9 s song to the next one playing: 3.2 s
 after the end of the song: ended audio  at 8 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+audio mode: playing audio  at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+after a tap on Video: playing video 1280x720 at 10 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+after a tap on Audio: playing audio  at 14 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
