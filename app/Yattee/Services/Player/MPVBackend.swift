@@ -119,6 +119,9 @@ final class MPVBackend: PlayerBackend {
     /// Seconds until the song is over, as far as it is known.
     var timeLeft: Double { duration > 0 ? max(0, duration - audibleTime) : .infinity }
 
+    /// Called once, when the song is over. For one that plays under the next one and tells nobody else.
+    var onSongOver: (() -> Void)?
+
     /// mpv is through with the song, and the last of it is still being heard.
     private var isPlayingEnd = false
     private var endTask: Task<Void, Never>?
@@ -801,6 +804,7 @@ final class MPVBackend: PlayerBackend {
         stopWatchingDecoder()
 
         leaveEnd()
+        onSongOver = nil
         mpvClient?.stop()
         isPlaying = false
         isReady = false
@@ -1473,6 +1477,8 @@ extension MPVBackend: MPVClientDelegate {
         mpvClient?.pause()
         delegate?.backend(self, didChangeState: .ended)
         delegate?.backendDidFinishPlaying(self)
+        onSongOver?()
+        onSongOver = nil
     }
 
     // MARK: - Event Handlers

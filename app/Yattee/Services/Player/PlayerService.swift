@@ -258,7 +258,7 @@ final class PlayerService {
     // MARK: - Public Methods
 
     private func publishPendingNowPlaying(_ video: Video, startTime: TimeInterval = 0) {
-        nowPlayingService.publishPendingTrack(video, startTime: startTime)
+        nowPlayingService.publishPendingTrack(video, startTime: startTime, isPlaying: state.keepsPlaying)
         nowPlayingService.requestArtwork(for: video)
     }
 
@@ -625,6 +625,7 @@ final class PlayerService {
             }
 
             LoggingService.shared.logPlayerError("Playback failed: \(video.id.id)", error: error)
+            letLeavingSongEnd()
             sleepPreventionService.allowSleep()
             state.videoDetailsState = .error
             state.setPlaybackState(.failed(error))
@@ -650,10 +651,8 @@ final class PlayerService {
     /// - Parameter shouldSaveProgress: Whether to save watch progress. Set to `false` when video has
     ///   already ended (100% was saved in `backendDidFinishPlaying`).
     func pause(saveProgress shouldSaveProgress: Bool = true) {
-        if !isCrossing {
-            if leaving != nil, state.playbackState != .playing { startsPaused = true }
-            finishLeaving()
-        }
+        if state.keepsPlaying { startsPaused = true }
+        finishLeaving()
         sleepPreventionService.allowSleep()
         currentBackend?.pause()
         state.setPlaybackState(.paused)
@@ -674,8 +673,7 @@ final class PlayerService {
 
     /// Toggles play/pause.
     func togglePlayPause() {
-        // While two songs cross, the next one may still be loading, but there is music to pause.
-        if state.playbackState == .playing || leaving != nil {
+        if state.playbackState == .playing {
             pause()
         } else if state.playbackState == .ended {
             // Restart from beginning when video has ended
@@ -837,15 +835,18 @@ final class PlayerService {
         guard state.queueMode == .repeatOne || !state.queue.isEmpty
                 || (state.queueMode == .repeatAll && !state.history.isEmpty) else { return }
         cameFromQueue = true
-        if !isCrossing { finishLeaving() }
-        if let mpv = currentBackend as? MPVBackend {
-            mpv.silenceForTrackChange()
-        }
         currentPlayTask?.cancel()
-        // Pause without saving progress if video ended - 100% was already saved in backendDidFinishPlaying
-        pause(saveProgress: state.playbackState != .ended)
-        // Only now: pausing ends a song that still plays under the next one, unless they cross.
-        isCrossing = false
+        if isCrossing {
+            // The last song plays on under the next one, so nothing stops here.
+            isCrossing = false
+        } else {
+            finishLeaving()
+            if let mpv = currentBackend as? MPVBackend {
+                mpv.silenceForTrackChange()
+            }
+            // Pause without saving progress if video ended - 100% was already saved in backendDidFinishPlaying
+            pause(saveProgress: state.playbackState != .ended)
+        }
 
         // Handle queue mode behavior
         switch state.queueMode {

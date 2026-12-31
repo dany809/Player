@@ -122,12 +122,13 @@ final class NowPlayingService {
         )
     }
 
-    /// A selected track is visible immediately, at rate zero until audio starts.
-    func publishPendingTrack(_ video: Video, startTime: TimeInterval) {
+    /// A selected track is visible immediately, at rate zero until audio starts, unless
+    /// the last one plays until then.
+    func publishPendingTrack(_ video: Video, startTime: TimeInterval, isPlaying: Bool = false) {
         guard currentVideo?.id != video.id else { return }
         pendingTrack = true
         updateNowPlaying(video: video, currentTime: max(0, startTime),
-                         duration: video.duration, isPlaying: false)
+                         duration: video.duration, isPlaying: isPlaying)
         LoggingService.shared.logPlayer("Remote UI: published selected track before stream load")
     }
 
