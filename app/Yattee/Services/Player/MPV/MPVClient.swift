@@ -8,6 +8,7 @@
 import Foundation
 import Libmpv
 import Metal
+import os
 
 // MARK: - EDL Builder
 
