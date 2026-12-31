@@ -1,4 +1,5 @@
 Test Case '-[TapTests.VideoTests testCrossing]' passed (66.590 seconds).
+Test Case '-[TapTests.VideoTests testNextChangesItsMind]' passed (49.295 seconds).
 
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      the next one comes in
@@ -25,3 +26,13 @@ ok      the picture is back: playing video 1280x720 at 9 s, waits for picture: 0
 ok      Next right after coming back: playing video 1280x720 at 0 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
         Next after coming back: no sound for 0.00 s, no picture for 0.27 s, the time stood still for 0.13 s, sound and picture 0.13 s apart
 ok      the next video stands ready
+ok      Previous: playing video 1280x720 at 0 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      sound plays: playing audio  at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      the next sound stands ready
+        it was ready 0.0 s later, at 2.5 s
+ok      it plays: playing audio  at 0 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+        Next, sound 1: no sound for 0.00 s, no picture for 1.80 s, the time stood still for 0.37 s, sound and picture 0.00 s apart
+ok      it is heard at once
+ok      and goes on: playing audio  at 2 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video), loaded until 180 s
+ok      the next sound stands ready
+        it was ready 0.0 s later, at 2.2 s
