@@ -1540,20 +1540,23 @@ final class MPVBackend: PlayerBackend {
         }
 
         delegate?.backend(self, didChangeState: .ready)
-        await announcePicture(for: loadingID)
+        announcePicture(for: loadingID)
     }
 
     /// The cover stays until there really is a picture, or the player would be black for a
-    /// moment. The song doesn't wait for it. Nobody draws one while the player isn't on the screen.
-    private func announcePicture(for loadingID: UUID) async {
-        guard loadedStreamHasVideo, !isVideoDisabledForBackground, !hasDrawnPicture, _playerView?.window != nil else {
+    /// moment. The song doesn't wait for it.
+    private func announcePicture(for loadingID: UUID?) {
+        guard loadedStreamHasVideo, !isVideoDisabledForBackground, !hasDrawnPicture, UIApplication.shared.applicationState != .background else {
             delegate?.backendDidBecomeReady(self)
             return
         }
         Task { @MainActor [weak self] in
-            let latest = Date().addingTimeInterval(2)
-            while let self, !hasDrawnPicture, Date() < latest {
+            let start = Date()
+            while let self, !hasDrawnPicture, Date().timeIntervalSince(start) < 2 {
                 guard currentLoadingID == loadingID else { return }
+                // The player puts the view on the screen now that the song is there. If it
+                // doesn't, because the player is small, nobody draws and nobody looks.
+                if _playerView?.window == nil, Date().timeIntervalSince(start) > 0.15 { break }
                 try? await Task.sleep(for: .milliseconds(16))
             }
             guard let self, currentLoadingID == loadingID else { return }
@@ -1734,7 +1737,7 @@ extension MPVBackend: MPVClientDelegate {
                             mpvClient?.play()
                         }
 
-                        delegate?.backendDidBecomeReady(self)
+                        announcePicture(for: currentLoadingID)
                         delegate?.backend(self, didChangeState: isPlaying ? .playing : .ready)
                     }
                 }
@@ -1876,8 +1879,8 @@ extension MPVBackend: MPVClientDelegate {
             LoggingService.shared.debug("MPV: Resuming playback after video size detected", category: .mpv)
         }
 
-        // Notify UI that we're ready to show video
-        delegate?.backendDidBecomeReady(self)
+        // The size is known before anything is drawn
+        announcePicture(for: currentLoadingID)
         delegate?.backend(self, didChangeState: isPlaying ? .playing : .ready)
     }
 

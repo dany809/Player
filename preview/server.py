@@ -68,6 +68,8 @@ SONGS = {
     ("glassgarden", "halden"): dict(trackName="Glass Garden", artistName="Halden", duration=199, plainLyrics=GARDEN, syncedLyrics=None),
     ("longwayround", "bramosei"): dict(trackName="Long Way Round", artistName="Bram Osei", duration=214, plainLyrics=ROUND, syncedLyrics=timed(ROUND, 80)),
     ("ירחמלא", "נועהלב"): dict(trackName="ירח מלא", artistName="נועה לב", duration=224, plainLyrics=YAREACH, syncedLyrics=timed(YAREACH)),
+    # As long as the video that plays in the tests
+    ("coppersky", "mirasol"): dict(trackName="Copper Sky", artistName="Mira Sol", duration=180, plainLyrics=MOON, syncedLyrics=timed(MOON)),
     # Known here by the artist's English name only. As long as the sound that plays in the tests.
     ("כלהדרכיםמובילותאלייךהביתהכשהלילהיורדעלהעיר", "noalev"): dict(
         trackName="כל הדרכים מובילות אלייך הביתה כשהלילה יורד על העיר", artistName="Noa Lev", duration=180, plainLyrics=YAREACH, syncedLyrics=timed(YAREACH)),

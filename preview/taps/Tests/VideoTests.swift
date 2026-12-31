@@ -419,6 +419,31 @@ final class VideoTests: PlayerTestCase {
         }
     }
 
+    /// The words over a video that fills the screen.
+    func testWordsOnTheVideo() {
+        guard startsWithPicture("local-words-video") else { return }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        guard expect(wait(8) { isSideways }, "it turns") else { return }
+        _ = wait(20) { time > 63 }
+        film("v-words", frames: 24, every: 0.08)
+        func showButtons() { rest(3.8); touch(CGPoint(x: app.frame.midX, y: app.frame.midY - 100)); rest(0.5) }
+        showButtons()
+        picture("v-words-buttons")
+        showButtons()
+        let toggle = app.buttons["Lyrics on the video"].firstMatch
+        guard expect(toggle.waitForExistence(timeout: 2), "there is a button for them") else { writeTree("v-words"); return }
+        let place = CGPoint(x: toggle.frame.midX, y: toggle.frame.midY)
+        showButtons()
+        touch(place)
+        rest(4)
+        picture("v-words-off")
+        showButtons()
+        touch(place)
+        rest(4)
+        picture("v-words-on")
+        keepLog("v-words")
+    }
+
     /// Two taps on a side of the video skip ten seconds.
     func testDoubleTaps() {
         guard startsWithPicture() else { return }

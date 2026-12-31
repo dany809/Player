@@ -28,6 +28,8 @@ struct ControlsSectionRenderer: View {
     /// State for brightness slider adjustment
     @State private var isAdjustingBrightness = false
 
+    @AppStorage(PlayerVideoLyrics.key) private var showsLyrics = true
+
     /// State for play previous button animation
     @State private var playPreviousTapCount = 0
 
@@ -195,6 +197,13 @@ struct ControlsSectionRenderer: View {
                 }
                 .disabled(isLocked)
                 .opacity(isLocked ? 0.5 : 1.0)
+            }
+            if actions.playerState.showsPicture, PlayerVideoLyrics.hasLines(actions.playerState.currentVideo) {
+                controlButton(systemImage: "quote.bubble") { showsLyrics.toggle() }
+                    .disabled(isLocked)
+                    .opacity(isLocked || !showsLyrics ? 0.45 : 1)
+                    .accessibilityLabel("Lyrics on the video")
+                    .accessibilityValue(showsLyrics ? "On" : "Off")
             }
 
         case .timeDisplay:

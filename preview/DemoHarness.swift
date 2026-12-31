@@ -455,6 +455,13 @@ enum DemoHarness {
                 )
             }
             env.queueManager.playFromList(videos: videos, index: 0, queueSource: .playlist(playlistID: "MPREbharbour", continuation: nil), sourceLabel: "Harbour Lights")
+        case "local-words-video":
+            // A video with words, near the first of them
+            env.playerService.state.queueMode = .normal
+            let place = songs.firstIndex { $0.title.contains("Copper Sky") } ?? 0
+            env.queueManager.playFromList(videos: [video(place), video(place + 1)], index: 0, queueSource: .manual, sourceLabel: "Words")
+            for _ in 0..<200 where env.playerService.state.playbackState != .playing { try? await Task.sleep(for: .milliseconds(100)) }
+            await env.playerService.seek(to: 59)
         case "local", "local-video", "local-short", "local-cross", "local-cross-video":
             env.settingsManager.audioOnlyModeEnabled = !screen.hasSuffix("-video")
             env.playerService.state.queueMode = .normal

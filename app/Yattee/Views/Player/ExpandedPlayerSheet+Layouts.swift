@@ -809,6 +809,11 @@ extension ExpandedPlayerSheet {
                 ))
             }
 
+            if isFullscreen, let playerService, let playerState, let video = playerState.currentVideo, playerState.showsPicture, playerState.pipState != .active {
+                PlayerVideoLyrics(player: playerService, video: video, isRaised: playerState.controlsVisible)
+                    .frame(width: safeScreenWidth, height: safeScreenHeight)
+            }
+
             // Controls layer - covers full screen in fullscreen mode, fit size otherwise
             // Only render here if showControls is true (controls will be rendered externally otherwise)
             if showControls,
@@ -1283,6 +1288,11 @@ extension ExpandedPlayerSheet {
                         isLoading: info.isLoading || isWaitingForBuffer
                     )
                     .frame(width: availableWidth, height: availableHeight)
+                }
+
+                if let playerService, let playerState, let video = playerState.currentVideo, playerState.showsPicture, playerState.pipState != .active {
+                    PlayerVideoLyrics(player: playerService, video: video, isRaised: playerState.controlsVisible)
+                        .frame(width: availableWidth, height: availableHeight)
                 }
             }
             .frame(width: availableWidth, height: availableHeight)
