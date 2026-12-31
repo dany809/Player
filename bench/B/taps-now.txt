@@ -1,3 +1,6 @@
+Test Case '-[TapTests.VideoTests testNextChangesItsMind]' passed (105.838 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:197: error: -[TapTests.VideoTests testNextStandsReady] : failed - it is heard at once
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:202: error: -[TapTests.VideoTests testNextStandsReady] : failed - and goes on: playing audio  at 6 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video), loaded until 180 s
 
 ok      a song plays: playing audio  at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      the next one stands ready
@@ -12,3 +15,18 @@ ok      Next in a hurry, 2: playing audio  at 0 s, waits for picture: 0, Salt Le
 ok      Next in a hurry, 3: playing audio  at 0 s, waits for picture: 0, Low Winter Sun
 ok      Next in a hurry, 4: playing audio  at 0 s, waits for picture: 0, Marigold
 ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      the next video stands ready
+ok      the picture is back: playing video 1280x720 at 14 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      Next right after coming back: playing video 1280x720 at 0 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+        Next after coming back: no sound for 2.45 s, no picture for 2.06 s, the time stood still for 1.75 s, sound and picture 0.15 s apart
+ok      the next video stands ready
+ok      Previous: playing video 1280x720 at 0 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      sound plays: playing audio  at 1 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      the next sound stands ready
+        it was ready 0.8 s later, at 2.1 s
+ok      it plays: playing audio  at 1 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+        Next, sound 1: no sound for 0.60 s, no picture for 3.32 s, the time stood still for 0.59 s, sound and picture 0.00 s apart
+FAILED  it is heard at once
+FAILED  and goes on: playing audio  at 6 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video), loaded until 180 s
+ok      the next sound stands ready
+        it was ready 0.0 s later, at 11.5 s
