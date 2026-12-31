@@ -1,1 +1,1 @@
-compile demo; put_on; taps "TapTests/testLyricsFrames"
+compile plain && unit; compile demo; put_on; taps "TapTests/testLyricsAreCredited ScreenTests/testAccessibility ScreenTests/testLyricsByTheOtherName ScreenTests/testHebrewTitles VideoTests/testWordsOnTheVideo"
