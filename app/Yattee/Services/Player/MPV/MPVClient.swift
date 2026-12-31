@@ -728,39 +728,6 @@ final class MPVClient: @unchecked Sendable {
         commandAsync(["seek", String(time), mode])
     }
 
-    // MARK: - The picture of a song that plays
-
-    /// Adds a picture from an address of its own and shows it. mpv opens it beside the
-    /// song, which goes on being heard, and starts it where the song is by then.
-    func addPictureAsync(_ url: URL) {
-        commandAsync(["video-add", url.absoluteString, "select"])
-    }
-
-    /// For a picture that joins a song on its way. mpv would show its first frame and hold the
-    /// second one back until the sound is over that the iPhone already has, which is some
-    /// seconds, and then it would hurry after the song. This way the picture follows the clock
-    /// from its first frame on, while mpv counts that sound in.
-    func letPictureFollowClock(_ follows: Bool) {
-        mpvQueue.async { [weak self] in
-            guard let self, let mpv, !isDestroyed else { return }
-            func text(_ name: String) -> String {
-                guard let found = mpv_get_property_string(mpv, name) else { return "" }
-                defer { mpv_free(found) }
-                return String(cString: found)
-            }
-            if follows {
-                if usualPace == nil { usualPace = (text("mc"), text("autosync")) }
-                mpv_set_property_string(mpv, "mc", "100")
-                mpv_set_property_string(mpv, "autosync", "10000")
-            } else if let usualPace {
-                // What mpv starts with is not always something it accepts later.
-                if mpv_set_property_string(mpv, "mc", usualPace.correction) < 0 { mpv_set_property_string(mpv, "mc", "0.016") }
-                if mpv_set_property_string(mpv, "autosync", usualPace.smoothing) < 0 { mpv_set_property_string(mpv, "autosync", "no") }
-            }
-        }
-    }
-    private var usualPace: (correction: String, smoothing: String)?
-
     // MARK: - Subtitles
 
     /// Add an external subtitle file asynchronously (does not block caller).

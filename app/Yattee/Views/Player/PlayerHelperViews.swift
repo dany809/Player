@@ -40,13 +40,10 @@ struct CompactLabel: View {
 struct LoadingOverlayView: View {
     /// Buffer progress percentage (0-100), nil shows indeterminate spinner.
     var bufferProgress: Int?
-    /// Most songs are there before anybody waits for them. A cover that goes dark and
-    /// bright again for that moment only flickers.
-    @State private var isLate = false
 
     var body: some View {
-        ZStack {
-            Color.black.opacity(0.4)
+        Color.black.opacity(0.4)
+        VStack(spacing: 12) {
             if let progress = bufferProgress, progress < 100 {
                 // Circular progress indicator showing buffer percentage
                 CircularBufferProgress(progress: progress)
@@ -56,11 +53,6 @@ struct LoadingOverlayView: View {
                     .tint(.white)
                     .controlSize(.large)
             }
-        }
-        .opacity(isLate ? 1 : 0)
-        .task {
-            try? await Task.sleep(for: .milliseconds(700))
-            if !Task.isCancelled { withAnimation(.easeIn(duration: 0.25)) { isLate = true } }
         }
     }
 }

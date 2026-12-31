@@ -131,4 +131,26 @@ extension SettingsManager {
             }
         }
     }
+
+    // MARK: - Resume Behavior
+
+    // MARK: - Volume Settings
+
+    /// The persisted player volume level (0.0 - 1.0).
+    /// Only used when volumeMode is .mpv.
+    /// This is a local-only setting (not synced to iCloud).
+    var playerVolume: Float {
+        get {
+            if let cached = _playerVolume { return cached }
+            // Check if value exists; if not, return default of 1.0
+            if localDefaults.object(forKey: "playerVolume") == nil {
+                return 1.0
+            }
+            return localDefaults.float(forKey: "playerVolume")
+        }
+        set {
+            _playerVolume = newValue
+            localDefaults.set(newValue, forKey: "playerVolume")
+        }
+    }
 }

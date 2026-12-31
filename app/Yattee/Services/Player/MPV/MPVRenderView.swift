@@ -323,7 +323,6 @@ final class MPVRenderView: UIView {
 
     private func commonInit() {
         Self.liveInstances.add(self)
-        isInBackground = UIApplication.shared.applicationState == .background
         backgroundColor = .black
         contentScaleFactor = traitCollection.displayScale
         registerForTraitChanges([UITraitDisplayScale.self]) { (self: MPVRenderView, _) in
@@ -946,10 +945,9 @@ final class MPVRenderView: UIView {
         needsRedraw = true
     }
 
-    /// Clear the render view to black (call when switching videos to hide old frame).
-    /// Not in the background, where drawing isn't allowed.
+    /// Clear the render view to black (call when switching videos to hide old frame)
     func clearToBlack() {
-        guard eaglContext != nil, framebuffer != 0, !isInBackground else { return }
+        guard eaglContext != nil, framebuffer != 0 else { return }
 
         // Dispatch to render queue to avoid conflicts with rendering
         renderQueue.async { [weak self] in

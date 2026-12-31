@@ -28,6 +28,9 @@ struct ControlsSectionRenderer: View {
     /// State for brightness slider adjustment
     @State private var isAdjustingBrightness = false
 
+    /// State for play next button animation
+    @State private var playNextTapCount = 0
+
     /// State for play previous button animation
     @State private var playPreviousTapCount = 0
 
@@ -88,13 +91,13 @@ struct ControlsSectionRenderer: View {
 
         case .close:
             if actions.showCloseButton, actions.onClose != nil {
-                controlButton(systemImage: "chevron.down") {
+                controlButton(systemImage: "xmark") {
                     actions.onClose?()
                 }
                 .disabled(isLocked)
                 .opacity(isLocked ? 0.5 : 1.0)
                 .accessibilityIdentifier("player.closeButton")
-                .accessibilityLabel("Make the player small")
+                .accessibilityLabel(String(localized: "common.close"))
             }
 
         case .airplay:
@@ -185,8 +188,16 @@ struct ControlsSectionRenderer: View {
             }
 
         case .playNext:
-            // Beside Play now, in the middle. A saved layout can still ask for it here.
-            EmptyView()
+            if actions.hasNextInQueue, actions.onPlayNext != nil {
+                Button {
+                    playNextTapCount += 1
+                    Task { await actions.onPlayNext?() }
+                } label: {
+                    playNextButtonContent()
+                }
+                .disabled(isLocked)
+                .opacity(isLocked ? 0.5 : 1.0)
+            }
 
         case .queue:
             if actions.onShowQueue != nil {
@@ -516,6 +527,19 @@ struct ControlsSectionRenderer: View {
             .modifier(OptionalGlassBackgroundModifier(style: buttonBackground, theme: theme))
             .contentShape(buttonBackground.glassStyle != nil ? AnyShape(Circle()) : AnyShape(Rectangle()))
             .symbolEffect(.bounce.down.byLayer, options: .nonRepeating, value: playPreviousTapCount)
+    }
+
+    /// Play next button content with glass background and symbol effect support.
+    @ViewBuilder
+    private func playNextButtonContent() -> some View {
+        let frameSize = buttonBackground.glassStyle != nil ? buttonBackgroundSize : buttonSize.pointSize
+        Image(icon: "forward.fill")
+            .font(.system(size: buttonSize.iconSize))
+            .foregroundStyle(.white)
+            .frame(width: frameSize, height: frameSize)
+            .modifier(OptionalGlassBackgroundModifier(style: buttonBackground, theme: theme))
+            .contentShape(buttonBackground.glassStyle != nil ? AnyShape(Circle()) : AnyShape(Rectangle()))
+            .symbolEffect(.bounce.down.byLayer, options: .nonRepeating, value: playNextTapCount)
     }
 
     /// Play/pause button content with glass background and symbol transition effect.

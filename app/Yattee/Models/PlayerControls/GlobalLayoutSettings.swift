@@ -302,7 +302,12 @@ struct GlobalLayoutSettings: Codable, Hashable, Sendable {
 
     /// Cached settings for instant access (avoids flash on view recreation).
     /// Updated whenever settings are loaded from the active preset.
-    nonisolated(unsafe) static var cached: GlobalLayoutSettings = .default
+    nonisolated(unsafe) static var cached: GlobalLayoutSettings = .default {
+        didSet { isCacheLoaded = true }
+    }
+
+    /// Whether the cached settings are the chosen ones and not the defaults.
+    nonisolated(unsafe) private(set) static var isCacheLoaded = false
 
     // MARK: - Codable
 

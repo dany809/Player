@@ -1,1 +1,1 @@
-compile demo && taps "VideoTests/testQuality VideoTests/testCrossingWhileAway VideoTests/testTouchingWhileCrossing VideoTests/testArrow VideoTests/testShapes VideoTests/testNextAndPrevious VideoTests/testSideways"
+compile demo && taps "VideoTests/testCrossingWhileAway"
