@@ -123,7 +123,6 @@ final class PlayerService {
     private weak var connectivityMonitor: ConnectivityMonitor?
     private weak var toastManager: ToastManager?
     private(set) weak var queueManager: QueueManager?
-    private weak var playerControlsLayoutService: PlayerControlsLayoutService?
     private weak var watchHistorySyncService: WatchHistorySyncService?
 
     // MARK: - Private State
@@ -477,28 +476,10 @@ final class PlayerService {
                 backend.prepareForInitialSeek()
             }
 
-            // Apply volume based on volume mode setting from active preset
-            // From memory when it is there: waiting for the disk here lets the
-            // player page go first, and the song is asked for that much later.
-            let volumeMode: VolumeMode
-            if GlobalLayoutSettings.isCacheLoaded {
-                volumeMode = GlobalLayoutSettings.cached.volumeMode
-            } else if let layoutService = playerControlsLayoutService {
-                let layout = await layoutService.activeLayout()
-                volumeMode = layout.globalSettings.volumeMode
-            } else {
-                volumeMode = GlobalLayoutSettings.cached.volumeMode
-            }
-
-            if volumeMode == .mpv {
-                // In-app mode: use persisted volume
-                backend.volume = settingsManager?.playerVolume ?? 1.0
-                state.volume = backend.volume
-            } else {
-                // System mode: set MPV to max, let device control volume
-                backend.volume = 1.0
-                state.volume = 1.0
-            }
+            // How loud it is, is up to the iPhone. A loudness of the app's own, set
+            // while the phone was held sideways, stayed on with nothing to show for it.
+            backend.volume = 1
+            state.volume = 1
 
             // Load stream
             // Pass EDL setting (MPV-specific: combines video+audio into single virtual file for unified caching)
@@ -2692,11 +2673,6 @@ final class PlayerService {
 
     /// Observer for instance setting changes to re-apply proxy to cached streams.
     private var instanceChangeObserver: NSObjectProtocol?
-
-    /// Sets the player controls layout service for reading preset-specific settings.
-    func setPlayerControlsLayoutService(_ service: PlayerControlsLayoutService) {
-        playerControlsLayoutService = service
-    }
 
     /// Sets the DeArrow branding provider for enhanced titles.
     func setDeArrowBrandingProvider(_ provider: DeArrowBrandingProvider) {

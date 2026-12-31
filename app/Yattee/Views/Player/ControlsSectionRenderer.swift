@@ -91,13 +91,13 @@ struct ControlsSectionRenderer: View {
 
         case .close:
             if actions.showCloseButton, actions.onClose != nil {
-                controlButton(systemImage: "xmark") {
+                controlButton(systemImage: "chevron.down") {
                     actions.onClose?()
                 }
                 .disabled(isLocked)
                 .opacity(isLocked ? 0.5 : 1.0)
                 .accessibilityIdentifier("player.closeButton")
-                .accessibilityLabel(String(localized: "common.close"))
+                .accessibilityLabel("Make the player small")
             }
 
         case .airplay:

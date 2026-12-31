@@ -66,6 +66,11 @@ extension ExpandedPlayerSheet {
     // MARK: - Actions
 
     /// Closes the current video and dismisses the player.
+    /// The music goes on in the small player.
+    func makeSmall() {
+        navigationCoordinator?.isPlayerExpanded = false
+    }
+
     func closeVideo() {
         // Reset panel visibility when closing player
         appEnvironment?.settingsManager.landscapeDetailsPanelVisible = false

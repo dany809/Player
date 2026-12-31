@@ -428,7 +428,6 @@ final class AppEnvironment {
         }
 
         // Wire up player controls layout service to player service (for preset-based settings)
-        player.setPlayerControlsLayoutService(layoutService)
 
         // Cache active preset's center settings and keep them in sync
         Task { await self.refreshActiveControlsSettings() }

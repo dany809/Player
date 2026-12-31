@@ -136,14 +136,19 @@ final class VideoTests: PlayerTestCase {
     func testNextAndPrevious() {
         guard startsWithPicture() else { return }
         rest(3)
-        for (index, name) in ["Next", "Previous", "Next"].enumerated() {
-            let before = title, begin = Date()
+        // After some seconds, Previous goes to the start of the song. Then to the one before.
+        for (index, name) in ["Next", "Previous", "Previous", "Next"].enumerated() {
+            let before = title, begin = Date(), restarts = index == 1
             tap(name)
-            film("v-\(index)-\(name.lowercased())", frames: 26, every: 0.02)
-            expect(wait(20) { title != before && stream == "video" && isPlaying && hasPicture }, "\(name): \(summary)")
-            rest(3)
-            noteGaps(name, since: begin)
-            picture("v-\(index)-\(name.lowercased())-later")
+            film("v-\(index)-\(name.lowercased())", frames: restarts ? 4 : 26, every: 0.02)
+            if restarts {
+                expect(wait(3) { title == before && isPlaying && time < 3 }, "Previous goes to the start: \(summary)")
+            } else {
+                expect(wait(20) { title != before && stream == "video" && isPlaying && hasPicture }, "\(name): \(summary)")
+                rest(3)
+            }
+            noteGaps(restarts ? "to the start" : name, since: begin)
+            if !restarts { picture("v-\(index)-\(name.lowercased())-later") }
         }
         keepLog("v-next")
         keepTrace("v-next")
@@ -216,6 +221,60 @@ final class VideoTests: PlayerTestCase {
         picture("v-upright-again")
         keepLog("v-sideways")
         keepTrace("v-sideways")
+    }
+
+    /// The small window over other apps. Not every simulator has it.
+    func testSmallWindow() {
+        guard startsWithPicture() else { return }
+        for round in 1...2 {
+            rest(2)
+            note("        a small window is \(state["pipPossible"] as? Bool == true ? "" : "not ")possible")
+            touch(onVideo)
+            rest(0.6)
+            tap("Picture in Picture")
+            let opened = wait(6) { state["pip"] as? String == "active" }
+            note("        round \(round): the small window \(opened ? "opens" : "doesn't open"): \(summary)")
+            picture("v-window-\(round)")
+            guard opened else { continue }
+            XCUIDevice.shared.press(.home)
+            rest(3)
+            picture("v-window-\(round)-home")
+            app.activate()
+            rest(2)
+            picture("v-window-\(round)-back")
+            // The player opens again, and the window goes
+            let mini = app.descendants(matching: .any)["player.miniPlayer"].firstMatch
+            if state["expanded"] as? Bool != true, mini.exists { touch(CGPoint(x: mini.frame.minX + mini.frame.width * 0.35, y: mini.frame.midY)) }
+            expect(wait(8) { state["expanded"] as? Bool == true && state["pip"] as? String != "active" && isPlaying }, "the player is large again: \(summary)")
+            rest(2)
+            picture("v-window-\(round)-large")
+        }
+        keepLog("v-window")
+    }
+
+    /// The arrow on the video makes the player small. The music goes on.
+    func testArrow() {
+        guard startsWithPicture() else { return }
+        rest(1)
+        let before = title
+        touch(onVideo)
+        rest(0.6)
+        tap("Make the player small")
+        expect(wait(5) { state["expanded"] as? Bool == false && isPlaying && title == before }, "the arrow makes the player small: \(summary)")
+        rest(1.5)
+        picture("v-arrow")
+        app.terminate()
+        guard startsWithPicture() else { return }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        _ = wait(8) { isSideways }
+        rest(4)
+        touch(CGPoint(x: app.frame.midX, y: app.frame.midY - 90))
+        rest(0.6)
+        picture("v-arrow-wide")
+        tap("Make the player small")
+        expect(wait(5) { state["expanded"] as? Bool == false && isPlaying }, "and sideways: \(summary)")
+        rest(2)
+        picture("v-arrow-wide-small")
     }
 
     // MARK: Between sound and picture

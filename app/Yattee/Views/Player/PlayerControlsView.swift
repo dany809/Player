@@ -5,6 +5,7 @@
 //  Custom player controls overlay for iOS with play/pause, seek, and time display.
 //
 
+import AVFoundation
 import SwiftUI
 
 // MARK: - Controls Theme Modifier
@@ -129,10 +130,6 @@ struct PlayerControlsView: View {
     /// dimming background and tap handling keep covering all of it (foldable
     /// book posture: buttons on the half right of the hinge).
     var buttonsLeadingInset: CGFloat = 0
-    /// Animation trigger for seek backward button
-    @State private var seekBackwardTrigger = false
-    /// Animation trigger for seek forward button
-    @State private var seekForwardTrigger = false
 
     // MARK: - Gesture State
 
@@ -326,11 +323,6 @@ struct PlayerControlsView: View {
             .safeAreaInsets ?? .zero
     }
 
-    /// Whether to show in-app volume controls (only when volume mode is .mpv)
-    private var showVolumeControls: Bool {
-        GlobalLayoutSettings.cached.volumeMode == .mpv
-    }
-
     /// Build the consolidated actions for the section renderer
     private var controlsActions: PlayerControlsActions {
         PlayerControlsActions(
@@ -346,7 +338,8 @@ struct PlayerControlsView: View {
             isIPad: isIPad,
             canRotate: OrientationManager.shared.canRotateProgrammatically,
             screen: hostWindow?.windowScene?.screen,
-            showVolumeControls: showVolumeControls,
+            // The iPhone's loudness is at the side.
+            showVolumeControls: false,
             showCloseButton: onClose != nil,
             currentVideo: currentVideo,
             availableCaptions: availableCaptions,
@@ -422,7 +415,7 @@ struct PlayerControlsView: View {
                     videoUtility("gearshape", label: "Video Settings", action: onShowSettings)
                 }
                 if let onClose {
-                    videoUtility("xmark", label: "Close playback", action: onClose)
+                    videoUtility("chevron.down", label: "Make the player small", action: onClose)
                 }
             }
             .padding(10)
@@ -762,7 +755,7 @@ struct PlayerControlsView: View {
             baseSpacing = hasBackground ? 24 : 16
             baseSeekButtonSize = hasBackground ? 64 : 56
             basePlayButtonSize = hasBackground ? 82 : 72
-            baseSeekFontSize = 36
+            baseSeekFontSize = 30
             basePlayFontSize = 56
         }
 
@@ -774,25 +767,10 @@ struct PlayerControlsView: View {
         let playFontSize = basePlayFontSize * scale
 
         return HStack(spacing: spacing) {
-            // Skip backward - conditionally shown based on layout settings
+            // The songs before and after, as under the cover when the phone is upright.
+            // Ten seconds back and forth are two taps on the left or the right.
             if settings.showSeekBackward {
-                Button {
-                    seekBackwardTrigger.toggle()
-                    Task { await onSeekBackward(TimeInterval(settings.seekBackwardSeconds)) }
-                    resetHideTimer()
-                } label: {
-                    centerButtonContent(
-                        systemImage: settings.seekBackwardSystemImage,
-                        fontSize: seekFontSize,
-                        frameSize: seekButtonSize,
-                        buttonBackground: buttonBackground,
-                        theme: theme
-                    )
-                }
-                .symbolEffect(.rotate.byLayer, options: .speed(2).nonRepeating, value: seekBackwardTrigger)
-                .accessibilityLabel("Back \(settings.seekBackwardSeconds) seconds")
-                .disabled(isTransportDisabled || playerState.isControlsLocked)
-                .opacity(playerState.isControlsLocked ? 0.5 : 1.0)
+                songButton("Previous", icon: "backward.fill", fontSize: seekFontSize, frameSize: seekButtonSize, action: onPlayPrevious)
             }
 
             // Play/Pause - conditionally shown based on layout settings
@@ -835,27 +813,25 @@ struct PlayerControlsView: View {
                 }
             }
 
-            // Skip forward - conditionally shown based on layout settings
             if settings.showSeekForward {
-                Button {
-                    seekForwardTrigger.toggle()
-                    Task { await onSeekForward(TimeInterval(settings.seekForwardSeconds)) }
-                    resetHideTimer()
-                } label: {
-                    centerButtonContent(
-                        systemImage: settings.seekForwardSystemImage,
-                        fontSize: seekFontSize,
-                        frameSize: seekButtonSize,
-                        buttonBackground: buttonBackground,
-                        theme: theme
-                    )
-                }
-                .symbolEffect(.rotate.byLayer, options: .speed(2).nonRepeating, value: seekForwardTrigger)
-                .accessibilityLabel("Forward \(settings.seekForwardSeconds) seconds")
-                .disabled(isTransportDisabled || playerState.isControlsLocked)
-                .opacity(playerState.isControlsLocked ? 0.5 : 1.0)
+                songButton("Next", icon: "forward.fill", fontSize: seekFontSize, frameSize: seekButtonSize, action: onPlayNext)
             }
         }
+    }
+
+    private func songButton(_ name: String, icon: String, fontSize: CGFloat, frameSize: CGFloat, action: (() async -> Void)?) -> some View {
+        Button {
+            Task { await action?() }
+            resetHideTimer()
+        } label: {
+            centerButtonContent(
+                systemImage: icon, fontSize: fontSize, frameSize: frameSize,
+                buttonBackground: activeLayout.globalSettings.buttonBackground, theme: activeLayout.globalSettings.theme
+            )
+        }
+        .accessibilityLabel(name)
+        .disabled(playerState.isControlsLocked)
+        .opacity(playerState.isControlsLocked ? 0.5 : 1)
     }
 
     /// Calculates the required width for center controls based on current settings.
@@ -1435,11 +1411,12 @@ struct PlayerControlsView: View {
                 } label: {
                     sliderIcon(type: type)
                         .font(.system(size: 14, weight: .medium))
-                        .foregroundStyle(type == .volume && playerState.isMuted ? .red : .white)
+                        .foregroundStyle(.white)
                         .frame(width: 28, height: 28)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .allowsHitTesting(type == .brightness)
 
                 // Vertical slider
                 verticalSliderControl(type: type)
@@ -1474,11 +1451,7 @@ struct PlayerControlsView: View {
     private func sliderIcon(type: SideSliderType) -> some View {
         switch type {
         case .volume:
-            if playerState.isMuted {
-                Image(icon: "speaker.slash.fill")
-            } else {
-                Image(systemName: "speaker.wave.3.fill", variableValue: Double(playerState.volume))
-            }
+            Image(icon: "speaker.wave.3.fill")
         case .brightness:
             Image(systemName: "sun.max.fill", variableValue: currentBrightness)
         case .disabled:
@@ -1489,17 +1462,12 @@ struct PlayerControlsView: View {
     /// Handles tap on the slider icon.
     private func handleSliderIconTap(type: SideSliderType) {
         switch type {
-        case .volume:
-            // Toggle mute
-            onMuteToggled?()
-            resetHideTimer()
-
         case .brightness:
             // Cycle to next brightness preset
             cycleBrightnessPreset()
             resetHideTimer()
 
-        case .disabled:
+        case .volume, .disabled:
             break
         }
     }
@@ -1528,28 +1496,18 @@ struct PlayerControlsView: View {
     private func verticalSliderControl(type: SideSliderType) -> some View {
         switch type {
         case .volume:
-            VerticalSlider(
-                value: Binding(
-                    get: { Double(playerState.volume) },
-                    set: { newValue in
-                        // Auto-unmute when dragging volume slider
-                        if playerState.isMuted {
-                            onMuteToggled?()
-                        }
-                        playerState.volume = Float(newValue)
-                        onVolumeChanged?(Float(newValue))
-                    }
-                ),
-                onEditingChanged: { editing in
-                    // Disable sheet dismiss gesture while adjusting slider
-                    appEnvironment?.navigationCoordinator.isAdjustingPlayerSliders = editing
-                    if editing {
-                        cancelHideTimer()
-                    } else {
-                        resetHideTimer()
-                    }
-                }
-            )
+            // The same loudness as under the song when the phone is upright: the iPhone's own.
+            GeometryReader { place in
+                PlayerMusicVolume(tint: .white)
+                    .frame(width: place.size.height, height: 32)
+                    .rotationEffect(.degrees(-90))
+                    .position(x: place.size.width / 2, y: place.size.height / 2)
+            }
+            .frame(width: 32)
+            .frame(minHeight: 40, maxHeight: 180)
+            .onReceive(AVAudioSession.sharedInstance().publisher(for: \.outputVolume).dropFirst().receive(on: DispatchQueue.main)) { _ in
+                if showControls { resetHideTimer() }
+            }
         case .brightness:
             VerticalSlider(
                 value: Binding(

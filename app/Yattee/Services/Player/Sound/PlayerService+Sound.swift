@@ -123,6 +123,7 @@ extension PlayerService {
         } else {
             // The album goes on at full loudness, from the first moment.
             engine.startSoftly(over: 0.01)
+            leavingPicture?.fades = 0.35
             let last = leaving.engine
             Task { [weak self] in
                 try? await Task.sleep(for: .milliseconds(400))

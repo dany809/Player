@@ -860,11 +860,14 @@ private struct PlayerModeSwitch: View {
     }
 }
 
-private struct PlayerMusicVolume: UIViewRepresentable {
+/// How loud the iPhone is.
+struct PlayerMusicVolume: UIViewRepresentable {
+    var tint = UIColor.label
+
     func makeUIView(context: Context) -> MPVolumeView {
         let view = MPVolumeView(frame: .zero)
         view.showsRouteButton = false
-        view.tintColor = .label
+        view.tintColor = tint
         let side: CGFloat = 12
         let thumb = UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { context in
             UIColor.white.setFill()

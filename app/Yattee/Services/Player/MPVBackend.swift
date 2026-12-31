@@ -1236,6 +1236,13 @@ final class MPVBackend: PlayerBackend {
         }
     }
 
+    /// The picture is in another view of the player now.
+    func pictureMoved(to view: UIView) {
+        guard isPiPSetUp, !isPiPActive else { return }
+        pipContainerView = view
+        pipBridge?.move(to: view)
+    }
+
     /// Set up PiP with the given container view.
     /// - Parameters:
     ///   - containerView: The view to embed the PiP layer in
