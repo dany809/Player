@@ -51,7 +51,7 @@ final class QueueManager {
 
     func setPlayerState(_ state: PlayerState) {
         self.playerState = state
-        state.onQueueModeChange = { [weak self] in self?.queueModeChanged() }
+        state.onQueueModeChange = { [weak self] old in self?.queueModeChanged(from: old) }
     }
 
     func setPlayerService(_ service: PlayerService) {
@@ -143,7 +143,11 @@ final class QueueManager {
         shuffleTask?.cancel()
         shuffleTask = nil
         fillers = []
-        listOrder = []
+        list = []
+        library = nil
+        isOwnList = false
+        heardOfList = []
+        lastOfList = nil
         hasMatchingSongs = false
     }
 
@@ -183,54 +187,38 @@ final class QueueManager {
             return
         }
 
-        // 1. Clear queue
-        // Skipping ahead in Up Next keeps the songs that Shuffle has found.
-        let keptLabel = sourceLabel == "Up Next" && hasMatchingSongs ? currentQueueSourceLabel : nil
         clearQueue()
-
-        // 2. Populate history with preceding videos (skip if incognito or history disabled)
-        if index > 0, settingsManager?.incognitoModeEnabled != true, settingsManager?.saveWatchHistory != false {
-            playerState?.clearHistory()
-
-            for i in 0..<index {
-                let video = videos[i]
-                if let provider = streamProvider, let result = provider(video) {
-                    let item = QueuedVideo(video: video, stream: result.stream, audioStream: result.audioStream, captions: result.captions, queueSource: queueSource)
-                    playerState?.pushToHistory(item)
-                } else {
-                    let item = QueuedVideo(video: video, queueSource: queueSource)
-                    playerState?.pushToHistory(item)
-                }
-            }
-        }
-
-        // 3. Queue subsequent videos
+        if case .library(let id) = queueSource { library = id }
         isOwnList = Self.isPutTogether(queueSource, label: sourceLabel, count: videos.count)
-        let subsequentVideos = videos.dropFirst(index + 1).filter { isOwnList || !$0.isLongMix }
-        for video in subsequentVideos {
-            if let provider = streamProvider, let result = provider(video) {
-                playerState?.addToQueue(video, stream: result.stream, audioStream: result.audioStream, captions: result.captions, queueSource: queueSource)
-            } else {
-                playerState?.addToQueue(video, queueSource: queueSource ?? .manual)
-            }
-        }
-
-        // 4. Set queue source for continuation
         currentQueueSource = queueSource
         currentQueueSourceLabel = sourceLabel
-        listOrder = playerState?.queue.map(\.id) ?? []
-        fillers = Set(listOrder)
-        if let keptLabel {
-            hasMatchingSongs = true
-            currentQueueSourceLabel = keptLabel
-        } else if playerState?.queueMode == .shuffle {
-            shuffleUpcoming()
+        list = videos.map { video in
+            let found = streamProvider?(video)
+            return QueuedVideo(
+                video: video, stream: found?.stream, audioStream: found?.audioStream, captions: found?.captions ?? [],
+                queueSource: queueSource ?? .manual
+            )
         }
 
-        // 5. Play the video
+        let after = list[(index + 1)...].filter { isOwnList || !$0.video.isLongMix }
+        if isOwnList, playerState?.queueMode == .shuffle {
+            // Shuffle plays all of the list, also what is above the song that was tapped.
+            fill(with: after + list[..<index])
+            shuffleUpcoming()
+        } else {
+            fill(with: after)
+            // What is above it is where Previous leads to (skip if incognito or history disabled)
+            if index > 0, settingsManager?.incognitoModeEnabled != true, settingsManager?.saveWatchHistory != false {
+                playerState?.clearHistory()
+                list[..<index].forEach { playerState?.pushToHistory($0) }
+            }
+            if playerState?.queueMode == .shuffle { shuffleUpcoming() }
+        }
+
+        // Play the video
         let videoToPlay = videos[index]
-        if let provider = streamProvider, let result = provider(videoToPlay) {
-            playerService?.openVideo(videoToPlay, stream: result.stream!, audioStream: result.audioStream)
+        if let stream = list[index].stream {
+            playerService?.openVideo(videoToPlay, stream: stream, audioStream: list[index].audioStream)
         } else if let startTime {
             playerService?.openVideo(videoToPlay, startTime: startTime)
         } else {
@@ -246,11 +234,20 @@ final class QueueManager {
     /// Upcoming songs that came with a list or from Shuffle. Songs that were
     /// added by hand are not among them: those play first and always stay.
     @ObservationIgnored private var fillers: Set<QueuedVideo.ID> = []
-    /// The list in its own order, for when Shuffle is turned off.
-    @ObservationIgnored private var listOrder: [QueuedVideo.ID] = []
+    /// Every song of the list that plays, in its own order.
+    @ObservationIgnored private var list: [QueuedVideo] = []
     /// Whether the list is one that somebody put together, like a playlist or
     /// Favorites, rather than a place where a song was found, like Search.
     @ObservationIgnored private var isOwnList = false
+    /// The ID in `QueueSource.library` when it is Favorites or a playlist. Then its own
+    /// songs play and no others.
+    @ObservationIgnored private var library: String?
+    /// Songs of the list that were on since it began, or since it began again.
+    @ObservationIgnored private var heardOfList: Set<VideoID> = []
+    /// The last of them, for when another song was put in between.
+    @ObservationIgnored private var lastOfList: VideoID?
+    /// Reads Favorites or a playlist, by that ID.
+    @ObservationIgnored var readLibrary: ((String) -> [Video]?)?
     /// Whether the queue already holds songs that go with what is playing.
     @ObservationIgnored private var hasMatchingSongs = false
     @ObservationIgnored private var shuffleTask: Task<Void, Never>?
@@ -262,11 +259,12 @@ final class QueueManager {
     @ObservationIgnored private var shuffledIn: Set<VideoID> = []
 
     private static func isPutTogether(_ source: QueueSource?, label: String?, count: Int) -> Bool {
+        if case .library = source { return true }
         guard count > 1, let label else { return false }
         if case .search = source { return false }
         let places = [
             String(localized: "queue.source.history"), String(localized: "queue.source.continueWatching"),
-            String(localized: "videoInfo.section.relatedVideos"), "You May Like", "Related Songs", "Up Next"
+            String(localized: "videoInfo.section.relatedVideos"), "You May Like", "Related Songs"
         ]
         return !places.contains(label)
     }
@@ -275,25 +273,114 @@ final class QueueManager {
         PlayerSongMark(title: video.title, artist: video.author.name)
     }
 
-    private func queueModeChanged() {
+    private func queueModeChanged(from old: QueueMode) {
         shuffleTask?.cancel()
         shuffleTask = nil
         guard let playerState else { return }
         if playerState.queueMode == .shuffle {
+            let songs = isOwnList && playerState.currentVideo != nil ? wholeList(besidesCurrent: true) : []
+            if !songs.isEmpty { fill(with: songs) }
             shuffleUpcoming()
             switch playerState.playbackState {
             case .playing, .paused, .buffering, .ready, .ended: continueShuffle()
             default: break // It follows when the song starts.
             }
-        } else {
-            // What is left of the list goes back to its own order.
-            let place = Dictionary(listOrder.enumerated().map { ($1, $0) }, uniquingKeysWith: { first, _ in first })
-            let queue = playerState.queue
-            let list = queue.filter { place[$0.id] != nil }.sorted { place[$0.id, default: 0] < place[$1.id, default: 0] }
-            playerState.setQueue(queue.filter { !fillers.contains($0.id) } + list
-                + queue.filter { fillers.contains($0.id) && place[$0.id] == nil })
+        } else if old == .shuffle {
+            if isOwnList, playerState.currentVideo != nil, !wholeList().isEmpty {
+                fill(with: restOfList())
+            } else {
+                // What is left of the list goes back to its own order.
+                let place = Dictionary(list.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { first, _ in first })
+                let queue = playerState.queue
+                let known = queue.filter { place[$0.id] != nil }.sorted { place[$0.id, default: 0] < place[$1.id, default: 0] }
+                playerState.setQueue(queue.filter { !fillers.contains($0.id) } + known
+                    + queue.filter { fillers.contains($0.id) && place[$0.id] == nil })
+            }
         }
+        keepListGoing()
         refreshPreloadAfterQueueEdit()
+    }
+
+    // MARK: - The list
+
+    /// Songs that were added by hand stay in front, and these follow.
+    private func fill(with songs: [QueuedVideo]) {
+        guard let playerState else { return }
+        let added = playerState.queue.filter { !fillers.contains($0.id) }
+        // What was only waiting above the song that was tapped is not played yet.
+        let waiting = Set(songs.map(\.id))
+        playerState.removeFromHistory { waiting.contains($0.id) }
+        fillers = waiting
+        playerState.setQueue(added + songs)
+    }
+
+    /// The list as it is now. A favorite that was added since is one of them, and
+    /// one that was taken away isn't.
+    private func wholeList(besidesCurrent: Bool = false) -> [QueuedVideo] {
+        if let library, let now = readLibrary?(library), !now.isEmpty {
+            let there = Set(now.map(\.id)), known = Set(list.map(\.video.id))
+            list = list.filter { there.contains($0.video.id) }
+                + now.filter { !known.contains($0.id) }.map { QueuedVideo(video: $0, queueSource: .library(id: library)) }
+        }
+        let current = playerState?.currentVideo?.id
+        return besidesCurrent ? list.filter { $0.video.id != current } : list
+    }
+
+    /// What comes after the song that is on, in the order of the list. When it repeats,
+    /// what comes before it follows.
+    private func restOfList() -> [QueuedVideo] {
+        let songs = wholeList()
+        let current = playerState?.currentVideo?.id
+        guard let place = songs.firstIndex(where: { $0.video.id == current }) ?? songs.firstIndex(where: { $0.video.id == lastOfList })
+        else { return songs }
+        let rest = Array(songs[(place + 1)...])
+        return playerState?.queueMode == .repeatAll ? rest + songs[..<place] : rest
+    }
+
+    /// The same songs again, for a list that begins once more: a queue can't hold one twice.
+    private func anew(_ songs: [QueuedVideo]) -> [QueuedVideo] {
+        songs.map { QueuedVideo(video: $0.video, stream: $0.stream, audioStream: $0.audioStream, captions: $0.captions, queueSource: $0.queueSource) }
+    }
+
+    /// Favorites and playlists begin again when all of their songs were on, in a new
+    /// order with Shuffle. So does every list that repeats. The queue always shows how it goes on.
+    private func keepListGoing() {
+        guard let playerState, isOwnList, let current = playerState.currentVideo else { return }
+        switch playerState.queueMode {
+        case .shuffle:
+            guard library != nil, playerState.queue.count < 2 else { return }
+            let songs = wholeList()
+            guard songs.count > 1 else { return }
+            // Those that were just on, or are about to be, come last this time.
+            let last = playerState.queue.last?.video ?? current
+            heardOfList = Set(playerState.queue.map(\.video.id) + [current.id])
+            var next = anew(inNewOrder(songs, after: last))
+            // In a list of two, the same song could be on twice in a row.
+            if next.first?.video.id == last.id { next.append(next.removeFirst()) }
+            fillers.formUnion(next.map(\.id))
+            playerState.setQueue(playerState.queue + next)
+            LoggingService.shared.logPlayer("Shuffle: all \(songs.count) songs of the list again")
+        case .repeatAll:
+            guard playerState.queue.isEmpty else { return }
+            let rest = restOfList()
+            // A list of one song is that song again.
+            let next = anew(rest.isEmpty ? wholeList() : rest)
+            guard !next.isEmpty else { return }
+            fillers = Set(next.map(\.id))
+            playerState.setQueue(next)
+        case .normal, .repeatOne: break
+        }
+    }
+
+    /// Shuffled, and those that were on already come after the others.
+    private func inNewOrder(_ songs: [QueuedVideo], after last: Video?) -> [QueuedVideo] {
+        var dice = SystemRandomNumberGenerator(), result: [QueuedVideo] = []
+        for part in [songs.filter { !heardOfList.contains($0.video.id) }, songs.filter { heardOfList.contains($0.video.id) }] {
+            result += PlayerSongRadio.shuffled(
+                part, artist: \.video.author.name, after: (result.last?.video ?? last)?.author.name ?? "", window: part.count, using: &dice
+            )
+        }
+        return result
     }
 
     /// Puts the upcoming songs in shuffled order, so that the queue shows what
@@ -301,18 +388,14 @@ final class QueueManager {
     private func shuffleUpcoming() {
         guard let playerState else { return }
         let queue = playerState.queue
-        let list = queue.filter { fillers.contains($0.id) }
-        var dice = SystemRandomNumberGenerator()
-        playerState.setQueue(queue.filter { !fillers.contains($0.id) } + PlayerSongRadio.shuffled(
-            list, artist: \.video.author.name, after: playerState.currentVideo?.author.name ?? "",
-            window: list.count, using: &dice
-        ))
+        let added = queue.filter { !fillers.contains($0.id) }, others = queue.filter { fillers.contains($0.id) }
+        playerState.setQueue(added + inNewOrder(others, after: added.last?.video ?? playerState.currentVideo))
     }
 
-    /// With Shuffle on, keeps songs coming that go with the one playing. A
-    /// playlist or Favorites plays through first.
+    /// With Shuffle on, keeps songs coming that go with the one playing. An album
+    /// or a mix plays through first. Favorites and playlists stay among themselves.
     private func continueShuffle() {
-        guard let playerState, playerState.queueMode == .shuffle,
+        guard let playerState, playerState.queueMode == .shuffle, library == nil,
               let song = playerState.currentVideo, PlayerSongSuggestions.canSuggest(for: song) else { return }
         let replacesList = !isOwnList && !hasMatchingSongs
         guard replacesList || playerState.queue.count < (hasMatchingSongs ? 6 : 2) else { return }
@@ -353,9 +436,30 @@ final class QueueManager {
     /// Where the songs of the queue came from, to keep with a session.
     var shelf: PlayerSession.Shelf {
         PlayerSession.Shelf(
-            source: currentQueueSource, label: currentQueueSourceLabel, fillers: fillers, order: listOrder,
+            source: currentQueueSource, label: currentQueueSourceLabel, fillers: fillers,
+            // Favorites and playlists are read again
+            list: library?.isEmpty == false ? nil : list, library: library,
             isOwnList: isOwnList, hasMatchingSongs: hasMatchingSongs
         )
+    }
+
+    private func take(_ shelf: PlayerSession.Shelf) {
+        currentQueueSource = shelf.source
+        currentQueueSourceLabel = shelf.label
+        fillers = shelf.fillers
+        list = shelf.list ?? []
+        isOwnList = shelf.isOwnList
+        hasMatchingSongs = shelf.hasMatchingSongs
+        // The version before this one only kept the name.
+        let isFavorites = shelf.isOwnList && !shelf.hasMatchingSongs && shelf.label == String(localized: "queue.source.bookmarks")
+        library = shelf.library ?? (isFavorites ? QueueSource.favorites : nil)
+    }
+
+    /// Undoes clearing the queue.
+    func putBack(_ songs: [QueuedVideo], _ shelf: PlayerSession.Shelf) {
+        playerState?.setQueue(songs)
+        take(shelf)
+        refreshPreloadAfterQueueEdit()
     }
 
     /// Puts a queue back the way it was.
@@ -364,12 +468,7 @@ final class QueueManager {
         playerState?.clearHistory()
         session.history.forEach { playerState?.pushToHistory($0) }
         playerState?.setQueue(session.queue)
-        currentQueueSource = session.shelf.source
-        currentQueueSourceLabel = session.shelf.label
-        fillers = session.shelf.fillers
-        listOrder = session.shelf.order
-        isOwnList = session.shelf.isOwnList
-        hasMatchingSongs = session.shelf.hasMatchingSongs
+        take(session.shelf)
     }
 
     /// Gives songs that go with the current one a moment to arrive, before a
@@ -383,6 +482,10 @@ final class QueueManager {
 
     private func rememberHeard() {
         guard let song = playerState?.currentVideo else { return }
+        if isOwnList {
+            heardOfList.insert(song.id)
+            if list.contains(where: { $0.video.id == song.id }) { lastOfList = song.id }
+        }
         let mark = Self.mark(song)
         // A song that was picked somewhere else asks for songs like itself.
         if hasMatchingSongs, !shuffledIn.contains(song.id), !heard.contains(mark) { hasMatchingSongs = false }
@@ -401,6 +504,7 @@ final class QueueManager {
         onSongStarted?()
         rememberHeard()
         continueShuffle()
+        keepListGoing()
 
         // Preload streams for next video
         preloadNextQueueStream()

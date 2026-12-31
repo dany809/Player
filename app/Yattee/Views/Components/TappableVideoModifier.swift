@@ -29,6 +29,10 @@ struct TappableVideoModifier: ViewModifier {
     var videoList: [Video]? = nil
     /// Index of this video in the list
     var videoIndex: Int? = nil
+    /// The list that plays instead, when what shows is only a part of it. Read when it is tapped.
+    var wholeList: (() -> [Video])? = nil
+    /// What a tap does instead of playing the song from its list.
+    var onTap: (() -> Void)? = nil
 
     /// Whether queue feature is enabled and something is playing or queued,
     /// so "Play Next" / "Add to Queue" are meaningful alternatives to replacing playback.
@@ -91,7 +95,9 @@ struct TappableVideoModifier: ViewModifier {
     // MARK: - Playing
 
     private func play() {
-        if shouldShowQueueSheet {
+        if let onTap {
+            onTap()
+        } else if shouldShowQueueSheet {
             presentAppSheet(.queueAction(video, queueSource: queueSource))
         } else {
             // A song starts at its beginning, unless the page asks for a place in it.
@@ -104,7 +110,9 @@ struct TappableVideoModifier: ViewModifier {
         guard let env = appEnvironment else { return }
 
         // If we have a video list, use centralized playFromList
-        if let list = videoList, let index = videoIndex {
+        if let list = wholeList?(), let index = list.firstIndex(where: { $0.id == video.id }) {
+            env.queueManager.playFromList(videos: list, index: index, queueSource: queueSource, sourceLabel: sourceLabel, startTime: time)
+        } else if let list = videoList, let index = videoIndex {
             env.queueManager.playFromList(
                 videos: list,
                 index: index,
@@ -139,6 +147,8 @@ extension View {
     ///   - sourceLabel: Display label for the queue source (e.g., playlist title, channel name).
     ///   - videoList: All videos in the current list (for auto-queuing subsequent videos).
     ///   - videoIndex: Index of this video in the list.
+    ///   - wholeList: The list that plays, when `videoList` is only a part of it.
+    ///   - onTap: What a tap does instead.
     func tappableVideo(
         _ video: Video,
         startTime: Double? = nil,
@@ -149,6 +159,8 @@ extension View {
         sourceLabel: String? = nil,
         videoList: [Video]? = nil,
         videoIndex: Int? = nil,
+        wholeList: (() -> [Video])? = nil,
+        onTap: (() -> Void)? = nil,
         favoritePlacement: PlayerFavoritePlacement = .hidden
     ) -> some View {
         modifier(TappableVideoModifier(
@@ -161,7 +173,9 @@ extension View {
             queueSource: queueSource,
             sourceLabel: sourceLabel,
             videoList: videoList,
-            videoIndex: videoIndex
+            videoIndex: videoIndex,
+            wholeList: wholeList,
+            onTap: onTap
         ))
     }
 }

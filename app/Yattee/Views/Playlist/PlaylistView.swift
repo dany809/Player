@@ -213,8 +213,10 @@ struct PlaylistView: View {
     }
 
     private var queueSource: QueueSource {
-        if case .shared(let id, _) = source { return .playlist(playlistID: id, continuation: nil) }
-        return .manual
+        switch source {
+        case .shared(let id, _): .playlist(playlistID: id, continuation: nil)
+        case .local(let id, _): .library(id: id.uuidString)
+        }
     }
 
     // MARK: - Actions
@@ -243,7 +245,11 @@ struct PlaylistView: View {
         songs = own.sortedItems.map { $0.toVideo() }
     }
 
-    private func play(shuffled: Bool) { appEnvironment?.play(songs, from: name, shuffled: shuffled) }
+    private func play(shuffled: Bool) {
+        var library: String?
+        if case .local(let id, _) = source { library = id.uuidString }
+        appEnvironment?.play(songs, from: name, library: library, shuffled: shuffled)
+    }
 
     private func save() {
         guard let dataManager, !songs.isEmpty else { return }

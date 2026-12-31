@@ -22,7 +22,10 @@ struct PlayerSession: Codable, Sendable {
         var source: QueueSource?
         var label: String?
         var fillers: Set<QueuedVideo.ID> = []
-        var order: [QueuedVideo.ID] = []
+        /// All songs of the list. Favorites and playlists are read again instead.
+        var list: [QueuedVideo]?
+        /// Which of them it is.
+        var library: String?
         var isOwnList = false
         var hasMatchingSongs = false
     }
@@ -55,10 +58,9 @@ final class PlayerSessionKeeper {
                 )
             }
         }
-        let session = PlayerSession(
-            video: video, time: state.currentTime, queue: plain(state.queue), history: plain(state.history),
-            shelf: environment.queueManager.shelf
-        )
+        var shelf = environment.queueManager.shelf
+        shelf.list = shelf.list.map(plain)
+        let session = PlayerSession(video: video, time: state.currentTime, queue: plain(state.queue), history: plain(state.history), shelf: shelf)
         last = session
         let file = self.file
         Task.detached(priority: .utility) {

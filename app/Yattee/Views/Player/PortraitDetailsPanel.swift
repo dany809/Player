@@ -203,9 +203,11 @@ struct PortraitDetailsPanel: View {
                             ForEach(PlayerSongRow.rows(songs, queue: showsQueue ? queue : [])) { row in
                                 let song = row.video, index = row.index
                                 VideoRowView(video: song, style: .regular, disableInternalTapHandling: true)
-                                    .tappableVideo(song, queueSource: .manual,
-                                                   sourceLabel: showsQueue ? "Up Next" : "Related Songs",
-                                                   videoList: songs, videoIndex: index)
+                                    .tappableVideo(
+                                        song, queueSource: .manual, sourceLabel: "Related Songs", videoList: songs, videoIndex: index,
+                                        // The queue goes on from there, and stays what it is.
+                                        onTap: showsQueue ? { QueuePlaybackActions.playVideo(at: index, appEnvironment: appEnvironment) } : nil
+                                    )
                             }
                         }
                         .padding(.horizontal, PlayerSleeve.inset)

@@ -25,10 +25,13 @@ struct BookmarksListView: View {
                 VStack(spacing: 0) {
                     header
                     PlayerSongRows(
-                        songs: shown, label: String(localized: "queue.source.bookmarks"), context: .bookmarks, asCovers: asCovers,
-                        removeTitle: String(localized: "home.bookmarks.remove")
+                        songs: shown, label: String(localized: "queue.source.bookmarks"), source: .library(id: QueueSource.favorites),
+                        context: .bookmarks, asCovers: asCovers, removeTitle: String(localized: "home.bookmarks.remove")
                     ) { index in
                         dataManager?.removeBookmark(for: shown[index].id.videoID)
+                    } wholeList: {
+                        // One that was looked up plays with all the others around it.
+                        order.sorted(songs)
                     }
                 }
                 .padding(.bottom, 24)
@@ -89,7 +92,9 @@ struct BookmarksListView: View {
     }
 
     private func play(shuffled: Bool) {
-        appEnvironment?.play(shown, from: String(localized: "queue.source.bookmarks"), shuffled: shuffled)
+        appEnvironment?.play(
+            shown, from: String(localized: "queue.source.bookmarks"), library: searchText.isEmpty ? QueueSource.favorites : "", shuffled: shuffled
+        )
     }
 
     private func load() {

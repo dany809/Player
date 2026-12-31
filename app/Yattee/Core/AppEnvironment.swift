@@ -351,6 +351,7 @@ final class AppEnvironment {
         queue.setSettingsManager(settings)
         queue.setInstancesManager(instances)
         player.setQueueManager(queue)
+        queue.readLibrary = { [weak dm] in dm?.songs(inLibrary: $0) }
         self.queueManager = queue
 
         // Initialize URL Session and Client Factories
