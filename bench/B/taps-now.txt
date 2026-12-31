@@ -5,6 +5,8 @@ Test Case '-[TapTests.ScreenTests testAlbumWithoutPauses]' failed (99.700 second
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:724: error: -[TapTests.ScreenTests testCrossfade] : failed - song 2 plays
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:741: error: -[TapTests.ScreenTests testCrossfade] : failed - the music goes on after it: from 0.0 to 0.0
 Test Case '-[TapTests.ScreenTests testCrossfade]' failed (101.220 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:548: error: -[TapTests.ScreenTests testShuffleFavorites] : failed - Next plays Say It Plain
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:555: error: -[TapTests.ScreenTests testShuffleFavorites] : failed - Shuffle goes off again
 
 FAILED  it plays
 FAILED  the next song plays
@@ -25,3 +27,10 @@ ok      Next plays Violet Hour
 ok      Next plays Mira Sol - Copper Sky [Official Music Video]
 ok      Next plays Nova Lane - Paper Moon (Official Audio)
 ok      Next plays Say It Plain
+FAILED  Next plays Say It Plain
+ok      after 5 songs still only favorites: ["Slow Harbour", "Violet Hour", "Mira Sol - Copper Sky [Official Music Video]", "Nova Lane - Paper Moon (Official Audio)", "Say It Plain"]
+ok      and they begin again: ["Marigold | Official Visualizer", "Glass Garden (Lyric Video)", "Half a World Away From the Place We Used to Call Home"]
+FAILED  Shuffle goes off again
+ok      the rest of the list follows: ["Mira Sol - Copper Sky [Official Music Video]", "Slow Harbour", "Nova Lane - Paper Moon (Official Audio)", "Say It Plain", "Glass Garden (Lyric Video)", "Marigold | Official Visualizer", "Half a World Away From the Place We Used to Call Home"]
+ok      a pull closes the player
+ok      Favorites can be searched
