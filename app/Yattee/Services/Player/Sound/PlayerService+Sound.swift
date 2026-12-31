@@ -110,8 +110,8 @@ extension PlayerService {
             engine.startSoftly(over: seconds)
             leaving.engine.fade(to: 0, over: seconds) { [weak self] in self?.finishLeaving() }
         } else {
-            // The album goes on at full loudness.
-            engine.startSoftly(over: 0.03)
+            // The album goes on at full loudness, from the first moment.
+            engine.startSoftly(over: 0.01)
             let last = leaving.engine
             Task { [weak self] in
                 try? await Task.sleep(for: .milliseconds(400))

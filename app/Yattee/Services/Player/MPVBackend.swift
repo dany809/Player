@@ -105,6 +105,9 @@ final class MPVBackend: PlayerBackend {
         swell = 0
         // A song that just fades out comes back from where it is.
         if !isPlaying, seconds > 0 { if fadeTask == nil || fadeLevel >= 1 { fadeLevel = 0 } } else { fadeLevel = 1 }
+        // Before the song starts. The first step of the fade can come a moment after it, and
+        // until then the song would be as loud as the one before.
+        applyVolume()
         fade(to: 1, over: seconds)
     }
 

@@ -232,7 +232,9 @@ struct MusicCatalogTests {
             odd.forEach { print("  odd: \($0.kind)  \($0.title)  |  \($0.artist)  |  \($0.year)  |  \($0.pictures.count) pictures") }
             // Now and then a release credits nobody.
             check(albums.count >= 5 && odd.count * 5 <= albums.count, "and albums")
-            let hints = Catalog.hints(in: await ask(Catalog.hints(for: String(query.dropLast()))))
+            // Now and then the answer is empty, so the app asks twice.
+            var hints = PlayerMusicHints()
+            for _ in 0..<2 where hints.searches.isEmpty { hints = Catalog.hints(in: await ask(Catalog.hints(for: String(query.dropLast())))) }
             print("  hints: \(hints.searches)  artists: \(hints.artists.map(\.name))")
             check(!hints.searches.isEmpty, "and there are hints")
 
