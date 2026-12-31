@@ -10,6 +10,7 @@ Test Case '-[TapTests.VideoTests testCrossingWhileAway]' passed (54.047 seconds)
 Test Case '-[TapTests.VideoTests testCrossingWithACover]' passed (63.764 seconds).
 Test Case '-[TapTests.VideoTests testCrossingWithALatePicture]' passed (62.206 seconds).
 Test Case '-[TapTests.VideoTests testDoubleTaps]' passed (34.172 seconds).
+Test Case '-[TapTests.VideoTests testLastVideoEnds]' passed (42.233 seconds).
 
 ok      Favorites open
 ok      with nothing on, the song plays at once: playing audio  at 0 s, waits for picture: 0, Say It Plain
@@ -118,3 +119,6 @@ ok      forward again: 9.8 s, playing video 1280x720 at 37 s, waits for picture:
 ok      back: -10.4 s, playing video 1280x720 at 32 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      and it goes on: playing video 1280x720 at 32 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      one tap shows the buttons
+ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      the last video ends: ended video 1280x720 at 26 s, waits for picture: 0, Don't You Want Me
+        ended video 1280x720 at 26 s, waits for picture: 0, Don't You Want Me
