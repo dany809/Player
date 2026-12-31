@@ -1,5 +1,6 @@
 Test Case '-[TapTests.VideoTests testCrossing]' passed (66.590 seconds).
 Test Case '-[TapTests.VideoTests testNextChangesItsMind]' passed (49.295 seconds).
+Test Case '-[TapTests.VideoTests testNextStandsReady]' passed (144.539 seconds).
 
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      the next one comes in
@@ -52,3 +53,6 @@ ok      the next video stands ready
 ok      it plays: playing video 1280x720 at 0 s, waits for picture: 0, Don't You Want Me
         Next, video 2: no sound for 0.00 s, no picture for 0.37 s, the time stood still for 0.12 s, sound and picture 0.12 s apart
 ok      it is heard at once
+ok      and goes on: playing video 1280x720 at 21 s, waits for picture: 0, Don't You Want Me, loaded until 179 s
+ok      a song plays: playing audio  at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        loaded until 57 s
