@@ -36,6 +36,11 @@ final class PlayerService {
     @ObservationIgnored private var startsPaused = false
     /// An engine that is done with its song and waits for another one.
     @ObservationIgnored var resting: MPVBackend?
+    /// The next song, when it stands ready, and the work on it.
+    @ObservationIgnored var ahead: PlayerSongAhead?
+    @ObservationIgnored var aheadTask: Task<Void, Never>?
+    @ObservationIgnored var aheadRests = Date.distantPast
+    @ObservationIgnored var aheadRefused: VideoID?
     /// The video before, which goes away slowly while the next song comes in.
     var leavingPicture: PlayerLeavingPicture?
     /// Which of YouTube's videos is heard. The music video of a song has a sound of its own.
@@ -116,11 +121,11 @@ final class PlayerService {
     private let contentService: ContentService
     private let returnYouTubeDislikeAPI: ReturnYouTubeDislikeAPI
     private let dataManager: DataManager
-    private let backendFactory: BackendFactory
+    let backendFactory: BackendFactory
     private let backendSwitcher: BackendSwitcher
     private(set) weak var settingsManager: SettingsManager?
     private weak var navigationCoordinator: NavigationCoordinator?
-    private weak var connectivityMonitor: ConnectivityMonitor?
+    private(set) weak var connectivityMonitor: ConnectivityMonitor?
     private weak var toastManager: ToastManager?
     private(set) weak var queueManager: QueueManager?
     private weak var watchHistorySyncService: WatchHistorySyncService?
@@ -220,6 +225,8 @@ final class PlayerService {
             }
         }
 
+        followConnection()
+
         // Listen for memory warnings to drain backend pool
         NotificationCenter.default.addObserver(
             forName: .memoryWarning,
@@ -228,7 +235,10 @@ final class PlayerService {
         ) { [weak factory, weak self] _ in
             Task { @MainActor [weak factory, weak self] in
                 factory?.drainPool()
+                self?.dropSongAhead()
                 self?.resting = nil
+                // There is no room for a second song just now.
+                self?.aheadRests = Date().addingTimeInterval(120)
             }
         }
 
@@ -471,6 +481,7 @@ final class PlayerService {
             }
 
             // Create or switch backend if needed
+            takeSongAhead(video.id, selectedStream, selectedAudioStream)
             let backend = try await ensureBackend(type: backendType)
 
             // If we're going to seek after load, tell the backend to defer ready callbacks
@@ -800,6 +811,7 @@ final class PlayerService {
     /// Handles scene phase changes for background playback support.
     func handleScenePhase(_ phase: ScenePhase) {
         currentScenePhase = phase
+        songAheadFollows(phase)
 
         // Allow sleep when entering background, re-enable when returning to foreground if playing
         if phase == .background {
@@ -1639,6 +1651,7 @@ final class PlayerService {
         settingsManager?.audioOnlyModeEnabled = enabled
         LoggingService.shared.logPlayer("Audio mode \(enabled ? "enabled" : "disabled")")
         LocalYouTubeKit.wantsPicture = !enabled
+        dropSongAhead()
         if enabled {
             pictureTask?.cancel()
             state.isAwaitingVideo = false
@@ -2027,8 +2040,8 @@ final class PlayerService {
         }
     }
 
-    /// What YouTube has to play for a song, straight from there.
-    private func localStreams(of video: Video) async throws -> [Stream] {
+    /// What YouTube has to play for a song, straight from there, and which of its videos that is.
+    func localStreams(of video: Video) async throws -> (streams: [Stream], source: String) {
         let wantsVideo = settingsManager?.audioOnlyModeEnabled != true
         LocalYouTubeKit.wantsPicture = wantsVideo
         let withPicture: ([Stream]) -> Bool = { streams in streams.contains { !$0.isAudioOnly } }
@@ -2039,8 +2052,7 @@ final class PlayerService {
         if id != video.id.videoID {
             // The music video. When it can't play here, the song still can.
             if let streams = try? await LocalYouTubeKit.resolve(videoID: id, foreground: true, canPlay: canPlay, prefers: withPicture) {
-                soundSource = id
-                return streams
+                return (streams, id)
             }
             try Task.checkCancellation()
         }
@@ -2050,9 +2062,8 @@ final class PlayerService {
         let streams = try await LocalYouTubeKit.resolve(
             videoID: video.id.videoID, foreground: true, canPlay: canPlay, prefers: wantsVideo && !isStill ? withPicture : nil
         )
-        soundSource = video.id.videoID
         let sound = isStill ? streams.filter(\.isAudioOnly) : []
-        return sound.isEmpty ? streams : sound
+        return (sound.isEmpty ? streams : sound, video.id.videoID)
     }
 
     private func fetchVideoStreamsAndCaptions(for video: Video) async throws -> (Video, [Stream], [Caption]) {
@@ -2090,9 +2101,11 @@ final class PlayerService {
             let generation = playbackGeneration
             let started = Date()
             do {
-                let streams = try await localStreams(of: video)
+                let ready = songAhead(for: video)
+                let (streams, source) = if let ready { (ready.streams, ready.source) } else { try await localStreams(of: video) }
                 try Task.checkCancellation()
                 guard generation == playbackGeneration else { throw CancellationError() }
+                soundSource = source
                 guard selectStreamAndBackend(from: streams).stream != nil else {
                     throw APIError.noStreams
                 }
@@ -2331,7 +2344,7 @@ final class PlayerService {
 
     /// - Parameter sharp: With automatic quality, takes the clearest picture up
     ///   to 1080p instead of the small one that starts fastest.
-    private func selectStreamAndBackend(from streams: [Stream], sharp: Bool = false) -> (stream: Stream?, audioStream: Stream?, backend: PlayerBackendType) {
+    func selectStreamAndBackend(from streams: [Stream], sharp: Bool = false) -> (stream: Stream?, audioStream: Stream?, backend: PlayerBackendType) {
         // Try preferred backend first
         if let (stream, audioStream) = selectStreams(for: preferredBackendType, from: streams, sharp: sharp) {
             return (stream, audioStream, preferredBackendType)
@@ -2591,6 +2604,7 @@ final class PlayerService {
         // It may have been made, or have rested, before the equalizer was changed.
         (backend as? MPVBackend)?.applyEqualizer()
         backend.isMuted = state.isMuted
+        if backend.rate != Float(state.rate.rawValue) { backend.rate = Float(state.rate.rawValue) }
         backend.delegate = self
         currentBackend = backend
 
@@ -2915,6 +2929,7 @@ final class PlayerService {
         // Nothing plays any more, so mpv may turn the sound off, and other apps go on with theirs.
         PlayerAudioSession.isInUse = false
         finishLeaving()
+        dropSongAhead()
         currentBackend?.stop()
         // Keep backend alive for reuse - prevents race condition where old backend's
         // delayed deinit destroys render context that new backend is using
@@ -3009,6 +3024,7 @@ extension PlayerService: PlayerBackendDelegate {
         delegate?.playerService(self, didUpdateTime: time)
         if state.playbackState == .playing, let song = state.currentVideo { PlayerPlayLog.shared.hears(song, at: time) }
         crossIfDue(at: time)
+        getNextSongReady(at: time)
 
         // Update Now Playing time once per 5-second bucket. Time updates arrive
         // every frame, so a plain `Int(time) % 5 == 0` check would fire for every

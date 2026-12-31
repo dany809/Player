@@ -20,12 +20,22 @@ enum LocalYouTubeKit {
     static var isMetered = false
     /// Video mode is on.
     static var wantsPicture = false
+    /// Called when all addresses have become useless.
+    static var onForgotten: (() -> Void)?
 
     /// What to ask YouTube for. A song under its cover has no picture of its
     /// own, so in Video mode its music video plays, when there is one.
     static func source(of video: Video) async -> String {
         guard wantsPicture, video.isArtTrack else { return video.id.videoID }
         return await PlayerMusic.pictureID(of: video) ?? video.id.videoID
+    }
+
+    /// Whether a song was looked up already.
+    static func knows(_ video: Video) async -> Bool { await !cached(source(of: video)).isEmpty }
+
+    /// Whether YouTube will serve a picture, but not yet.
+    static func isPictureComing(for video: Video) async -> Bool {
+        await cached(source(of: video)).contains { !$0.stream.isAudioOnly && $0.availableAt > Date() }
     }
 
     private static func cached(_ id: String, now: Date = Date()) -> [Candidate] {
@@ -59,6 +69,7 @@ enum LocalYouTubeKit {
     /// YouTube ties a stream's address to the connection it was asked from, so
     /// they are of no use after a change between Wi-Fi and mobile data.
     static func forgetAddresses() {
+        onForgotten?()
         guard !cache.isEmpty else { return }
         cache.removeAll()
         cacheOrder.removeAll()
