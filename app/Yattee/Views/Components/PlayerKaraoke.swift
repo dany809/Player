@@ -60,13 +60,6 @@ private struct PlayerKaraokeRenderer: TextRenderer {
     /// align the lines as if the text were that much wider than the page.
     var displayPadding: EdgeInsets { EdgeInsets(top: 40, leading: 0, bottom: 40, trailing: 0) }
 
-    /// A little wider than the words. In some sizes iOS says that a line fits, and breaks one
-    /// in seven when it draws it, with no room for the second half.
-    func sizeThatFits(proposal: ProposedViewSize, text: TextProxy) -> CGSize {
-        let size = text.sizeThatFits(proposal)
-        return CGSize(width: min(size.width.rounded(.up) + 1, max(size.width, proposal.width ?? .infinity)), height: size.height)
-    }
-
     private struct Frame {
         var rect: CGRect
         /// The top of the capital letters.

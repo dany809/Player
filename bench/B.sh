@@ -1,1 +1,1 @@
-compile demo; taps "TapTests/testSmoothPlayer"; taps "TapTests/testSmoothPlayer" 2
+compile demo; taps "TapTests/testLyricsScrollForLong"
