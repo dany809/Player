@@ -11,6 +11,8 @@ Test Case '-[TapTests.ScreenTests testWidgetOnTheHomeScreen]' passed (74.766 sec
 Test Case '-[TapTests.TapTests testMenuOfASong]' passed (18.954 seconds).
 Test Case '-[TapTests.TapTests testRow2Queue]' passed (51.834 seconds).
 Test Case '-[TapTests.TapTests testRow5AirPlay]' passed (16.875 seconds).
+Test Case '-[TapTests.TapTests testSleepTimerIsSet]' passed (29.226 seconds).
+Test Case '-[TapTests.TapTests testSongsFollowEachOther]' passed (24.405 seconds).
 
 ok      the album opens
 ok      Half a World Away from an album in Video mode plays
@@ -130,3 +132,4 @@ menu of a song: opens
 Queue {{253, 732.66666666666663}, {48.333333333333314, 50}} middle: opens, lyrics: false
 Queue {{253, 732.66666666666663}, {48.333333333333314, 50}} top left: opens, lyrics: false
 Queue {{253, 732.66666666666663}, {48.333333333333314, 50}} bottom right: opens, lyrics: false
+from 7.5 s into a 9 s song to the next one playing: 3.2 s
