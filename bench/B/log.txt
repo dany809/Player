@@ -1,46 +1,4 @@
-10:02:27 compile demo
+10:12:02 compile demo
 Ready for Xcode 26.
 Preview build prepared.
-22 files changed
-10:04:27 COMPILES demo
-WARN 2026-12-31 10:03:12.749 appintentsmetadataprocessor[44386:603719] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
-WARN Yattee/Views/Components/PlayerVisualStyle.swift:869:14: warning: 'showsRouteButton' was deprecated in iOS 13.0: Use AVRoutePickerView instead.
-** BUILD SUCCEEDED **
-
-10:04:29 phone iPhone 15 Pro Max 32FAC78A-A9A6-4FD4-A3B4-7ED4B0D202D7
-10:04:39 taps on        3 tests
-10:09:52 xcodebuild test: 65
-/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 79: 49370 Terminated: 15          ( while sleep 20; do
-    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
-done )
-Test Case '-[TapTests.ScreenTests testLandscape]' passed (102.222 seconds).
-Test Case '-[TapTests.VideoTests testSideways]' passed (78.671 seconds).
-/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:469: error: -[TapTests.VideoTests testWordsOnTheVideo] : failed - the words are off: Optional(On)
-Test Case '-[TapTests.VideoTests testWordsOnTheVideo]' failed (58.398 seconds).
-** TEST FAILED **
-ok      the video plays: playing video 1280x720 at 6 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-ok      a video turns with the phone
-ok      and back
-ok      a video has buttons
-ok      the video has settings
-ok      they close
-ok      the button fills the screen with the video
-ok      and it stays, although the phone is upright
-ok      turning the phone brings it back
-ok      a song stays upright
-ok      Home stays upright
-ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-ok      a video turns with the phone
-ok      Next while it is sideways: playing video 1280x720 at 5 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
-ok      and it stays sideways
-        sideways: no sound for 1.20 s, no picture for 0.97 s, the time stood still for 1.50 s, sound and picture 0.09 s apart
-ok      and back
-ok      a video plays: playing video 1280x720 at 61 s, waits for picture: 0, Mira Sol - Copper Sky [Official Music Video]
-ok      it turns
-ok      there is a button for them
-ok      it is there again
-ok      and again
-FAILED  the words are off: Optional(On)
-10:10:11 compile plain
-Ready for Xcode 26.
-38 files changed
+9 files changed
