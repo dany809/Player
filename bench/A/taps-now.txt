@@ -3,6 +3,7 @@ Test Case '-[TapTests.ScreenTests testClosingKeepsTheQueue]' passed (31.455 seco
 Test Case '-[TapTests.ScreenTests testFarSwipePlaysNext]' failed (47.626 seconds).
 Test Case '-[TapTests.ScreenTests testQueue]' passed (21.492 seconds).
 Test Case '-[TapTests.ScreenTests testShuffleFavorites]' passed (56.063 seconds).
+Test Case '-[TapTests.ScreenTests testSwipePlaysNext]' passed (19.987 seconds).
 
 ok      a playlist shows Low Winter Sun
 ok      Low Winter Sun from a playlist plays
@@ -65,3 +66,13 @@ ok      the search in Favorites shows Violet Hour
 ok      Violet Hour from the search in Favorites plays
         heard 0.69 s after the tap
 ok      all the other favorites follow: ["Marigold | Official Visualizer", "Slow Harbour", "Nova Lane - Paper Moon (Official Audio)", "Mira Sol - Copper Sky [Official Music Video]", "Glass Garden (Lyric Video)", "Half a World Away From the Place We Used to Call Home", "Say It Plain"]
+ok      Favorites open
+ok      a row has no hidden buttons
+ok      Favorites shows Say It Plain
+ok      Say It Plain from Favorites plays
+        heard 1.09 s after the tap
+ok      a pull closes the player
+ok      a swipe offers Play Next
+ok      and no download
+ok      it says so
+ok      and the song is next: Marigold | Official Visualizer
