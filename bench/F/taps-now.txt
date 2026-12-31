@@ -3,6 +3,7 @@ Test Case '-[TapTests.ScreenTests testCrossfade]' passed (61.723 seconds).
 Test Case '-[TapTests.ScreenTests testSongsEndWhole]' passed (38.259 seconds).
 Test Case '-[TapTests.VideoTests testAudioAndVideo]' passed (122.041 seconds).
 Test Case '-[TapTests.VideoTests testAwayAndBack]' passed (96.064 seconds).
+Test Case '-[TapTests.VideoTests testCrossing]' passed (77.559 seconds).
 
 ok      it plays
 ok      the next song plays
@@ -55,3 +56,6 @@ ok      the next one comes in
 ok      video 2 plays: playing video 1280x720 at 15 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
         from one video into the next: no sound for 0.00 s, no picture for 1.17 s, the time stood still for 0.81 s, sound and picture 0.14 s apart
 ok      the next one comes in
+ok      video 3 plays: playing video 1280x720 at 17 s, waits for picture: 0, Don't You Want Me
+        from one video into the next: no sound for 0.00 s, no picture for 1.29 s, the time stood still for 0.95 s, sound and picture 0.13 s apart
+ok      no picture counted as standing still
