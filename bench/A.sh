@@ -137,8 +137,9 @@ make() { # name, app id
 <plist version="1.0"><dict><key>application-identifier</key><string>$2</string><key>com.apple.developer.team-identifier</key><string>ABCDE12345</string><key>get-task-allow</key><true/></dict></plist>
 P
   xcrun derq query -f xml -i "$probe/ent.plist" -o "$probe/ent.der" --raw 2>/dev/null
+  local der=(); [ -s "$probe/ent.der" ] && der=(-Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker "$probe/ent.der")
   xcrun -sdk iphonesimulator swiftc -O -target "$(uname -m)-apple-ios18.0-simulator" -parse-as-library "$probe/Probe.swift" -o "$probe/Probe.app/Probe" \
-    -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker "$probe/ent.plist" 2>&1 | grep -E "error" | head
+    -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker "$probe/ent.plist" ${der[@]+"${der[@]}"} 2>&1 | grep -E "error" | head
   cat > "$probe/Probe.app/Info.plist" <<P
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict><key>CFBundleIdentifier</key><string>stream.yattee.probe</string><key>CFBundleExecutable</key><string>Probe</string><key>CFBundleName</key><string>Probe</string>
@@ -146,7 +147,7 @@ P
 <key>CFBundleSupportedPlatforms</key><array><string>iPhoneSimulator</string></array><key>UIDeviceFamily</key><array><integer>1</integer></array><key>LSRequiresIPhoneOS</key><true/><key>UILaunchScreen</key><dict/>
 <key>UIBackgroundModes</key><array><string>audio</string></array></dict></plist>
 P
-  codesign -f -s - --identifier stream.yattee.probe --entitlements "$probe/ent.plist" --generate-entitlement-der "$probe/Probe.app" 2>&1 | grep -v replacing
+  codesign -f -s - --identifier stream.yattee.probe "$probe/Probe.app" 2>&1 | grep -v replacing
   xcrun simctl uninstall "$udid" stream.yattee.probe 2>/dev/null; limit 120 xcrun simctl install "$udid" "$probe/Probe.app" || say "could not install $1"
 }
 folder="$HOME/Library/Caches/player-taps"; rm -rf "$folder"; mkdir -p "$folder"
@@ -166,3 +167,4 @@ run star "ABCDE12345.*" ""
 run starfixed "ABCDE12345.*" "stream.yattee.probe"
 run other "ABCDE12345.com.somebody.else" ""
 run otherfixed "ABCDE12345.com.somebody.else" "stream.yattee.probe"
+say "all done"
