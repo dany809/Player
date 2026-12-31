@@ -2,6 +2,7 @@ Test Case '-[TapTests.VideoTests testAudioAndVideo]' passed (67.595 seconds).
 Test Case '-[TapTests.VideoTests testCrossingWithACover]' passed (61.484 seconds).
 Test Case '-[TapTests.VideoTests testLastVideoEnds]' passed (42.357 seconds).
 Test Case '-[TapTests.VideoTests testNextAndPrevious]' passed (58.469 seconds).
+Test Case '-[TapTests.VideoTests testQuickChanges]' passed (34.186 seconds).
 
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      Audio: playing audio  at 17 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
@@ -35,3 +36,5 @@ ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עו
 ok      it ends with the video: playing video 1280x720 at 14 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
         to and fro: no sound for 0.00 s, no picture for 1.66 s, the time stood still for 0.56 s, sound and picture 0.08 s apart
 ok      and stays there: playing video 1280x720 at 18 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      and with the sound: playing audio  at 27 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
