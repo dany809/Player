@@ -5,6 +5,7 @@ Test Case '-[TapTests.VideoTests testCrossingWhileAway]' failed (98.007 seconds)
 Test Case '-[TapTests.VideoTests testCrossingWithACover]' passed (64.334 seconds).
 Test Case '-[TapTests.VideoTests testQuality]' passed (44.142 seconds).
 Test Case '-[TapTests.VideoTests testSideways]' passed (52.095 seconds).
+Test Case '-[TapTests.VideoTests testTouchingWhileCrossing]' passed (107.883 seconds).
 
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      the arrow makes the player small: playing video 1280x720 at 6 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
@@ -54,3 +55,7 @@ ok      and stays there: paused video 1280x720 at 2 s, waits for picture: 0, Ric
 ok      and goes on: playing video 1280x720 at 3 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
 ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      two videos cross a third time: playing video 1280x720 at 1 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+ok      Audio while they cross: playing audio  at 7 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+        Audio while they cross: no sound for 0.00 s, no picture for 10.42 s, the time stood still for 0.48 s, sound and picture 0.07 s apart
+ok      a video plays: playing video 1280x720 at 61 s, waits for picture: 0, Mira Sol - Copper Sky [Official Music Video]
+ok      it turns
