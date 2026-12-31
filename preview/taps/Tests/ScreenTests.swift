@@ -510,6 +510,64 @@ final class ScreenTests: PlayerTestCase {
         } else { expect(false, "the menu has Go to Artist") }
     }
 
+    /// Shuffle in Favorites plays all of them and nothing else, from wherever it is turned on.
+    func testShuffleFavorites() {
+        start("favorites", opensPlayer: false, plays: true)
+        guard expect(shows("Liked songs", within: 20), "Favorites open") else { return }
+        let all: Set = [
+            "Say It Plain", "Violet Hour", "Half a World Away From the Place We Used to Call Home", "Glass Garden (Lyric Video)", "Marigold | Official Visualizer",
+            "Slow Harbour", "Mira Sol - Copper Sky [Official Music Video]", "Nova Lane - Paper Moon (Official Audio)"
+        ]
+        play("Slow Harbour", from: "Favorites")
+        expect(queue.count == 2, "without Shuffle the ones below it follow: \(queue)")
+        tap("Shuffle")
+        expect(wait(5) { state["mode"] as? String == "shuffle" && queue.count == 7 }, "with it, all the others: \(queue)")
+        expect(Set(queue + [title]) == all, "every favorite is there, and only favorites")
+        rest(4)
+        expect(Set(queue + [title]) == all, "and nothing else came: \(queue)")
+        picture("favorites-shuffled")
+        // The songs under the controls
+        let third = queue.count > 2 ? queue[2] : ""
+        pull(from: 0.9, to: 0.45)
+        rest(1.2)
+        let name = String(third.prefix(12)), row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).allElementsBoundByIndex.map(\.frame)
+            .filter { $0.height > 30 && $0.minY > 100 && $0.maxY < app.frame.height - 20 }.first
+        if let row {
+            touch(CGPoint(x: row.midX, y: row.midY))
+            expect(wait(6) { title == third && isPlaying }, "a tap under Up Next plays that song: \(title)")
+            rest(3)
+            expect(Set(queue).isSubset(of: all) && queue.count >= 4 && state["label"] as? String == "Favorites", "and it stays with the favorites: \(queue)")
+        } else { note("        \(name) wasn't on the screen") }
+        pull(from: 0.5, to: 0.95)
+        rest(1)
+        // Through all of them
+        var heard: [String] = [title]
+        for _ in 0..<9 {
+            let now = title
+            tap("Next")
+            guard expect(wait(8) { title != now && isPlaying }, "Next plays \(title)") else { break }
+            heard.append(title)
+            rest(0.6)
+        }
+        expect(Set(heard + queue).isSubset(of: all), "after \(heard.count) songs still only favorites: \(heard)")
+        expect(queue.count >= 2, "and they begin again: \(queue)")
+        tap("Shuffle")
+        expect(wait(5) { state["mode"] as? String != "shuffle" }, "Shuffle goes off again")
+        expect(Set(queue).isSubset(of: all) && !queue.contains(title), "the rest of the list follows: \(queue)")
+        tap("Shuffle")
+        closePlayer()
+        // One that is looked up brings all the others with it
+        app.swipeDown(velocity: .slow)
+        let field = app.searchFields.firstMatch
+        guard expect(field.waitForExistence(timeout: 5), "Favorites can be searched") else { return }
+        field.tap()
+        field.typeText("violet")
+        rest(1)
+        play("Violet Hour", from: "the search in Favorites")
+        expect(wait(5) { queue.count == 7 && Set(queue + [title]) == all }, "all the other favorites follow: \(queue)")
+        keepLog("favorites-shuffled")
+    }
+
     func testSwipePlaysNext() {
         start("favorites", opensPlayer: false, plays: true)
         guard expect(shows("Liked songs", within: 20), "Favorites open") else { return }
@@ -630,20 +688,132 @@ final class ScreenTests: PlayerTestCase {
         rest(0.8)
     }
 
-    /// With a crossfade the next song starts before the last one is over.
+    /// One look at both songs, as mpv itself had them.
+    private struct Crossing {
+        let at: Double, playback: String, title: String, old: [String: Any]?, new: [String: Any]?
+        /// Somebody would hear it: it runs, and there is something of it left.
+        static func sounds(_ song: [String: Any]?) -> Bool {
+            guard let song else { return false }
+            return song["plays"] as? Bool == true && song["pause"] as? String == "no" && song["ao-mute"] as? String != "yes" && (song["left"] as? Double ?? 0) > 0.03
+        }
+        static func volume(_ song: [String: Any]?) -> Double { Double(song?["ao-volume"] as? String ?? "") ?? -1 }
+        static func time(_ song: [String: Any]?) -> Double { song?["time"] as? Double ?? -1 }
+    }
+
+    private var crossings: [Crossing] {
+        let text = (try? String(contentsOf: folder.appendingPathComponent("crossing.txt"), encoding: .utf8)) ?? ""
+        return text.split(separator: "\n").compactMap { line in
+            guard let read = try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any] else { return nil }
+            return Crossing(at: read["at"] as? Double ?? 0, playback: read["playback"] as? String ?? "", title: read["title"] as? String ?? "",
+                            old: read["old"] as? [String: Any], new: read["new"] as? [String: Any])
+        }
+    }
+
+    private func keepCrossings(_ name: String) {
+        try? FileManager.default.removeItem(at: folder.appendingPathComponent("log-\(name)-trace.txt"))
+        try? FileManager.default.copyItem(at: folder.appendingPathComponent("crossing.txt"), to: folder.appendingPathComponent("log-\(name)-trace.txt"))
+    }
+
+    /// With a crossfade both songs are heard for a while: the last one to its very end,
+    /// getting quieter, and the next one getting louder. "usual" is what comes with the app.
     func testCrossfade() {
-        start("local-short", sound: "crossfade")
+        start("local-cross", sound: "usual")
         expect(wait(30) { isPlaying && time > 1 }, "it plays")
         for turn in 1...2 {
             let first = title
-            var last = 0.0
-            expect(wait(25) { if title == first { last = max(last, time) }; return title != first && isPlaying && time > 0.3 }, "song \(turn + 1) plays")
-            note(String(format: "        the one before was at %.1f s of 9", last))
-            expect(last < 8, "it started before the other one was over")
-            if turn == 1 { rest(1.2); picture("crossfade") }
+            guard expect(wait(50) { title != first && isPlaying && time > 6.5 }, "song \(turn + 1) plays") else { break }
+            let both = crossings.filter { $0.title != first && Crossing.sounds($0.old) && Crossing.sounds($0.new) }.filter { $0.at > (crossings.last?.at ?? 0) - 9 }
+            guard expect(both.count > 10, "both songs are heard together: \(both.count) looks"), let begin = both.first, let end = both.last else { continue }
+            note(String(format: "        together for %.1f s; the last song %.0f → %.0f %%, the next %.0f → %.0f %%, the last one got to %.2f of 26 s", end.at - begin.at,
+                        Crossing.volume(begin.old), Crossing.volume(end.old), Crossing.volume(begin.new), Crossing.volume(end.new), Crossing.time(end.old)))
+            expect(end.at - begin.at > 4, "for about five seconds")
+            expect(Crossing.volume(begin.old) > 85 && Crossing.volume(end.old) < 25, "the last one fades out")
+            expect(Crossing.volume(begin.new) < 30 && Crossing.volume(end.new) > 85, "the next one swells")
+            expect(Crossing.time(end.old) > 25.4, "and the last one is played to its end")
+            let after = crossings.filter { $0.title == title && $0.old == nil && $0.at > end.at }
+            expect(after.isEmpty || after.contains { Crossing.sounds($0.new) }, "then the next one goes on alone")
+            if turn == 1 { picture("crossfade") }
         }
+        let before = time
+        rest(2)
+        expect(isPlaying && time > before + 1.2, "the music goes on after it: from \(before) to \(time)")
         expect(state["expanded"] as? Bool == true, "the player stays open")
         keepLog("crossfade")
+        keepCrossings("crossfade")
+    }
+
+    /// Without a crossfade a song is heard to its last second, and then the next one comes.
+    func testSongsEndWhole() {
+        start("local-cross")
+        expect(wait(30) { isPlaying && time > 1 }, "it plays")
+        let first = title
+        guard expect(wait(50) { title != first && isPlaying && time > 0.3 }, "the next song plays") else { return }
+        let heard = crossings.filter { $0.title == first && Crossing.sounds($0.new) }.map { Crossing.time($0.new) }.max() ?? 0
+        note(String(format: "        the song was heard to %.2f of 26 s", heard))
+        expect(heard > 25.6, "the song was heard to its end")
+        expect(!crossings.contains { $0.old != nil }, "and no other one over it")
+        keepLog("whole")
+        keepCrossings("whole")
+    }
+
+    /// Songs of an album follow at once, and none loses its end.
+    func testAlbumWithoutPauses() {
+        start("local-album")
+        expect(wait(30) { isPlaying && time > 1 }, "it plays")
+        let first = title
+        guard expect(wait(50) { title != first && isPlaying && time > 1.5 }, "the next song plays") else { return }
+        let looks = crossings
+        guard let last = looks.last(where: { Crossing.sounds($0.old) }), let next = looks.first(where: { $0.title != first && Crossing.sounds($0.new) && Crossing.time($0.new) > 0.05 })
+        else { expect(false, "the last song waits for the next one"); return }
+        let over = last.at + (last.old?["left"] as? Double ?? 0), begins = next.at - Crossing.time(next.new)
+        note(String(format: "        the song was heard to %.2f of 26 s, the next one began %.2f s after its end", Crossing.time(last.old) + (last.old?["left"] as? Double ?? 0), begins - over))
+        expect(abs(begins - over) < 0.3, "without a pause")
+        expect(Crossing.volume(next.new) > 90, "at full loudness")
+        keepLog("album-joined")
+        keepCrossings("album-joined")
+    }
+
+    /// Somebody pauses while two songs cross: then it is quiet, and only the new one goes on.
+    func testPauseWhileSongsCross() {
+        start("local-cross", sound: "crossfade")
+        expect(wait(30) { isPlaying && time > 1 }, "it plays")
+        let first = title
+        guard expect(wait(50) { title != first && isPlaying && state["crossing"] as? Bool == true && time > 0.6 }, "two songs cross") else { return }
+        tap("Pause")
+        expect(wait(4) { !isPlaying && state["crossing"] as? Bool == false }, "Pause ends the last one")
+        let stopped = time
+        rest(2)
+        expect(!isPlaying && abs(time - stopped) < 0.4, "and it stays quiet: \(stopped) and \(time)")
+        tap("Play")
+        expect(wait(5) { isPlaying && title != first && time > stopped + 0.8 }, "Play goes on with the new one")
+        // And while the next one is still being loaded
+        let second = title
+        guard expect(wait(50) { state["crossing"] as? Bool == true }, "the next two cross") else { return }
+        app.buttons.matching(NSPredicate(format: "label IN {'Pause', 'Play'}")).firstMatch.tap()
+        rest(3)
+        expect(!isPlaying, "a tap on the button in that moment pauses too: \(summary)")
+        note("        now \(title), before \(second)")
+        keepLog("crossing-paused")
+        keepCrossings("crossing-paused")
+    }
+
+    /// The song in the Dynamic Island leads back to the app, however it is signed.
+    func testTheIslandOpensTheApp() {
+        start("local")
+        expect(wait(30) { isPlaying && time > 1 }, "it plays")
+        note("        signed as \(state["signed"] ?? "?")")
+        closePlayer()
+        XCUIDevice.shared.press(.home)
+        rest(3)
+        picture("island")
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: 29)).tap()
+        guard expect(app.wait(for: .runningForeground, timeout: 8), "a tap on the song opens the app") else { picture("island-stuck"); return }
+        expect(wait(5) { state["expanded"] as? Bool == true }, "with the player open")
+        expect(isPlaying, "and the music goes on")
+        rest(1)
+        picture("island-back")
+        keepLog("island")
     }
 
     // MARK: Backup
