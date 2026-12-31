@@ -333,9 +333,6 @@ enum DemoHarness {
     /// Runs before the library is opened.
     static func beforeLibrary() {
         guard !screen.isEmpty else { return }
-        // forgets the words of another run
-        let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-        for file in (try? FileManager.default.subpathsOfDirectory(atPath: caches.path)) ?? [] where file.lowercased().contains("lyric") { try? FileManager.default.removeItem(at: caches.appendingPathComponent(file)) }
         // The hints for new listeners only show where a test asks for them
         let known = ProcessInfo.processInfo.environment["PLAYER_TIPS"] == "yes" ? [] : PlayerTip.allCases.map(\.rawValue)
         UserDefaults.standard.set(known, forKey: PlayerTips.key)
@@ -484,10 +481,6 @@ enum DemoHarness {
             env.queueManager.playFromList(videos: list, index: 0, queueSource: .manual, sourceLabel: String(localized: "queue.source.history"))
         case "lyrics-long": play(env, 14, audio: true); showLyrics.wrappedValue = true
         case "lyrics": play(env, 0, audio: true); showLyrics.wrappedValue = true
-        case "lyrics-scrolling":
-            play(env, 0, audio: true); showLyrics.wrappedValue = true
-            try? await Task.sleep(for: .seconds(7))
-            await ScrollMeter.run()
         case "lyrics-stage", "lyrics-booklet":
             UserDefaults.standard.set(String(screen.dropFirst(7)), forKey: PlayerLyricStyle.key)
             play(env, 0, audio: true)
@@ -565,51 +558,5 @@ struct DemoHarnessModifier: ViewModifier {
                 PlayerLyricsView(player: environment.playerService)
                     .appEnvironment(environment)
             }
-    }
-}
-
-
-/// Moves the largest scroll view up and down without a finger, and counts the frames.
-@MainActor final class ScrollMeter: NSObject {
-    private var link: CADisplayLink?, began = 0.0, last = 0.0, gaps: [Double] = [], view: UIScrollView, middle: CGFloat, reach: CGFloat
-    init(_ view: UIScrollView) {
-        self.view = view
-        let top = -view.adjustedContentInset.top, bottom = max(top, view.contentSize.height - view.bounds.height + view.adjustedContentInset.bottom)
-        middle = (top + bottom) / 2; reach = (bottom - top) / 2 - 10
-    }
-    static func run() async {
-        func all(_ view: UIView) -> [UIScrollView] { (view as? UIScrollView).map { [$0] } ?? [] + view.subviews.flatMap { all($0) } }
-        let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
-        func shown(_ view: UIView) -> [UIScrollView] { ((view as? UIScrollView).map { [$0] } ?? []) + view.subviews.flatMap { shown($0) } }
-        var tops: [UIView] = []
-        for window in windows { var c = window.rootViewController; while let n = c?.presentedViewController { c = n }; if c?.presentingViewController != nil, let v = c?.view { tops.append(v) } }
-        let found = tops.flatMap { shown($0) }.max { $0.contentSize.height < $1.contentSize.height }
-        var text = ""
-        for round in 1...3 {
-            guard let found else { text = "no lyrics page in \(windows.count) windows, \(tops.count) pages"; break }
-            let meter = ScrollMeter(found)
-            await meter.go(seconds: 8)
-            text += meter.result("round \(round), page \(Int(found.contentSize.height)) high") + "\n"
-        }
-        if let path = ProcessInfo.processInfo.environment["PLAYER_REPORT"] {
-            try? text.write(to: URL(fileURLWithPath: path).deletingLastPathComponent().appendingPathComponent("frames.txt"), atomically: true, encoding: .utf8)
-        }
-    }
-    func go(seconds: Double) async {
-        let link = CADisplayLink(target: self, selector: #selector(step)); self.link = link
-        link.add(to: .main, forMode: .common)
-        try? await Task.sleep(for: .seconds(seconds))
-        link.invalidate()
-    }
-    @objc func step(_ link: CADisplayLink) {
-        let now = CACurrentMediaTime()
-        if began == 0 { began = now } else { gaps.append(now - last) }
-        last = now
-        view.contentOffset.y = middle + reach * CGFloat(sin((now - began) * 1.6))
-    }
-    func result(_ name: String) -> String {
-        let sorted = gaps.sorted(), sum = gaps.reduce(0, +)
-        guard !sorted.isEmpty else { return name + ": nothing" }
-        return name + String(format: ": %.0f frames a second, half of them within %.0f ms, 95%% within %.0f ms, longest %.0f ms", Double(gaps.count) / sum, sorted[sorted.count / 2] * 1000, sorted[Int(Double(sorted.count) * 0.95)] * 1000, sorted.last! * 1000)
     }
 }
