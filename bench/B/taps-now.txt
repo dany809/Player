@@ -2,6 +2,8 @@
 Test Case '-[TapTests.ScreenTests testCrossfadeOnTheHomeScreen]' failed (67.825 seconds).
 Test Case '-[TapTests.ScreenTests testDamagedLibrary]' passed (28.655 seconds).
 Test Case '-[TapTests.ScreenTests testEndsOfPages]' passed (209.460 seconds).
+Test Case '-[TapTests.ScreenTests testHomeOpensHistoryAndSettings]' passed (18.602 seconds).
+Test Case '-[TapTests.ScreenTests testSearchFindsNothing]' passed (9.963 seconds).
 
 ok      it plays
 ok      song 2 plays
@@ -49,3 +51,5 @@ ok      album ends above the bars at 795 []
 ok      Home has a History button
 ok      it opens History
 ok      back on Home
+ok      the gear opens Settings
+ok      it says that nothing was found
