@@ -1,0 +1,94 @@
+09:36:57.293 MPV BackendFactory: pre-warming all backends
+09:36:57.868 Player Media activation: application did become active; bundle=stream.yattee.app
+09:36:57.966 MPV BackendFactory: pre-warming MPV
+09:36:58.206 MPV Creating handle...
+09:36:58.206 MPV Handle created, configuring options...
+09:36:58.207 MPV Failed to set option sw-fast=yes | option not found
+09:36:58.207 MPV Failed to set option vf=scale=w=min(iw\,1280):h=min(ih\,720) | error setting option
+09:36:58.207 MPV Applying subtitle option | sub-margin-y=30
+09:36:58.207 MPV Applying subtitle option | sub-back-color=#00000000
+09:36:58.207 MPV Applying subtitle option | sub-border-size=2.5
+09:36:58.207 MPV Applying subtitle option | sub-font=sans-serif
+09:36:58.207 MPV Applying subtitle option | sub-color=#FFFFFFFF
+09:36:58.208 MPV Applying subtitle option | sub-bold=no
+09:36:58.208 MPV Applying subtitle option | sub-border-style=outline-and-shadow
+09:36:58.208 MPV Applying subtitle option | sub-border-color=#FF000000
+09:36:58.208 MPV Applying subtitle option | sub-font-size=60
+09:36:58.208 MPV Applying subtitle option | sub-italic=no
+09:36:58.217 MPV Options configured, initializing...
+09:36:58.217 MPV Initialized, setting up property observers...
+09:36:58.217 MPV Starting event loop...
+09:36:58.217 MPV Fully initialized
+09:36:58.217 MPV MPV version info | MPV: mpv v0.41.0-dirty
+FFmpeg: n8.1.2
+API: 2.5
+09:36:58.217 MPV Creating software render context...
+09:36:58.217 MPV Software render context created successfully
+09:36:58.217 MPV MPV backend initialized | setup=0.034s, sinceInit=0.100s, gl=0.013s
+09:36:58.235 MPV BackendFactory: MPV pre-warmed in 0.269s
+09:36:58.280 MPV MPV: pause = true, isReady = false, hasReachedEOF = false
+09:36:58.280 MPV BackendFactory: all backends pre-warmed in 0.987s
+09:37:03.508 Player Songs like demo0000011: no answer
+09:37:03.645 Player YouTube Music: search got no answer, The network connection was lost.
+09:37:03.701 Player YouTube Music: search got no answer, The network connection was lost.
+09:37:03.731 Player Setting Now Playing info with 11 keys: MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyPlaybackRate, title, MPNowPlayingInfoPropertyIsLiveStream, artist, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyExternalContentIdentifier, playbackDuration, MPNowPlayingInfoPropertyPlaybackQueueCount
+09:37:03.732 Player Updated Now Playing: global:youtube:demo0000009 - title: Say It Plain, duration: 169.0, time: 0.0, playing: false, live: false
+09:37:03.732 Player Remote UI: published selected track before stream load
+09:37:03.732 Player NavigationCoordinator: expandPlayer(animated=true) - isPlayerExpanded was false, trigger=0
+09:37:03.732 Player NavigationCoordinator: expandPlayer complete - isPlayerExpanded=true, trigger=1
+09:37:03.822 Player Registering audio session interruption observer
+09:37:03.824 Player Local playback lookup failed | The operation couldn’t be completed. (NSURLErrorDomain error -1009.)
+09:37:03.827 Player Playback failed: global:youtube:demo0000009 | The operation couldn’t be completed. (NSURLErrorDomain error -1009.)
+09:37:03.964 Player [ExpandedPlayerWindowManager] show called, expandedWindow=false, animated=true, retryCount=0
+09:37:03.972 Player [ExpandedPlayerWindowManager] show: initialPortraitPanelVisible=true, portraitDefaultVisibility=visible
+09:37:04.325 Player [WindowScale] Captured presentingView: Optional(<UITransitionView: 0x102748ae0; frame = (0 0; 430 932); autoresize = W+H; layer = <CALayer: 0x600000c58ba0>>), bounds: (0.0, 0.0, 430.0, 932.0)
+09:37:04.325 Player PlayerService: playerSheetDidAppear - backend=none, playbackState=failed(Error Domain=NSURLErrorDomain Code=-1009 "(null)")
+09:37:04.325 Player PlayerService: sheetDidAppear checks - isPiPActive=false
+09:37:04.327 Player [ExpandedPlayerWindowManager] show complete
+09:37:04.334 Player [ExpandedPlayerSheet] onAppear provisional apply: visible=true, state=true, wideScreen=false
+09:37:04.452 Player [ExpandedPlayerSheet] authoritative apply: visible=true, state=true, wideScreen=false
+09:37:04.453 Player Setting Now Playing info with 12 keys: MPNowPlayingInfoPropertyPlaybackQueueIndex, artist, MPNowPlayingInfoPropertyExternalContentIdentifier, MPNowPlayingInfoPropertyElapsedPlaybackTime, artwork, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyPlaybackQueueCount, title, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyPlaybackRate, playbackDuration, MPNowPlayingInfoPropertyMediaType
+09:37:04.453 Player Updated Now Playing: global:youtube:demo0000009 - title: Say It Plain, duration: 169.0, time: 0.0, playing: false, live: false
+09:37:04.917 Player [ExpandedPlayerWindowManager] show animation complete, isPlayerWindowVisible=true
+
+== stalls
+09:36:00.824 playlist 143 ms
+09:36:01.608 playlist 236 ms
+09:36:02.218 playlist 181 ms
+09:36:02.419 playlist 140 ms
+09:36:03.815 playlist 165 ms
+09:36:04.406 playlist 158 ms
+09:36:05.020 playlist 141 ms
+09:36:05.777 playlist 287 ms
+09:36:08.796 playlist 130 ms
+09:36:11.743 playlist 205 ms
+09:36:18.324 home 152 ms
+09:36:18.498 home 216 ms
+09:36:22.924 home 194 ms
+09:36:23.433 home 1045 ms
+09:36:25.061 home 146 ms
+09:36:25.242 home 140 ms
+09:36:33.150 search-results 285 ms
+09:36:33.477 search-results 108 ms
+09:36:35.776 search-results 783 ms
+09:36:36.577 search-results 253 ms
+09:36:37.081 search-results 434 ms
+09:36:39.299 search-results 170 ms
+09:36:40.467 search-results 106 ms
+09:36:42.307 search-results 309 ms
+09:36:42.632 search-results 104 ms
+09:36:47.180 artist 344 ms
+09:36:47.550 artist 141 ms
+09:36:48.689 artist 750 ms
+09:36:49.462 artist 124 ms
+09:36:51.870 artist 204 ms
+09:36:52.568 artist 400 ms
+09:36:53.372 artist 163 ms
+09:36:57.575 favorites 395 ms
+09:36:57.986 favorites 145 ms
+09:36:59.945 favorites 861 ms
+09:37:03.167 favorites 145 ms
+09:37:03.745 favorites 699 ms
+09:37:04.661 favorites 257 ms
+09:37:05.319 favorites 132 ms
+09:37:07.297 favorites 235 ms
