@@ -137,6 +137,11 @@ enum DemoHarness {
                     "queue": state.queue.map(\.video.title), "label": env.queueManager.currentQueueSourceLabel ?? "",
                     "lookups": lookups, "expanded": env.navigationCoordinator.isPlayerExpanded,
                     "mode": state.queueMode.rawValue, "history": state.history.count, "crossing": env.playerService.leaving != nil,
+                    // The song that stands ready, and the one that comes next
+                    "ahead": env.playerService.ahead?.song.videoID ?? "", "next": state.queue.first?.video.id.videoID ?? "",
+                    // What the player says that it plays, and what mpv has really opened
+                    "id": state.currentVideo?.id.videoID ?? "", "opened": (env.playerService.currentBackend as? MPVBackend)?.demoPath ?? "",
+                    "loaded": state.untrackedBufferedTime,
                     // Not only the player says so, mpv has one as well
                     "picture": state.showsPicture && (env.playerService.currentBackend as? MPVBackend)?.demoHasPicture == true,
                     "pip": state.pipState == .active ? "active" : "no", "pipPossible": state.isPiPPossible,

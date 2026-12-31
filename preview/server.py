@@ -132,6 +132,9 @@ OFFLINE = pathlib.Path.home() / "Library/Caches/player-taps/offline"
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
+    # Like YouTube, it hangs up on somebody who doesn't go on reading.
+    timeout = 25
+
     def parse_request(self):
         if not super().parse_request():
             return False
@@ -201,6 +204,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.wfile.write(body)
         except (BrokenPipeError, ConnectionResetError):
             pass  # The player skipped ahead.
+        except TimeoutError:
+            print("hung up on", self.path, flush=True)
 
     def log_message(self, *args):
         print(self.path, args[1], flush=True)

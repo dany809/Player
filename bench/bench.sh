@@ -14,7 +14,7 @@ git clone -q --depth 1 --branch previews "$url" "$base/results"
 role=""
 for try in 1 2 3 4 5 6 7 8; do
   cd "$base/results"; git fetch -q --depth 1 origin previews; git reset -q --hard FETCH_HEAD
-  role=""; for name in A B; do [ -e "bench/taken/$GITHUB_RUN_ID-$name" ] || { role=$name; break; }; done
+  role=""; for name in $(cat "$top/bench/ROLES" 2>/dev/null || echo A B); do [ -e "bench/taken/$GITHUB_RUN_ID-$name" ] || { role=$name; break; }; done
   [ -n "$role" ] || break
   mkdir -p bench/taken; echo "$1" > "bench/taken/$GITHUB_RUN_ID-$role"
   git add -A; git commit -qm "Mac $role is on"

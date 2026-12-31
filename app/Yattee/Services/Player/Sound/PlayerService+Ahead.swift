@@ -83,7 +83,7 @@ extension PlayerService {
         let sound = onlySound == nil ? choice.audioStream : nil
         // YouTube serves the sound of a video first. There is time to wait for its picture.
         if wantsPicture, choice.stream?.isAudioOnly == true, await LocalYouTubeKit.isPictureComing(for: song) { return }
-        guard let stream = onlySound ?? choice.stream, choice.backend == .mpv, !isAway || stream.isAudioOnly,
+        guard !Task.isCancelled, let stream = onlySound ?? choice.stream, choice.backend == .mpv, !isAway || stream.isAudioOnly,
               let engine = try? ahead?.engine ?? resting ?? (backendFactory.createBackend(type: .mpv, replaces: false) as? MPVBackend) else { return }
         ahead = nil
         if resting === engine { resting = nil }
