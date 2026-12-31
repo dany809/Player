@@ -8,3 +8,39 @@ WARN Yattee/Views/Components/PlayerVisualStyle.swift:869:14: warning: 'showsRout
 
 09:53:31 phone iPhone 15 Pro Max 9DDF57F9-F65D-46F9-A93A-ADFCE3D7D0F0
 09:53:37 taps on        4 tests
+09:56:58 xcodebuild test: 65
+/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 79: 57988 Terminated: 15          ( while sleep 20; do
+    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
+done )
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:575: error: -[TapTests.ScreenTests testUpNextStaysWithFavorites] : failed - a tap on song 2 under Up Next plays it: Say It Plain
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:577: error: -[TapTests.ScreenTests testUpNextStaysWithFavorites] : failed - and after it come the favorites that waited there: ["Half a World Away From the Place We Used to Call Home", "Nova Lane - Paper Moon (Official Audio)", "Glass Garden (Lyric Video)"]
+Test Case '-[TapTests.ScreenTests testUpNextStaysWithFavorites]' failed (29.891 seconds).
+Test Case '-[TapTests.VideoTests testCrossingWhileAway]' passed (53.571 seconds).
+Test Case '-[TapTests.VideoTests testLongAway]' passed (65.729 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:460: error: -[TapTests.VideoTests testWordsOnTheVideo] : failed - there is a button for them
+Test Case '-[TapTests.VideoTests testWordsOnTheVideo]' failed (30.431 seconds).
+** TEST FAILED **
+ok      Favorites open
+ok      Favorites shows Violet Hour
+ok      Violet Hour from Favorites plays
+        heard 1.06 s after the tap
+ok      Shuffle brings in all the others: ["Marigold | Official Visualizer", "Slow Harbour", "Mira Sol - Copper Sky [Official Music Video]", "Say It Plain", "Half a World Away From the Place We Used to Call Home", "Nova Lane - Paper Moon (Official Audio)", "Glass Garden (Lyric Video)"]
+FAILED  a tap on song 2 under Up Next plays it: Say It Plain
+FAILED  and after it come the favorites that waited there: ["Half a World Away From the Place We Used to Call Home", "Nova Lane - Paper Moon (Official Audio)", "Glass Garden (Lyric Video)"]
+ok      from Favorites
+ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      away, the second song plays: playing audio  at 7 s, waits for picture: 1, Rick Astley - Never Gonna Give You Up (Official Video)
+        from one into the next while away: no sound for 0.00 s, no picture for 13.11 s, the time stood still for 1.31 s, sound and picture 0.05 s apart
+ok      and its picture is there: playing video 1280x720 at 18 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+        back in the app: no sound for 0.00 s, no picture for 0.98 s, the time stood still for 0.48 s, sound and picture 0.22 s apart
+ok      the third song follows: playing video 1280x720 at 6 s, waits for picture: 0, Don't You Want Me
+ok      with its picture: playing video 1280x720 at 6 s, waits for picture: 0, Don't You Want Me
+ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      away, the second song plays: playing audio  at 7 s, waits for picture: 1, Rick Astley - Never Gonna Give You Up (Official Video)
+ok      and the third one: playing audio  at 7 s, waits for picture: 1, Don't You Want Me
+        two songs later: no sound for 0.00 s, no picture for 40.00 s, the time stood still for 1.50 s, sound and picture 0.09 s apart
+ok      its picture is there: playing video 1280x720 at 16 s, waits for picture: 0, Don't You Want Me
+        back in the app: no sound for 0.00 s, no picture for 0.58 s, the time stood still for 0.31 s, sound and picture 0.16 s apart
+ok      a video plays: playing video 1280x720 at 61 s, waits for picture: 0, Mira Sol - Copper Sky [Official Music Video]
+ok      it turns
+FAILED  there is a button for them
