@@ -1,6 +1,7 @@
 Test Case '-[TapTests.ScreenTests testAlbumSongThatIsAVideo]' passed (15.898 seconds).
 Test Case '-[TapTests.ScreenTests testComingBackToAVideo]' passed (44.550 seconds).
 Test Case '-[TapTests.ScreenTests testLandscape]' passed (82.272 seconds).
+Test Case '-[TapTests.ScreenTests testMusicVideoOfASong]' passed (37.849 seconds).
 
 ok      the album opens
 ok      Half a World Away from an album in Video mode plays
@@ -38,3 +39,11 @@ ok      a pull closes the player
 ok      Search, which has no music video shows Say It Plain
 ok      Say It Plain from Search, which has no music video plays
         heard 0.88 s after the tap
+ok      stays with its cover: playing audio  at 13 s, waits for picture: 0, Say It Plain id=find0000008
+ok      and waits for nothing
+ok      Favorites open
+ok      Favorites in Video mode shows Violet Hour
+ok      Violet Hour from Favorites in Video mode plays
+        heard 0.81 s after the tap
+        playing audio  at 1 s, waits for picture: 1, Violet Hour
+ok      the picture joins: playing video 1280x720 at 4 s, waits for picture: 0, Violet Hour
