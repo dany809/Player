@@ -530,9 +530,9 @@ final class ScreenTests: PlayerTestCase {
         let third = queue.count > 2 ? queue[2] : ""
         pull(from: 0.9, to: 0.45)
         rest(1.2)
-        let name = String(third.prefix(12)), row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).allElementsBoundByIndex.map(\.frame)
-            .filter { $0.height > 30 && $0.minY > 100 && $0.maxY < app.frame.height - 20 }.first
-        if let row {
+        let name = String(third.prefix(12)), bottom = app.frame.height - 20
+        let frames: [CGRect] = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).allElementsBoundByIndex.map { $0.frame }
+        if let row = frames.first(where: { $0.height > 30 && $0.minY > 100 && $0.maxY < bottom }) {
             touch(CGPoint(x: row.midX, y: row.midY))
             expect(wait(6) { title == third && isPlaying }, "a tap under Up Next plays that song: \(title)")
             rest(3)
@@ -722,10 +722,12 @@ final class ScreenTests: PlayerTestCase {
         for turn in 1...2 {
             let first = title
             guard expect(wait(50) { title != first && isPlaying && time > 6.5 }, "song \(turn + 1) plays") else { break }
-            let both = crossings.filter { $0.title != first && Crossing.sounds($0.old) && Crossing.sounds($0.new) }.filter { $0.at > (crossings.last?.at ?? 0) - 9 }
+            let looks = crossings, recent = (looks.last?.at ?? 0) - 9
+            let both: [Crossing] = looks.filter { $0.at > recent && $0.title != first && Crossing.sounds($0.old) && Crossing.sounds($0.new) }
             guard expect(both.count > 10, "both songs are heard together: \(both.count) looks"), let begin = both.first, let end = both.last else { continue }
-            note(String(format: "        together for %.1f s; the last song %.0f → %.0f %%, the next %.0f → %.0f %%, the last one got to %.2f of 26 s", end.at - begin.at,
-                        Crossing.volume(begin.old), Crossing.volume(end.old), Crossing.volume(begin.new), Crossing.volume(end.new), Crossing.time(end.old)))
+            let volumes = [begin.old, end.old, begin.new, end.new].map { "\(Int(Crossing.volume($0)))" }
+            note("        together for " + String(format: "%.1f", end.at - begin.at) + " s; the last song \(volumes[0]) → \(volumes[1]) %, the next \(volumes[2]) → \(volumes[3]) %"
+                + ", the last one got to " + String(format: "%.2f", Crossing.time(end.old)) + " of 26 s")
             expect(end.at - begin.at > 4, "for about five seconds")
             expect(Crossing.volume(begin.old) > 85 && Crossing.volume(end.old) < 25, "the last one fades out")
             expect(Crossing.volume(begin.new) < 30 && Crossing.volume(end.new) > 85, "the next one swells")
@@ -748,7 +750,8 @@ final class ScreenTests: PlayerTestCase {
         expect(wait(30) { isPlaying && time > 1 }, "it plays")
         let first = title
         guard expect(wait(50) { title != first && isPlaying && time > 0.3 }, "the next song plays") else { return }
-        let heard = crossings.filter { $0.title == first && Crossing.sounds($0.new) }.map { Crossing.time($0.new) }.max() ?? 0
+        let looks: [Crossing] = crossings.filter { $0.title == first && Crossing.sounds($0.new) }
+        let heard: Double = looks.map { Crossing.time($0.new) }.max() ?? 0
         note(String(format: "        the song was heard to %.2f of 26 s", heard))
         expect(heard > 25.6, "the song was heard to its end")
         expect(!crossings.contains { $0.old != nil }, "and no other one over it")
@@ -765,8 +768,9 @@ final class ScreenTests: PlayerTestCase {
         let looks = crossings
         guard let last = looks.last(where: { Crossing.sounds($0.old) }), let next = looks.first(where: { $0.title != first && Crossing.sounds($0.new) && Crossing.time($0.new) > 0.05 })
         else { expect(false, "the last song waits for the next one"); return }
-        let over = last.at + (last.old?["left"] as? Double ?? 0), begins = next.at - Crossing.time(next.new)
-        note(String(format: "        the song was heard to %.2f of 26 s, the next one began %.2f s after its end", Crossing.time(last.old) + (last.old?["left"] as? Double ?? 0), begins - over))
+        let left: Double = last.old?["left"] as? Double ?? 0
+        let over: Double = last.at + left, begins: Double = next.at - Crossing.time(next.new)
+        note("        the song was heard to " + String(format: "%.2f", Crossing.time(last.old) + left) + " of 26 s, the next one began " + String(format: "%.2f", begins - over) + " s after its end")
         expect(abs(begins - over) < 0.3, "without a pause")
         expect(Crossing.volume(next.new) > 90, "at full loudness")
         keepLog("album-joined")
