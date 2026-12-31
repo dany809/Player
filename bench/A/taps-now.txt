@@ -8,6 +8,7 @@ Test Case '-[TapTests.VideoTests testCrossing]' passed (62.425 seconds).
 Test Case '-[TapTests.VideoTests testCrossingElsewhere]' passed (54.976 seconds).
 Test Case '-[TapTests.VideoTests testCrossingWhileAway]' passed (54.047 seconds).
 Test Case '-[TapTests.VideoTests testCrossingWithACover]' passed (63.764 seconds).
+Test Case '-[TapTests.VideoTests testCrossingWithALatePicture]' passed (62.206 seconds).
 
 ok      Favorites open
 ok      with nothing on, the song plays at once: playing audio  at 0 s, waits for picture: 0, Say It Plain
@@ -110,3 +111,5 @@ ok      song 2 plays: playing video 1280x720 at 15 s, waits for picture: 0, Rick
 ok      the next one comes in
 ok      song 3 plays: playing video 1280x720 at 14 s, waits for picture: 0, Don't You Want Me
         from one song into the next: no sound for 0.00 s, no picture for 0.30 s, the time stood still for 1.58 s, sound and picture 0.15 s apart
+ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      forward: 9.8 s, playing video 1280x720 at 22 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
