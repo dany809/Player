@@ -1,4 +1,5 @@
 Test Case '-[TapTests.ScreenTests testCrossfade]' passed (74.608 seconds).
+Test Case '-[TapTests.ScreenTests testPauseWhileSongsCross]' passed (52.083 seconds).
 
 ok      it plays
 ok      the next one comes in before the end
@@ -21,3 +22,10 @@ ok      then the next one goes on alone
 ok      the music goes on after it: from 6.503041532462556 to 8.497881281462597
 ok      the player stays open
 ok      it plays
+ok      two songs cross
+ok      Pause ends the last one
+ok      and it stays quiet: 2.002653030462565 and 2.2268144884625567
+ok      Play goes on with the new one
+ok      the next two cross
+ok      a tap on the button in that moment pauses too: paused audio  at 0 s, waits for picture: 0, Don't You Want Me
+        now Don't You Want Me, before Rick Astley - Never Gonna Give You Up (Official Video)
