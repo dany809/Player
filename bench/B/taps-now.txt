@@ -1,4 +1,5 @@
 Test Case '-[TapTests.ScreenTests testLandscape]' passed (102.222 seconds).
+Test Case '-[TapTests.VideoTests testSideways]' passed (78.671 seconds).
 
 ok      the video plays: playing video 1280x720 at 6 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      a video turns with the phone
@@ -13,3 +14,10 @@ ok      a song stays upright
 ok      Home stays upright
 ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      a video turns with the phone
+ok      Next while it is sideways: playing video 1280x720 at 5 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+ok      and it stays sideways
+        sideways: no sound for 1.20 s, no picture for 0.97 s, the time stood still for 1.50 s, sound and picture 0.09 s apart
+ok      and back
+ok      a video plays: playing video 1280x720 at 61 s, waits for picture: 0, Mira Sol - Copper Sky [Official Music Video]
+ok      it turns
+ok      there is a button for them
