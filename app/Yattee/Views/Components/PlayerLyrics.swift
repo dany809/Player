@@ -460,7 +460,7 @@ struct PlayerVideoLyrics: View {
         ZStack(alignment: .bottom) {
             Color.clear
             if isOn, let active, lines.indices.contains(active), !lines[active].isBreak {
-                PlayerKaraokeText(line: lines[active], state: player.state, isActive: true, dim: 0.5, dotSize: 0, slack: 1)
+                PlayerKaraokeText(line: lines[active], state: player.state, isActive: true, dim: 0.5, dotSize: 0)
                     .font(.system(size: 27, weight: .bold))
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
@@ -805,7 +805,7 @@ struct PlayerLyricsView: View {
     private func scroll(_ lines: [PlayerLyricLine]) -> some View {
         ScrollViewReader { proxy in
             ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
+                LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(lines) { line in
                         Button {
                             PlayerHaptics.tick()
