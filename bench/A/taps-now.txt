@@ -1,6 +1,9 @@
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:1225: error: -[TapTests.ScreenTests testArtistFromThePlayer] : failed - with songs
 Test Case '-[TapTests.ScreenTests testArtistFromThePlayer]' failed (26.563 seconds).
 Test Case '-[TapTests.ScreenTests testDamagedLibrary]' passed (23.872 seconds).
+Test Case '-[TapTests.ScreenTests testEndsOfPages]' passed (168.905 seconds).
+Test Case '-[TapTests.ScreenTests testGoToAlbum]' passed (17.164 seconds).
+Test Case '-[TapTests.ScreenTests testHomeOpensHistoryAndSettings]' passed (13.954 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -28,3 +31,12 @@ ok      search-results ends above the bars at 795 []
 ok      artist has the mini player
 ok      artist ends above the bars at 795 []
 ok      album has the mini player
+ok      album ends above the bars at 849 []
+ok      songs are found
+ok      a song's menu has Go to Album
+ok      it opens the album
+ok      with its songs
+ok      Home has a History button
+ok      it opens History
+ok      back on Home
+ok      the gear opens Settings
