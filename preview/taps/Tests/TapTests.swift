@@ -252,6 +252,22 @@ final class TapTests: PlayerTestCase {
         XCTAssertTrue(app.buttons["Shuffle and repeat"].waitForExistence(timeout: 20), "the queue")
     }
 
+    /// How the lyrics page feels under a finger.
+    func testSmoothLyrics() {
+        for turn in 0..<2 {
+            start("big-player")
+            rest(4)
+            step("open lyrics") { tap("Lyrics"); rest(2) }
+            step("lyrics playing") { rest(6) }
+            step("scroll lyrics") { fling(8) }
+            rest(1)
+            let steps = (try? String(contentsOf: folder.appendingPathComponent("steps.txt"), encoding: .utf8)) ?? ""
+            let stalls = (try? String(contentsOf: folder.appendingPathComponent("stalls.txt"), encoding: .utf8)) ?? ""
+            try? (steps + "== stalls\n" + stalls).write(to: folder.appendingPathComponent("log-smooth-lyrics-\(turn).txt"), atomically: true, encoding: .utf8)
+            app.terminate()
+        }
+    }
+
     func testSmoothSearch() {
         start("big-search", opensPlayer: false)
         let field = app.searchFields.firstMatch
