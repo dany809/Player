@@ -119,6 +119,17 @@ final class VideoTests: PlayerTestCase {
         keepLog("v-flaky")
     }
 
+    func testWordsExperiment() {
+        start("words-lines", opensPlayer: false)
+        let file = folder.appendingPathComponent("words.txt")
+        try? FileManager.default.removeItem(at: file)
+        rest(3)
+        picture("exp-words")
+        _ = wait(90) { FileManager.default.fileExists(atPath: file.path) }
+        for line in ((try? String(contentsOf: file, encoding: .utf8)) ?? "nothing").split(separator: "\n") { note(String(line)) }
+        picture("exp-words-end")
+    }
+
     func testPages() {
         guard startsWithPicture() else { return }
         rest(2)
