@@ -1,1 +1,1 @@
-taps "TapTests ScreenTests/testBackupWithACode ScreenTests/testShuffleFavorites ScreenTests/testUpNextStaysWithFavorites"
+taps "ScreenTests/testBackupWithACode"

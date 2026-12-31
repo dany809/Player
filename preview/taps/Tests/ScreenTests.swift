@@ -951,8 +951,10 @@ final class ScreenTests: PlayerTestCase {
         let field = app.textFields["backup.code"]
         guard expect(field.waitForExistence(timeout: 8), "it asks for the code") else { return }
         field.tap()
-        field.typeText(code.lowercased())
-        rest(0.8)
+        // No faster than fingers, and in capitals like the keyboard's
+        for start in stride(from: 0, to: 12, by: 4) { field.typeText(String(code.dropFirst(start).prefix(4))); rest(0.6) }
+        rest(0.4)
+        expect((field.value as? String)?.filter { $0.isLetter || $0.isNumber } == code, "it shows the whole code")
         picture("backup-typed")
         button("Open the backup").tap()
         guard expect(app.alerts.firstMatch.waitForExistence(timeout: 40), "it finds the backup") else { picture("backup-not-found"); return }
