@@ -773,7 +773,8 @@ final class ScreenTests: PlayerTestCase {
         start("local-cross", lookup: 2.5, sound: "usual")
         expect(wait(30) { isPlaying && time > 1 }, "it plays")
         XCUIDevice.shared.press(.home)
-        for turn in 1...3 {
+        // Three songs, and then the queue is over
+        for turn in 1...2 {
             let first = title
             guard expect(wait(50) { title != first && isPlaying && time > 6.5 }, "song \(turn + 1) plays") else { break }
             expect(state["inFront"] as? Bool == false, "with the app out of sight")
@@ -783,6 +784,28 @@ final class ScreenTests: PlayerTestCase {
         expect(wait(8) { state["inFront"] as? Bool == true } && isPlaying, "and the app shows it when it is back")
         keepLog("crossfade-home")
         keepCrossings("crossfade-home")
+    }
+
+    /// How it is every day: Favorites with Shuffle on, the phone put away, and one song goes over into the next.
+    func testFavoritesOnTheHomeScreen() {
+        start("favorites", opensPlayer: false, plays: true, lookup: 2.5, sound: "usual")
+        guard expect(shows("Liked songs", within: 20), "Favorites open") else { return }
+        play("Glass Garden", from: "Favorites")
+        tap("Shuffle")
+        guard expect(wait(5) { queue.count == 7 }, "Shuffle brings in all the others: \(queue)") else { return }
+        let all = Set(queue + [title])
+        XCUIDevice.shared.press(.home)
+        var heard: [String] = [title]
+        for turn in 1...9 {
+            let first = title
+            guard expect(wait(50) { title != first && isPlaying && time > 6.5 }, "song \(turn + 1) plays by itself: \(title)") else { break }
+            heard.append(title)
+            expectCrossing(from: first)
+        }
+        expect(Set(heard.prefix(8)) == all, "the first eight were all eight favorites, none twice: \(heard)")
+        expect(Set(heard).isSubset(of: all), "and nothing else came after them")
+        keepLog("favorites-home")
+        keepCrossings("favorites-home")
     }
 
     /// Without a crossfade a song is heard to its last second, and then the next one comes.

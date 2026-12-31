@@ -82,7 +82,9 @@ enum DemoHarness {
         lookups += 1
         if lookup > 0 { try await Task.sleep(for: .seconds(lookup)) }
         let base = "http://127.0.0.1:8123/"
-        let sound = ["local-short": "short.m4a", "local-cross": "cross.m4a", "local-album": "cross.m4a"][screen] ?? "tone.m4a"
+        // The sound settings that come with the app are for songs that end soon.
+        let isShort = ProcessInfo.processInfo.environment["PLAYER_SOUND"] == "usual"
+        let sound = ["local-short": "short.m4a", "local-cross": "cross.m4a", "local-album": "cross.m4a"][screen] ?? (isShort ? "cross.m4a" : "tone.m4a")
         return [
             (Stream(url: URL(string: base + sound + "?id=" + id)!, format: "m4a", audioCodec: "mp4a", bitrate: 128_000, isAudioOnly: true), 0),
             (Stream(url: URL(string: base + "clip.mp4?id=" + id)!, resolution: StreamResolution(width: 1280, height: 720), format: "mp4", videoCodec: "avc1"), 9)
