@@ -4,6 +4,7 @@ Test Case '-[TapTests.ScreenTests testComingBackToAVideo]' passed (48.416 second
 Test Case '-[TapTests.ScreenTests testCrossfade]' passed (59.589 seconds).
 Test Case '-[TapTests.ScreenTests testCrossfadeOnTheHomeScreen]' passed (62.204 seconds).
 Test Case '-[TapTests.ScreenTests testLandscape]' passed (109.517 seconds).
+Test Case '-[TapTests.ScreenTests testMusicVideoOfASong]' passed (44.275 seconds).
 
 ok      the album opens
 ok      Half a World Away from an album in Video mode plays
@@ -86,3 +87,8 @@ ok      a pull closes the player
 ok      Search, which has no music video shows Say It Plain
 ok      Say It Plain from Search, which has no music video plays
         heard 1.22 s after the tap
+ok      stays with its cover: playing audio  at 13 s, waits for picture: 0, Say It Plain id=find0000008
+ok      and waits for nothing
+ok      it plays
+ok      two songs cross
+ok      Pause ends the last one
