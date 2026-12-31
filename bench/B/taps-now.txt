@@ -4,6 +4,7 @@ Test Case '-[TapTests.ScreenTests testFavoritesOnTheHomeScreen]' passed (212.271
 Test Case '-[TapTests.ScreenTests testPauseWhileSongsCross]' passed (57.708 seconds).
 Test Case '-[TapTests.ScreenTests testPlayerGoesOn]' passed (34.536 seconds).
 Test Case '-[TapTests.ScreenTests testSearch]' passed (51.416 seconds).
+Test Case '-[TapTests.ScreenTests testSongsEndWhole]' passed (37.604 seconds).
 
 ok      it plays
 ok      the next song plays
@@ -150,3 +151,7 @@ ok      Search shows Slow Harbour
 ok      Slow Harbour from Search plays
         heard 0.41 s after the tap
 ok      it plays
+ok      the next song plays
+        the song was heard to 26.00 of 26 s
+ok      the song was heard to its end
+ok      and no other one over it
