@@ -6,3 +6,12 @@ ok      Half a World Away from an album in Video mode plays
 ok      its picture joins: playing video 1280x720 at 4 s, waits for picture: 0, Half a World Away From the Place We Used to Call Home
 ok      which is its own: id=clip0000010
 ok      the artist shows above the songs
+ok      a tap opens the artist's page
+ok      with the songs that are played most
+ok      and how many listen
+ok      the artist's page has clean texts []
+        words of a video app on the artist's page: ["Videos"]
+ok      a song from Shuffle on the artist's page plays
+        heard 0.39 s after the tap
+ok      all of the songs follow: 10
+ok      a pull closes the player
