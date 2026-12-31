@@ -1,2 +1,1 @@
-compile demo
-taps "ScreenTests/testCrossfade ScreenTests/testAlbumWithoutPauses ScreenTests/testFavoritesOnTheHomeScreen ScreenTests/testPauseWhileSongsCross ScreenTests/testSongsEndWhole ScreenTests/testSearch ScreenTests/testPlayerGoesOn TapTests/testSongsFollowEachOther"
+taps "TapTests ScreenTests/testBackupWithACode ScreenTests/testShuffleFavorites ScreenTests/testUpNextStaysWithFavorites"
