@@ -1,9 +1,12 @@
 /Users/runner/work/_temp/bench/tests/Tests/PlayerTestCase.swift:155: error: -[TapTests.VideoTests testArrow] : failed - no button Make the player small
 /Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:278: error: -[TapTests.VideoTests testArrow] : failed - and sideways: playing video 1280x720 at 15 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 Test Case '-[TapTests.VideoTests testArrow]' failed (37.453 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:333: error: -[TapTests.VideoTests testCrossingWhileAway] : failed - away, song 2 plays: failed(Yattee.BackendError.loadFailed("Failed to load stream: no audio or video data played: [cplayer/fatal] No video or audio streams selected.")) vide
+Test Case '-[TapTests.VideoTests testCrossingWhileAway]' failed (55.159 seconds).
 
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      the arrow makes the player small: playing video 1280x720 at 6 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 FAILED  and sideways: playing video 1280x720 at 15 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+FAILED  away, song 2 plays: failed(Yattee.BackendError.loadFailed("Failed to load stream: no audio or video data played: [cplayer/fatal] No video or audio streams selected.")) video 1280x720 at 0 s, waits for picture: 0, Don't You Want Me
