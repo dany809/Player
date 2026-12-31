@@ -3170,11 +3170,13 @@ extension PlayerService: PlayerBackendDelegate {
         pictureTask = Task { @MainActor [weak self] in
             await LocalYouTubeKit.invalidate(song)
             guard let self, !Task.isCancelled, let streams = await streamsWithVideo(for: song) else { return }
-            func isWanted() -> Bool { !Task.isCancelled && state.currentVideo?.id == song.id && settingsManager?.audioOnlyModeEnabled != true }
             let choice = selectStreamAndBackend(from: streams, sharp: true)
-            guard isWanted(), let stream = choice.stream, !stream.isAudioOnly else { return }
+            guard !Task.isCancelled, state.currentVideo?.id == song.id, settingsManager?.audioOnlyModeEnabled != true,
+                  let stream = choice.stream, !stream.isAudioOnly else { return }
             availableStreams = streams
-            guard await !showPicture(stream), isWanted() else { return }
+            if await showPicture(stream) { return }
+            // It can't be added to the sound. The two can still start together.
+            guard !Task.isCancelled, state.currentVideo?.id == song.id, settingsManager?.audioOnlyModeEnabled != true else { return }
             await play(video: song, stream: stream, audioStream: choice.audioStream, startTime: state.currentTime)
         }
     }
