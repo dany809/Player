@@ -582,7 +582,7 @@ struct WordsExperiment: View {
         ("strip", .headline, 340, .leading, 0),
         ("stage", .system(size: 35, weight: .heavy).width(.expanded), 382, .center, 6)
     ]
-    static let slacks: [CGFloat] = [0, 1, 2, 4]
+    static let slacks: [CGFloat] = [0, 1, 2, -1]
     static let lines: [String] = {
         var random = Plain(state: 77)
         let english = "street light hums above the station rain is writing on glass I keep a seat for your reflection every window that pass paper moon hold little longer morning tickets fading in my pocket names of cities outgrew all maps were only road was you nothing here made keeping still we water pane Sleeping shoulder town never thought would remember don't mind other headlight passes by without me takes longest way around hills so am following I'll be coming home to you".split(separator: " ").map(String.init)

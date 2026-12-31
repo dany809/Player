@@ -63,7 +63,12 @@ private struct PlayerKaraokeRenderer: TextRenderer {
 
     /// Room above for the dot. None at the sides, because iOS would break and
     /// align the lines as if the text were that much wider than the page.
-    var displayPadding: EdgeInsets { EdgeInsets(top: 40, leading: slack, bottom: 40, trailing: slack) }
+    var displayPadding: EdgeInsets { EdgeInsets(top: 40, leading: max(0, slack), bottom: 40, trailing: max(0, slack)) }
+    func sizeThatFits(proposal: ProposedViewSize, text: TextProxy) -> CGSize {
+        let size = text.sizeThatFits(proposal)
+        guard slack < 0 else { return size }
+        return CGSize(width: min(size.width.rounded(.up) + 1, max(size.width, proposal.width ?? .infinity)), height: size.height)
+    }
     var slack: CGFloat = 0
     var countKey = ""
 
