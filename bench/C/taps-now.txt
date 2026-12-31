@@ -4,6 +4,7 @@ Test Case '-[TapTests.VideoTests testCrossingWhileAway]' failed (107.456 seconds
 /Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:669: error: -[TapTests.VideoTests testCrossingWithACover] : failed - song 2 plays: ended video 1280x720 at 26 s, waits for picture: 0, Don't You Want Me
 Test Case '-[TapTests.VideoTests testCrossingWithACover]' failed (113.165 seconds).
 Test Case '-[TapTests.VideoTests testLastVideoEnds]' passed (52.348 seconds).
+Test Case '-[TapTests.VideoTests testTouchingWhileCrossing]' passed (142.109 seconds).
 
 ok      a video plays: playing video 1280x720 at 4 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      the next one comes in sideways
@@ -34,3 +35,5 @@ ok      and stays there: paused video 1280x720 at 3 s, waits for picture: 0, Ric
 ok      and goes on: playing video 1280x720 at 5 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
 ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      two videos cross a third time: playing video 1280x720 at 1 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+ok      Audio while they cross: playing audio  at 12 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+        Audio while they cross: no sound for 0.00 s, no picture for 13.69 s, the time stood still for 0.48 s, sound and picture 0.06 s apart
