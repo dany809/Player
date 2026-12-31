@@ -2,3 +2,19 @@
 Ready for Xcode 26.
 Preview build prepared.
 732 files changed
+12:49:50 COMPILES demo
+WARN     |                                                           `- warning: 'mimeType' is deprecated: Might be empty if using remote fetching method. Use `videoCodec`, `audioCodec` or `fileExtension` instead. [#DeprecatedDeclaration]
+WARN     |                                       `- warning: 'mimeType' is deprecated: Might be empty if using remote fetching method. Use `videoCodec`, `audioCodec` or `fileExtension` instead. [#DeprecatedDeclaration]
+WARN     |                     `- warning: 'type' is deprecated: Might be empty if using remote fetching method. Use `videoCodec`, `audioCodec` or `fileExtension` instead. [#DeprecatedDeclaration]
+WARN     |                   `- warning: 'catch' block is unreachable because no errors are thrown in 'do' block
+WARN     |               `- warning: 'mimeType' is deprecated: Might be empty if using remote fetching method. Use `videoCodec`, `audioCodec` or `fileExtension` instead. [#DeprecatedDeclaration]
+WARN     |              `- warning: 'mimeType' is deprecated: Might be empty if using remote fetching method. Use `videoCodec`, `audioCodec` or `fileExtension` instead. [#DeprecatedDeclaration]
+WARN     |              `- warning: 'showsRouteButton' was deprecated in iOS 13.0: Use AVRoutePickerView instead. [#DeprecatedDeclaration]
+WARN     |              `- warning: 'subtype' is deprecated: Might be empty if using remote fetching method. Use `videoCodec`, `audioCodec` or `fileExtension` instead. [#DeprecatedDeclaration]
+WARN     |              `- warning: 'type' is deprecated: Might be empty if using remote fetching method. Use `videoCodec`, `audioCodec` or `fileExtension` instead. [#DeprecatedDeclaration]
+WARN    |                                              |                                            `- warning: passing non-Sendable parameter '$0' to function expecting a '@Sendable' closure
+WARN    |                                              |                                        `- warning: passing non-Sendable parameter '$0' to function expecting a '@Sendable' closure
+WARN 2026-12-31 12:47:33.075 appintentsmetadataprocessor[4952:15316] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+WARN Yattee/Views/Components/PlayerVisualStyle.swift:869:14: warning: 'showsRouteButton' was deprecated in iOS 13.0: Use AVRoutePickerView instead. [#DeprecatedDeclaration]
+** BUILD SUCCEEDED **
+
