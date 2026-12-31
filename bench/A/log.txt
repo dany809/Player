@@ -12,3 +12,9 @@ grep: /Users/runner/Library/Caches/player-taps/notes.txt: No such file or direct
 cat: /Users/runner/Library/Caches/player-taps/probe-star.txt: No such file or directory
 grep: /Users/runner/Library/Caches/player-taps/notes.txt: No such file or directory
 06:01:07 == starfixed: signed as ABCDE12345.*, parent 'stream.yattee.probe'
+06:01:23 test: 65
+/Users/runner/work/_temp/bench/probe/Tests/ProbeTests.swift:19: error: -[TapTests.ProbeTests testTheSongOpensItsApp] : Failed to launch stream.yattee.probe: The request to open "stream.yattee.probe" failed. The request was denied by service delegate (SBMainWorkspace). (Underlying Error: The operation couldn’t be completed. The process failed to launch. (Underlying Error: The operation couldn’t be completed. Launch failed. (Underlying Error: Launchd job spawn failed)))
+** TEST FAILED **
+cat: /Users/runner/Library/Caches/player-taps/probe-starfixed.txt: No such file or directory
+grep: /Users/runner/Library/Caches/player-taps/notes.txt: No such file or directory
+06:01:24 == other: signed as ABCDE12345.com.somebody.else, parent ''
