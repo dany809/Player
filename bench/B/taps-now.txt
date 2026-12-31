@@ -2,6 +2,9 @@ Test Case '-[TapTests.VideoTests testAwayAndBack]' passed (71.968 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:463: error: -[TapTests.VideoTests testCrossingWhileAway] : failed - the third song follows: ended video 1280x720 at 26 s, waits for picture: 0, Don't You Want Me
 Test Case '-[TapTests.VideoTests testCrossingWhileAway]' failed (99.781 seconds).
 Test Case '-[TapTests.VideoTests testLongAway]' passed (80.736 seconds).
+Test Case '-[TapTests.VideoTests testPictureThatIsRefusedOnce]' passed (27.408 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/PlayerTestCase.swift:155: error: -[TapTests.VideoTests testQuickChanges] : failed - no button Audio only
+Test Case '-[TapTests.VideoTests testQuickChanges]' failed (61.464 seconds).
 
 ok      a video plays: playing video 1280x720 at 1 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      after 2 s away the picture is back: playing video 1280x720 at 23 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
@@ -20,3 +23,13 @@ ok      and the third one: playing audio  at 7 s, waits for picture: 1, Don't Yo
         two songs later: no sound for 0.00 s, no picture for 40.01 s, the time stood still for 0.61 s, sound and picture 0.05 s apart
 ok      its picture is there: playing video 1280x720 at 22 s, waits for picture: 0, Don't You Want Me
         back in the app: no sound for 0.00 s, no picture for 1.58 s, the time stood still for 0.50 s, sound and picture 0.06 s apart
+ok      it comes the second time: playing video 1280x720 at 12 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        until the picture is there: no sound for 0.86 s, no picture for 7.67 s, the time stood still for 1.61 s, sound and picture 0.00 s apart
+ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      it ends with the video: playing video 1280x720 at 5 s, waits for picture: 0, Paper Moon
+        to and fro: no sound for 3.72 s, no picture for 11.50 s, the time stood still for 4.43 s, sound and picture 0.27 s apart
+ok      and stays there: playing video 1280x720 at 9 s, waits for picture: 0, Paper Moon
+ok      and with the sound: playing audio  at 21 s, waits for picture: 0, Paper Moon
+ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        a small window is not possible
+        round 1: the small window doesn't open: playing video 1280x720 at 49 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
