@@ -425,10 +425,10 @@ final class MPVBackend: PlayerBackend {
         }
     }
 
-    /// Waits until the app is on the screen.
+    /// Waits until the app is on the screen, and iOS lets it draw for certain.
     static func untilInFront() async {
         guard UIApplication.shared.applicationState == .background else { return }
-        for await _ in NotificationCenter.default.notifications(named: UIApplication.willEnterForegroundNotification) { break }
+        for await _ in NotificationCenter.default.notifications(named: UIApplication.didBecomeActiveNotification) { break }
     }
 
     private func cleanup() {
