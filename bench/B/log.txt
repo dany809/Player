@@ -8,3 +8,53 @@ WARN 2026-12-31 06:32:40.984 appintentsmetadataprocessor[30171:310467] warning: 
 
 06:33:05 phone iPhone 15 Pro Max A11F5E68-23AB-4D1B-A6B0-3857E705D5BF
 06:33:39 taps on        3 tests
+06:37:01 xcodebuild test: 65
+/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 79: 34075 Terminated: 15          ( while sleep 20; do
+    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
+done )
+Test Case '-[TapTests.ScreenTests testAlbumWithoutPauses]' passed (39.322 seconds).
+Test Case '-[TapTests.ScreenTests testShuffleFavorites]' passed (77.935 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:574: error: -[TapTests.ScreenTests testUpNextStaysWithFavorites] : failed - a tap on song 2 under Up Next plays it: Violet Hour
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:576: error: -[TapTests.ScreenTests testUpNextStaysWithFavorites] : failed - and after it come the favorites that waited there: ["Marigold | Official Visualizer", "Glass Garden (Lyric Video)", "Say It Plain", "Half a World Away From the Place We Used to Call Home", "Nova Lane - Paper Moon (Official Audio)", "Mira Sol - Copper Sky [Officia
+Test Case '-[TapTests.ScreenTests testUpNextStaysWithFavorites]' failed (39.435 seconds).
+** TEST FAILED **
+ok      it plays
+ok      the next song plays
+        the song was heard to 26.05 of 26 s, the next one began 0.06 s after its end
+ok      without a pause
+ok      at full loudness
+ok      Favorites open
+ok      Favorites shows Slow Harbour
+ok      Slow Harbour from Favorites plays
+        heard 1.83 s after the tap
+ok      without Shuffle the ones below it follow: ["Mira Sol - Copper Sky [Official Music Video]", "Nova Lane - Paper Moon (Official Audio)"]
+ok      with it, all the others: ["Violet Hour", "Say It Plain", "Marigold | Official Visualizer", "Glass Garden (Lyric Video)", "Mira Sol - Copper Sky [Official Music Video]", "Half a World Away From the Place We Used to Call Home", "Nova Lane - Paper Moon (Official Audio)"]
+ok      every favorite is there, and only favorites
+ok      and nothing else came: ["Violet Hour", "Say It Plain", "Marigold | Official Visualizer", "Glass Garden (Lyric Video)", "Mira Sol - Copper Sky [Official Music Video]", "Half a World Away From the Place We Used to Call Home", "Nova Lane - Paper Moon (Official Audio)"]
+ok      Next plays Violet Hour
+ok      Next plays Say It Plain
+ok      Next plays Marigold | Official Visualizer
+ok      Next plays Glass Garden (Lyric Video)
+ok      Next plays Mira Sol - Copper Sky [Official Music Video]
+ok      Next plays Half a World Away From the Place We Used to Call Home
+ok      Next plays Nova Lane - Paper Moon (Official Audio)
+ok      Next plays Violet Hour
+ok      Next plays Marigold | Official Visualizer
+ok      after 10 songs still only favorites: ["Slow Harbour", "Violet Hour", "Say It Plain", "Marigold | Official Visualizer", "Glass Garden (Lyric Video)", "Mira Sol - Copper Sky [Official Music Video]", "Half a World Away From the Place We Used to Call Home", "Nova Lane - Paper Moon (Official Audio)", "Violet Hour", "Marigold | Official Visualizer"]
+ok      and they begin again: ["Mira Sol - Copper Sky [Official Music Video]", "Slow Harbour", "Say It Plain", "Glass Garden (Lyric Video)", "Nova Lane - Paper Moon (Official Audio)", "Half a World Away From the Place We Used to Call Home"]
+ok      Shuffle goes off again
+ok      the rest of the list follows: ["Slow Harbour", "Mira Sol - Copper Sky [Official Music Video]", "Nova Lane - Paper Moon (Official Audio)"]
+ok      a pull closes the player
+ok      Favorites can be searched
+ok      the search in Favorites shows Violet Hour
+ok      Violet Hour from the search in Favorites plays
+        heard 1.03 s after the tap
+ok      all the other favorites follow: ["Nova Lane - Paper Moon (Official Audio)", "Slow Harbour", "Say It Plain", "Mira Sol - Copper Sky [Official Music Video]", "Glass Garden (Lyric Video)", "Half a World Away From the Place We Used to Call Home", "Marigold | Official Visualizer"]
+ok      Favorites open
+ok      Favorites shows Violet Hour
+ok      Violet Hour from Favorites plays
+        heard 1.21 s after the tap
+ok      Shuffle brings in all the others: ["Marigold | Official Visualizer", "Glass Garden (Lyric Video)", "Say It Plain", "Half a World Away From the Place We Used to Call Home", "Nova Lane - Paper Moon (Official Audio)", "Mira Sol - Copper Sky [Official Music Video]", "Slow Harbour"]
+FAILED  a tap on song 2 under Up Next plays it: Violet Hour
+FAILED  and after it come the favorites that waited there: ["Marigold | Official Visualizer", "Glass Garden (Lyric Video)", "Say It Plain", "Half a World Away From the Place We Used to Call Home", "Nova Lane - Paper Moon (Official Audio)", "Mira Sol - Copper Sky [Official Music Video]", "Slow Harbour"]
+ok      from Favorites
