@@ -177,7 +177,7 @@ class PlayerTestCase: XCTestCase {
             .press(forDuration: 0.03, thenDragTo: place(CGPoint(x: width * 0.25, y: y)), withVelocity: .default, thenHoldForDuration: 0)
     }
 
-    private func place(_ point: CGPoint) -> XCUICoordinate {
+    func place(_ point: CGPoint) -> XCUICoordinate {
         app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y))
     }
 }

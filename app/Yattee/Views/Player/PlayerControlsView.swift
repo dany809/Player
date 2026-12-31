@@ -185,6 +185,14 @@ struct PlayerControlsView: View {
                         .onTapGesture {
                             toggleControlsVisibility()
                         }
+                        // Two taps show the buttons and hide them again, and skip ten seconds.
+                        .simultaneousGesture(
+                            SpatialTapGesture(count: 2).onEnded { tap in
+                                let isForward = tap.location.x > geometry.size.width / 2
+                                handleTapGestureAction(isForward ? .seekForward(seconds: 10) : .seekBackward(seconds: 10), position: isForward ? .right : .left)
+                            },
+                            isEnabled: musicDeckMode && !playerState.isLive && activeLayout.effectiveGesturesSettings.tapGestures.isEnabled
+                        )
                         .allowsHitTesting(playerState.playbackState != .ended && !playerState.isFailed)
                 }
 
@@ -199,7 +207,7 @@ struct PlayerControlsView: View {
                     .modifier(ControlsThemeModifier(theme: activeLayout.globalSettings.theme))
 
                 // Gesture feedback overlays
-                if !musicDeckMode { gestureFeedbackLayer(geometry: geometry) }
+                gestureFeedbackLayer(geometry: geometry)
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
         }
@@ -594,12 +602,7 @@ struct PlayerControlsView: View {
                 let rightSliderOccupies = centerSettings.rightSlider != .disabled ? sliderWidth + rightPadding : 0
                 let availableForCenter = geometry.size.width - leftSliderOccupies - rightSliderOccupies - 24 // 24pt margin
 
-                let requiredWidth = centerControlsRequiredWidth(
-                    compact: isCompactVertical,
-                    hasBackground: buttonBackground.glassStyle != nil,
-                    settings: centerSettings
-                )
-                let horizontalScale = requiredWidth > 0 ? min(1.0, max(0.6, availableForCenter / requiredWidth)) : 1.0
+                let horizontalScale = min(1.0, max(0.6, availableForCenter / (Self.transportWidth * (isCompactVertical ? 0.65 : 1))))
 
                 // Center controls - centered within video area
                 centerControls(compact: isCompactVertical, scale: horizontalScale)
@@ -733,164 +736,22 @@ struct PlayerControlsView: View {
 
     // MARK: - Center Controls
 
-    private func centerControls(compact: Bool, scale: CGFloat = 1.0) -> some View {
-        let settings = activeLayout.centerSettings
-        let buttonBackground = activeLayout.globalSettings.buttonBackground
-        let theme = activeLayout.globalSettings.theme
-        let hasBackground = buttonBackground.glassStyle != nil
-
-        // Base sizes - scale down in compact mode to prevent overlapping with top/bottom bars
-        let baseSpacing: CGFloat
-        let baseSeekButtonSize: CGFloat
-        let basePlayButtonSize: CGFloat
-        let baseSeekFontSize: CGFloat
-        let basePlayFontSize: CGFloat
-
-        if compact {
-            baseSpacing = 16
-            baseSeekButtonSize = 36
-            basePlayButtonSize = 48
-            baseSeekFontSize = 20
-            basePlayFontSize = 32
-        } else {
-            // Normal sizes - slightly larger when backgrounds are enabled
-            baseSpacing = hasBackground ? 24 : 16
-            baseSeekButtonSize = hasBackground ? 64 : 56
-            basePlayButtonSize = hasBackground ? 82 : 72
-            baseSeekFontSize = 30
-            basePlayFontSize = 56
-        }
-
-        // Apply horizontal scale factor
-        let spacing = baseSpacing * scale
-        let seekButtonSize = baseSeekButtonSize * scale
-        let playButtonSize = basePlayButtonSize * scale
-        let seekFontSize = baseSeekFontSize * scale
-        let playFontSize = basePlayFontSize * scale
-
-        return HStack(spacing: spacing) {
-            // The songs before and after, as under the cover when the phone is upright.
-            // Ten seconds back and forth are two taps on the left or the right.
-            if settings.showSeekBackward {
-                songButton("Previous", icon: "backward.fill", fontSize: seekFontSize, frameSize: seekButtonSize, action: onPlayPrevious)
-            }
-
-            // Play/Pause - conditionally shown based on layout settings
-            if settings.showPlayPause {
-                if !isTransportDisabled && !playerState.isControlsLocked {
-                    Button {
-                        let wasPaused = playerState.playbackState == .paused
-                        onPlayPause()
-                        // Keep controls visible; start hide timer when resuming playback
-                        showControls = true
-                        if wasPaused {
-                            resetHideTimer()
-                        }
-                    } label: {
-                        centerButtonContent(
-                            systemImage: playPauseIcon,
-                            fontSize: playFontSize,
-                            frameSize: playButtonSize,
-                            buttonBackground: buttonBackground,
-                            theme: theme
-                        )
-                    }
-                    .accessibilityIdentifier("player.playPauseButton")
-                    .accessibilityLabel(playPauseIcon == "play.fill" ? String(localized: "player.controls.play") : String(localized: "player.controls.pause"))
-                } else if playerState.isControlsLocked {
-                    // Show dimmed play/pause when locked
-                    centerButtonContent(
-                        systemImage: playPauseIcon,
-                        fontSize: playFontSize,
-                        frameSize: playButtonSize,
-                        buttonBackground: buttonBackground,
-                        theme: theme
-                    )
-                    .opacity(0.5)
-                } else {
-                    // Invisible spacer maintains layout stability when transport disabled
-                    Color.clear
-                        .frame(width: playButtonSize, height: playButtonSize)
-                        .allowsHitTesting(false)
-                }
-            }
-
-            if settings.showSeekForward {
-                songButton("Next", icon: "forward.fill", fontSize: seekFontSize, frameSize: seekButtonSize, action: onPlayNext)
-            }
-        }
-    }
-
-    private func songButton(_ name: String, icon: String, fontSize: CGFloat, frameSize: CGFloat, action: (() async -> Void)?) -> some View {
-        Button {
-            Task { await action?() }
-            resetHideTimer()
-        } label: {
-            centerButtonContent(
-                systemImage: icon, fontSize: fontSize, frameSize: frameSize,
-                buttonBackground: activeLayout.globalSettings.buttonBackground, theme: activeLayout.globalSettings.theme
-            )
-        }
-        .accessibilityLabel(name)
-        .disabled(playerState.isControlsLocked)
-        .opacity(playerState.isControlsLocked ? 0.5 : 1)
-    }
-
-    /// Calculates the required width for center controls based on current settings.
-    private func centerControlsRequiredWidth(compact: Bool, hasBackground: Bool, settings: CenterSectionSettings) -> CGFloat {
-        let spacing: CGFloat = compact ? 16 : (hasBackground ? 24 : 16)
-        let seekSize: CGFloat = compact ? 36 : (hasBackground ? 64 : 56)
-        let playSize: CGFloat = compact ? 48 : (hasBackground ? 82 : 72)
-
-        var width: CGFloat = 0
-        var buttonCount = 0
-        if settings.showSeekBackward { width += seekSize; buttonCount += 1 }
-        if settings.showPlayPause { width += playSize; buttonCount += 1 }
-        if settings.showSeekForward { width += seekSize; buttonCount += 1 }
-        if buttonCount > 1 { width += CGFloat(buttonCount - 1) * spacing }
-        return width
-    }
-
-    /// Creates content for center control buttons with optional glass background.
+    /// The songs before and after, and Play: the same buttons as under the cover when the
+    /// phone is upright. Ten seconds back and forth are two taps on the left or the right.
     @ViewBuilder
-    private func centerButtonContent(
-        systemImage: String,
-        fontSize: CGFloat,
-        frameSize: CGFloat,
-        buttonBackground: ButtonBackgroundStyle,
-        theme: ControlsTheme
-    ) -> some View {
-        if let glassStyle = buttonBackground.glassStyle {
-            Image(icon: systemImage)
-                .contentTransition(.symbolEffect(.replace, options: .speed(2)))
-                .font(.system(size: fontSize, weight: .semibold, design: .rounded))
-                .foregroundStyle(.white)
-                .frame(width: frameSize, height: frameSize)
-                .glassBackground(glassStyle, in: .circle, fallback: .ultraThinMaterial, colorScheme: theme.colorScheme)
-                .contentShape(Circle())
-        } else {
-            Image(icon: systemImage)
-                .contentTransition(.symbolEffect(.replace, options: .speed(2)))
-                .font(.system(size: fontSize, weight: .semibold, design: .rounded))
-                .foregroundStyle(.white)
-                .frame(width: frameSize, height: frameSize)
-                .contentShape(Rectangle())
+    private func centerControls(compact: Bool, scale: CGFloat = 1.0) -> some View {
+        if let player = appEnvironment?.playerService {
+            PlayerTransport(player: player, showsModes: false)
+                .frame(width: Self.transportWidth)
+                .environment(\.colorScheme, .dark)
+                .simultaneousGesture(TapGesture().onEnded { resetHideTimer() })
+                .scaleEffect(scale * (compact ? 0.65 : 1))
+                .disabled(playerState.isControlsLocked)
+                .opacity(playerState.isControlsLocked ? 0.5 : 1)
         }
     }
 
-    /// Whether transport controls should be disabled (during loading/buffering or buffer not ready)
-    private var isTransportDisabled: Bool {
-        playerState.isTransportDisabled
-    }
-
-    private var playPauseIcon: String {
-        switch playerState.playbackState {
-        case .playing:
-            return "pause.fill"
-        default:
-            return "play.fill"
-        }
-    }
+    private static let transportWidth: CGFloat = 300
 
     // MARK: - Bottom Bar
 

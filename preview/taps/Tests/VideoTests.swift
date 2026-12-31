@@ -403,6 +403,9 @@ final class VideoTests: PlayerTestCase {
             if whole.exists { touch(CGPoint(x: whole.frame.midX, y: whole.frame.midY)) }
             rest(2.5)
             picture("v-\(clip)-whole")
+            touch(CGPoint(x: app.frame.midX, y: app.frame.midY - 100))
+            rest(0.6)
+            picture("v-\(clip)-whole-buttons")
             writeTree("v-\(clip)-whole")
             app.terminate()
             guard startsWithPicture(clip: clip) else { return }
@@ -414,6 +417,28 @@ final class VideoTests: PlayerTestCase {
             picture("v-\(clip)-upright-again")
             app.terminate()
         }
+    }
+
+    /// Two taps on a side of the video skip ten seconds.
+    func testDoubleTaps() {
+        guard startsWithPicture() else { return }
+        rest(4)
+        for (x, name) in [(330.0, "forward"), (330.0, "forward again"), (90.0, "back")] {
+            let before = time, begin = Date()
+            place(CGPoint(x: x, y: 170)).doubleTap()
+            film("v-double-\(name.split(separator: " ").joined(separator: "-"))", frames: 8, every: 0.02)
+            rest(1.5)
+            let moved = time - before - Date().timeIntervalSince(begin)
+            expect(abs(moved - (name == "back" ? -10 : 10)) < 2.5, "\(name): \(String(format: "%.1f", moved)) s, \(summary)")
+        }
+        expect(wait(6) { isPlaying && hasPicture }, "and it goes on: \(summary)")
+        // One tap still shows the buttons
+        rest(3.5)
+        touch(onVideo)
+        rest(0.7)
+        picture("v-double-buttons")
+        expect(app.buttons["Video Settings"].firstMatch.isHittable, "one tap shows the buttons")
+        keepLog("v-double")
     }
 
     /// Another quality: only the picture changes.
@@ -468,6 +493,32 @@ final class VideoTests: PlayerTestCase {
         }
         keepLog("v-mixed")
         keepTrace("v-mixed")
+    }
+
+    /// With the phone held sideways, and in the small player.
+    func testCrossingElsewhere() {
+        guard startsWithPicture("local-cross-video", sound: "usual") else { return }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        _ = wait(8) { isSideways }
+        var first = title, begin = Date()
+        expect(wait(40) { title != first && state["crossing"] as? Bool == true }, "the next one comes in sideways")
+        film("v-cross-wide", frames: 18, every: 0.05)
+        expect(isSideways, "and it stays sideways")
+        _ = wait(20) { title != first && time > 6.5 }
+        noteGaps("sideways", since: begin)
+        XCUIDevice.shared.orientation = .portrait
+        _ = wait(8) { !isSideways }
+        rest(1)
+        pull(from: 0.06, to: 0.85)
+        _ = wait(6) { state["expanded"] as? Bool == false }
+        first = title; begin = Date()
+        expect(wait(40) { title != first && state["crossing"] as? Bool == true }, "and in the small player")
+        film("v-cross-mini", frames: 18, every: 0.05)
+        expect(wait(20) { title != first && time > 6.5 && isPlaying && hasPicture }, "it goes on there: \(summary)")
+        noteGaps("in the small player", since: begin)
+        picture("v-cross-mini-later")
+        keepLog("v-elsewhere")
+        keepTrace("v-elsewhere")
     }
 
     /// The last one of the queue ends.

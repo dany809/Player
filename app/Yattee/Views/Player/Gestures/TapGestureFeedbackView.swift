@@ -91,7 +91,8 @@ struct TapGestureFeedbackView: View {
 
         // Schedule new dismiss
         dismissTask = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(1.0))
+            // The jump comes after this, so that more taps can add to it.
+            try? await Task.sleep(for: .seconds(0.55))
             guard !Task.isCancelled else { return }
 
             withAnimation(.easeIn(duration: 0.15)) {
