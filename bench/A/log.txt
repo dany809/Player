@@ -1,22 +1,8 @@
-12:19:45 compile demo
+12:24:58 compile demo
 Ready for Xcode 26.
 Preview build prepared.
-5 files changed
-12:21:56 COMPILES demo
+7 files changed
+12:25:16 COMPILES demo
 ** BUILD SUCCEEDED **
 
-12:22:06 phone iPhone 15 Pro Max 9DDF57F9-F65D-46F9-A93A-ADFCE3D7D0F0
-/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 60: 90128 Terminated: 15          nohup python3 "$base/serving/server.py" art > "$base/server.log" 2>&1
-12:22:26 taps on        1 tests
-12:24:38 xcodebuild test: 0
-/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 79: 90369 Terminated: 15          ( while sleep 20; do
-    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
-done )
-Test Case '-[TapTests.TapTests testLyricsFrames]' passed (114.728 seconds).
-** TEST SUCCEEDED **
-round 1, page 4745 high: 52 frames a second, half of them within 17 ms, 95% within 36 ms, longest 73 ms
-round 2, page 4745 high: 54 frames a second, half of them within 17 ms, 95% within 33 ms, longest 50 ms
-round 3, page 4745 high: 50 frames a second, half of them within 17 ms, 95% within 34 ms, longest 221 ms
-round 1, page 4745 high: 49 frames a second, half of them within 17 ms, 95% within 34 ms, longest 426 ms
-round 2, page 4745 high: 54 frames a second, half of them within 17 ms, 95% within 33 ms, longest 283 ms
-round 3, page 4745 high: 53 frames a second, half of them within 17 ms, 95% within 27 ms, longest 217 ms
+12:25:17 phone iPhone 15 Pro Max 9DDF57F9-F65D-46F9-A93A-ADFCE3D7D0F0
