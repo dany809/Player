@@ -1,0 +1,329 @@
+06:33:29.848 MPV BackendFactory: pre-warming all backends
+06:33:30.029 Player Media activation: application did become active; bundle=stream.yattee.app
+06:33:30.031 MPV BackendFactory: pre-warming MPV
+06:33:30.297 MPV Creating handle...
+06:33:30.297 MPV Handle created, configuring options...
+06:33:30.297 MPV Failed to set option sw-fast=yes | option not found
+06:33:30.297 MPV Failed to set option vf=scale=w=min(iw\,1280):h=min(ih\,720) | error setting option
+06:33:30.297 MPV Applying subtitle option | sub-back-color=#00000000
+06:33:30.297 MPV Applying subtitle option | sub-bold=no
+06:33:30.297 MPV Applying subtitle option | sub-italic=no
+06:33:30.298 MPV Applying subtitle option | sub-font-size=60
+06:33:30.298 MPV Applying subtitle option | sub-font=sans-serif
+06:33:30.298 MPV Applying subtitle option | sub-color=#FFFFFFFF
+06:33:30.298 MPV Applying subtitle option | sub-border-size=2.5
+06:33:30.298 MPV Applying subtitle option | sub-margin-y=30
+06:33:30.298 MPV Applying subtitle option | sub-border-style=outline-and-shadow
+06:33:30.298 MPV Applying subtitle option | sub-border-color=#FF000000
+06:33:30.298 MPV Options configured, initializing...
+06:33:30.298 MPV Initialized, setting up property observers...
+06:33:30.298 MPV Starting event loop...
+06:33:30.298 MPV Fully initialized
+06:33:30.298 MPV MPV version info | MPV: mpv v0.41.0-dirty
+FFmpeg: n8.1.2
+API: 2.5
+06:33:30.298 MPV Creating software render context...
+06:33:30.298 MPV Software render context created successfully
+06:33:30.298 MPV MPV backend initialized | setup=0.036s, sinceInit=0.104s, gl=0.032s
+06:33:30.346 MPV BackendFactory: MPV pre-warmed in 0.315s
+06:33:30.346 MPV MPV: pause = true, isReady = false, hasReachedEOF = false
+06:33:30.394 MPV BackendFactory: all backends pre-warmed in 0.546s
+06:33:30.670 Player Setting Now Playing info with 11 keys: playbackDuration, MPNowPlayingInfoPropertyMediaType, artist, MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyPlaybackQueueCount, MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyExternalContentIdentifier, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyPlaybackRate, title
+06:33:30.670 Player Updated Now Playing: global:youtube:fXFLjct5agw - title: עומר אדם – קאקדילה, duration: 165.0, time: 0.0, playing: false, live: false
+06:33:30.670 Player Remote UI: published selected track before stream load
+06:33:30.670 Player NavigationCoordinator: expandPlayer(animated=true) - isPlayerExpanded was false, trigger=0
+06:33:30.670 Player NavigationCoordinator: expandPlayer complete - isPlayerExpanded=true, trigger=1
+06:33:30.804 Player Registering audio session interruption observer
+06:33:30.805 Player Stream selection: Audio mode enabled, selecting audio-only stream
+06:33:30.805 Player Stream selection: Audio mode enabled, selecting audio-only stream
+06:33:30.805 Player Local lookup: 1 ready candidates out of 2
+06:33:30.805 Player Stream selection: Audio mode enabled, selecting audio-only stream
+06:33:30.805 Player YouTubeKit local lookup took 0.00s
+06:33:30.805 Player Stream lookup took 0.00s
+06:33:30.805 Player Loaded 0 storyboards, preferred: 0x0
+06:33:30.805 Player Stream selection: Audio mode enabled, selecting audio-only stream
+06:33:30.807 MPV BackendFactory: pool hit for MPV (hits=1, misses=0)
+06:33:30.807 MPV MPV loading stream | Audio - m4a
+http://127.0.0.1:8123/cross.m4a?id=fXFLjct5agw
+EDL: false (requested: false, isLive: false)
+Stream info: videoCodec=nil, audioCodec=mp4a
+06:33:30.807 MPV MPV: Waiting for stream ready (timeout: 5s, attempt 1/2)
+06:33:31.138 Player [ExpandedPlayerWindowManager] show called, expandedWindow=false, animated=true, retryCount=0
+06:33:31.145 Player [ExpandedPlayerWindowManager] show: initialPortraitPanelVisible=true, portraitDefaultVisibility=visible
+06:33:31.566 Player [WindowScale] Captured presentingView: Optional(<UITransitionView: 0x106daae00; frame = (0 0; 430 932); autoresize = W+H; layer = <CALayer: 0x10844e400>>), bounds: (0.0, 0.0, 430.0, 932.0)
+06:33:31.566 Player PlayerService: playerSheetDidAppear - backend=mpv, playbackState=loading
+06:33:31.566 Player PlayerService: sheetDidAppear checks - isPiPActive=false
+06:33:31.566 Player Player sheet appeared - re-enabling video (MPV)
+06:33:31.566 MPV MPV: handlePlayerSheetVisibility(isVisible=true) - hasDisplayedVideo=false, isPlaying=false, isReady=false, _playerView=true
+06:33:31.566 MPV MPV: Resuming rendering for sheet display
+06:33:31.567 Player [ExpandedPlayerWindowManager] show complete
+06:33:31.578 Player [ExpandedPlayerSheet] onAppear provisional apply: visible=true, state=true, wideScreen=false
+06:33:31.767 MPV Async command | sub-remove
+06:33:31.767 MPV loadFile | http://127.0.0.1:8123/cross.m4a?id=fXFLjct5agw
+06:33:31.767 MPV Command | loadfile http://127.0.0.1:8123/cross.m4a?id=fXFLjct5agw
+06:33:31.767 MPV Command | loadfile http://127.0.0.1:8123/cross.m4a?id=fXFLjct5agw
+06:33:31.779 Player [ExpandedPlayerSheet] authoritative apply: visible=true, state=true, wideScreen=false
+06:33:31.799 MPV MPV: After loadfile - idle-active=false, core-idle=true, seeking=false
+06:33:31.809 MPV MPV: File loaded
+06:33:31.809 MPV MPV: Audio session reactivated for Now Playing
+06:33:31.810 MPV MPV: Marking ready for audio-only stream (no video track detected)
+06:33:31.810 Player Backend state changed to: ready
+06:33:31.810 MPV MPV: seeking = true, hasDisplayedVideo = false, isReady = true
+06:33:31.810 MPV MPV: paused-for-cache = false, cache-time = 0.0s
+06:33:31.810 MPV MPV: cache-buffering-state = 100%
+06:33:31.810 MPV MPV: Playback restart event (waitingForAudio=false)
+06:33:31.810 MPV MPV: Audio session reactivated for Now Playing
+06:33:31.810 MPV MPV: seeking = false, hasDisplayedVideo = false, isReady = true
+06:33:31.810 Player Backend state changed to: ready
+06:33:31.810 MPV MPV stream loaded successfully
+06:33:31.810 Player Startup: native backend load 1.00s
+06:33:31.810 Player Ensuring audio session active before Now Playing setup
+06:33:31.810 MPV MPV: Audio session reactivated for Now Playing
+06:33:31.810 Player Setting up Now Playing info before backend.play()
+06:33:31.810 Player Setting Now Playing info with 11 keys: MPNowPlayingInfoPropertyPlaybackRate, playbackDuration, MPNowPlayingInfoPropertyIsLiveStream, title, MPNowPlayingInfoPropertyExternalContentIdentifier, MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyElapsedPlaybackTime, artist, MPNowPlayingInfoPropertyPlaybackQueueCount
+06:33:31.810 Player Updated Now Playing: global:youtube:fXFLjct5agw - title: עומר אדם – קאקדילה, duration: 165.0, time: 0.0, playing: true, live: false
+06:33:31.810 Player Calling backend.play(), playbackState: ready
+06:33:31.810 MPV MPV: play() called, isReady=true, cacheTime=26.029569160997735s
+06:33:31.810 Player Backend state changed to: playing
+06:33:31.811 Player Startup: play command after 1.01s
+06:33:31.813 Player Playback started: global:youtube:fXFLjct5agw | Stream: Audio
+06:33:31.813 Player Playback startup took 1.01s
+06:33:31.814 Player Setting Now Playing info with 12 keys: MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyPlaybackQueueCount, MPNowPlayingInfoPropertyExternalContentIdentifier, playbackDuration, MPNowPlayingInfoPropertyPlaybackQueueIndex, artwork, artist, title, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyDefaultPlaybackRate
+06:33:31.814 Player Updated Now Playing: global:youtube:fXFLjct5agw - title: עומר אדם – קאקדילה, duration: 165.0, time: 0.0, playing: true, live: false
+06:33:31.928 MPV MPVPiPBridge: Setup complete
+06:33:31.928 MPV MPV: PiP setup complete
+06:33:31.990 Player Startup: first position advance generation 2 after 1.19s
+06:33:31.990 MPV MPV: pause = false, isReady = true, hasReachedEOF = false
+06:33:31.990 Player Backend state changed to: playing
+06:33:32.077 Player [ExpandedPlayerWindowManager] show animation complete, isPlayerWindowVisible=true
+06:33:32.309 Player Preload: metadata ready for 2 candidates in 0.07s
+06:33:32.337 Player Preload: metadata ready for 2 candidates in 0.03s
+06:33:32.373 Player Local lookup: candidate cache hit
+06:33:32.373 Player Preload: metadata ready for 2 candidates in 0.00s
+06:33:32.406 Player Preload: metadata ready for 2 candidates in 0.03s
+06:33:32.406 Player Preload: metadata ready for 2 candidates in 0.00s
+06:33:33.852 Player Songs like fXFLjct5agw: no answer
+06:33:39.768 MPV BackendFactory: pre-warming MPV
+06:33:39.772 MPV Creating handle...
+06:33:39.772 MPV Handle created, configuring options...
+06:33:39.772 MPV Failed to set option sw-fast=yes | option not found
+06:33:39.772 MPV Failed to set option vf=scale=w=min(iw\,1280):h=min(ih\,720) | error setting option
+06:33:39.772 MPV Applying subtitle option | sub-color=#FFFFFFFF
+06:33:39.772 MPV Applying subtitle option | sub-bold=no
+06:33:39.772 MPV Applying subtitle option | sub-font=sans-serif
+06:33:39.773 MPV Applying subtitle option | sub-border-size=2.5
+06:33:39.773 MPV Applying subtitle option | sub-border-style=outline-and-shadow
+06:33:39.773 MPV Applying subtitle option | sub-italic=no
+06:33:39.773 MPV Applying subtitle option | sub-font-size=60
+06:33:39.773 MPV Applying subtitle option | sub-back-color=#00000000
+06:33:39.773 MPV Applying subtitle option | sub-border-color=#FF000000
+06:33:39.774 MPV Applying subtitle option | sub-margin-y=30
+06:33:39.774 MPV Options configured, initializing...
+06:33:39.774 MPV Initialized, setting up property observers...
+06:33:39.774 MPV Starting event loop...
+06:33:39.775 MPV Fully initialized
+06:33:39.775 MPV MPV version info | MPV: mpv v0.41.0-dirty
+FFmpeg: n8.1.2
+API: 2.5
+06:33:39.775 MPV Creating software render context...
+06:33:39.775 MPV Software render context created successfully
+06:33:39.775 MPV MPV backend initialized | setup=0.007s, sinceInit=0.007s, gl=0.003s
+06:33:39.776 MPV MPV: pause = true, isReady = false, hasReachedEOF = false
+06:33:39.776 MPV BackendFactory: MPV pre-warmed in 0.008s
+06:33:51.257 Player Sound: goes on to the next song 6.6s before the end, overlap 5.0s
+06:33:51.261 Player updatePlaybackRate called: isPlaying=false, currentTime=19.470149323462273
+06:33:51.261 Player updatePlaybackRate completed: rate=0.0, info keys=12
+06:33:51.261 Player [SubtitleDebug] playQueuedVideo called, isFromMediaSource=false, videoID=dQw4w9WgXcQ
+06:33:51.261 Player [SubtitleDebug] Using fallback path, queuedVideo has 0 pre-loaded captions
+06:33:51.261 Player Setting Now Playing info with 11 keys: playbackDuration, MPNowPlayingInfoPropertyExternalContentIdentifier, MPNowPlayingInfoPropertyIsLiveStream, artist, MPNowPlayingInfoPropertyPlaybackQueueCount, title, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyPlaybackQueueIndex
+06:33:51.261 Player Updated Now Playing: global:youtube:dQw4w9WgXcQ - title: Never Gonna Give You Up, duration: 214.0, time: 0.0, playing: false, live: false
+06:33:51.261 Player Remote UI: published selected track before stream load
+06:33:51.261 Player Local lookup: candidate cache hit
+06:33:51.261 Player Stream selection: Audio mode enabled, selecting audio-only stream
+06:33:51.261 Player Stream selection: Audio mode enabled, selecting audio-only stream
+06:33:51.262 Player Local lookup: 2 ready candidates out of 2
+06:33:51.262 Player Stream selection: Audio mode enabled, selecting audio-only stream
+06:33:51.262 Player YouTubeKit local lookup took 0.00s
+06:33:51.262 Player Stream lookup took 0.00s
+06:33:51.262 Player Loaded 0 storyboards, preferred: 0x0
+06:33:51.262 Player Stream selection: Audio mode enabled, selecting audio-only stream
+06:33:51.262 MPV BackendFactory: pool hit for MPV (hits=2, misses=0)
+06:33:51.262 MPV MPV loading stream | Audio - m4a
+http://127.0.0.1:8123/cross.m4a?id=dQw4w9WgXcQ
+EDL: false (requested: false, isLive: false)
+Stream info: videoCodec=nil, audioCodec=mp4a
+06:33:51.262 MPV MPV: Waiting for stream ready (timeout: 5s, attempt 1/2)
+06:33:51.477 MPV Async command | sub-remove
+06:33:51.477 MPV loadFile | http://127.0.0.1:8123/cross.m4a?id=dQw4w9WgXcQ
+06:33:51.477 MPV Command | loadfile http://127.0.0.1:8123/cross.m4a?id=dQw4w9WgXcQ
+06:33:51.477 MPV Command | loadfile http://127.0.0.1:8123/cross.m4a?id=dQw4w9WgXcQ
+06:33:51.486 MPV MPV: File loaded
+06:33:51.486 MPV MPV: Audio session reactivated for Now Playing
+06:33:51.486 MPV MPV: Marking ready for audio-only stream (no video track detected)
+06:33:51.486 Player Backend state changed to: ready
+06:33:51.486 MPV MPV: seeking = true, hasDisplayedVideo = false, isReady = true
+06:33:51.486 MPV MPV: paused-for-cache = false, cache-time = 0.0s
+06:33:51.486 MPV MPV: cache-buffering-state = 100%
+06:33:51.486 MPV MPV: Playback restart event (waitingForAudio=false)
+06:33:51.486 MPV MPV: Audio session reactivated for Now Playing
+06:33:51.486 MPV MPV: seeking = false, hasDisplayedVideo = false, isReady = true
+06:33:51.487 Player Setting Now Playing info with 12 keys: MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyExternalContentIdentifier, playbackDuration, MPNowPlayingInfoPropertyIsLiveStream, artist, title, MPNowPlayingInfoPropertyPlaybackQueueCount, MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyMediaType, artwork, MPNowPlayingInfoPropertyPlaybackRate
+06:33:51.487 Player Updated Now Playing: global:youtube:dQw4w9WgXcQ - title: Never Gonna Give You Up, duration: 214.0, time: 0.0, playing: false, live: false
+06:33:51.505 MPV MPV: After loadfile - idle-active=false, core-idle=true, seeking=false
+06:33:51.511 MPV MPVPiPBridge: Setup complete
+06:33:51.511 MPV MPV: PiP setup complete
+06:33:51.518 Player Backend state changed to: ready
+06:33:51.518 MPV MPV stream loaded successfully
+06:33:51.518 Player Startup: native backend load 0.26s
+06:33:51.518 Player Ensuring audio session active before Now Playing setup
+06:33:51.518 MPV MPV: Audio session reactivated for Now Playing
+06:33:51.518 Player Setting up Now Playing info before backend.play()
+06:33:51.518 Player Setting Now Playing info with 12 keys: artwork, playbackDuration, artist, MPNowPlayingInfoPropertyDefaultPlaybackRate, title, MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyPlaybackQueueCount, MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyExternalContentIdentifier
+06:33:51.518 Player Updated Now Playing: global:youtube:dQw4w9WgXcQ - title: Never Gonna Give You Up, duration: 214.0, time: 0.0, playing: true, live: false
+06:33:51.518 Player Calling backend.play(), playbackState: ready
+06:33:52.845 MPV MPV: play() called, isReady=true, cacheTime=26.029569160997735s
+06:33:52.845 Player Backend state changed to: playing
+06:33:52.846 Player Startup: play command after 1.58s
+06:33:52.846 Player Playback started: global:youtube:dQw4w9WgXcQ | Stream: Audio
+06:33:52.846 Player Playback startup took 1.59s
+06:33:52.867 MPV MPV: pause = false, isReady = true, hasReachedEOF = false
+06:33:52.867 Player Backend state changed to: playing
+06:33:53.313 Player Startup: first position advance generation 3 after 2.05s
+06:33:54.230 MPV The last 3.7s are being heard
+06:33:54.550 Player Backend state changed to: paused
+06:33:54.554 Player updatePlaybackRate called: isPlaying=false, currentTime=1.563382614462565
+06:33:54.554 Player updatePlaybackRate completed: rate=0.0, info keys=12
+06:33:54.592 MPV Command | stop
+06:33:54.592 Player Sound: an engine is done, and the sound stays on for the song that plays
+06:33:54.599 MPV MPV: Playback stopped
+06:33:54.905 MPV MPV: pause = true, isReady = true, hasReachedEOF = false
+06:33:54.905 Player Backend state changed to: paused
+06:33:54.911 Player Songs like dQw4w9WgXcQ: no answer
+06:33:56.051 Player Preload: metadata ready for 2 candidates in 0.00s
+06:33:58.351 MPV MPV: play() called, isReady=true, cacheTime=26.029569160997735s
+06:33:58.351 Player Backend state changed to: playing
+06:33:58.351 Player updatePlaybackRate called: isPlaying=true, currentTime=2.0793074474625564
+06:33:58.351 Player updatePlaybackRate completed: rate=1.0, info keys=12
+06:33:58.378 MPV MPV: pause = false, isReady = true, hasReachedEOF = false
+06:33:58.378 Player Backend state changed to: playing
+06:33:59.478 MPV BackendFactory: pre-warming MPV
+06:33:59.482 MPV Creating handle...
+06:33:59.482 MPV Handle created, configuring options...
+06:33:59.482 MPV Failed to set option sw-fast=yes | option not found
+06:33:59.482 MPV Failed to set option vf=scale=w=min(iw\,1280):h=min(ih\,720) | error setting option
+06:33:59.482 MPV Applying subtitle option | sub-color=#FFFFFFFF
+06:33:59.482 MPV Applying subtitle option | sub-border-style=outline-and-shadow
+06:33:59.482 MPV Applying subtitle option | sub-margin-y=30
+06:33:59.482 MPV Applying subtitle option | sub-font-size=60
+06:33:59.482 MPV Applying subtitle option | sub-italic=no
+06:33:59.482 MPV Applying subtitle option | sub-bold=no
+06:33:59.482 MPV Applying subtitle option | sub-border-color=#FF000000
+06:33:59.482 MPV Applying subtitle option | sub-back-color=#00000000
+06:33:59.482 MPV Applying subtitle option | sub-font=sans-serif
+06:33:59.482 MPV Applying subtitle option | sub-border-size=2.5
+06:33:59.483 MPV Options configured, initializing...
+06:33:59.483 MPV Initialized, setting up property observers...
+06:33:59.483 MPV Starting event loop...
+06:33:59.483 MPV Fully initialized
+06:33:59.483 MPV MPV version info | MPV: mpv v0.41.0-dirty
+FFmpeg: n8.1.2
+API: 2.5
+06:33:59.483 MPV Creating software render context...
+06:33:59.484 MPV Software render context created successfully
+06:33:59.484 MPV MPV backend initialized | setup=0.006s, sinceInit=0.006s, gl=0.002s
+06:33:59.484 MPV MPV: pause = true, isReady = false, hasReachedEOF = false
+06:33:59.485 MPV BackendFactory: MPV pre-warmed in 0.007s
+06:34:15.785 Player Sound: goes on to the next song 6.6s before the end, overlap 5.0s
+06:34:15.788 Player updatePlaybackRate called: isPlaying=false, currentTime=19.501138774462298
+06:34:15.788 Player updatePlaybackRate completed: rate=0.0, info keys=12
+06:34:15.788 Player [SubtitleDebug] playQueuedVideo called, isFromMediaSource=false, videoID=uPudE8nDog0
+06:34:15.788 Player [SubtitleDebug] Using fallback path, queuedVideo has 0 pre-loaded captions
+06:34:15.788 Player Setting Now Playing info with 11 keys: title, MPNowPlayingInfoPropertyPlaybackQueueCount, MPNowPlayingInfoPropertyExternalContentIdentifier, playbackDuration, MPNowPlayingInfoPropertyElapsedPlaybackTime, artist, MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyIsLiveStream
+06:34:15.788 Player Updated Now Playing: global:youtube:uPudE8nDog0 - title: Don't You Want Me, duration: 207.0, time: 0.0, playing: false, live: false
+06:34:15.788 Player Remote UI: published selected track before stream load
+06:34:15.788 Player Local lookup: candidate cache hit
+06:34:15.789 Player Stream selection: Audio mode enabled, selecting audio-only stream
+06:34:15.789 Player Stream selection: Audio mode enabled, selecting audio-only stream
+06:34:15.789 Player Local lookup: 2 ready candidates out of 2
+06:34:15.789 Player Stream selection: Audio mode enabled, selecting audio-only stream
+06:34:15.789 Player YouTubeKit local lookup took 0.00s
+06:34:15.789 Player Stream lookup took 0.00s
+06:34:15.789 Player Loaded 0 storyboards, preferred: 0x0
+06:34:15.789 Player Stream selection: Audio mode enabled, selecting audio-only stream
+06:34:15.789 MPV MPV loading stream | Audio - m4a
+http://127.0.0.1:8123/cross.m4a?id=uPudE8nDog0
+EDL: false (requested: false, isLive: false)
+Stream info: videoCodec=nil, audioCodec=mp4a
+06:34:15.790 MPV MPV: Waiting for stream ready (timeout: 5s, attempt 1/2)
+06:34:15.987 MPV Async command | sub-remove
+06:34:15.987 MPV loadFile | http://127.0.0.1:8123/cross.m4a?id=uPudE8nDog0
+06:34:15.987 MPV Command | loadfile http://127.0.0.1:8123/cross.m4a?id=uPudE8nDog0
+06:34:15.987 MPV Command | loadfile http://127.0.0.1:8123/cross.m4a?id=uPudE8nDog0
+06:34:15.988 MPV MPV: After loadfile - idle-active=false, core-idle=true, seeking=false
+06:34:15.989 MPV MPV: pause = true, isReady = false, hasReachedEOF = false
+06:34:15.989 MPV MPV: File loaded
+06:34:15.989 MPV MPV: Audio session reactivated for Now Playing
+06:34:15.989 MPV MPV: Marking ready for audio-only stream (no video track detected)
+06:34:15.989 Player Backend state changed to: ready
+06:34:15.989 MPV MPV: seeking = true, hasDisplayedVideo = false, isReady = true
+06:34:15.989 MPV MPV: paused-for-cache = false, cache-time = 1.1609977324263039s
+06:34:15.989 MPV MPV: cache-buffering-state = 100%
+06:34:15.989 MPV MPV: Playback restart event (waitingForAudio=false)
+06:34:15.990 MPV MPV: Audio session reactivated for Now Playing
+06:34:15.990 MPV MPV: seeking = false, hasDisplayedVideo = false, isReady = true
+06:34:15.990 Player Setting Now Playing info with 12 keys: MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyMediaType, title, artist, MPNowPlayingInfoPropertyIsLiveStream, playbackDuration, artwork, MPNowPlayingInfoPropertyExternalContentIdentifier, MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyPlaybackQueueCount, MPNowPlayingInfoPropertyElapsedPlaybackTime
+06:34:15.990 Player Updated Now Playing: global:youtube:uPudE8nDog0 - title: Don't You Want Me, duration: 207.0, time: 0.0, playing: false, live: false
+06:34:16.015 Player Backend state changed to: ready
+06:34:16.015 MPV MPV stream loaded successfully
+06:34:16.015 Player Startup: native backend load 0.23s
+06:34:16.015 Player Ensuring audio session active before Now Playing setup
+06:34:16.015 MPV MPV: Audio session reactivated for Now Playing
+06:34:16.015 Player Setting up Now Playing info before backend.play()
+06:34:16.015 Player Setting Now Playing info with 12 keys: MPNowPlayingInfoPropertyIsLiveStream, artist, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyExternalContentIdentifier, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyPlaybackRate, title, MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyPlaybackQueueIndex, artwork, playbackDuration, MPNowPlayingInfoPropertyPlaybackQueueCount
+06:34:16.015 Player Updated Now Playing: global:youtube:uPudE8nDog0 - title: Don't You Want Me, duration: 207.0, time: 0.0, playing: true, live: false
+06:34:16.015 Player Calling backend.play(), playbackState: ready
+06:34:16.999 Player Backend state changed to: paused
+06:34:17.004 Player updatePlaybackRate called: isPlaying=false, currentTime=0.04789115646258679
+06:34:17.004 Player updatePlaybackRate completed: rate=0.0, info keys=12
+06:34:17.020 MPV Command | stop
+06:34:17.045 MPV MPV: Playback stopped
+06:34:17.045 Player Sound: an engine is done, and the sound stays on for the song that plays
+06:34:17.049 Player updatePlaybackRate called: isPlaying=false, currentTime=0.0
+06:34:17.050 Player updatePlaybackRate completed: rate=0.0, info keys=12
+06:34:17.050 Player Startup: play command after 1.26s
+06:34:17.051 Player Playback started: global:youtube:uPudE8nDog0 | Stream: Audio
+06:34:17.051 Player Playback startup took 1.26s
+06:34:19.080 Player Songs like uPudE8nDog0: no answer
+
+== stalls
+06:32:11.632 local-cross 668 ms
+06:32:12.317 local-cross 121 ms
+06:32:13.166 local-cross 680 ms
+06:32:14.784 local-cross 237 ms
+06:32:35.855 local-cross 183 ms
+06:32:36.101 local-cross 123 ms
+06:32:37.789 local-cross 165 ms
+06:32:55.172 local-cross 239 ms
+06:32:55.567 local-cross 197 ms
+06:32:55.848 local-cross 152 ms
+06:32:56.872 local-cross 384 ms
+06:32:57.275 local-cross 154 ms
+06:33:16.190 local-cross 293 ms
+06:33:16.893 local-cross 304 ms
+06:33:17.852 local-cross 259 ms
+06:33:18.156 local-cross 200 ms
+06:33:19.771 local-cross 195 ms
+06:33:29.224 local-cross 748 ms
+06:33:30.060 local-cross 148 ms
+06:33:30.685 local-cross 1079 ms
+06:33:31.829 local-cross 128 ms
+06:33:32.057 local-cross 178 ms
+06:33:32.458 local-cross 318 ms
+06:33:33.898 local-cross 211 ms
+06:33:51.270 local-cross 207 ms
+06:33:51.673 local-cross 125 ms
+06:33:51.916 local-cross 136 ms
+06:33:53.007 local-cross 122 ms
+06:33:58.581 local-cross 143 ms
+06:34:15.794 local-cross 193 ms
+06:34:16.431 local-cross 343 ms
