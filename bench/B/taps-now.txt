@@ -1,3 +1,4 @@
+Test Case '-[TapTests.ScreenTests testBackupWithACode]' passed (69.807 seconds).
 
 ok      Settings have Backup
 ok      it can make one
@@ -7,3 +8,18 @@ ok      a phone without favorites
 ok      Settings have Backup
 ok      it asks for the code
 ok      it shows the whole code
+ok      it finds the backup
+ok      8 favorites and 3 playlists are back: 8 3
+ok      and the server forgets it
+ok      a playlist shows Low Winter Sun
+ok      Low Winter Sun from a playlist plays
+        heard 2.10 s after the tap
+ok      two songs are up next ["Violet Hour", "Ember"]
+ok      a pull closes the player
+ok      the mini player is there
+ok      closing it offers Undo
+ok      the player is empty
+ok      Low Winter Sun from Undo plays
+        heard 14.45 s after the tap, more than 5.0
+ok      the queue is back ["Violet Hour", "Ember"]
+ok      in the mini player, as before
