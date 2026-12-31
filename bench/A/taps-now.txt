@@ -1,4 +1,14 @@
+Test Case '-[TapTests.ScreenTests testAlbumSongThatIsAVideo]' passed (15.898 seconds).
 
 ok      the album opens
 ok      Half a World Away from an album in Video mode plays
         heard 0.87 s after the tap
+ok      its picture joins: playing video 1280x720 at 4 s, waits for picture: 0, Half a World Away From the Place We Used to Call Home
+ok      which is its own: id=clip0000010
+ok      the video plays
+ok      the sound goes on while the app is away: from 12 to 27 s
+ok      the app is in front again
+        in front 0.0 s after the tap on its icon
+        0.4 s after coming back: playing video 1280x720 at 28 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        1.0 s after coming back: playing video 1280x720 at 28 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        2.0 s after coming back: playing video 1280x720 at 28 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
