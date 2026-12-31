@@ -241,6 +241,18 @@ final class VideoTests: PlayerTestCase {
         keepTrace("v-halts")
     }
 
+    /// The rest of the picture can't be had at all. The sound goes on, under the cover.
+    func testPictureThatIsGone() {
+        guard startsWithPicture(clip: "ends") else { return }
+        let song = title, begin = Date()
+        expect(wait(120) { time > 90 || title != song }, "it goes on: \(summary)")
+        expect(title == song && isPlaying && stream == "audio" && !hasPicture, "only the sound, and the same song: \(summary)")
+        note(String(format: "        there was no sound for %.2f s", gaps(since: begin).sound))
+        picture("v-gone")
+        keepLog("v-gone")
+        keepTrace("v-gone")
+    }
+
     /// Something else comes next, after one stood ready already. It never plays under the wrong name.
     func testNextChangesItsMind() {
         start("local", pictureAfter: 0, traced: true)
