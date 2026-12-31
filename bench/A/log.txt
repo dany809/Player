@@ -1,2 +1,18 @@
 06:02:29 phone iPhone 15 Pro Max F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8
 06:02:30 == match: signed as ABCDE12345.stream.yattee.probe, parent ''
+06:03:17 test: 0
+** TEST SUCCEEDED **
+plays true
+bundle stream.yattee.probe app-id ABCDE12345.stream.yattee.probe
+phase active
+phase inactive
+phase background
+phase inactive
+phase active
+phase inactive
+phase background
+[match] after a tap on the island: OPEN
+[match] lock 1: the song is missing
+[match] lock 2: the song is missing
+[match] after a tap on the lock screen: not open (3)
+06:03:19 == star: signed as ABCDE12345.*, parent ''
