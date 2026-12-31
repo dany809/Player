@@ -1,0 +1,556 @@
+ediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.swiftmodule @/Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests-linker-args.resp -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests.xctest-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests.xctest-Simulated.xcent.der -Xlinker -no_adhoc_codesign -o /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/TapTests
+
+ExtractAppIntentsMetadata (in target 'TapTests' from project 'Taps')
+    cd /Users/runner/work/_temp/bench/tests
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.3.7003.10.xYReIS/Metal.xctoolchain --module-name TapTests --sdk-root /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk --xcode-version 17C529 --platform-family iOS --deployment-target 18.0 --bundle-identifier com.player.taps --output /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest --target-triple arm64-apple-ios18.0-simulator --binary-file /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/TapTests --dependency-file /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests_dependency_info.dat --stringsdata-file /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.SwiftFileList --metadata-file-list /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/TapTests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/Objects-normal/arm64/TapTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-31 07:16:24.604 appintentsmetadataprocessor[55590:614092] Starting appintentsmetadataprocessor export
+2026-12-31 07:16:24.606 appintentsmetadataprocessor[55590:614092] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+ProcessInfoPlistFile /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Info.plist /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/empty-TapTests.plist (in target 'TapTests' from project 'Taps')
+    cd /Users/runner/work/_temp/bench/tests
+    builtin-infoPlistUtility /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/empty-TapTests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/ProductTypeInfoPlistAdditions.plist -o /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Info.plist
+
+GenerateDSYMFile /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest.dSYM /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/TapTests (in target 'TapTests' from project 'Taps')
+    cd /Users/runner/work/_temp/bench/tests
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/TapTests -o /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest.dSYM
+
+CopySwiftLibs /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest (in target 'TapTests' from project 'Taps')
+    cd /Users/runner/work/_temp/bench/tests
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/TapTests --scan-folder /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Frameworks --scan-folder /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/PlugIns --scan-folder /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/SystemExtensions --scan-folder /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.3.7003.10.xYReIS/Metal.xctoolchain --toolchain /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/_temp/bench/taps-build/Build/Intermediates.noindex/Taps.build/Debug-iphonesimulator/TapTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+CodeSign /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest (in target 'TapTests' from project 'Taps')
+    cd /Users/runner/work/_temp/bench/tests
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app/PlugIns/TapTests.xctest
+
+CodeSign /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app (in target 'TapTests' from project 'Taps')
+    cd /Users/runner/work/_temp/bench/tests
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app
+/Users/runner/work/_temp/bench/taps-build/Build/Products/Debug-iphonesimulator/TapTests-Runner.app: replacing existing signature
+
+warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'TapTests' from project 'Taps')
+2026-12-31 07:16:32.084142+0000 TapTests-Runner[55621:614393] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-31 07:16:34.196.
+Test Suite 'TapTests.xctest' started at 2026-12-31 07:16:34.197.
+Test Suite 'ScreenTests' started at 2026-12-31 07:16:34.197.
+Test Case '-[TapTests.ScreenTests testAlbumWithoutPauses]' started.
+    t =     0.00s Start Test at 2026-12-31 07:16:34.201
+    t =     0.19s Set Up
+    t =     0.21s Open stream.yattee.app
+    t =     0.22s     Launch stream.yattee.app
+    t =     0.83s         Setting up automation session
+    t =     3.19s         Wait for stream.yattee.app to idle
+    t =     7.82s Waiting 40.0s for "Queue" Button to exist
+    t =     8.88s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     8.89s         Checking existence of `"Queue" Button`
+    t =     9.37s         Capturing element debug description
+    t =     9.89s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     9.89s         Checking existence of `"Queue" Button`
+NOTE ok      it plays
+NOTE ok      the next song plays
+NOTE         the song was heard to 26.05 of 26 s, the next one began -0.03 s after its end
+NOTE ok      without a pause
+NOTE ok      at full loudness
+    t =    39.27s Tear Down
+    t =    39.27s     Terminate stream.yattee.app:55724
+Test Case '-[TapTests.ScreenTests testAlbumWithoutPauses]' passed (41.108 seconds).
+Test Case '-[TapTests.ScreenTests testCrossfade]' started.
+    t =     0.00s Start Test at 2026-12-31 07:17:15.311
+    t =     0.05s Set Up
+    t =     0.06s Open stream.yattee.app
+    t =     0.06s     Launch stream.yattee.app
+    t =     1.33s         Setting up automation session
+    t =     2.15s         Wait for stream.yattee.app to idle
+    t =     5.29s Waiting 40.0s for "Queue" Button to exist
+    t =     6.38s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     6.38s         Checking existence of `"Queue" Button`
+NOTE ok      it plays
+NOTE ok      the next one comes in before the end
+NOTE ok      song 2 plays
+NOTE ok      both songs are heard together: 43 looks
+NOTE         together for 4.8 s; the last song 99 → 3 %, the next 2 → 99 %, the last one got to 25.91 of 26 s
+NOTE ok      for about five seconds
+NOTE ok      the last one fades out
+NOTE ok      the next one swells
+NOTE ok      and the last one is played to its end
+NOTE ok      then the next one goes on alone
+NOTE ok      song 3 plays
+NOTE ok      both songs are heard together: 44 looks
+NOTE         together for 4.8 s; the last song 99 → 2 %, the next 1 → 99 %, the last one got to 25.95 of 26 s
+NOTE ok      for about five seconds
+NOTE ok      the last one fades out
+NOTE ok      the next one swells
+NOTE ok      and the last one is played to its end
+NOTE ok      then the next one goes on alone
+NOTE ok      the music goes on after it: from 6.509966615462556 to 8.505919658462599
+NOTE ok      the player stays open
+    t =    58.51s Tear Down
+    t =    58.51s     Terminate stream.yattee.app:56873
+Test Case '-[TapTests.ScreenTests testCrossfade]' passed (60.282 seconds).
+Test Case '-[TapTests.ScreenTests testFavoritesOnTheHomeScreen]' started.
+    t =     0.00s Start Test at 2026-12-31 07:18:15.593
+    t =     0.10s Set Up
+    t =     0.12s Open stream.yattee.app
+    t =     0.12s     Launch stream.yattee.app
+    t =     2.98s         Setting up automation session
+    t =     3.05s         Wait for stream.yattee.app to idle
+    t =     8.41s Waiting 20.0s for Any (First Match) to exist
+    t =     9.42s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =     9.42s         Checking existence of `Any (First Match)`
+NOTE ok      Favorites open
+    t =     9.52s Waiting 8.0s for Any (First Match) to exist
+    t =    10.57s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    10.57s         Checking existence of `Any (First Match)`
+NOTE ok      Favorites shows Glass Garden
+    t =    10.66s Find the Any (First Match)
+    t =    10.77s Find the Application 'stream.yattee.app'
+    t =    10.84s Find the "video.row.demo0000004-video.row.demo0000004-video.row.demo0000004" Button
+    t =    10.93s Find the "video.row.demo0000004-video.row.demo0000004-video.row.demo0000004" Button
+    t =    11.02s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (215.0, 521.0)
+    t =    11.02s     Wait for stream.yattee.app to idle
+    t =    11.02s     Find the Application 'stream.yattee.app'
+    t =    11.07s     Check for interrupting elements affecting "Player" Application
+    t =    11.14s     Synthesize event
+    t =    11.14s         Find the Application 'stream.yattee.app'
+    t =    11.18s         Find the Application 'stream.yattee.app'
+    t =    11.22s         Find the Application 'stream.yattee.app'
+    t =    11.55s     Wait for stream.yattee.app to idle
+NOTE ok      Glass Garden from Favorites plays
+NOTE         heard 3.11 s after the tap, more than 3.0
+    t =    16.33s Checking existence of `"player.expandedSheet" Any`
+    t =    16.44s Get all elements bound by index for: Elements matching predicate 'label == "Shuffle"'
+    t =    16.61s Find the Button (Element at index 0)
+    t =    16.73s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (57.3, 642.7)
+    t =    16.73s     Wait for stream.yattee.app to idle
+    t =    16.74s     Find the Application 'stream.yattee.app'
+    t =    16.89s     Check for interrupting elements affecting "Player" Application
+    t =    17.06s     Synthesize event
+    t =    17.07s         Find the Application 'stream.yattee.app'
+    t =    17.16s         Find the Application 'stream.yattee.app'
+    t =    17.78s         Find the Application 'stream.yattee.app'
+    t =    18.23s     Wait for stream.yattee.app to idle
+NOTE ok      Shuffle brings in all the others: ["Slow Harbour", "Nova Lane - Paper Moon (Official Audio)", "Mira Sol - Copper Sky [Official Music Video]", "Violet Hour", "Say It Plain", "Half a World Away From the Place We Used to Call Home", "Marigold | Official Visualizer"]
+    t =    18.25s Pressing Home button
+NOTE ok      song 2 plays by itself: Slow Harbour
+NOTE ok      both songs are heard together: 45 looks
+NOTE         together for 4.8 s; the last song 99 → 4 %, the next 1 → 99 %, the last one got to 25.91 of 26 s
+NOTE ok      for about five seconds
+NOTE ok      the last one fades out
+NOTE ok      the next one swells
+NOTE ok      and the last one is played to its end
+NOTE ok      then the next one goes on alone
+NOTE ok      song 3 plays by itself: Nova Lane - Paper Moon (Official Audio)
+NOTE ok      both songs are heard together: 43 looks
+NOTE         together for 4.8 s; the last song 100 → 5 %, the next 0 → 99 %, the last one got to 25.90 of 26 s
+NOTE ok      for about five seconds
+NOTE ok      the last one fades out
+NOTE ok      the next one swells
+NOTE ok      and the last one is played to its end
+NOTE ok      then the next one goes on alone
+NOTE ok      song 4 plays by itself: Mira Sol - Copper Sky [Official Music Video]
+NOTE ok      both songs are heard together: 43 looks
+NOTE         together for 4.9 s; the last song 100 → 2 %, the next 0 → 99 %, the last one got to 25.99 of 26 s
+NOTE ok      for about five seconds
+NOTE ok      the last one fades out
+NOTE ok      the next one swells
+NOTE ok      and the last one is played to its end
+NOTE ok      then the next one goes on alone
+NOTE ok      song 5 plays by itself: Violet Hour
+NOTE ok      both songs are heard together: 40 looks
+NOTE         together for 4.8 s; the last song 100 → 5 %, the next 0 → 99 %, the last one got to 25.89 of 26 s
+NOTE ok      for about five seconds
+NOTE ok      the last one fades out
+NOTE ok      the next one swells
+NOTE ok      and the last one is played to its end
+NOTE ok      then the next one goes on alone
+NOTE ok      song 6 plays by itself: Say It Plain
+NOTE ok      both songs are heard together: 46 looks
+NOTE         together for 4.9 s; the last song 100 → 3 %, the next 0 → 99 %, the last one got to 25.99 of 26 s
+NOTE ok      for about five seconds
+NOTE ok      the last one fades out
+NOTE ok      the next one swells
+NOTE ok      and the last one is played to its end
+NOTE ok      then the next one goes on alone
+NOTE ok      song 7 plays by itself: Half a World Away From the Place We Used to Call Home
+NOTE ok      both songs are heard together: 42 looks
+NOTE         together for 4.6 s; the last song 100 → 11 %, the next 0 → 99 %, the last one got to 25.97 of 26 s
+NOTE ok      for about five seconds
+NOTE ok      the last one fades out
+NOTE ok      the next one swells
+NOTE ok      and the last one is played to its end
+NOTE ok      then the next one goes on alone
+NOTE ok      song 8 plays by itself: Marigold | Official Visualizer
+NOTE ok      both songs are heard together: 44 looks
+NOTE         together for 4.8 s; the last song 99 → 3 %, the next 2 → 99 %, the last one got to 25.93 of 26 s
+NOTE ok      for about five seconds
+NOTE ok      the last one fades out
+NOTE ok      the next one swells
+NOTE ok      and the last one is played to its end
+NOTE ok      then the next one goes on alone
+NOTE ok      song 9 plays by itself: Glass Garden (Lyric Video)
+NOTE ok      both songs are heard together: 46 looks
+NOTE         together for 4.8 s; the last song 100 → 5 %, the next 0 → 99 %, the last one got to 25.95 of 26 s
+NOTE ok      for about five seconds
+NOTE ok      the last one fades out
+NOTE ok      the next one swells
+NOTE ok      and the last one is played to its end
+NOTE ok      then the next one goes on alone
+NOTE ok      song 10 plays by itself: Violet Hour
+NOTE ok      both songs are heard together: 41 looks
+NOTE         together for 4.8 s; the last song 100 → 8 %, the next 0 → 99 %, the last one got to 25.92 of 26 s
+NOTE ok      for about five seconds
+NOTE ok      the last one fades out
+NOTE ok      the next one swells
+NOTE ok      and the last one is played to its end
+NOTE ok      then the next one goes on alone
+NOTE ok      the first eight were all eight favorites, none twice: ["Glass Garden (Lyric Video)", "Slow Harbour", "Nova Lane - Paper Moon (Official Audio)", "Mira Sol - Copper Sky [Official Music Video]", "Violet Hour", "Say It Plain", "Half a World Away From the Place We Used to Call Home", "Marigold | Official Visualizer", "Glass Garden (Lyric Video)", "Violet Hour"]
+NOTE ok      and nothing else came after them
+    t =   210.49s Tear Down
+    t =   210.49s     Terminate stream.yattee.app:58520
+Test Case '-[TapTests.ScreenTests testFavoritesOnTheHomeScreen]' passed (212.271 seconds).
+Test Case '-[TapTests.ScreenTests testPauseWhileSongsCross]' started.
+    t =     0.00s Start Test at 2026-12-31 07:21:47.867
+    t =     0.09s Set Up
+    t =     0.10s Open stream.yattee.app
+    t =     0.10s     Launch stream.yattee.app
+    t =     1.98s         Setting up automation session
+    t =     2.51s         Wait for stream.yattee.app to idle
+    t =     6.19s Waiting 40.0s for "Queue" Button to exist
+    t =     7.31s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     7.31s         Checking existence of `"Queue" Button`
+NOTE ok      it plays
+NOTE ok      two songs cross
+    t =    30.31s Checking existence of `"player.expandedSheet" Any`
+    t =    30.41s Get all elements bound by index for: Elements matching predicate 'label == "Pause"'
+    t =    30.58s Find the Button (Element at index 0)
+    t =    30.74s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (215.0, 667.7)
+    t =    30.74s     Wait for stream.yattee.app to idle
+    t =    30.75s     Find the Application 'stream.yattee.app'
+    t =    30.99s     Check for interrupting elements affecting "Player" Application
+    t =    31.25s     Synthesize event
+    t =    31.25s         Find the Application 'stream.yattee.app'
+    t =    31.41s         Find the Application 'stream.yattee.app'
+    t =    31.67s         Find the Application 'stream.yattee.app'
+    t =    32.38s     Wait for stream.yattee.app to idle
+NOTE ok      Pause ends the last one
+NOTE ok      and it stays quiet: 3.0737259064625384 and 3.4792586564625387
+    t =    34.70s Checking existence of `"player.expandedSheet" Any`
+    t =    34.72s Get all elements bound by index for: Elements matching predicate 'label == "Play"'
+    t =    34.76s Find the Button (Element at index 0)
+    t =    34.79s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (215.0, 667.7)
+    t =    34.79s     Wait for stream.yattee.app to idle
+    t =    34.80s     Find the Application 'stream.yattee.app'
+    t =    34.87s     Check for interrupting elements affecting "Player" Application
+    t =    34.97s     Synthesize event
+    t =    34.97s         Find the Application 'stream.yattee.app'
+    t =    35.03s         Find the Application 'stream.yattee.app'
+    t =    35.11s         Find the Application 'stream.yattee.app'
+    t =    35.45s     Wait for stream.yattee.app to idle
+NOTE ok      Play goes on with the new one
+NOTE ok      the next two cross
+    t =    52.20s Tap Button (First Match)
+    t =    52.21s     Wait for stream.yattee.app to idle
+    t =    52.24s     Find the Button (First Match)
+    t =    52.33s     Check for interrupting elements affecting "Pause" Button
+    t =    52.61s     Synthesize event
+    t =    52.99s     Wait for stream.yattee.app to idle
+NOTE ok      a tap on the button in that moment pauses too: paused audio  at 0 s, waits for picture: 0, Don't You Want Me
+NOTE         now Don't You Want Me, before Rick Astley - Never Gonna Give You Up (Official Video)
+    t =    56.11s Tear Down
+    t =    56.11s     Terminate stream.yattee.app:70105
+Test Case '-[TapTests.ScreenTests testPauseWhileSongsCross]' passed (57.708 seconds).
+Test Case '-[TapTests.ScreenTests testPlayerGoesOn]' started.
+    t =     0.02s Start Test at 2026-12-31 07:22:45.590
+    t =     0.10s Set Up
+    t =     0.10s Open stream.yattee.app
+    t =     0.11s     Launch stream.yattee.app
+    t =     1.40s         Setting up automation session
+    t =     1.85s         Wait for stream.yattee.app to idle
+    t =     4.99s Waiting 40.0s for "Queue" Button to exist
+    t =     5.99s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     5.99s         Checking existence of `"Queue" Button`
+NOTE ok      it plays
+    t =     9.93s Checking existence of `"player.expandedSheet" Any`
+    t =    10.32s Get all elements bound by index for: Elements matching predicate 'label == "Pause"'
+    t =    10.45s Find the Button (Element at index 0)
+    t =    10.57s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (215.0, 642.7)
+    t =    10.57s     Wait for stream.yattee.app to idle
+    t =    10.58s     Find the Application 'stream.yattee.app'
+    t =    10.77s     Check for interrupting elements affecting "Player" Application
+    t =    10.94s     Synthesize event
+    t =    10.95s         Find the Application 'stream.yattee.app'
+    t =    11.07s         Find the Application 'stream.yattee.app'
+    t =    11.25s         Find the Application 'stream.yattee.app'
+    t =    11.84s     Wait for stream.yattee.app to idle
+NOTE ok      Pause pauses
+    t =    12.18s Checking existence of `"player.expandedSheet" Any`
+    t =    12.23s Get all elements bound by index for: Elements matching predicate 'label == "Play"'
+    t =    12.42s Find the Button (Element at index 0)
+    t =    12.52s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (215.0, 642.7)
+    t =    12.52s     Wait for stream.yattee.app to idle
+    t =    12.54s     Find the Application 'stream.yattee.app'
+    t =    12.70s     Check for interrupting elements affecting "Player" Application
+    t =    12.84s     Synthesize event
+    t =    12.84s         Find the Application 'stream.yattee.app'
+    t =    12.92s         Find the Application 'stream.yattee.app'
+    t =    13.01s         Find the Application 'stream.yattee.app'
+    t =    13.38s     Wait for stream.yattee.app to idle
+NOTE ok      Play goes on
+    t =    13.39s Checking existence of `"player.expandedSheet" Any`
+    t =    13.46s Get all elements bound by index for: Elements matching predicate 'label == "Add to playlist"'
+    t =    13.67s Find the Button (Element at index 0)
+    t =    14.03s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (334.0, 522.7)
+    t =    14.03s     Wait for stream.yattee.app to idle
+    t =    14.05s     Find the Application 'stream.yattee.app'
+    t =    14.21s     Check for interrupting elements affecting "Player" Application
+    t =    14.41s     Synthesize event
+    t =    14.42s         Find the Application 'stream.yattee.app'
+    t =    14.58s         Find the Application 'stream.yattee.app'
+    t =    14.76s         Find the Application 'stream.yattee.app'
+    t =    15.25s     Wait for stream.yattee.app to idle
+    t =    16.22s Waiting 8.0s for Any (First Match) to exist
+    t =    17.28s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    17.28s         Checking existence of `Any (First Match)`
+NOTE ok      the plus offers the playlists
+    t =    19.36s Checking existence of `"player.expandedSheet" Any`
+    t =    19.42s Get all elements bound by index for: Elements matching predicate 'label == "Close"'
+    t =    19.55s Get all elements bound by index for: Elements matching predicate 'label == "Close"'
+    t =    19.84s Find the Button (Element at index 0)
+    t =    20.10s Find the Button (Element at index 1)
+    t =    20.39s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (369.6, 823.2)
+    t =    20.39s     Wait for stream.yattee.app to idle
+    t =    20.40s     Find the Application 'stream.yattee.app'
+    t =    20.54s     Check for interrupting elements affecting "Player" Application
+    t =    20.78s     Synthesize event
+    t =    20.79s         Find the Application 'stream.yattee.app'
+    t =    20.99s         Find the Application 'stream.yattee.app'
+    t =    21.21s         Find the Application 'stream.yattee.app'
+    t =    21.68s     Wait for stream.yattee.app to idle
+    t =    23.93s Checking existence of `"player.expandedSheet" Any`
+    t =    24.00s Get all elements bound by index for: Elements matching predicate 'label == "Next"'
+    t =    24.13s Find the Button (Element at index 0)
+    t =    24.29s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (293.7, 642.7)
+    t =    24.29s     Wait for stream.yattee.app to idle
+    t =    24.31s     Find the Application 'stream.yattee.app'
+    t =    24.49s     Check for interrupting elements affecting "Player" Application
+    t =    24.68s     Synthesize event
+    t =    24.69s         Find the Application 'stream.yattee.app'
+    t =    24.82s         Find the Application 'stream.yattee.app'
+    t =    25.00s         Find the Application 'stream.yattee.app'
+    t =    25.58s     Wait for stream.yattee.app to idle
+NOTE ok      Next plays the next song
+    t =    26.53s Checking existence of `"player.expandedSheet" Any`
+    t =    26.56s Get all elements bound by index for: Elements matching predicate 'label == "Queue"'
+    t =    26.66s Find the Button (Element at index 0)
+    t =    26.78s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (277.2, 782.7)
+    t =    26.78s     Wait for stream.yattee.app to idle
+    t =    26.78s     Find the Application 'stream.yattee.app'
+    t =    26.90s     Check for interrupting elements affecting "Player" Application
+    t =    27.08s     Synthesize event
+    t =    27.09s         Find the Application 'stream.yattee.app'
+    t =    27.25s         Find the Application 'stream.yattee.app'
+    t =    27.55s         Find the Application 'stream.yattee.app'
+    t =    28.03s     Wait for stream.yattee.app to idle
+    t =    28.56s Waiting 8.0s for "Shuffle and repeat" Button to exist
+    t =    29.61s     Checking `Expect predicate `existsNoRetry == 1` for object "Shuffle and repeat" Button`
+    t =    29.61s         Checking existence of `"Shuffle and repeat" Button`
+NOTE ok      the queue opens
+    t =    31.62s Find the Application 'stream.yattee.app'
+NOTE ok      the queue has clean texts []
+NOTE         now Rick Astley - Never Gonna Give You Up (Official Video), next Don't You Want Me
+    t =    31.95s Tear Down
+    t =    31.95s     Terminate stream.yattee.app:72036
+Test Case '-[TapTests.ScreenTests testPlayerGoesOn]' passed (34.536 seconds).
+Test Case '-[TapTests.ScreenTests testSearch]' started.
+    t =     0.00s Start Test at 2026-12-31 07:23:20.122
+    t =     0.09s Set Up
+    t =     0.09s Open stream.yattee.app
+    t =     0.09s     Launch stream.yattee.app
+    t =     1.16s         Setting up automation session
+    t =     1.91s         Wait for stream.yattee.app to idle
+    t =     7.22s Waiting 20.0s for Any (First Match) to exist
+    t =     8.23s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =     8.23s         Checking existence of `Any (First Match)`
+NOTE ok      recent searches show
+    t =     8.59s Waiting 8.0s for Any (First Match) to exist
+    t =     9.62s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =     9.62s         Checking existence of `Any (First Match)`
+NOTE ok      with what was searched
+    t =     9.71s Checking existence of `Any (First Match)`
+NOTE ok      nothing asks for a key
+    t =     9.83s Waiting 8.0s for SearchField (First Match) to exist
+    t =    10.85s     Checking `Expect predicate `existsNoRetry == 1` for object SearchField (First Match)`
+    t =    10.85s         Checking existence of `SearchField (First Match)`
+NOTE ok      there is a search field
+    t =    10.93s Tap SearchField (First Match)
+    t =    10.93s     Wait for stream.yattee.app to idle
+    t =    10.93s     Find the SearchField (First Match)
+    t =    11.00s     Check for interrupting elements affecting "Songs and artists" SearchField
+    t =    11.06s     Synthesize event
+    t =    11.37s     Wait for stream.yattee.app to idle
+    t =    12.11s Waiting 10.0s for Keyboard (First Match) to exist
+    t =    13.16s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =    13.16s         Checking existence of `Keyboard (First Match)`
+NOTE ok      a tap on it opens the keyboard
+    t =    14.19s Type 'nova' into "Songs and artists" SearchField
+    t =    14.19s     Wait for stream.yattee.app to idle
+    t =    14.19s     Find the "Songs and artists" SearchField
+    t =    14.31s     Check for interrupting elements affecting "Songs and artists" SearchField
+    t =    14.37s     Synthesize event
+    t =    14.65s     Wait for stream.yattee.app to idle
+    t =    17.36s Get all elements bound by index for: Elements matching predicate '"search.recent" IN identifiers'
+    t =    17.43s Find the "search.recent" Button
+NOTE ok      typing offers the recent searches that fit: ["nova lane"]
+    t =    17.48s Waiting 5.0s for Button (First Match) to exist
+    t =    18.53s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    18.53s         Checking existence of `Button (First Match)`
+NOTE ok      and the artist
+    t =    18.98s Type ' paper
+' into "Songs and artists" SearchField
+    t =    18.98s     Wait for stream.yattee.app to idle
+    t =    18.99s     Find the "Songs and artists" SearchField
+    t =    19.08s     Check for interrupting elements affecting "Songs and artists" SearchField
+    t =    19.13s     Synthesize event
+    t =    19.45s     Wait for stream.yattee.app to idle
+    t =    21.74s Waiting 12.0s for Any (First Match) to exist
+    t =    22.76s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    22.76s         Checking existence of `Any (First Match)`
+NOTE ok      songs are found
+    t =    22.84s Waiting 8.0s for Any (First Match) to exist
+    t =    23.86s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    23.86s         Checking existence of `Any (First Match)`
+NOTE ok      names come without HTML codes
+    t =    23.92s Checking existence of `Any (First Match)`
+NOTE ok      no hour-long mixes
+    t =    24.06s Checking existence of `Any (First Match)`
+NOTE ok      with their lengths
+    t =    24.12s Find the Application 'stream.yattee.app'
+NOTE ok      Search has clean texts []
+    t =    26.48s Checking existence of `"search.tab.videos" Button`
+NOTE ok      there is a tab for videos
+    t =    26.53s Tap "search.tab.videos" Button
+    t =    26.53s     Wait for stream.yattee.app to idle
+    t =    26.54s     Find the "search.tab.videos" Button
+    t =    26.58s     Check for interrupting elements affecting "search.tab.videos" Button
+    t =    26.63s     Synthesize event
+    t =    26.94s     Wait for stream.yattee.app to idle
+    t =    28.20s Waiting 8.0s for Any (First Match) to exist
+    t =    29.26s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    29.27s         Checking existence of `Any (First Match)`
+NOTE ok      videos are found
+    t =    31.07s Find the Application 'stream.yattee.app'
+NOTE ok      videos has clean texts []
+    t =    31.14s Checking existence of `"search.tab.artists" Button`
+NOTE ok      there is a tab for artists
+    t =    31.18s Tap "search.tab.artists" Button
+    t =    31.18s     Wait for stream.yattee.app to idle
+    t =    31.18s     Find the "search.tab.artists" Button
+    t =    31.21s     Check for interrupting elements affecting "search.tab.artists" Button
+    t =    31.25s     Synthesize event
+    t =    31.57s     Wait for stream.yattee.app to idle
+    t =    33.14s Waiting 8.0s for Any (First Match) to exist
+    t =    34.19s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    34.20s         Checking existence of `Any (First Match)`
+NOTE ok      artists are found
+    t =    36.02s Find the Application 'stream.yattee.app'
+NOTE ok      artists has clean texts []
+    t =    36.13s Checking existence of `"search.tab.albums" Button`
+NOTE ok      there is a tab for albums
+    t =    36.19s Tap "search.tab.albums" Button
+    t =    36.19s     Wait for stream.yattee.app to idle
+    t =    36.19s     Find the "search.tab.albums" Button
+    t =    36.24s     Check for interrupting elements affecting "search.tab.albums" Button
+    t =    36.28s     Synthesize event
+    t =    36.59s     Wait for stream.yattee.app to idle
+    t =    38.14s Waiting 8.0s for Any (First Match) to exist
+    t =    39.18s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    39.18s         Checking existence of `Any (First Match)`
+NOTE ok      albums are found
+    t =    41.12s Find the Application 'stream.yattee.app'
+NOTE ok      albums has clean texts []
+    t =    41.29s Tap "search.tab.songs" Button
+    t =    41.29s     Wait for stream.yattee.app to idle
+    t =    41.30s     Find the "search.tab.songs" Button
+    t =    41.39s     Check for interrupting elements affecting "search.tab.songs" Button
+    t =    41.47s     Synthesize event
+    t =    41.83s     Wait for stream.yattee.app to idle
+    t =    41.95s Waiting 8.0s for Any (First Match) to exist
+    t =    43.02s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    43.02s         Checking existence of `Any (First Match)`
+NOTE ok      Search shows Slow Harbour
+    t =    43.11s Find the Any (First Match)
+    t =    43.20s Find the Application 'stream.yattee.app'
+    t =    43.26s Find the "video.row.find0000004-video.row.find0000004-video.row.find0000004" Button
+    t =    43.31s Find the "video.row.find0000004-video.row.find0000004-video.row.find0000004" Button
+    t =    43.36s Tap Application 'stream.yattee.app'[0.00, 0.00] -> (191.0, 351.0)
+    t =    43.36s     Wait for stream.yattee.app to idle
+    t =    43.37s     Find the Application 'stream.yattee.app'
+    t =    43.41s     Check for interrupting elements affecting "Player" Application
+    t =    43.47s     Synthesize event
+    t =    43.48s         Find the Application 'stream.yattee.app'
+    t =    43.51s         Find the Application 'stream.yattee.app'
+    t =    43.55s         Find the Application 'stream.yattee.app'
+    t =    43.88s     Wait for stream.yattee.app to idle
+NOTE ok      Slow Harbour from Search plays
+NOTE         heard 0.41 s after the tap
+    t =    48.71s Tear Down
+    t =    48.75s     Terminate stream.yattee.app:72815
+Test Case '-[TapTests.ScreenTests testSearch]' passed (51.416 seconds).
+Test Case '-[TapTests.ScreenTests testSongsEndWhole]' started.
+    t =     0.00s Start Test at 2026-12-31 07:24:11.540
+    t =     0.09s Set Up
+    t =     0.09s Open stream.yattee.app
+    t =     0.10s     Launch stream.yattee.app
+    t =     0.67s         Setting up automation session
+    t =     1.90s         Wait for stream.yattee.app to idle
+    t =     5.20s Waiting 40.0s for "Queue" Button to exist
+    t =     6.28s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     6.28s         Checking existence of `"Queue" Button`
+NOTE ok      it plays
+NOTE ok      the next song plays
+NOTE         the song was heard to 26.00 of 26 s
+NOTE ok      the song was heard to its end
+NOTE ok      and no other one over it
+    t =    35.12s Tear Down
+    t =    35.12s     Terminate stream.yattee.app:74493
+Test Case '-[TapTests.ScreenTests testSongsEndWhole]' passed (37.604 seconds).
+Test Suite 'ScreenTests' passed at 2026-12-31 07:24:49.145.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 494.924 (494.948) seconds
+Test Suite 'TapTests' started at 2026-12-31 07:24:49.148.
+Test Case '-[TapTests.TapTests testSongsFollowEachOther]' started.
+    t =     0.00s Start Test at 2026-12-31 07:24:49.149
+    t =     0.06s Set Up
+    t =     0.06s Open stream.yattee.app
+    t =     0.06s     Launch stream.yattee.app
+    t =     1.99s         Setting up automation session
+    t =     2.11s         Wait for stream.yattee.app to idle
+    t =     5.43s Waiting 40.0s for "Queue" Button to exist
+    t =     6.44s     Checking `Expect predicate `existsNoRetry == 1` for object "Queue" Button`
+    t =     6.44s         Checking existence of `"Queue" Button`
+NOTE from 7.5 s into a 9 s song to the next one playing: 2.6 s
+    t =    18.58s Checking existence of `StaticText (First Match)`
+    t =    19.28s Tear Down
+    t =    19.29s     Terminate stream.yattee.app:75479
+Test Case '-[TapTests.TapTests testSongsFollowEachOther]' passed (24.491 seconds).
+Test Suite 'TapTests' passed at 2026-12-31 07:25:13.640.
+	 Executed 1 test, with 0 failures (0 unexpected) in 24.491 (24.492) seconds
+Test Suite 'TapTests.xctest' passed at 2026-12-31 07:25:13.640.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 519.415 (519.444) seconds
+Test Suite 'Selected tests' passed at 2026-12-31 07:25:13.644.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 519.415 (519.448) seconds
+2026-12-31 07:25:15.817 xcodebuild[54315:611295] [MT] IDETestOperationsObserverDebug: 530.639 elapsed -- Testing started completed.
+2026-12-31 07:25:15.817 xcodebuild[54315:611295] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-31 07:25:15.817 xcodebuild[54315:611295] [MT] IDETestOperationsObserverDebug: 530.639 sec, +530.639 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/_temp/bench/taps-build/Logs/Test/Test-Taps-2026.12.31_07-16-08-+0000.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
