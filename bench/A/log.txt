@@ -8,3 +8,9 @@ Preview build prepared.
 12:25:17 phone iPhone 15 Pro Max 9DDF57F9-F65D-46F9-A93A-ADFCE3D7D0F0
 /Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 60:   514 Terminated: 15          nohup python3 "$base/serving/server.py" art > "$base/server.log" 2>&1
 12:25:26 taps on        1 tests
+12:27:29 xcodebuild test: 0
+/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 79:  1343 Terminated: 15          ( while sleep 20; do
+    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
+done )
+Test Case '-[TapTests.TapTests testSmoothLyrics]' passed (114.153 seconds).
+** TEST SUCCEEDED **
