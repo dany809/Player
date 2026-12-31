@@ -51,6 +51,8 @@ final class BackendFactory {
             // a song after the player was closed, and must not slow this one down.
             Task {
                 try? await Task.sleep(for: .seconds(8))
+                // An engine has a view to draw on, which can't be made while the app is away.
+                await MPVBackend.untilInFront()
                 guard backendPool[type] == nil else { return }
                 await prewarmBackend(type: type)
             }

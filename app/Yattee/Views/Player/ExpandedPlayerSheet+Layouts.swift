@@ -710,6 +710,15 @@ extension ExpandedPlayerSheet {
             if drawsBlack {
                 Color.black
                     .frame(width: safeScreenWidth, height: containerHeight)
+                // A video that was held upright leaves room at its sides. The cover fills it.
+                if !isFullscreen, safeVideoWidth < safeScreenWidth - 1, playerState?.showsPicture == true, let displayedThumbnailImage {
+                    displayedThumbnailImage.resizable().aspectRatio(contentMode: .fill)
+                        .frame(width: safeScreenWidth, height: containerHeight)
+                        .blur(radius: 28, opaque: true)
+                        .overlay(Color.black.opacity(0.4))
+                        .clipped()
+                        .transition(.opacity)
+                }
             }
 
             // Video layer - scaled with panscan, centered
@@ -757,23 +766,17 @@ extension ExpandedPlayerSheet {
                         }
                     }
                     .frame(width: safeVideoWidth, height: safeVideoHeight)
+                    // It lies under the video. So it is there at once when the video goes, and
+                    // goes itself when the next one covers it. In between nothing is black.
                     .opacity(showThumbnail ? 1 : 0)
-                    .animation(.easeInOut(duration: 0.2), value: showThumbnail)
+                    .animation(showThumbnail ? nil : .linear(duration: 0.01).delay(0.25), value: showThumbnail)
                     .transition(.opacity.animation(.easeInOut(duration: 0.3)))
                     .animation(.easeInOut(duration: 0.3), value: video.id)
                 }
 
                 // Video player layer - fades in when ready
-                if let backend = playerService?.currentBackend as? MPVBackend,
-                   let playerState,
-                   info.hasBackend {
-                    MPVVideoView(backend: backend, playerState: playerState)
-                        .frame(width: safeVideoWidth, height: safeVideoHeight)
-                        // Only show video when both first frame is ready AND buffer is ready
-                        // This prevents showing a frozen frame before playback can start smoothly
-                        // Hide for audio-only streams - show thumbnail instead
-                        .opacity(info.hasBackend && playerState.showsPicture ? 1 : 0)
-                        .animation(.easeInOut(duration: 0.2), value: info.hasBackend && playerState.showsPicture)
+                if let playerService {
+                    PlayerPictures(player: playerService, hasPicture: info.hasBackend, size: CGSize(width: safeVideoWidth, height: safeVideoHeight))
                 }
 
                 // Fallback when no video is set
@@ -830,7 +833,7 @@ extension ExpandedPlayerSheet {
                     isFullscreen: !isPortraitPanelVisible,
                     isWidescreenVideo: playerState.displayAspectRatio > 1.0,
                     onClose: { [self] in
-                        closeVideo()
+                        makeSmall()
                     },
                     onTogglePiP: {
                         if let mpvBackend = playerService.currentBackend as? MPVBackend {
@@ -864,10 +867,7 @@ extension ExpandedPlayerSheet {
                     onShowQueue: { [self] in
                         presentSheet(.queue())
                     },
-                    onVolumeChanged: { [weak appEnvironment] volume in
-                        playerService.currentBackend?.volume = volume
-                        appEnvironment?.settingsManager.playerVolume = volume
-                    },
+                    onVolumeChanged: { playerService.currentBackend?.volume = $0 },
                     onMuteToggled: {
                         let newMuted = !playerState.isMuted
                         playerService.currentBackend?.isMuted = newMuted
@@ -948,7 +948,7 @@ extension ExpandedPlayerSheet {
                 isFullscreen: !isPortraitPanelVisible,
                 isWidescreenVideo: playerState.displayAspectRatio > 1.0,
                 onClose: { [self] in
-                    closeVideo()
+                    makeSmall()
                 },
                 onTogglePiP: {
                     if let mpvBackend = backend as? MPVBackend {
@@ -996,10 +996,7 @@ extension ExpandedPlayerSheet {
                 videoFitHeight: videoFitHeight,
                 topBarOffset: topBarOffset,
                 horizontalSafeArea: horizontalSafeArea,
-                onVolumeChanged: { [weak appEnvironment] volume in
-                    playerService.currentBackend?.volume = volume
-                    appEnvironment?.settingsManager.playerVolume = volume
-                },
+                onVolumeChanged: { playerService.currentBackend?.volume = $0 },
                 onMuteToggled: {
                     let newMuted = !playerState.isMuted
                     playerService.currentBackend?.isMuted = newMuted
@@ -1251,22 +1248,14 @@ extension ExpandedPlayerSheet {
                         }
                         .frame(width: videoWidth, height: videoHeight)
                         .opacity(showThumbnail ? 1 : 0)
-                        .animation(.easeInOut(duration: 0.2), value: showThumbnail)
+                        .animation(showThumbnail ? nil : .linear(duration: 0.01).delay(0.25), value: showThumbnail)
                         .transition(.opacity.animation(.easeInOut(duration: 0.3)))
                         .animation(.easeInOut(duration: 0.3), value: video.id)
                     }
 
                     // Video player layer - fades in when ready
-                    if let backend = playerService?.currentBackend as? MPVBackend,
-                       let playerState,
-                       info.hasBackend {
-                        MPVVideoView(backend: backend, playerState: playerState)
-                            .frame(width: videoWidth, height: videoHeight)
-                            // Only show video when both first frame is ready AND buffer is ready
-                            // This prevents showing a frozen frame before playback can start smoothly
-                            // Hide for audio-only streams - show thumbnail instead
-                            .opacity(info.hasBackend && playerState.showsPicture ? 1 : 0)
-                            .animation(.easeInOut(duration: 0.2), value: info.hasBackend && playerState.showsPicture)
+                    if let playerService {
+                        PlayerPictures(player: playerService, hasPicture: info.hasBackend, size: CGSize(width: videoWidth, height: videoHeight))
                     }
 
                     // Fallback when no video is set
@@ -1325,7 +1314,7 @@ extension ExpandedPlayerSheet {
                     isFullscreen: true, // In widescreen layout = fullscreen
                     isWidescreenVideo: playerState.displayAspectRatio > 1.0,
                     onClose: { [self] in
-                        closeVideo()
+                        makeSmall()
                     },
                     onTogglePiP: {
                         if let mpvBackend = playerService.currentBackend as? MPVBackend {
@@ -1353,10 +1342,7 @@ extension ExpandedPlayerSheet {
                     videoAreaTop: (availableHeight - videoHeight) / 2,
                     videoAreaHeight: videoHeight,
                     videoFitHeight: fitSize.height,
-                    onVolumeChanged: { [weak appEnvironment] volume in
-                        playerService.currentBackend?.volume = volume
-                        appEnvironment?.settingsManager.playerVolume = volume
-                    },
+                    onVolumeChanged: { playerService.currentBackend?.volume = $0 },
                     onMuteToggled: {
                         let newMuted = !playerState.isMuted
                         playerService.currentBackend?.isMuted = newMuted

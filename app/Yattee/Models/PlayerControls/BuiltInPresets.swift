@@ -53,7 +53,7 @@ extension LayoutPreset {
             .defaultConfiguration(for: .close)
         ]
 
-        // Bottom buttons: time, queue (wideOnly), playNext (wideOnly), spacer, contextMenu (wideOnly), settings, PiP, fullscreen
+        // Bottom buttons: time, queue (wideOnly), spacer, settings, PiP, fullscreen
         let bottomButtons: [ControlButtonConfiguration] = [
             ControlButtonConfiguration(
                 buttonType: .timeDisplay,
@@ -61,10 +61,6 @@ extension LayoutPreset {
             ),
             ControlButtonConfiguration(
                 buttonType: .queue,
-                visibilityMode: .wideOnly
-            ),
-            ControlButtonConfiguration(
-                buttonType: .playNext,
                 visibilityMode: .wideOnly
             ),
             .flexibleSpacer(),

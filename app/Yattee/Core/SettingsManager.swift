@@ -40,7 +40,6 @@ final class SettingsManager {
     var _backgroundPlaybackEnabled: Bool?
     var _preferredAudioLanguage: String?
     var _preferredSubtitlesLanguage: String?
-    var _playerVolume: Float?
     var _allowSoftwareDecodedFormats: Bool?
     var _audioOnlyModeEnabled: Bool?
 
@@ -326,7 +325,6 @@ final class SettingsManager {
         _backgroundPlaybackEnabled = nil
         _preferredAudioLanguage = nil
         _preferredSubtitlesLanguage = nil
-        _playerVolume = nil
         _allowSoftwareDecodedFormats = nil
         _audioOnlyModeEnabled = nil
         _returnYouTubeDislikeEnabled = nil

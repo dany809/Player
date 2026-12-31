@@ -649,7 +649,11 @@ final class MPVClient: @unchecked Sendable {
             // loadfile + audio-add approach instead of EDL.
             let hasHeaders = httpHeaders != nil && !httpHeaders!.isEmpty
             let shouldUseEDL = useEDL && !hasHeaders
-            
+            // Without the picture there is nothing to play in a file that has nothing else.
+            // mpv gives such a file up before the sound can be added.
+            var (url, audioURL) = (url, audioURL)
+            if disableVideoTrack, !shouldUseEDL, let sound = audioURL { (url, audioURL) = (sound, nil) }
+
             let loadString: String
             if let audioURL, shouldUseEDL {
                 // Use EDL to combine video and audio into single virtual file
@@ -727,6 +731,39 @@ final class MPVClient: @unchecked Sendable {
     func seekAsync(to time: Double, mode: String = "absolute") {
         commandAsync(["seek", String(time), mode])
     }
+
+    // MARK: - The picture of a song that plays
+
+    /// Adds a picture from an address of its own and shows it. mpv opens it beside the
+    /// song, which goes on being heard, and starts it where the song is by then.
+    func addPictureAsync(_ url: URL) {
+        commandAsync(["video-add", url.absoluteString, "select"])
+    }
+
+    /// For a picture that joins a song on its way. mpv would show its first frame and hold the
+    /// second one back until the sound is over that the iPhone already has, which is some
+    /// seconds, and then it would hurry after the song. This way the picture follows the clock
+    /// from its first frame on, while mpv counts that sound in.
+    func letPictureFollowClock(_ follows: Bool) {
+        mpvQueue.async { [weak self] in
+            guard let self, let mpv, !isDestroyed else { return }
+            func text(_ name: String) -> String {
+                guard let found = mpv_get_property_string(mpv, name) else { return "" }
+                defer { mpv_free(found) }
+                return String(cString: found)
+            }
+            if follows {
+                if usualPace == nil { usualPace = (text("mc"), text("autosync")) }
+                mpv_set_property_string(mpv, "mc", "100")
+                mpv_set_property_string(mpv, "autosync", "10000")
+            } else if let usualPace {
+                // What mpv starts with is not always something it accepts later.
+                if mpv_set_property_string(mpv, "mc", usualPace.correction) < 0 { mpv_set_property_string(mpv, "mc", "0.016") }
+                if mpv_set_property_string(mpv, "autosync", usualPace.smoothing) < 0 { mpv_set_property_string(mpv, "autosync", "no") }
+            }
+        }
+    }
+    private var usualPace: (correction: String, smoothing: String)?
 
     // MARK: - Subtitles
 

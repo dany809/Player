@@ -46,6 +46,7 @@ struct MPVRenderViewRepresentable: UIViewRepresentable {
         // Swap the player view if backend changed
         if let container = uiView as? MPVContainerView,
            let playerView = backend.playerView {
+            container.backend = backend
             container.setPlayerView(playerView)
         }
 
@@ -90,9 +91,10 @@ private class MPVContainerView: UIView {
 
         // If we have the player view, transfer it to another living container
         if let playerView = currentPlayerView {
-            // Find another container that's still alive and in the view hierarchy
+            // Find another container that's still alive and in the view hierarchy.
+            // Not one that belongs to another engine, such as that of the next song.
             for container in MPVContainerView.livingContainers.allObjects {
-                if container !== self && container.window != nil {
+                if container !== self && container.window != nil && backend != nil && container.backend === backend {
                     MPVLogging.log("MPVContainerView deinit: transferring player view to surviving container",
                         details: "from:\(containerID.uuidString.prefix(8)) to:\(container.containerID.uuidString.prefix(8))")
                     container.setPlayerView(playerView, force: true)
@@ -167,6 +169,7 @@ private class MPVContainerView: UIView {
         ])
         currentPlayerView = playerView
         backend?.setVideoFillsFrame(fillsFrame)
+        backend?.pictureMoved(to: self)
         // Size it (and re-render its framebuffer) before anyone reacts to the move
         if !bounds.isEmpty {
             layoutIfNeeded()
