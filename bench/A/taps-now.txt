@@ -15,6 +15,7 @@ Test Case '-[TapTests.VideoTests testLongAway]' passed (65.981 seconds).
 Test Case '-[TapTests.VideoTests testNextAndPrevious]' passed (59.470 seconds).
 Test Case '-[TapTests.VideoTests testPages]' passed (83.273 seconds).
 Test Case '-[TapTests.VideoTests testQuality]' passed (40.590 seconds).
+Test Case '-[TapTests.VideoTests testQuickChanges]' passed (32.969 seconds).
 
 ok      Favorites open
 ok      with nothing on, the song plays at once: playing audio  at 0 s, waits for picture: 0, Say It Plain
@@ -156,3 +157,7 @@ ok      one can choose 720p
 ok      720p: playing video 1280x720 at 32 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
         720p: no sound for 0.00 s, no picture for 0.00 s, the time stood still for 0.05 s, sound and picture 0.18 s apart
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      it ends with the video: playing video 1280x720 at 14 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        to and fro: no sound for 0.00 s, no picture for 2.09 s, the time stood still for 0.49 s, sound and picture 0.21 s apart
+ok      and stays there: playing video 1280x720 at 18 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      and with the sound: playing audio  at 27 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
