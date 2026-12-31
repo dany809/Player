@@ -56,15 +56,10 @@ private struct VideoSwipeActionsModifier: ViewModifier {
 }
 
 extension AppEnvironment {
-    /// Next is now when nothing plays yet. A song that waits already moves up.
+    /// Next is now when nothing plays yet.
     func playNext(_ song: Video) {
-        let state = playerService.state
-        guard state.currentVideo != nil else { return playerService.openVideo(song) }
-        if let place = state.queue.firstIndex(where: { $0.video.id == song.id }) {
-            if place > 0 { queueManager.moveQueueItem(from: place, to: 0) }
-        } else {
-            queueManager.playNext(song)
-        }
+        guard playerService.state.currentVideo != nil else { return playerService.openVideo(song) }
+        queueManager.playNext(song)
         toastManager.showSuccess(String(localized: "linkAction.done.playNext", defaultValue: "Playing next"), subtitle: song.title)
     }
 
