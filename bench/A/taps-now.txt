@@ -6,6 +6,7 @@ Test Case '-[TapTests.VideoTests testAudioAndVideo]' passed (65.227 seconds).
 Test Case '-[TapTests.VideoTests testAwayAndBack]' passed (50.941 seconds).
 Test Case '-[TapTests.VideoTests testCrossing]' passed (62.425 seconds).
 Test Case '-[TapTests.VideoTests testCrossingElsewhere]' passed (54.976 seconds).
+Test Case '-[TapTests.VideoTests testCrossingWhileAway]' passed (54.047 seconds).
 
 ok      Favorites open
 ok      with nothing on, the song plays at once: playing audio  at 0 s, waits for picture: 0, Say It Plain
@@ -88,3 +89,9 @@ ok      and in the small player
 ok      it goes on there: playing video 1280x720 at 7 s, waits for picture: 0, Don't You Want Me
         in the small player: no sound for 0.00 s, no picture for 0.60 s, the time stood still for 1.44 s, sound and picture 0.14 s apart
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      away, the second song plays: playing audio  at 7 s, waits for picture: 1, Rick Astley - Never Gonna Give You Up (Official Video)
+        from one into the next while away: no sound for 0.00 s, no picture for 13.12 s, the time stood still for 1.30 s, sound and picture 0.05 s apart
+ok      and its picture is there: playing video 1280x720 at 16 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+        back in the app: no sound for 0.00 s, no picture for 0.72 s, the time stood still for 0.41 s, sound and picture 0.03 s apart
+ok      the third song follows: playing video 1280x720 at 6 s, waits for picture: 0, Don't You Want Me
+ok      with its picture: playing video 1280x720 at 6 s, waits for picture: 0, Don't You Want Me
