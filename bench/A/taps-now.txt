@@ -16,6 +16,8 @@ Test Case '-[TapTests.TapTests testMenuOnHome]' passed (19.453 seconds).
 Test Case '-[TapTests.TapTests testShuffleFitsTheSong]' passed (15.542 seconds).
 Test Case '-[TapTests.TapTests testSleepTimerIsSet]' passed (21.379 seconds).
 Test Case '-[TapTests.TapTests testSmoothLists]' passed (87.568 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/TapTests.swift:186: error: -[TapTests.TapTests testSmoothPlayer] : Failed to get matching snapshot: Unable to perform work on main run loop, process main thread busy for 30.0s
+Test Case '-[TapTests.TapTests testSmoothPlayer]' failed (408.758 seconds).
 
 ok      the album opens
 ok      Half a World Away from an album in Video mode plays
