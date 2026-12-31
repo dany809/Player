@@ -1,16 +1,10 @@
-11:54:34 compile demo
+11:58:09 compile demo
 Ready for Xcode 26.
 Preview build prepared.
-7 files changed
-11:54:56 COMPILES demo
+4 files changed
+11:58:19 COMPILES demo
 ** BUILD SUCCEEDED **
 
-11:54:57 phone iPhone 15 Pro Max 9DDF57F9-F65D-46F9-A93A-ADFCE3D7D0F0
-/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 60: 92090 Terminated: 15          nohup python3 "$base/serving/server.py" art > "$base/server.log" 2>&1
-11:55:08 taps on        1 tests
-11:56:45 xcodebuild test: 0
-/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 79: 92972 Terminated: 15          ( while sleep 20; do
-    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
-done )
-Test Case '-[TapTests.TapTests testSmoothLyrics]' passed (88.293 seconds).
-** TEST SUCCEEDED **
+11:58:20 phone iPhone 15 Pro Max 9DDF57F9-F65D-46F9-A93A-ADFCE3D7D0F0
+/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 60:  6740 Terminated: 15          nohup python3 "$base/serving/server.py" art > "$base/server.log" 2>&1
+11:58:29 taps on        1 tests
