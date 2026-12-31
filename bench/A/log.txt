@@ -1,2 +1,8 @@
 05:58:33 phone iPhone 15 Pro Max F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8
 05:59:25 == match: signed as ABCDE12345.stream.yattee.probe, parent ''
+06:00:46 test: 65
+/Users/runner/work/_temp/bench/probe/Tests/ProbeTests.swift:19: error: -[TapTests.ProbeTests testTheSongOpensItsApp] : Failed to launch stream.yattee.probe: The request to open "stream.yattee.probe" failed. The request was denied by service delegate (SBMainWorkspace). (Underlying Error: The operation couldn’t be completed. The process failed to launch. (Underlying Error: The operation couldn’t be completed. Launch failed. (Underlying Error: Launchd job spawn failed)))
+** TEST FAILED **
+cat: /Users/runner/Library/Caches/player-taps/probe-match.txt: No such file or directory
+grep: /Users/runner/Library/Caches/player-taps/notes.txt: No such file or directory
+06:00:47 == star: signed as ABCDE12345.*, parent ''
