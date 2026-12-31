@@ -6,6 +6,9 @@ Test Case '-[TapTests.ScreenTests testCrossfade]' failed (142.687 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:779: error: -[TapTests.ScreenTests testCrossfadeOnTheHomeScreen] : failed - the last one fades out
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:780: error: -[TapTests.ScreenTests testCrossfadeOnTheHomeScreen] : failed - the next one swells
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:781: error: -[TapTests.ScreenTests testCrossfadeOnTheHomeScreen] : failed - and the last one is played to its end
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:818: error: -[TapTests.ScreenTests testCrossfadeOnTheHomeScreen] : failed - song 3 plays
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:823: error: -[TapTests.ScreenTests testCrossfadeOnTheHomeScreen] : failed - and the app shows it when it is back
+Test Case '-[TapTests.ScreenTests testCrossfadeOnTheHomeScreen]' failed (162.929 seconds).
 
 ok      it plays
 ok      the next song plays
@@ -36,3 +39,7 @@ FAILED  the next one swells
 FAILED  and the last one is played to its end
 ok      then the next one goes on alone
 FAILED  song 3 plays
+FAILED  and the app shows it when it is back
+ok      Favorites open
+ok      with nothing on, the song plays at once: playing audio  at 0 s, waits for picture: 0, Say It Plain
+ok      a pull closes the player
