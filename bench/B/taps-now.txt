@@ -5,6 +5,7 @@ Test Case '-[TapTests.ScreenTests testCrashLog]' passed (82.311 seconds).
 Test Case '-[TapTests.ScreenTests testLandscape]' passed (114.019 seconds).
 Test Case '-[TapTests.ScreenTests testMixesAndRecap]' passed (64.956 seconds).
 Test Case '-[TapTests.ScreenTests testOffline]' passed (38.774 seconds).
+Test Case '-[TapTests.ScreenTests testPlayerGoesOn]' passed (36.653 seconds).
 
 ok      Settings have Backup
 ok      it can make one
@@ -90,3 +91,10 @@ ok      the player says why nothing plays
 ok      the song starts by itself with the connection: playing audio  at 0 s, waits for picture: 0, Say It Plain
 ok      it plays
 ok      Pause pauses
+ok      Play goes on
+ok      the plus offers the playlists
+ok      Next plays the next song
+ok      the queue opens
+ok      the queue has clean texts []
+        now Rick Astley - Never Gonna Give You Up (Official Video), next Don't You Want Me
+ok      at the top the buttons are in their place
