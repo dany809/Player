@@ -1,3 +1,4 @@
+Test Case '-[TapTests.ScreenTests testClosingKeepsTheQueue]' passed (31.455 seconds).
 
 ok      a playlist shows Low Winter Sun
 ok      Low Winter Sun from a playlist plays
@@ -8,3 +9,16 @@ ok      the mini player is there
 ok      closing it offers Undo
 ok      the player is empty
 ok      Low Winter Sun from Undo plays
+        heard 11.12 s after the tap, more than 5.0
+ok      the queue is back ["Violet Hour", "Ember"]
+ok      in the mini player, as before
+ok      Low Winter Sun from Home plays
+        heard 0.70 s after the tap
+ok      Home plays it with its queue ["Violet Hour", "Ember"]
+ok      Favorites open
+ok      with nothing on, the song plays at once: playing audio  at 0 s, waits for picture: 0, Say It Plain
+ok      a pull closes the player
+ok      it says so
+ok      and the song is next: ["Marigold | Official Visualizer"]
+ok      once is enough: ["Marigold | Official Visualizer"]
+ok      and it does play next: playing audio  at 0 s, waits for picture: 0, Marigold | Official Visualizer
