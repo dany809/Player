@@ -1,40 +1,4 @@
-08:26:35 compile demo
+08:36:02 compile demo
 Ready for Xcode 26.
 Preview build prepared.
-12 files changed
-08:28:01 COMPILES demo
-** BUILD SUCCEEDED **
-
-08:28:02 phone iPhone 15 Pro Max 9DDF57F9-F65D-46F9-A93A-ADFCE3D7D0F0
-08:28:28 taps on        5 tests
-08:33:00 xcodebuild test: 65
-/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 79: 35071 Terminated: 15          ( while sleep 20; do
-    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
-done )
-/Users/runner/work/_temp/bench/tests/Tests/PlayerTestCase.swift:155: error: -[TapTests.VideoTests testPages] : failed - no button Timer
-Test Case '-[TapTests.VideoTests testPages]' failed (82.459 seconds).
-/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:91: error: -[TapTests.VideoTests testShapes] : failed - a video plays: failed(Yattee.APIError.noStreams) none  at 0 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-Test Case '-[TapTests.VideoTests testShapes]' failed (48.959 seconds).
-Test Case '-[TapTests.VideoTests testSideways]' passed (45.990 seconds).
-Test Case '-[TapTests.VideoTests testSmallAndLargeAgain]' passed (45.866 seconds).
-Test Case '-[TapTests.VideoTests testStart]' passed (22.889 seconds).
-** TEST FAILED **
-ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-FAILED  a video plays: failed(Yattee.APIError.noStreams) none  at 0 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-ok      a video turns with the phone
-ok      Next while it is sideways: playing video 1280x720 at 3 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
-ok      and it stays sideways
-        sideways: no sound for 0.00 s, no picture for 0.00 s, the time stood still for 0.00 s
-ok      and back
-ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-ok      a pull closes the player
-ok      and a tap opens it
-        small and large again: no sound for 0.00 s, no picture for 0.00 s, the time stood still for 0.00 s
-ok      Next in the small player: playing video 1280x720 at 0 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
-ok      the picture joins the sound: playing video 1280x720 at 14 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
-        from the start until the picture is there: no sound for 0.00 s, no picture for 0.00 s, the time stood still for 0.00 s
+18 files changed
