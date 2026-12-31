@@ -1,0 +1,119 @@
+12:51:11.069 MPV BackendFactory: pre-warming all backends
+12:51:11.608 Player Media activation: application did become active; bundle=stream.yattee.app
+12:51:11.609 MPV BackendFactory: pre-warming MPV
+12:51:12.170 MPV Creating handle...
+12:51:12.170 MPV Handle created, configuring options...
+12:51:12.170 MPV Failed to set option sw-fast=yes | option not found
+12:51:12.170 MPV Failed to set option vf=scale=w=min(iw\,1280):h=min(ih\,720) | error setting option
+12:51:12.170 MPV Applying subtitle option | sub-italic=no
+12:51:12.170 MPV Applying subtitle option | sub-border-size=2.5
+12:51:12.170 MPV Applying subtitle option | sub-margin-y=30
+12:51:12.171 MPV Applying subtitle option | sub-bold=no
+12:51:12.171 MPV Applying subtitle option | sub-font=sans-serif
+12:51:12.171 MPV Applying subtitle option | sub-color=#FFFFFFFF
+12:51:12.171 MPV Applying subtitle option | sub-font-size=60
+12:51:12.171 MPV Applying subtitle option | sub-border-color=#FF000000
+12:51:12.171 MPV Applying subtitle option | sub-border-style=outline-and-shadow
+12:51:12.171 MPV Applying subtitle option | sub-back-color=#00000000
+12:51:12.171 MPV Options configured, initializing...
+12:51:12.171 MPV Initialized, setting up property observers...
+12:51:12.171 MPV Starting event loop...
+12:51:12.172 MPV Fully initialized
+12:51:12.172 MPV MPV version info | MPV: mpv v0.41.0-dirty
+FFmpeg: n8.1.2
+API: 2.5
+12:51:12.172 MPV Creating software render context...
+12:51:12.172 MPV Software render context created successfully
+12:51:12.172 MPV MPV backend initialized | setup=0.115s, sinceInit=0.441s, gl=0.111s
+12:51:12.245 MPV MPV: pause = true, isReady = false, hasReachedEOF = false
+12:51:12.245 MPV BackendFactory: MPV pre-warmed in 0.636s
+12:51:12.252 MPV BackendFactory: all backends pre-warmed in 1.184s
+12:51:12.295 Player NavigationCoordinator: expandPlayer(animated=false) - isPlayerExpanded was false, trigger=0
+12:51:12.295 Player NavigationCoordinator: expandPlayer complete - isPlayerExpanded=true, trigger=1
+12:51:12.468 Player [ExpandedPlayerWindowManager] show called, expandedWindow=false, animated=false, retryCount=0
+12:51:12.481 Player [ExpandedPlayerWindowManager] show: initialPortraitPanelVisible=true, portraitDefaultVisibility=visible
+12:51:12.517 Player [WindowScale] Captured presentingView: Optional(<UITransitionView: 0x106d9ee00; frame = (0 0; 430 932); autoresize = W+H; layer = <CALayer: 0x107c2e3d0>>), bounds: (0.0, 0.0, 430.0, 932.0)
+12:51:12.517 Player [ExpandedPlayerWindowManager] show complete (no animation), isPlayerWindowVisible=true
+12:51:12.517 Player PlayerService: playerSheetDidAppear - backend=none, playbackState=playing
+12:51:12.517 Player PlayerService: sheetDidAppear checks - isPiPActive=false
+12:51:12.517 Player [ExpandedPlayerWindowManager] show complete
+12:51:12.951 Player [ExpandedPlayerSheet] onAppear provisional apply: visible=true, state=true, wideScreen=false
+12:51:13.134 Player Kit stage: availability check (includes watch page) 0.42s
+12:51:13.134 Player Kit stage: configuration parsing 0.03s
+12:51:13.134 Player Kit stage: parallel player requests 0.20s
+12:51:13.134 Player Kit stage: player timestamp parsing 0.00s
+12:51:13.134 Player Kit stage: quick lookup 0.14s
+12:51:13.134 Player Kit stage: watch page 0.42s
+12:51:13.135 Player [ExpandedPlayerSheet] authoritative apply: visible=true, state=true, wideScreen=false
+12:51:14.235 Player Kit stage: availability check (includes watch page) 0.43s
+12:51:14.235 Player Kit stage: configuration parsing 0.01s
+12:51:14.235 Player Kit stage: parallel player requests 0.12s
+12:51:14.235 Player Kit stage: player timestamp parsing 0.00s
+12:51:14.235 Player Kit stage: quick lookup 0.07s
+12:51:14.235 Player Kit stage: watch page 0.43s
+12:51:14.726 Player Kit stage: availability check (includes watch page) 0.37s
+12:51:14.726 Player Kit stage: configuration parsing 0.01s
+12:51:14.726 Player Kit stage: parallel player requests 0.10s
+12:51:14.726 Player Kit stage: player timestamp parsing 0.00s
+12:51:14.726 Player Kit stage: quick lookup 0.06s
+12:51:14.726 Player Kit stage: watch page 0.37s
+12:51:15.440 Player Kit stage: availability check (includes watch page) 0.57s
+12:51:15.440 Player Kit stage: configuration parsing 0.01s
+12:51:15.440 Player Kit stage: parallel player requests 0.13s
+12:51:15.441 Player Kit stage: player timestamp parsing 0.00s
+12:51:15.441 Player Kit stage: quick lookup 0.06s
+12:51:15.441 Player Kit stage: watch page 0.56s
+12:51:15.956 Player Kit stage: availability check (includes watch page) 0.35s
+12:51:15.956 Player Kit stage: configuration parsing 0.01s
+12:51:15.956 Player Kit stage: parallel player requests 0.11s
+12:51:15.956 Player Kit stage: player timestamp parsing 0.00s
+12:51:15.956 Player Kit stage: quick lookup 0.05s
+12:51:15.956 Player Kit stage: watch page 0.34s
+12:51:16.769 Player Kit stage: availability check (includes watch page) 0.59s
+12:51:16.769 Player Kit stage: configuration parsing 0.01s
+12:51:16.769 Player Kit stage: parallel player requests 0.15s
+12:51:16.769 Player Kit stage: player timestamp parsing 0.00s
+12:51:16.769 Player Kit stage: quick lookup 0.07s
+12:51:16.769 Player Kit stage: watch page 0.59s
+
+== stalls
+12:52:51.351 big-player 188 ms
+12:52:51.558 big-player 187 ms
+12:52:51.780 big-player 161 ms
+12:52:51.976 big-player 231 ms
+12:52:52.226 big-player 178 ms
+12:52:52.496 big-player 358 ms
+12:52:52.907 big-player 151 ms
+12:52:53.079 big-player 230 ms
+12:52:53.440 big-player 292 ms
+12:52:53.860 big-player 360 ms
+12:52:54.241 big-player 178 ms
+12:52:54.507 big-player 196 ms
+12:52:54.721 big-player 173 ms
+12:52:55.032 big-player 189 ms
+12:52:55.529 big-player 105 ms
+12:52:55.654 big-player 106 ms
+12:52:56.343 big-player 132 ms
+12:52:56.976 big-player 222 ms
+12:52:57.487 big-player 129 ms
+12:52:57.859 big-player 249 ms
+12:52:58.128 big-player 290 ms
+12:52:58.472 big-player 193 ms
+12:52:58.709 big-player 178 ms
+12:52:58.929 big-player 229 ms
+12:52:59.194 big-player 177 ms
+12:52:59.392 big-player 186 ms
+12:52:59.627 big-player 187 ms
+12:53:00.720 big-player 112 ms
+12:53:02.494 big-player 220 ms
+12:53:02.754 big-player 187 ms
+12:53:02.981 big-player 315 ms
+12:53:03.368 big-player 182 ms
+12:53:03.594 big-player 177 ms
+12:53:03.815 big-player 212 ms
+12:53:04.061 big-player 193 ms
+12:53:04.964 big-player 100 ms
+12:53:05.301 big-player 233 ms
+12:53:07.579 big-player 220 ms
+12:53:08.218 big-player 147 ms
+12:53:08.673 big-player 324 ms

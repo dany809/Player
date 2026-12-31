@@ -9,3 +9,18 @@ WARN Yattee/Views/Components/PlayerVisualStyle.swift:869:14: warning: 'showsRout
 12:35:36 phone iPhone 15 Pro Max 9DDF57F9-F65D-46F9-A93A-ADFCE3D7D0F0
 /Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 60: 37298 Terminated: 15          nohup python3 "$base/serving/server.py" art > "$base/server.log" 2>&1
 12:35:46 taps on        5 tests
+12:56:14 xcodebuild test: 0
+/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 79: 37547 Terminated: 15          ( while sleep 20; do
+    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
+done )
+Test Case '-[TapTests.TapTests testLyricLinesChange]' passed (65.518 seconds).
+Test Case '-[TapTests.TapTests testLyricsCardAndStyles]' passed (19.188 seconds).
+Test Case '-[TapTests.TapTests testLyricsScrollForLong]' passed (957.148 seconds).
+Test Case '-[TapTests.TapTests testSmoothPlayer]' passed (132.529 seconds).
+Test Case '-[TapTests.VideoTests testWordsOnTheVideo]' passed (45.314 seconds).
+** TEST SUCCEEDED **
+ok      a video plays: playing video 1280x720 at 61 s, waits for picture: 0, Mira Sol - Copper Sky [Official Music Video]
+ok      it turns
+ok      there is a button for them
+ok      it turns them off
+ok      and on
