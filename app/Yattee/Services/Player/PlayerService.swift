@@ -3161,13 +3161,15 @@ extension PlayerService: PlayerBackendDelegate {
     /// The picture comes again from a new address, while the sound goes on.
     func backendPictureStandsStill(_ backend: any PlayerBackend) {
         guard let currentBackend, currentBackend === backend, loadingVideoID == nil, let song = state.currentVideo, song.isOnYouTube,
-              settingsManager?.audioOnlyModeEnabled != true, connectivityMonitor?.isOnline != false else { return }
+              settingsManager?.audioOnlyModeEnabled != true, connectivityMonitor?.isOnline != false, !state.isAwaitingVideo else { return }
         let count = pictureRescues?.song == song.id ? pictureRescues?.count ?? 0 : 0
         guard count < 3 else { return }
         pictureRescues = (song.id, count + 1)
         LoggingService.shared.logPlayer("Video mode: the picture stands still at \(Int(state.currentTime)) s, asking for it again")
         pictureTask?.cancel()
+        state.isAwaitingVideo = true
         pictureTask = Task { @MainActor [weak self] in
+            defer { if self?.state.currentVideo?.id == song.id { self?.state.isAwaitingVideo = false } }
             await LocalYouTubeKit.invalidate(song)
             guard let self, !Task.isCancelled, let streams = await streamsWithVideo(for: song) else { return }
             let choice = selectStreamAndBackend(from: streams, sharp: true)

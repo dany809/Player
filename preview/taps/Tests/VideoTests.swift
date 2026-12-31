@@ -79,6 +79,11 @@ final class VideoTests: PlayerTestCase {
         note(String(format: "        %@: no sound for %.2f s, no picture for %.2f s, the time stood still for %.2f s, sound and picture %.2f s apart", what, found.sound, found.picture, found.clock, behind))
     }
 
+    /// The player asked for a picture again that stood still. Only a broken connection may lead to that.
+    private var asksForPicture: Bool {
+        ((try? String(contentsOf: folder.appendingPathComponent("applog.txt"), encoding: .utf8)) ?? "").contains("the picture stands still")
+    }
+
     private func keepTrace(_ name: String) {
         try? FileManager.default.removeItem(at: folder.appendingPathComponent("log-\(name)-trace.txt"))
         try? FileManager.default.copyItem(at: folder.appendingPathComponent("trace.txt"), to: folder.appendingPathComponent("log-\(name)-trace.txt"))
@@ -231,6 +236,7 @@ final class VideoTests: PlayerTestCase {
         let part = looks.filter { $0.at > begin.timeIntervalSince1970 + 3 }
         note(String(format: "        it stood still for %.1f s at most, and there was no sound for %.2f s", part.map(\.frameAge).max() ?? 0, gaps(since: begin).sound))
         picture("v-halts")
+        expect(asksForPicture, "the player noticed it")
         keepLog("v-halts")
         keepTrace("v-halts")
     }
@@ -453,6 +459,7 @@ final class VideoTests: PlayerTestCase {
             expect(wait(20) { state["inFront"] as? Bool == true && isPlaying && hasPicture }, "after \(Int(seconds)) s away the picture is back: \(summary)")
             rest(3)
             noteGaps("back after \(Int(seconds)) s", since: begin)
+            expect(!asksForPicture, "the picture never counted as standing still")
             picture("v-back-\(Int(seconds))-later")
         }
         keepLog("v-away")
@@ -668,6 +675,7 @@ final class VideoTests: PlayerTestCase {
             guard expect(wait(50) { title != first && isPlaying && time > 6.5 && hasPicture }, "video \(turn + 1) plays: \(summary)") else { break }
             noteGaps("from one video into the next", since: begin)
         }
+        expect(!asksForPicture, "no picture counted as standing still")
         keepLog("v-cross")
         keepTrace("v-cross")
     }
