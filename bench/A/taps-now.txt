@@ -1,6 +1,19 @@
+Test Case '-[TapTests.ScreenTests testAlbumWithoutPauses]' passed (49.171 seconds).
 
 ok      it plays
 ok      the next song plays
         the song was heard to 26.02 of 26 s, the next one began 0.01 s after its end
 ok      without a pause
 ok      at full loudness
+ok      a playlist shows Low Winter Sun
+ok      Low Winter Sun from a playlist plays
+        heard 1.17 s after the tap
+ok      two songs are up next ["Violet Hour", "Ember"]
+ok      a pull closes the player
+ok      the mini player is there
+ok      closing it offers Undo
+ok      the player is empty
+ok      Low Winter Sun from Undo plays
+        heard 10.58 s after the tap, more than 5.0
+ok      the queue is back ["Violet Hour", "Ember"]
+ok      in the mini player, as before
