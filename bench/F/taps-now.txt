@@ -8,6 +8,7 @@ Test Case '-[TapTests.VideoTests testPictureThatStandsStill]' passed (103.256 se
 /Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:791: error: -[TapTests.VideoTests testSecondTapOnTheSwitch] : failed - after Audio only, the song is the same: playing audio  at 17 s, waits for picture: 0, Paper Moon
 /Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:791: error: -[TapTests.VideoTests testSecondTapOnTheSwitch] : failed - after Show video, the song is the same: playing video 1280x720 at 1 s, waits for picture: 0, Rock & Roll Lullaby (Don't Stop)
 Test Case '-[TapTests.VideoTests testSecondTapOnTheSwitch]' failed (76.106 seconds).
+Test Case '-[TapTests.VideoTests testSmallAndLargeAgain]' passed (93.454 seconds).
 
 ok      a song plays: playing audio  at 1 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      the next one stands ready
@@ -75,3 +76,8 @@ ok      there is Show video
 FAILED  after Show video, the song is the same: playing video 1280x720 at 1 s, waits for picture: 0, Rock & Roll Lullaby (Don't Stop)
 ok      a video plays: playing video 1280x720 at 1 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      a pull closes the player
+ok      and a tap opens it
+        small and large again: no sound for 0.00 s, no picture for 0.00 s, the time stood still for 0.82 s, sound and picture 1.20 s apart
+ok      Next in the small player: playing video 1280x720 at 0 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+ok      a song plays: playing audio  at 1 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        loaded until 180 s
