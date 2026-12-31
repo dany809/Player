@@ -1,5 +1,6 @@
 Test Case '-[TapTests.VideoTests testCrossing]' passed (65.151 seconds).
 Test Case '-[TapTests.VideoTests testCrossingElsewhere]' passed (56.542 seconds).
+Test Case '-[TapTests.VideoTests testCrossingWithALatePicture]' passed (62.120 seconds).
 
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      the next one comes in
@@ -20,3 +21,5 @@ ok      the next one comes in
 ok      song 2 plays: playing video 1280x720 at 15 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
         from one song into the next: no sound for 0.00 s, no picture for 27.40 s, the time stood still for 1.25 s, sound and picture 0.13 s apart
 ok      the next one comes in
+ok      song 3 plays: playing video 1280x720 at 14 s, waits for picture: 0, Don't You Want Me
+        from one song into the next: no sound for 0.00 s, no picture for 0.25 s, the time stood still for 1.37 s, sound and picture 0.14 s apart
