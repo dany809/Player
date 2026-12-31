@@ -12,6 +12,8 @@ Test Case '-[TapTests.ScreenTests testUpNextStaysWithFavorites]' passed (22.060 
 Test Case '-[TapTests.ScreenTests testWidgetOnTheHomeScreen]' passed (69.603 seconds).
 Test Case '-[TapTests.TapTests testMenuInQueue]' passed (14.501 seconds).
 Test Case '-[TapTests.TapTests testMenuOfASong]' passed (14.575 seconds).
+Test Case '-[TapTests.TapTests testMenuOnHome]' passed (19.453 seconds).
+Test Case '-[TapTests.TapTests testShuffleFitsTheSong]' passed (15.542 seconds).
 
 ok      the album opens
 ok      Half a World Away from an album in Video mode plays
@@ -194,3 +196,9 @@ ok      next plays the next song: Slow Harbour
 ok      and the widget shows it
 menu in the queue: opens
 menu of a song: opens
+menu of a song on Home: opens
+queue before Shuffle: ["Rick Astley - Never Gonna Give You Up (Official Video)", "Don\'t You Want Me"]
+queue after Shuffle: Songs like עומר אדם – קאקדילה ["Say It Plain", "Slow Harbour", "Rock & Roll Lullaby (Don\'t Stop)", "Paper Moon", "אם תחזרי אליי לפני שהחורף ייגמר, אולי עוד נספיק לרקוד", "Half a World Away From the Place We Used to Call Home", "Marigold", "Low Winter Sun", "Copper Sky", "כל הדרכים מובילות אלייך הביתה כשהלילה יורד על העיר", "Lamplight", "Gulls", "Half Tide", "A Boat Called Tomorrow", "Ferry Song", "Tidewater (Live at the Old Mill)", "Rope and Tackle", "What the Fog Keeps", "Last Ferry Home", "Salt Letters"]
+playing: Say It Plain
+playing: Slow Harbour
+queue after turning Shuffle off: ["Rock & Roll Lullaby (Don\'t Stop)", "Paper Moon", "אם תחזרי אליי לפני שהחורף ייגמר, אולי עוד נספיק לרקוד", "Half a World Away From the Place We Used to Call Home", "Marigold"]
