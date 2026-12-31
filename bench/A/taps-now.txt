@@ -18,6 +18,8 @@ Test Case '-[TapTests.VideoTests testQuality]' passed (40.590 seconds).
 Test Case '-[TapTests.VideoTests testQuickChanges]' passed (32.969 seconds).
 Test Case '-[TapTests.VideoTests testShapes]' passed (69.635 seconds).
 Test Case '-[TapTests.VideoTests testSideways]' passed (47.592 seconds).
+Test Case '-[TapTests.VideoTests testSmallAndLargeAgain]' passed (47.590 seconds).
+Test Case '-[TapTests.VideoTests testStart]' passed (23.219 seconds).
 
 ok      Favorites open
 ok      with nothing on, the song plays at once: playing audio  at 0 s, waits for picture: 0, Say It Plain
@@ -178,3 +180,6 @@ ok      a pull closes the player
 ok      and a tap opens it
         small and large again: no sound for 0.00 s, no picture for 0.00 s, the time stood still for 0.11 s, sound and picture 0.00 s apart
 ok      Next in the small player: playing video 1280x720 at 0 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+ok      the picture joins the sound: playing video 1280x720 at 14 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        from the start until the picture is there: no sound for 0.00 s, no picture for 0.00 s, the time stood still for 0.10 s, sound and picture 0.14 s apart
+ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
