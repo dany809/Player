@@ -88,10 +88,10 @@ enum DemoHarness {
         // Every song has a video of its own when they cross. YouTube gives out the picture later than the sound.
         let place = realSongs.firstIndex { $0.id == id } ?? id.unicodeScalars.reduce(0) { $0 + Int($1.value) }
         let clip = isShort ? "cross\(place % 3).mp4" : (wishes["PLAYER_CLIP"].flatMap { $0.isEmpty ? nil : $0 } ?? "clip") + ".mp4"
-        let size = ["tall.mp4": (720, 1280), "old.mp4": (960, 720)][clip] ?? (1280, 720)
         return [
             (Stream(url: URL(string: base + sound + "?id=" + id)!, format: "m4a", audioCodec: "mp4a", bitrate: 128_000, isAudioOnly: true), 0),
-            (Stream(url: URL(string: base + clip + "?id=" + id)!, resolution: StreamResolution(width: size.0, height: size.1), format: "mp4", videoCodec: "avc1"),
+            // YouTube calls every one of them 720p, whatever its shape
+            (Stream(url: URL(string: base + clip + "?id=" + id)!, resolution: StreamResolution(width: 1280, height: 720), format: "mp4", videoCodec: "avc1"),
              Double(wishes["PLAYER_PICTURE"] ?? "") ?? 9)
         ]
     }
@@ -345,6 +345,7 @@ enum DemoHarness {
         env.settingsManager.audioOnlyModeEnabled = ProcessInfo.processInfo.environment["PLAYER_MODE"] != "video"
         report(env)
         traceCrossing(env)
+        traceEverything(env)
         watchForStalls()
         Task { @MainActor in
             while !Task.isCancelled {

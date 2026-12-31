@@ -116,12 +116,12 @@ final class VideoTests: PlayerTestCase {
         writeTree("v-portrait-buttons")
         rest(4)
         picture("v-portrait-buttons-gone")
-        for (index, name) in ["Lyrics", "Queue", "Timer", "Share"].enumerated() {
+        for (index, name) in ["Lyrics", "Queue", "Sleep timer", "Share"].enumerated() {
             if index > 0 { app.terminate(); guard startsWithPicture() else { return } }
             tap(name)
             rest(2.2)
-            picture("v-page-" + name.lowercased())
-            writeTree("v-page-" + name.lowercased())
+            picture("v-page-" + (name.split(separator: " ").last ?? "").lowercased())
+            writeTree("v-page-" + (name.split(separator: " ").last ?? "").lowercased())
         }
         app.terminate()
         guard startsWithPicture() else { return }
