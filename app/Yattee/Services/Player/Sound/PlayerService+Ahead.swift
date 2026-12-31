@@ -107,7 +107,7 @@ extension PlayerService {
 
     /// The song, if it stands ready and is still what the player would load now.
     func songAhead(for song: Video) -> PlayerSongAhead? {
-        guard let ahead, ahead.song == song.id, ahead.wantsPicture == wantsPicture, state.pipState != .active,
+        guard let ahead, ahead.song == song.id, ahead.engine.standsReady, ahead.wantsPicture == wantsPicture, state.pipState != .active,
               Date().timeIntervalSince(ahead.loadedAt) < 2400 else { return nil }
         return ahead
     }

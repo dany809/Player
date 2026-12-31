@@ -208,6 +208,19 @@ final class VideoTests: PlayerTestCase {
         }
     }
 
+    /// The connection breaks off in the middle. The song goes on from there, and doesn't make way for the next one.
+    func testSongThatBreaksOff() {
+        start("local", clip: "breaks", pictureAfter: 0, traced: true)
+        guard expect(wait(40) { isPlaying && time > 1 }, "a song plays: \(summary)") else { return }
+        let song = title
+        note("        loaded until \(Int(state["loaded"] as? Double ?? 0)) s")
+        expect(wait(90) { time > 66 || title != song }, "it goes on: \(summary)")
+        expect(title == song && isPlaying && isRightSong, "and it is still the same song: \(summary)")
+        noteGaps("where it broke off", since: Date().addingTimeInterval(-20))
+        keepLog("breaks-off")
+        keepTrace("breaks-off")
+    }
+
     /// Something else comes next, after one stood ready already. It never plays under the wrong name.
     func testNextChangesItsMind() {
         start("local", pictureAfter: 0, traced: true)

@@ -84,14 +84,15 @@ enum DemoHarness {
         let base = "http://127.0.0.1:8123/", wishes = ProcessInfo.processInfo.environment
         // The sound settings that come with the app are for songs that end soon.
         let isShort = wishes["PLAYER_SOUND"] == "usual" || screen.hasPrefix("local-cross")
-        let sound = ["local-short": "short.m4a", "local-album": "cross.m4a"][screen] ?? (isShort ? "cross.m4a" : "tone.m4a")
+        let breaks = wishes["PLAYER_CLIP"] == "breaks"
+        let sound = ["local-short": "short.m4a", "local-album": "cross.m4a"][screen] ?? (isShort ? "cross.m4a" : breaks ? "breaks.m4a" : "tone.m4a")
         // Every song has a video of its own when they cross. YouTube gives out the picture later than the sound.
         let place = realSongs.firstIndex { $0.id == id } ?? id.unicodeScalars.reduce(0) { $0 + Int($1.value) }
         // One without a video among the others
         if wishes["PLAYER_CLIP"] == "mixed", place == 1 {
             return [(Stream(url: URL(string: base + sound + "?id=" + id)!, format: "m4a", audioCodec: "mp4a", bitrate: 128_000, isAudioOnly: true), 0)]
         }
-        let clip = isShort ? "cross\(place % 3).mp4" : (wishes["PLAYER_CLIP"].flatMap { $0.isEmpty ? nil : $0 } ?? "clip") + ".mp4"
+        let clip = isShort ? "cross\(place % 3).mp4" : (wishes["PLAYER_CLIP"].flatMap { $0.isEmpty || breaks ? nil : $0 } ?? "clip") + ".mp4"
         return [
             (Stream(url: URL(string: base + sound + "?id=" + id)!, format: "m4a", audioCodec: "mp4a", bitrate: 128_000, isAudioOnly: true), 0),
             // YouTube calls every one of them 720p, whatever its shape

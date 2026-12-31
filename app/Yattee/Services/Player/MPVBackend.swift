@@ -481,6 +481,9 @@ final class MPVBackend: PlayerBackend {
         }
     }
 
+    /// Whether the song that was loaded ahead can start
+    var standsReady: Bool { ahead != nil && isReady && !hasReachedEOF }
+
     /// Whether the song needs no network any more
     var hasWholeSong: Bool { duration > 0 && demuxerCacheTime > duration - 1 }
 
@@ -489,9 +492,10 @@ final class MPVBackend: PlayerBackend {
     /// Whether this is the song that stands ready. From here on it is one like any other.
     private func takeAhead(_ stream: Stream, _ audioStream: Stream?) -> Bool {
         guard let ahead else { return false }
+        let isIt = standsReady && ahead.stream == stream.url && ahead.sound == audioStream?.url
         self.ahead = nil
         holdBack(false)
-        return isReady && !hasReachedEOF && ahead.stream == stream.url && ahead.sound == audioStream?.url
+        return isIt
     }
 
     /// Tells the player everything that it would have heard while the song was loading.
@@ -1694,7 +1698,13 @@ extension MPVBackend: MPVClientDelegate {
     private func playEnd() {
         guard !isPlayingEnd, !hasReachedEOF else { return }
         let time = audibleTime, left = duration - time
-        // More than that can't be waiting: the song just broke off.
+        // More than that can't be waiting: the song just broke off, and has to be loaded again.
+        if isPlaying, left >= 8, let delegate {
+            LoggingService.shared.logMPV("The song broke off \(Int(left)) s before its end")
+            (hasReachedEOF, isPlaying, currentTime) = (true, false, time)
+            mpvClient?.pause()
+            return delegate.backend(self, didBreakOffAt: time)
+        }
         guard isPlaying, left > 0.05, left < 8 else { return finishSong() }
         LoggingService.shared.logMPV("The last \(String(format: "%.1f", left))s are being heard")
         isPlayingEnd = true
@@ -2060,6 +2070,8 @@ extension MPVBackend: MPVClientDelegate {
     }
 
     private func handleEndFile(reason: MPVEndFileReason, errorCode: Int32 = 0, errorString: String? = nil) {
+        // A song that stood ready is gone. It is loaded again when its turn comes.
+        if ahead != nil, !isInitialLoading { isReady = false }
         switch reason {
         case .eof:
             LoggingService.shared.debug("MPV: End of file", category: .mpv)

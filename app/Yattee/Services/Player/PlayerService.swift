@@ -170,6 +170,8 @@ final class PlayerService {
     /// Songs in a row that could not be played.
     @ObservationIgnored private var failedInARow = 0
     @ObservationIgnored private var failedOffline = false
+    /// Where a song broke off the last time
+    @ObservationIgnored private var brokeOff: (song: VideoID, time: TimeInterval)?
     private var currentPlayTask: Task<Void, Never>?
 
     /// Video ID that we're currently loading - used to ignore stale time updates from previous video.
@@ -3131,6 +3133,27 @@ extension PlayerService: PlayerBackendDelegate {
         guard let currentBackend, currentBackend === backend,
               loadingVideoID == nil else { return }
         songEnded()
+    }
+
+    /// The song goes on from where it broke off, now or once there is a connection again.
+    func backend(_ backend: any PlayerBackend, didBreakOffAt time: TimeInterval) {
+        guard let currentBackend, currentBackend === backend, loadingVideoID == nil, let song = state.currentVideo else { return }
+        // At the same place again, there really is no more of it.
+        if let last = brokeOff, last.song == song.id, abs(last.time - time) < 3 { return songEnded() }
+        brokeOff = (song.id, time)
+        state.currentTime = time
+        LoggingService.shared.logPlayer("The song broke off at \(Int(time)) s, loading the rest again")
+        guard connectivityMonitor?.isOnline != false else {
+            failedOffline = true
+            state.setPlaybackState(.failed(APIError.noConnection))
+            return
+        }
+        currentPlayTask?.cancel()
+        currentPlayTask = Task { [weak self] in
+            await LocalYouTubeKit.invalidate(song)
+            guard !Task.isCancelled else { return }
+            await self?.play(video: song, startTime: time)
+        }
     }
 
     /// The song is over, or as good as over with the next one crossing in.
