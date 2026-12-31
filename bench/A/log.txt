@@ -8,3 +8,49 @@ Preview build prepared.
 13:27:34 phone iPhone 15 Pro Max 9DDF57F9-F65D-46F9-A93A-ADFCE3D7D0F0
 /Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 60: 14100 Terminated: 15          nohup python3 "$base/serving/server.py" art > "$base/server.log" 2>&1
 13:27:44 taps on        5 tests
+13:33:32 xcodebuild test: 0
+/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 79: 14967 Terminated: 15          ( while sleep 20; do
+    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
+done )
+Test Case '-[TapTests.VideoTests testCrossingWhileAway]' passed (53.832 seconds).
+Test Case '-[TapTests.VideoTests testCrossingWithACover]' passed (68.642 seconds).
+Test Case '-[TapTests.VideoTests testCrossingWithALatePicture]' passed (66.504 seconds).
+Test Case '-[TapTests.VideoTests testLastVideoEnds]' passed (41.884 seconds).
+Test Case '-[TapTests.VideoTests testTouchingWhileCrossing]' passed (109.963 seconds).
+** TEST SUCCEEDED **
+ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      away, the second song plays: playing audio  at 7 s, waits for picture: 1, Rick Astley - Never Gonna Give You Up (Official Video)
+        from one into the next while away: no sound for 0.00 s, no picture for 12.94 s, the time stood still for 1.01 s, sound and picture 0.04 s apart
+ok      and its picture is there: playing video 1280x720 at 17 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+        back in the app: no sound for 0.00 s, no picture for 0.68 s, the time stood still for 0.47 s, sound and picture 0.04 s apart
+ok      the third song follows: playing video 1280x720 at 6 s, waits for picture: 0, Don't You Want Me
+ok      with its picture: playing video 1280x720 at 6 s, waits for picture: 0, Don't You Want Me
+ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      the next one comes in
+ok      song 2 plays: playing audio  at 16 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+        from a video into a cover: no sound for 0.00 s, no picture for 17.74 s, the time stood still for 0.52 s, sound and picture 0.01 s apart
+ok      the next one comes in
+ok      song 3 plays: playing video 1280x720 at 18 s, waits for picture: 0, Don't You Want Me
+        from a cover into a video: no sound for 0.00 s, no picture for 4.06 s, the time stood still for 0.92 s, sound and picture 0.14 s apart
+ok      it plays: playing audio  at 3 s, waits for picture: 1, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      the next one comes in
+ok      song 2 plays: playing video 1280x720 at 16 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+        from one song into the next: no sound for 0.00 s, no picture for 27.38 s, the time stood still for 1.16 s, sound and picture 0.18 s apart
+ok      the next one comes in
+ok      song 3 plays: playing video 1280x720 at 18 s, waits for picture: 0, Don't You Want Me
+        from one song into the next: no sound for 0.00 s, no picture for 0.91 s, the time stood still for 0.56 s, sound and picture 0.14 s apart
+ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      the last video ends: ended video 1280x720 at 26 s, waits for picture: 0, Don't You Want Me
+        ended video 1280x720 at 26 s, waits for picture: 0, Don't You Want Me
+ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      two videos cross: playing video 1280x720 at 1 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+ok      Next while they cross: playing video 1280x720 at 5 s, waits for picture: 0, Don't You Want Me
+ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      two videos cross again: playing video 1280x720 at 1 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+ok      it pauses: paused video 1280x720 at 2 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+ok      and stays there: paused video 1280x720 at 2 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+ok      and goes on: playing video 1280x720 at 3 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      two videos cross a third time: playing video 1280x720 at 1 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+ok      Audio while they cross: playing audio  at 7 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+        Audio while they cross: no sound for 0.00 s, no picture for 10.23 s, the time stood still for 0.48 s, sound and picture 0.05 s apart
