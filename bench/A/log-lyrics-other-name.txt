@@ -1,0 +1,153 @@
+07:31:25.877 MPV BackendFactory: pre-warming all backends
+07:31:26.054 Player Media activation: application did become active; bundle=stream.yattee.app
+07:31:26.116 MPV BackendFactory: pre-warming MPV
+07:31:26.335 MPV Creating handle...
+07:31:26.335 MPV Handle created, configuring options...
+07:31:26.335 MPV Failed to set option sw-fast=yes | option not found
+07:31:26.335 MPV Failed to set option vf=scale=w=min(iw\,1280):h=min(ih\,720) | error setting option
+07:31:26.335 MPV Applying subtitle option | sub-font-size=60
+07:31:26.335 MPV Applying subtitle option | sub-italic=no
+07:31:26.335 MPV Applying subtitle option | sub-bold=no
+07:31:26.335 MPV Applying subtitle option | sub-border-style=outline-and-shadow
+07:31:26.335 MPV Applying subtitle option | sub-font=sans-serif
+07:31:26.335 MPV Applying subtitle option | sub-border-size=2.5
+07:31:26.335 MPV Applying subtitle option | sub-border-color=#FF000000
+07:31:26.335 MPV Applying subtitle option | sub-color=#FFFFFFFF
+07:31:26.335 MPV Applying subtitle option | sub-margin-y=30
+07:31:26.335 MPV Applying subtitle option | sub-back-color=#00000000
+07:31:26.335 MPV Options configured, initializing...
+07:31:26.336 MPV Initialized, setting up property observers...
+07:31:26.336 MPV Starting event loop...
+07:31:26.336 MPV Fully initialized
+07:31:26.336 MPV MPV version info | MPV: mpv v0.41.0-dirty
+FFmpeg: n8.1.2
+API: 2.5
+07:31:26.336 MPV Creating software render context...
+07:31:26.336 MPV Software render context created successfully
+07:31:26.336 MPV MPV backend initialized | setup=0.041s, sinceInit=0.072s, gl=0.026s
+07:31:26.350 MPV MPV: pause = true, isReady = false, hasReachedEOF = false
+07:31:26.350 MPV BackendFactory: MPV pre-warmed in 0.234s
+07:31:26.385 MPV BackendFactory: all backends pre-warmed in 0.508s
+07:31:27.238 Player Preload: metadata ready for 2 candidates in 0.02s
+07:31:27.240 Player Preload: metadata ready for 2 candidates in 0.00s
+07:31:27.240 Player Preload: metadata ready for 2 candidates in 0.00s
+07:31:27.240 Player Preload: metadata ready for 2 candidates in 0.00s
+07:31:27.573 Player Preload: metadata ready for 2 candidates in 0.02s
+07:31:27.574 Player Preload: metadata ready for 2 candidates in 0.00s
+07:31:27.574 Player Preload: metadata ready for 2 candidates in 0.00s
+07:31:27.574 Player Preload: metadata ready for 2 candidates in 0.00s
+07:31:27.574 Player Preload: metadata ready for 2 candidates in 0.00s
+07:31:27.575 Player Preload: metadata ready for 2 candidates in 0.00s
+07:31:29.848 Player Songs like demo0000013: 20
+07:31:30.353 Player Setting Now Playing info with 11 keys: MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyExternalContentIdentifier, playbackDuration, title, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyPlaybackQueueCount, MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyMediaType, artist
+07:31:30.353 Player Updated Now Playing: global:youtube:find0000002 - title: כל הדרכים מובילות אלייך הביתה כשהלילה יורד על העיר, duration: 224.0, time: 0.0, playing: false, live: false
+07:31:30.353 Player Remote UI: published selected track before stream load
+07:31:30.353 Player NavigationCoordinator: expandPlayer(animated=true) - isPlayerExpanded was false, trigger=0
+07:31:30.353 Player NavigationCoordinator: expandPlayer complete - isPlayerExpanded=true, trigger=1
+07:31:30.472 Player Registering audio session interruption observer
+07:31:30.473 Player Local lookup: candidate cache hit
+07:31:30.474 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:31:30.474 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:31:30.474 Player Local lookup: 1 ready candidates out of 2
+07:31:30.474 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:31:30.474 Player YouTubeKit local lookup took 0.00s
+07:31:30.476 Player Stream lookup took 0.00s
+07:31:30.476 Player Loaded 0 storyboards, preferred: 0x0
+07:31:30.476 Player Stream selection: Audio mode enabled, selecting audio-only stream
+07:31:30.478 MPV BackendFactory: pool hit for MPV (hits=1, misses=0)
+07:31:30.479 MPV MPV loading stream | Audio - m4a
+http://127.0.0.1:8123/tone.m4a?id=find0000002
+EDL: false (requested: false, isLive: false)
+Stream info: videoCodec=nil, audioCodec=mp4a
+07:31:30.480 MPV MPV: Waiting for stream ready (timeout: 5s, attempt 1/2)
+07:31:30.631 Player [ExpandedPlayerWindowManager] show called, expandedWindow=false, animated=true, retryCount=0
+07:31:30.636 Player [ExpandedPlayerWindowManager] show: initialPortraitPanelVisible=true, portraitDefaultVisibility=visible
+07:31:30.917 Player [WindowScale] Captured presentingView: Optional(<UITransitionView: 0x1075a2e00; frame = (0 0; 430 932); autoresize = W+H; layer = <CALayer: 0x10842a400>>), bounds: (0.0, 0.0, 430.0, 932.0)
+07:31:30.917 Player PlayerService: playerSheetDidAppear - backend=mpv, playbackState=loading
+07:31:30.917 Player PlayerService: sheetDidAppear checks - isPiPActive=false
+07:31:30.917 Player Player sheet appeared - re-enabling video (MPV)
+07:31:30.917 MPV MPV: handlePlayerSheetVisibility(isVisible=true) - hasDisplayedVideo=false, isPlaying=false, isReady=false, _playerView=true
+07:31:30.917 MPV MPV: Resuming rendering for sheet display
+07:31:30.918 Player [ExpandedPlayerWindowManager] show complete
+07:31:30.934 Player [ExpandedPlayerSheet] onAppear provisional apply: visible=true, state=true, wideScreen=false
+07:31:31.137 MPV Async command | sub-remove
+07:31:31.137 MPV loadFile | http://127.0.0.1:8123/tone.m4a?id=find0000002
+07:31:31.137 MPV Command | loadfile http://127.0.0.1:8123/tone.m4a?id=find0000002
+07:31:31.137 MPV Command | loadfile http://127.0.0.1:8123/tone.m4a?id=find0000002
+07:31:31.144 Player [ExpandedPlayerSheet] authoritative apply: visible=true, state=true, wideScreen=false
+07:31:31.147 MPV MPV: File loaded
+07:31:31.148 MPV MPV: Audio session reactivated for Now Playing
+07:31:31.148 MPV MPV: Marking ready for audio-only stream (no video track detected)
+07:31:31.148 Player Backend state changed to: ready
+07:31:31.149 MPV MPV: seeking = true, hasDisplayedVideo = false, isReady = true
+07:31:31.149 MPV MPV: paused-for-cache = false, cache-time = 0.0s
+07:31:31.149 MPV MPV: cache-buffering-state = 100%
+07:31:31.149 MPV MPV: Playback restart event (waitingForAudio=false)
+07:31:31.149 MPV MPV: Audio session reactivated for Now Playing
+07:31:31.149 MPV MPV: seeking = false, hasDisplayedVideo = false, isReady = true
+07:31:31.165 MPV MPV: After loadfile - idle-active=false, core-idle=true, seeking=false
+07:31:31.215 Player Setting Now Playing info with 12 keys: playbackDuration, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyPlaybackRate, artwork, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyElapsedPlaybackTime, title, MPNowPlayingInfoPropertyPlaybackQueueCount, MPNowPlayingInfoPropertyExternalContentIdentifier, artist, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyPlaybackQueueIndex
+07:31:31.215 Player Updated Now Playing: global:youtube:find0000002 - title: כל הדרכים מובילות אלייך הביתה כשהלילה יורד על העיר, duration: 224.0, time: 0.0, playing: false, live: false
+07:31:31.217 Player Backend state changed to: ready
+07:31:31.217 MPV MPV stream loaded successfully
+07:31:31.217 Player Startup: native backend load 0.74s
+07:31:31.217 Player Ensuring audio session active before Now Playing setup
+07:31:31.217 MPV MPV: Audio session reactivated for Now Playing
+07:31:31.217 Player Setting up Now Playing info before backend.play()
+07:31:31.217 Player Setting Now Playing info with 12 keys: MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyExternalContentIdentifier, playbackDuration, title, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyDefaultPlaybackRate, artwork, MPNowPlayingInfoPropertyPlaybackQueueCount, MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyMediaType, artist
+07:31:31.217 Player Updated Now Playing: global:youtube:find0000002 - title: כל הדרכים מובילות אלייך הביתה כשהלילה יורד על העיר, duration: 224.0, time: 0.0, playing: true, live: false
+07:31:31.217 Player Calling backend.play(), playbackState: ready
+07:31:31.217 MPV MPV: play() called, isReady=true, cacheTime=180.0475283446712s
+07:31:31.217 Player Backend state changed to: playing
+07:31:31.217 Player Startup: play command after 0.74s
+07:31:31.219 Player Playback started: global:youtube:find0000002 | Stream: Audio
+07:31:31.220 Player Playback startup took 0.75s
+07:31:31.297 MPV MPVPiPBridge: Setup complete
+07:31:31.297 MPV MPV: PiP setup complete
+07:31:31.316 Player Startup: first position advance generation 2 after 0.84s
+07:31:31.316 MPV MPV: pause = false, isReady = true, hasReachedEOF = false
+07:31:31.316 Player Backend state changed to: playing
+07:31:31.492 Player [ExpandedPlayerWindowManager] show animation complete, isPlayerWindowVisible=true
+07:31:33.344 Player Songs like find0000002: no answer
+
+== stalls
+07:29:41.834 search-results 645 ms
+07:29:42.564 search-results 669 ms
+07:30:09.044 artist 779 ms
+07:30:09.844 artist 119 ms
+07:30:09.982 artist 173 ms
+07:30:10.665 artist 578 ms
+07:30:11.326 artist 225 ms
+07:30:11.668 artist 237 ms
+07:30:31.138 album 546 ms
+07:30:31.733 album 136 ms
+07:30:32.337 album 488 ms
+07:30:32.923 album 176 ms
+07:30:33.115 album 104 ms
+07:30:54.249 search-results 660 ms
+07:30:54.929 search-results 120 ms
+07:30:55.067 search-results 161 ms
+07:30:55.694 search-results 411 ms
+07:30:56.209 search-results 252 ms
+07:30:58.633 search-results 126 ms
+07:31:00.816 search-results 382 ms
+07:31:04.208 search-results 244 ms
+07:31:11.350 home 636 ms
+07:31:12.067 home 132 ms
+07:31:15.667 home 116 ms
+07:31:16.134 home 254 ms
+07:31:16.676 home 135 ms
+07:31:17.763 home 132 ms
+07:31:19.865 home 491 ms
+07:31:22.394 home 145 ms
+07:31:25.343 search-results 663 ms
+07:31:26.022 search-results 103 ms
+07:31:26.139 search-results 127 ms
+07:31:26.753 search-results 466 ms
+07:31:27.304 search-results 248 ms
+07:31:29.639 search-results 178 ms
+07:31:30.349 search-results 786 ms
+07:31:31.686 search-results 175 ms
+07:31:33.102 search-results 122 ms
+07:31:33.441 search-results 161 ms
+07:31:34.093 search-results 138 ms
