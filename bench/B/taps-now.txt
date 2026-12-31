@@ -19,6 +19,8 @@ Test Case '-[TapTests.TapTests testSleepTimerIsSet]' passed (29.778 seconds).
 Test Case '-[TapTests.TapTests testSmoothLists]' passed (114.313 seconds).
 Test Case '-[TapTests.TapTests testSmoothPlayer]' passed (150.481 seconds).
 Test Case '-[TapTests.TapTests testSmoothSearch]' passed (25.662 seconds).
+Test Case '-[TapTests.TapTests testSongsFollowEachOther]' passed (24.958 seconds).
+Test Case '-[TapTests.TapTests testStopsAfterThisSong]' passed (32.861 seconds).
 
 ok      Settings have Backup
 ok      it can make one
@@ -80,3 +82,5 @@ Share {{349.66666666666669, 732.66666666666663}, {48.333333333333258, 50}} middl
 Share {{349.66666666666669, 732.66666666666663}, {48.333333333333258, 50}} top left: opens, lyrics: false
 Share {{349.66666666666669, 732.66666666666663}, {48.333333333333258, 50}} bottom right: opens, lyrics: false
 queue before Shuffle: ["Rick Astley - Never Gonna Give You Up (Official Video)", "Don\'t You Want Me"]
+from 7.5 s into a 9 s song to the next one playing: 3.7 s
+after the end of the song: ended audio  at 9 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
