@@ -1,4 +1,5 @@
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:741: error: -[TapTests.ScreenTests testFavoritesOnTheHomeScreen] : failed - the next one swells
+Test Case '-[TapTests.ScreenTests testFavoritesOnTheHomeScreen]' failed (214.790 seconds).
 
 ok      Favorites open
 ok      Favorites shows Glass Garden
@@ -69,3 +70,15 @@ ok      the last one fades out
 ok      the next one swells
 ok      and the last one is played to its end
 ok      then the next one goes on alone
+ok      song 10 plays by itself: Say It Plain
+ok      both songs are heard together: 43 looks
+        together for 4.9 s; the last song 99 → 2 %, the next 1 → 99 %, the last one got to 25.97 of 26 s
+ok      for about five seconds
+ok      the last one fades out
+ok      the next one swells
+ok      and the last one is played to its end
+ok      then the next one goes on alone
+ok      the first eight were all eight favorites, none twice: ["Glass Garden (Lyric Video)", "Slow Harbour", "Nova Lane - Paper Moon (Official Audio)", "Say It Plain", "Mira Sol - Copper Sky [Official Music Video]", "Violet Hour", "Half a World Away From the Place We Used to Call Home", "Marigold | Official Visualizer", "Nova Lane - Paper Moon (Official Audio)", "Say It Plain"]
+ok      and nothing else came after them
+ok      Favorites open
+ok      Favorites shows Slow Harbour
