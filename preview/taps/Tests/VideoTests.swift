@@ -270,11 +270,15 @@ final class VideoTests: PlayerTestCase {
         guard startsWithPicture() else { return }
         XCUIDevice.shared.orientation = .landscapeLeft
         _ = wait(8) { isSideways }
-        rest(4)
-        touch(CGPoint(x: app.frame.midX, y: app.frame.midY - 90))
-        rest(0.6)
+        func showButtons() { rest(3.8); touch(CGPoint(x: app.frame.midX, y: app.frame.midY - 90)); rest(0.5) }
+        showButtons()
         picture("v-arrow-wide")
-        tap("Make the player small")
+        showButtons()
+        let arrow = app.buttons["player.closeButton"].firstMatch
+        guard expect(arrow.waitForExistence(timeout: 2), "there is an arrow sideways too") else { return }
+        let place = CGPoint(x: arrow.frame.midX, y: arrow.frame.midY)
+        showButtons()
+        touch(place)
         expect(wait(5) { state["expanded"] as? Bool == false && isPlaying }, "and sideways: \(summary)")
         rest(2)
         picture("v-arrow-wide-small")
@@ -449,6 +453,62 @@ final class VideoTests: PlayerTestCase {
         }
         keepLog("v-cross")
         keepTrace("v-cross")
+    }
+
+    /// A video, a song that only has a cover, and a video again.
+    func testCrossingWithACover() {
+        guard startsWithPicture("local-cross-video", clip: "mixed", sound: "usual") else { return }
+        for turn in 1...2 {
+            let first = title, begin = Date()
+            expect(wait(40) { title != first || state["crossing"] as? Bool == true }, "the next one comes in")
+            film("v-mixed-\(turn)", frames: 40, every: 0.05)
+            guard expect(wait(50) { title != first && isPlaying && time > 6.5 && hasPicture == (turn == 2) }, "song \(turn + 1) plays: \(summary)") else { break }
+            noteGaps("from \(turn == 1 ? "a video into a cover" : "a cover into a video")", since: begin)
+            picture("v-mixed-\(turn)-later")
+        }
+        keepLog("v-mixed")
+        keepTrace("v-mixed")
+    }
+
+    /// The last one of the queue ends.
+    func testLastVideoEnds() {
+        guard startsWithPicture("local-cross-video", sound: "usual") else { return }
+        for _ in 1...2 {
+            let first = title
+            tap("Next")
+            _ = wait(15) { title != first && isPlaying && hasPicture }
+            rest(1)
+        }
+        expect(wait(45) { state["playback"] as? String == "ended" || (state["queue"] as? [String])?.isEmpty == false }, "the last video ends: \(summary)")
+        rest(1.5)
+        picture("v-ended")
+        writeTree("v-ended")
+        note("        \(summary)")
+    }
+
+    /// Somebody can't decide between Audio and Video.
+    func testQuickChanges() {
+        guard startsWithPicture() else { return }
+        rest(2)
+        let begin = Date()
+        for name in ["Audio only", "Show video", "Audio only", "Show video", "Audio only", "Show video"] {
+            tap(name)
+            rest(name == "Audio only" ? 0.3 : 0.15)
+        }
+        expect(wait(15) { stream == "video" && isPlaying && hasPicture }, "it ends with the video: \(summary)")
+        rest(4)
+        noteGaps("to and fro", since: begin)
+        expect(stream == "video" && isPlaying && hasPicture, "and stays there: \(summary)")
+        picture("v-quick")
+        for name in ["Audio only", "Show video", "Audio only"] {
+            tap(name)
+            rest(0.2)
+        }
+        rest(4)
+        expect(stream == "audio" && isPlaying && !hasPicture, "and with the sound: \(summary)")
+        picture("v-quick-audio")
+        keepLog("v-quick")
+        keepTrace("v-quick")
     }
 
     /// The picture of the next song comes while the two still cross.
