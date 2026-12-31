@@ -1,18 +1,2 @@
-06:20:19 compile demo
-Ready for Xcode 26.
-Preview build prepared.
-39 files changed
-06:22:39 COMPILES demo
-WARN 2026-12-31 06:20:51.621 appintentsmetadataprocessor[87677:212183] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
-WARN Yattee/Views/Components/PlayerVisualStyle.swift:866:14: warning: 'showsRouteButton' was deprecated in iOS 13.0: Use AVRoutePickerView instead.
-** BUILD SUCCEEDED **
-
-06:22:42 phone iPhone 15 Pro Max A11F5E68-23AB-4D1B-A6B0-3857E705D5BF
-06:22:52 taps on        4 tests
-06:23:17 xcodebuild test: 65
-/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 81: 95216 Terminated: 15          ( while sleep 20; do
-    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
-done )
-/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:533:46: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-Testing failed:
-** TEST FAILED **
+06:23:47 phone iPhone 15 Pro Max A11F5E68-23AB-4D1B-A6B0-3857E705D5BF
+06:23:57 taps on        4 tests
