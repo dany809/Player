@@ -12,6 +12,8 @@ Test Case '-[TapTests.TapTests testStopsAfterThisSong]' passed (31.899 seconds).
 Test Case '-[TapTests.VideoTests testAwayAndBack]' passed (72.624 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:337: error: -[TapTests.VideoTests testCrossingWhileAway] : failed - away, song 3 plays: ended video 1280x720 at 25 s, waits for picture: 0, Don't You Want Me
 Test Case '-[TapTests.VideoTests testCrossingWhileAway]' failed (102.729 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:490: error: -[TapTests.VideoTests testCrossingWithACover] : failed - song 2 plays: ended video 1280x720 at 26 s, waits for picture: 0, Don't You Want Me
+Test Case '-[TapTests.VideoTests testCrossingWithACover]' failed (107.288 seconds).
 
 ok      the artist under the song is a button
 ok      it opens their page
@@ -112,3 +114,4 @@ ok      and its picture is there: playing video 1280x720 at 4 s, waits for pictu
 FAILED  away, song 3 plays: ended video 1280x720 at 25 s, waits for picture: 0, Don't You Want Me
 ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      the next one comes in
+FAILED  song 2 plays: ended video 1280x720 at 26 s, waits for picture: 0, Don't You Want Me
