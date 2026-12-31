@@ -17,6 +17,7 @@ Test Case '-[TapTests.VideoTests testPages]' passed (83.273 seconds).
 Test Case '-[TapTests.VideoTests testQuality]' passed (40.590 seconds).
 Test Case '-[TapTests.VideoTests testQuickChanges]' passed (32.969 seconds).
 Test Case '-[TapTests.VideoTests testShapes]' passed (69.635 seconds).
+Test Case '-[TapTests.VideoTests testSideways]' passed (47.592 seconds).
 
 ok      Favorites open
 ok      with nothing on, the song plays at once: playing audio  at 0 s, waits for picture: 0, Say It Plain
@@ -169,3 +170,7 @@ ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עו
 ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      a video turns with the phone
 ok      Next while it is sideways: playing video 1280x720 at 3 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+ok      and it stays sideways
+        sideways: no sound for 1.04 s, no picture for 0.59 s, the time stood still for 0.95 s, sound and picture 0.15 s apart
+ok      and back
+ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
