@@ -157,6 +157,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
             timed = song and song["syncedLyrics"] and song["trackName"] != "Long Way Round"
             return self.reply(200 if timed else 404, json.dumps(by_word(song) if timed else {"code": 404}).encode(), "application/json")
         file = ART / pathlib.Path(url.path).name
+        if url.path == "/flaky.mp4":
+            # A video that YouTube refuses the first time
+            file, first = ART / "clip.mp4", time.time() - REFUSED[0] > 45
+            if first:
+                REFUSED[0] = time.time()
+                return self.reply(404, b"", "text/plain")
         if picture := re.match(r"/(cover|wide)(\d+)=", url.path):
             # YouTube Music names the size that it wants.
             file = ART / f"{picture[1]}{picture[2]}.jpg"
@@ -198,6 +204,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def log_message(self, *args):
         print(self.path, args[1], flush=True)
+
+
+REFUSED = [0.0]
 
 
 class Server(http.server.ThreadingHTTPServer):

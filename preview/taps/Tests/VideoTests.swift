@@ -108,6 +108,23 @@ final class VideoTests: PlayerTestCase {
         keepTrace("v-start")
     }
 
+    /// A picture that can't be added to the sound still comes, together with it.
+    func testPictureThatIsRefusedOnce() {
+        start("local-video", clip: "flaky", pictureAfter: 4, traced: true)
+        let begin = Date()
+        expect(wait(60) { stream == "video" && isPlaying && hasPicture && time > 5 }, "it comes the second time: \(summary)")
+        rest(2)
+        noteGaps("until the picture is there", since: begin.addingTimeInterval(3))
+        picture("v-flaky")
+        keepLog("v-flaky")
+    }
+
+    func testWordsExperiment() {
+        start("words-lines", opensPlayer: false)
+        rest(5)
+        picture("exp-words")
+    }
+
     func testPages() {
         guard startsWithPicture() else { return }
         rest(2)

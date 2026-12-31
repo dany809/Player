@@ -1584,12 +1584,17 @@ final class PlayerService {
             // The app can go away just then. The picture comes when it is back.
             for _ in 0..<3 {
                 if await self.showPicture(stream) { return }
+                guard self.wantsPicture(for: video) else { return }
+                if UIApplication.shared.applicationState == .active { break }
                 while self.wantsPicture(for: video), UIApplication.shared.applicationState != .active {
                     await MPVBackend.untilInFront()
                     try? await Task.sleep(for: .milliseconds(200))
                 }
-                guard self.wantsPicture(for: video) else { return }
             }
+            // It can't be added to the sound. The two can still start together.
+            guard self.wantsPicture(for: video), selection.audioStream != nil || !stream.isVideoOnly else { return }
+            LoggingService.shared.logPlayer("Video mode: the picture didn't join, loading both at \(self.state.currentTime)s")
+            await self.play(video: self.state.currentVideo ?? video, stream: stream, audioStream: selection.audioStream, startTime: self.state.currentTime)
         }
     }
 
