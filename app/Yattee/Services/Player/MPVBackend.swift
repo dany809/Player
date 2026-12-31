@@ -1698,8 +1698,14 @@ extension MPVBackend: MPVClientDelegate {
     private func playEnd() {
         guard !isPlayingEnd, !hasReachedEOF else { return }
         let time = audibleTime, left = duration - time
-        // More than that can't be waiting: the song just broke off.
-        guard isPlaying, left > 0.05, left < 8 else { return finishSong() }
+        // Not all of it was there: the song just broke off, and the rest has to be loaded again.
+        if isPlaying, left >= 8, !hasWholeSong, let delegate {
+            LoggingService.shared.logMPV("The song broke off \(Int(left)) s before its end")
+            (hasReachedEOF, isPlaying, currentTime) = (true, false, time)
+            mpvClient?.pause()
+            return delegate.backend(self, didBreakOffAt: time)
+        }
+        guard isPlaying, left > 0.05, left < 8 || hasWholeSong else { return finishSong() }
         LoggingService.shared.logMPV("The last \(String(format: "%.1f", left))s are being heard")
         isPlayingEnd = true
         currentTime = time
