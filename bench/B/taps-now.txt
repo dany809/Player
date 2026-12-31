@@ -4,6 +4,7 @@ Test Case '-[TapTests.ScreenTests testComingBackToAVideo]' passed (48.305 second
 Test Case '-[TapTests.ScreenTests testLandscape]' passed (95.703 seconds).
 Test Case '-[TapTests.ScreenTests testMusicVideoOfASong]' passed (43.104 seconds).
 Test Case '-[TapTests.ScreenTests testOffline]' passed (38.132 seconds).
+Test Case '-[TapTests.ScreenTests testSongsStartFast]' passed (41.970 seconds).
 
 ok      the album opens
 ok      Half a World Away from an album in Video mode plays
@@ -93,3 +94,6 @@ ok      it plays
 ok      History shows Slow Harbour
 ok      Slow Harbour from History plays
         heard 2.96 s after the tap
+ok      it plays
+        signed as stream.yattee.app
+ok      a pull closes the player
