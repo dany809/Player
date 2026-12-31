@@ -9,3 +9,9 @@
 11:07:56 cpu 92.4
 11:08:03 cpu 199.2
 11:08:15 cpu 104.5
+11:08:28 xcodebuild test: 0
+/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 79: 35193 Terminated: 15          ( while sleep 20; do
+    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
+done )
+Test Case '-[TapTests.TapTests testSmoothPlayer]' passed (107.576 seconds).
+** TEST SUCCEEDED **
