@@ -81,9 +81,10 @@ extension PlayerService {
     func crossIfDue(at time: TimeInterval) {
         guard leaving == nil, state.playbackState == .playing, state.duration > 20, time > 5 else { return }
         let left = state.duration - time
-        // The next one needs a moment to load. Then it waits for its turn.
-        guard left < 15, left > 0.6, let overlap, left <= overlap + (overlap < 1 ? 2.5 : 1.6),
-              let engine = currentBackend as? MPVBackend else { return }
+        guard left < 15, left > 0.1, let overlap, let engine = currentBackend as? MPVBackend else { return }
+        // The next one needs a moment to load, unless it stands ready. Then it waits for its turn.
+        let isReady = isNextSongReady
+        guard isReady || left > 0.6, left <= overlap + (isReady ? 0.8 : overlap < 1 ? 2.5 : 1.6) else { return }
         LoggingService.shared.logPlayer("Sound: goes on to the next song \(String(format: "%.1f", left))s before the end, overlap \(overlap)s")
         leaving = PlayerLeavingSong(engine: engine, overlap: overlap)
         if state.showsPicture { leavingPicture = PlayerLeavingPicture(engine: engine, shape: state.displayAspectRatio) }

@@ -117,7 +117,15 @@ final class MPVBackend: PlayerBackend {
     // MARK: - Sound
 
     /// The equalizer, for the song that is on and the next ones.
-    func applyEqualizer() { mpvClient?.setProperty("af", PlayerSound.filter(PlayerSound.shared.choices)) }
+    func applyEqualizer() {
+        let filter = PlayerSound.filter(PlayerSound.shared.choices)
+        // Setting the same one again would hold up a song that stands ready.
+        guard let mpvClient, filter != equalizer else { return }
+        equalizer = filter
+        mpvClient.setProperty("af", filter)
+    }
+
+    private var equalizer: String?
 
     /// Turns the song up or down by decibels, so that all are as loud.
     func setGain(_ decibels: Double) { mpvClient?.setProperty("volume-gain", decibels) }
@@ -449,9 +457,72 @@ final class MPVBackend: PlayerBackend {
         _playerView = nil
     }
 
+    // MARK: - The next song
+
+    /// The song that was loaded before anybody asked for it, and stands at its start.
+    private var ahead: (stream: URL, sound: URL?)?
+    /// What mpv found in the file, for a player that asks for it later
+    private var tracks: [MPVTrack] = []
+
+    /// Loads the next song and leaves it paused at its start. The player hears nothing of it.
+    /// Of a video only the first seconds are loaded until it plays.
+    func loadAhead(stream: Stream, audioStream: Stream?, useEDL: Bool) async throws {
+        delegate = nil
+        ahead = nil
+        try await waitForEngine()
+        applyEqualizer()
+        holdBack(!stream.isAudioOnly)
+        do {
+            try await load(stream: stream, audioStream: audioStream, autoplay: false, useEDL: useEDL)
+            ahead = (stream.url, audioStream?.url)
+        } catch {
+            holdBack(false)
+            throw error
+        }
+    }
+
+    /// Whether the song that was loaded ahead can start
+    var standsReady: Bool { ahead != nil && isReady && !hasReachedEOF }
+
+    /// Whether the song needs no network any more
+    var hasWholeSong: Bool { duration > 0 && demuxerCacheTime > duration - 1 }
+
+    private func holdBack(_ holds: Bool) { mpvClient?.setProperty("cache-secs", holds ? 15.0 : 36_000.0) }
+
+    /// Whether this is the song that stands ready. From here on it is one like any other.
+    private func takeAhead(_ stream: Stream, _ audioStream: Stream?) -> Bool {
+        guard let ahead else { return false }
+        let isIt = standsReady && ahead.stream == stream.url && ahead.sound == audioStream?.url
+        self.ahead = nil
+        holdBack(false)
+        return isIt
+    }
+
+    /// Tells the player everything that it would have heard while the song was loading.
+    private func tellAll() {
+        delegate?.backend(self, didUpdateRetryState: 0, maxRetries: maxRetries, isRetrying: false, exhausted: false)
+        delegate?.backend(self, didUpdateTracks: tracks)
+        if duration > 0 { delegate?.backend(self, didUpdateDuration: duration) }
+        if loadedStreamHasVideo, videoWidth > 0, videoHeight > 0 { delegate?.backend(self, didUpdateVideoSize: videoWidth, height: videoHeight) }
+        delegate?.backend(self, didUpdateBufferedTime: bufferedTime)
+        delegate?.backend(self, didChangeState: .ready)
+        if loadedStreamHasVideo {
+            // Whatever was drawn until now, nobody saw it. The cover waits for the next frame.
+            hasDrawnPicture = false
+            renderView?.resetFirstFrameTracking()
+        }
+        announcePicture(for: currentLoadingID)
+    }
+
     // MARK: - Playback Control
 
     func load(stream: Stream, audioStream: Stream?, autoplay: Bool, useEDL: Bool) async throws {
+        if takeAhead(stream, audioStream) {
+            LoggingService.shared.logMPV("The song stood ready")
+            tellAll()
+            if autoplay { play() }
+            return
+        }
         // Wait for setup to complete before loading
         MPVLogging.log("MPVBackend.load: waiting for setup")
         // While the app is away only the sound is needed, and the view for the picture can't be made.
@@ -529,6 +600,7 @@ final class MPVBackend: PlayerBackend {
         currentTime = 0
         duration = 0
         bufferedTime = 0
+        demuxerCacheTime = 0
         containerFps = 0
         renderView?.videoFPS = 60
         // When loading with external audio (non-EDL mode), wait for PLAYBACK_RESTART after audio is added
@@ -540,6 +612,7 @@ final class MPVBackend: PlayerBackend {
         mpvClient?.removeAllSubtitlesAsync()
 
         // Clear stale track info; the observer repopulates it once the new file loads
+        tracks = []
         delegate?.backend(self, didUpdateTracks: [])
 
         // Reset first-frame tracking for new content
@@ -838,6 +911,10 @@ final class MPVBackend: PlayerBackend {
 
         leaveEnd()
         onSongOver = nil
+        if ahead != nil {
+            ahead = nil
+            holdBack(false)
+        }
         mpvClient?.stop()
         isPlaying = false
         isReady = false
@@ -1594,6 +1671,7 @@ extension MPVBackend: MPVClientDelegate {
     nonisolated func mpvClient(_ client: MPVClient, didUpdateTrackList tracks: [MPVTrack]) {
         Task { @MainActor [weak self] in
             guard let self else { return }
+            self.tracks = tracks
             self.delegate?.backend(self, didUpdateTracks: tracks)
         }
     }
@@ -1986,6 +2064,8 @@ extension MPVBackend: MPVClientDelegate {
     }
 
     private func handleEndFile(reason: MPVEndFileReason, errorCode: Int32 = 0, errorString: String? = nil) {
+        // A song that stood ready is gone. It is loaded again when its turn comes.
+        if ahead != nil, !isInitialLoading { isReady = false }
         switch reason {
         case .eof:
             LoggingService.shared.debug("MPV: End of file", category: .mpv)
