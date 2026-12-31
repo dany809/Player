@@ -6,6 +6,7 @@ Test Case '-[TapTests.ScreenTests testGoToAlbum]' passed (16.498 seconds).
 Test Case '-[TapTests.ScreenTests testNewPlaylist]' passed (14.108 seconds).
 Test Case '-[TapTests.ScreenTests testSearchHasMore]' passed (13.284 seconds).
 Test Case '-[TapTests.ScreenTests testSharedLink]' passed (10.917 seconds).
+Test Case '-[TapTests.ScreenTests testShuffleFavorites]' passed (49.126 seconds).
 
 ok      the album opens
 ok      Half a World Away from an album in Video mode plays
@@ -154,3 +155,13 @@ ok      Shuffle goes off again
 ok      the rest of the list follows: ["Slow Harbour", "Mira Sol - Copper Sky [Official Music Video]", "Nova Lane - Paper Moon (Official Audio)"]
 ok      a pull closes the player
 ok      Favorites can be searched
+ok      the search in Favorites shows Violet Hour
+ok      Violet Hour from the search in Favorites plays
+        heard 0.40 s after the tap
+ok      all the other favorites follow: ["Mira Sol - Copper Sky [Official Music Video]", "Slow Harbour", "Half a World Away From the Place We Used to Call Home", "Marigold | Official Visualizer", "Say It Plain", "Glass Garden (Lyric Video)", "Nova Lane - Paper Moon (Official Audio)"]
+ok      Favorites open
+ok      a row has no hidden buttons
+ok      Favorites shows Say It Plain
+ok      Say It Plain from Favorites plays
+        heard 0.71 s after the tap
+ok      a pull closes the player
