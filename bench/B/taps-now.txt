@@ -1,5 +1,6 @@
 Test Case '-[TapTests.ScreenTests testLandscape]' passed (102.222 seconds).
 Test Case '-[TapTests.VideoTests testSideways]' passed (78.671 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:469: error: -[TapTests.VideoTests testWordsOnTheVideo] : failed - the words are off: Optional(On)
 
 ok      the video plays: playing video 1280x720 at 6 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
 ok      a video turns with the phone
@@ -21,3 +22,6 @@ ok      and back
 ok      a video plays: playing video 1280x720 at 61 s, waits for picture: 0, Mira Sol - Copper Sky [Official Music Video]
 ok      it turns
 ok      there is a button for them
+ok      it is there again
+ok      and again
+FAILED  the words are off: Optional(On)
