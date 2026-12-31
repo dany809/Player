@@ -1,2 +1,2 @@
-compile plain
-unit
+compile demo
+taps "ScreenTests/testFavoritesOnTheHomeScreen ScreenTests/testShuffleFavorites"
