@@ -82,3 +82,20 @@ ok      the first eight were all eight favorites, none twice: ["Glass Garden (Ly
 ok      and nothing else came after them
 ok      Favorites open
 ok      Favorites shows Slow Harbour
+ok      Slow Harbour from Favorites plays
+        heard 1.74 s after the tap
+ok      without Shuffle the ones below it follow: ["Mira Sol - Copper Sky [Official Music Video]", "Nova Lane - Paper Moon (Official Audio)"]
+ok      with it, all the others: ["Violet Hour", "Say It Plain", "Mira Sol - Copper Sky [Official Music Video]", "Glass Garden (Lyric Video)", "Marigold | Official Visualizer", "Half a World Away From the Place We Used to Call Home", "Nova Lane - Paper Moon (Official Audio)"]
+ok      every favorite is there, and only favorites
+ok      and nothing else came: ["Violet Hour", "Say It Plain", "Mira Sol - Copper Sky [Official Music Video]", "Glass Garden (Lyric Video)", "Marigold | Official Visualizer", "Half a World Away From the Place We Used to Call Home", "Nova Lane - Paper Moon (Official Audio)"]
+ok      Next plays Violet Hour
+ok      Next plays Say It Plain
+ok      Next plays Mira Sol - Copper Sky [Official Music Video]
+ok      Next plays Glass Garden (Lyric Video)
+ok      Next plays Marigold | Official Visualizer
+ok      Next plays Half a World Away From the Place We Used to Call Home
+ok      Next plays Nova Lane - Paper Moon (Official Audio)
+ok      Next plays Say It Plain
+ok      Next plays Violet Hour
+ok      after 10 songs still only favorites: ["Slow Harbour", "Violet Hour", "Say It Plain", "Mira Sol - Copper Sky [Official Music Video]", "Glass Garden (Lyric Video)", "Marigold | Official Visualizer", "Half a World Away From the Place We Used to Call Home", "Nova Lane - Paper Moon (Official Audio)", "Say It Plain", "Violet Hour"]
+ok      and they begin again: ["Mira Sol - Copper Sky [Official Music Video]", "Marigold | Official Visualizer", "Slow Harbour", "Glass Garden (Lyric Video)", "Half a World Away From the Place We Used to Call Home", "Nova Lane - Paper Moon (Official Audio)"]
