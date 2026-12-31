@@ -7,6 +7,7 @@ Test Case '-[TapTests.ScreenTests testMixesAndRecap]' passed (64.956 seconds).
 Test Case '-[TapTests.ScreenTests testOffline]' passed (38.774 seconds).
 Test Case '-[TapTests.ScreenTests testPlayerGoesOn]' passed (36.653 seconds).
 Test Case '-[TapTests.ScreenTests testPlayerKeepsItsButtonsWhileScrolling]' passed (24.891 seconds).
+Test Case '-[TapTests.ScreenTests testSettings]' passed (92.758 seconds).
 
 ok      Settings have Backup
 ok      it can make one
@@ -128,3 +129,10 @@ ok      Privacy has nothing of the old app []
 ok      there is Advanced
 ok      Advanced has clean texts []
 ok      Advanced has nothing of the old app []
+ok      there is About
+ok      About has clean texts []
+ok      it plays
+ok      a pull closes the player
+ok      Settings have Sound
+ok      with a crossfade
+ok      which can be set: 7 seconds
