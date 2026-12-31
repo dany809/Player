@@ -2,7 +2,15 @@
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:767: error: -[TapTests.ScreenTests testAlbumWithoutPauses] : failed - the next song plays
 Test Case '-[TapTests.ScreenTests testAlbumWithoutPauses]' failed (99.700 seconds).
 /Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:721: error: -[TapTests.ScreenTests testCrossfade] : failed - it plays
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:724: error: -[TapTests.ScreenTests testCrossfade] : failed - song 2 plays
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:741: error: -[TapTests.ScreenTests testCrossfade] : failed - the music goes on after it: from 0.0 to 0.0
+Test Case '-[TapTests.ScreenTests testCrossfade]' failed (101.220 seconds).
 
 FAILED  it plays
 FAILED  the next song plays
 FAILED  it plays
+FAILED  song 2 plays
+FAILED  the music goes on after it: from 0.0 to 0.0
+ok      the player stays open
+ok      Favorites open
+ok      Favorites shows Slow Harbour
