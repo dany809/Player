@@ -27,6 +27,10 @@ struct PlayerPictures: View {
     /// Whether the player has a song to show at all.
     let hasPicture: Bool
     let size: CGSize
+    /// Where the last video stays when the next one, or its cover, has another shape.
+    var alignment = Alignment.center
+    /// How large the video of each engine was when its song was on.
+    @State private var sizes: [ObjectIdentifier: CGSize] = [:]
 
     private struct Layer: Identifiable {
         let engine: MPVBackend
@@ -41,13 +45,21 @@ struct PlayerPictures: View {
         return layers
     }
 
+    private func size(of picture: PlayerLeavingPicture?, id: ObjectIdentifier) -> CGSize {
+        guard let picture else { return size }
+        if let own = sizes[id] { return own }
+        let shape = max(0.2, picture.shape)
+        return size.width / shape <= size.height ? CGSize(width: size.width, height: size.width / shape) : CGSize(width: size.height * shape, height: size.height)
+    }
+
     var body: some View {
         let isShown = hasPicture && player.state.showsPicture
-        ZStack {
+        ZStack(alignment: alignment) {
             ForEach(layers) { layer in
-                let last = layer.isLeaving ? player.leavingPicture : nil
+                let last = layer.isLeaving ? player.leavingPicture : nil, own = size(of: last, id: layer.id)
                 MPVVideoView(backend: layer.engine, playerState: player.state)
-                    .frame(width: size.width, height: last.map { size.width / max(0.2, $0.shape) } ?? size.height)
+                    .frame(width: own.width, height: own.height)
+                    .onChange(of: layer.isLeaving ? nil : size, initial: true) { _, new in if let new { sizes[layer.id] = new } }
                     // As one, or the black behind a video would darken the one below while it goes.
                     .compositingGroup()
                     // The first frame has to be there, and enough of what follows
@@ -57,6 +69,6 @@ struct PlayerPictures: View {
                     .allowsHitTesting(!layer.isLeaving)
             }
         }
-        .frame(width: size.width, height: size.height)
+        .frame(width: size.width, height: size.height, alignment: alignment)
     }
 }

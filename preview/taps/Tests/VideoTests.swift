@@ -544,7 +544,8 @@ final class VideoTests: PlayerTestCase {
         let begin = Date()
         for name in ["Audio only", "Show video", "Audio only", "Show video", "Audio only", "Show video"] {
             tap(name)
-            rest(name == "Audio only" ? 0.3 : 0.15)
+            // The buttons are somewhere else then
+            rest(0.6)
         }
         expect(wait(15) { stream == "video" && isPlaying && hasPicture }, "it ends with the video: \(summary)")
         rest(4)
@@ -553,7 +554,7 @@ final class VideoTests: PlayerTestCase {
         picture("v-quick")
         for name in ["Audio only", "Show video", "Audio only"] {
             tap(name)
-            rest(0.2)
+            rest(0.6)
         }
         rest(4)
         expect(stream == "audio" && isPlaying && !hasPicture, "and with the sound: \(summary)")

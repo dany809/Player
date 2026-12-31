@@ -779,7 +779,7 @@ extension ExpandedPlayerSheet {
 
                 // Video player layer - fades in when ready
                 if let playerService {
-                    PlayerPictures(player: playerService, hasPicture: info.hasBackend, size: CGSize(width: safeVideoWidth, height: safeVideoHeight))
+                    PlayerPictures(player: playerService, hasPicture: info.hasBackend, size: CGSize(width: safeVideoWidth, height: safeVideoHeight), alignment: .top)
                 }
 
                 // Fallback when no video is set
@@ -798,7 +798,8 @@ extension ExpandedPlayerSheet {
                     isIdle: info.isIdle,
                     isEnded: info.isEnded,
                     isFailed: info.isFailed,
-                    isLoading: info.isLoading || isWaitingForBuffer
+                    isLoading: info.isLoading || isWaitingForBuffer,
+                    hasPageBelow: !isFullscreen
                 )
                 .modifier(PlayerOverlayPlacement(
                     showsSleeve: showsSleeve,
