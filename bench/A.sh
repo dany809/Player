@@ -1,9 +1,13 @@
-compile demo; put_on
+[ -d "$(app_of demo)" ] || compile demo; put_on
 ( taps "TapTests/testSmoothPlayer" ) & job=$!
-for i in $(seq 60); do
-  sleep 6; kill -0 $job 2>/dev/null || break
-  pid=$(pgrep -f "Yattee.app/Yattee" | head -1); [ -n "$pid" ] || continue
-  cpu=$(ps -o %cpu= -p "$pid" | tr -d ' '); say "cpu $cpu"
-  if [ "${cpu%.*}" -gt 85 ] && [ "$(ls "$out"/sample-*.txt 2>/dev/null | wc -l)" -lt 5 ]; then sample "$pid" 2 -mayDie -file "$base/s.txt" >/dev/null 2>&1; head -c 180000 "$base/s.txt" > "$out/sample-$i.txt"; touch "$base/bring"; fi
+sleep 55; n=0
+for i in $(seq 70); do
+  kill -0 $job 2>/dev/null || break
+  pid=$(pgrep -f "Yattee.app/Yattee" | head -1)
+  if [ -n "$pid" ]; then
+    cpu=$(ps -o %cpu= -p "$pid" | tr -d ' '); say "cpu $cpu"
+    if [ "${cpu%.*}" -gt 60 ]; then sample "$pid" 1 -mayDie -file "$base/s.txt" >/dev/null 2>&1; n=$((n+1)); head -c 150000 "$base/s.txt" > "$out/sample-$((n % 6)).txt"; date -u +%H:%M:%S >> "$out/sample-$((n % 6)).txt"; touch "$base/bring"; fi
+  fi
+  sleep 5
 done
 wait $job
