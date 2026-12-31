@@ -1,45 +1,4 @@
-07:44:47 phone iPhone 15 Pro Max F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8
-07:44:53 taps on        5 tests
-07:46:48 xcodebuild test: 0
-/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 79: 53665 Terminated: 15          ( while sleep 20; do
-    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
-done )
-Test Case '-[TapTests.ScreenTests testAlbumSongThatIsAVideo]' passed (14.303 seconds).
-Test Case '-[TapTests.ScreenTests testArtistFromThePlayer]' passed (13.256 seconds).
-Test Case '-[TapTests.ScreenTests testHome]' passed (47.243 seconds).
-Test Case '-[TapTests.TapTests testShuffleFitsTheSong]' passed (13.591 seconds).
-Test Case '-[TapTests.TapTests testSongsFollowEachOther]' passed (15.390 seconds).
-** TEST SUCCEEDED **
-ok      the album opens
-ok      Half a World Away from an album in Video mode plays
-        heard 0.75 s after the tap
-ok      its picture joins: playing video 1280x720 at 4 s, waits for picture: 0, Half a World Away From the Place We Used to Call Home
-ok      which is its own: id=clip0000010
-ok      the artist under the song is a button
-ok      it opens their page
-ok      with songs
-ok      and the player steps aside
-ok      Home opens
-ok      the card shows the last song
-ok      the tabs are there, without Downloads
-ok      Home has History
-ok      Home has Favorites
-ok      Home has You May Like
-ok      no hour-long mixes
-ok      Home has clean texts []
-ok      a song from the card plays
-        heard 0.72 s after the tap
-ok      the player opens
-ok      in Audio mode
-ok      a pull closes the player
-ok      the mini player is there
-ok      and names its buttons
-        mini player {{29, 795}, {370, 44}}, after scrolling down {{92, 858}, {244, 44}}
-ok      it pauses
-ok      and opens the player
-queue before Shuffle: ["Rick Astley - Never Gonna Give You Up (Official Video)", "Don\'t You Want Me"]
-queue after Shuffle: Songs like עומר אדם – קאקדילה ["Paper Moon", "Marigold", "כל הדרכים מובילות אלייך הביתה כשהלילה יורד על העיר", "אם תחזרי אליי לפני שהחורף ייגמר, אולי עוד נספיק לרקוד", "Half a World Away From the Place We Used to Call Home", "Copper Sky", "Rock & Roll Lullaby (Don\'t Stop)", "Slow Harbour", "Say It Plain", "Low Winter Sun", "Tidewater (Live at the Old Mill)", "Gulls", "What the Fog Keeps", "Half Tide", "A Boat Called Tomorrow", "Salt Letters", "Last Ferry Home", "Rope and Tackle", "Lamplight", "Ferry Song"]
-playing: Paper Moon
-playing: Marigold
-queue after turning Shuffle off: ["כל הדרכים מובילות אלייך הביתה כשהלילה יורד על העיר", "אם תחזרי אליי לפני שהחורף ייגמר, אולי עוד נספיק לרקוד", "Half a World Away From the Place We Used to Call Home", "Copper Sky", "Rock & Roll Lullaby (Don\'t Stop)"]
-from 7.5 s into a 9 s song to the next one playing: 2.8 s
+08:17:51 compile demo
+Ready for Xcode 26.
+Preview build prepared.
+724 files changed
