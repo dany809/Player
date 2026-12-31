@@ -9,6 +9,7 @@ Test Case '-[TapTests.ScreenTests testTheIslandOpensTheApp]' passed (27.041 seco
 Test Case '-[TapTests.ScreenTests testVideoModeFromAList]' passed (25.729 seconds).
 Test Case '-[TapTests.ScreenTests testWidgetOnTheHomeScreen]' passed (74.766 seconds).
 Test Case '-[TapTests.TapTests testMenuOfASong]' passed (18.954 seconds).
+Test Case '-[TapTests.TapTests testRow2Queue]' passed (51.834 seconds).
 
 ok      the album opens
 ok      Half a World Away from an album in Video mode plays
@@ -126,3 +127,5 @@ ok      next plays the next song: Slow Harbour
 ok      and the widget shows it
 menu of a song: opens
 Queue {{253, 732.66666666666663}, {48.333333333333314, 50}} middle: opens, lyrics: false
+Queue {{253, 732.66666666666663}, {48.333333333333314, 50}} top left: opens, lyrics: false
+Queue {{253, 732.66666666666663}, {48.333333333333314, 50}} bottom right: opens, lyrics: false
