@@ -5,6 +5,9 @@ Test Case '-[TapTests.ScreenTests testQueue]' passed (21.492 seconds).
 Test Case '-[TapTests.ScreenTests testShuffleFavorites]' passed (56.063 seconds).
 Test Case '-[TapTests.ScreenTests testSwipePlaysNext]' passed (19.987 seconds).
 Test Case '-[TapTests.ScreenTests testTips]' passed (26.088 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:575: error: -[TapTests.ScreenTests testUpNextStaysWithFavorites] : failed - a tap on song 3 under Up Next plays it: Marigold | Official Visualizer
+/Users/runner/work/_temp/bench/tests/Tests/ScreenTests.swift:577: error: -[TapTests.ScreenTests testUpNextStaysWithFavorites] : failed - and after it come the favorites that waited there: ["Nova Lane - Paper Moon (Official Audio)", "Slow Harbour"]
+Test Case '-[TapTests.ScreenTests testUpNextStaysWithFavorites]' failed (30.404 seconds).
 
 ok      a playlist shows Low Winter Sun
 ok      Low Winter Sun from a playlist plays
@@ -84,3 +87,8 @@ ok      Favorites shows Violet Hour
 ok      Violet Hour from Favorites plays
         heard 1.16 s after the tap
 ok      Shuffle brings in all the others: ["Glass Garden (Lyric Video)", "Say It Plain", "Mira Sol - Copper Sky [Official Music Video]", "Half a World Away From the Place We Used to Call Home", "Marigold | Official Visualizer", "Nova Lane - Paper Moon (Official Audio)", "Slow Harbour"]
+FAILED  a tap on song 3 under Up Next plays it: Marigold | Official Visualizer
+FAILED  and after it come the favorites that waited there: ["Nova Lane - Paper Moon (Official Audio)", "Slow Harbour"]
+ok      from Favorites
+ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      the next one comes in
