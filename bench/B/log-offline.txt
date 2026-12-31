@@ -1,0 +1,94 @@
+06:52:42.991 MPV BackendFactory: pre-warming all backends
+06:52:43.455 Player Media activation: application did become active; bundle=stream.yattee.app
+06:52:43.567 MPV BackendFactory: pre-warming MPV
+06:52:43.747 MPV Creating handle...
+06:52:43.747 MPV Handle created, configuring options...
+06:52:43.747 MPV Failed to set option sw-fast=yes | option not found
+06:52:43.747 MPV Failed to set option vf=scale=w=min(iw\,1280):h=min(ih\,720) | error setting option
+06:52:43.747 MPV Applying subtitle option | sub-italic=no
+06:52:43.748 MPV Applying subtitle option | sub-bold=no
+06:52:43.748 MPV Applying subtitle option | sub-margin-y=30
+06:52:43.748 MPV Applying subtitle option | sub-back-color=#00000000
+06:52:43.748 MPV Applying subtitle option | sub-border-size=2.5
+06:52:43.748 MPV Applying subtitle option | sub-font-size=60
+06:52:43.748 MPV Applying subtitle option | sub-font=sans-serif
+06:52:43.748 MPV Applying subtitle option | sub-border-color=#FF000000
+06:52:43.748 MPV Applying subtitle option | sub-border-style=outline-and-shadow
+06:52:43.748 MPV Applying subtitle option | sub-color=#FFFFFFFF
+06:52:43.750 MPV Options configured, initializing...
+06:52:43.750 MPV Initialized, setting up property observers...
+06:52:43.750 MPV Starting event loop...
+06:52:43.750 MPV Fully initialized
+06:52:43.750 MPV MPV version info | MPV: mpv v0.41.0-dirty
+FFmpeg: n8.1.2
+API: 2.5
+06:52:43.750 MPV Creating software render context...
+06:52:43.750 MPV Software render context created successfully
+06:52:43.750 MPV MPV backend initialized | setup=0.041s, sinceInit=0.093s, gl=0.023s
+06:52:43.765 MPV BackendFactory: MPV pre-warmed in 0.198s
+06:52:43.765 MPV MPV: pause = true, isReady = false, hasReachedEOF = false
+06:52:43.767 MPV BackendFactory: all backends pre-warmed in 0.775s
+06:52:48.420 Player Songs like find0000008: no answer
+06:52:48.480 Player YouTube Music: search got no answer, The network connection was lost.
+06:52:48.497 Player YouTube Music: search got no answer, The network connection was lost.
+06:52:48.653 Player Setting Now Playing info with 11 keys: MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyPlaybackQueueCount, title, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyPlaybackRate, MPNowPlayingInfoPropertyDefaultPlaybackRate, playbackDuration, MPNowPlayingInfoPropertyIsLiveStream, artist, MPNowPlayingInfoPropertyElapsedPlaybackTime, MPNowPlayingInfoPropertyExternalContentIdentifier
+06:52:48.653 Player Updated Now Playing: global:youtube:demo0000009 - title: Say It Plain, duration: 169.0, time: 0.0, playing: false, live: false
+06:52:48.654 Player Remote UI: published selected track before stream load
+06:52:48.654 Player NavigationCoordinator: expandPlayer(animated=true) - isPlayerExpanded was false, trigger=0
+06:52:48.654 Player NavigationCoordinator: expandPlayer complete - isPlayerExpanded=true, trigger=1
+06:52:48.732 Player Registering audio session interruption observer
+06:52:48.735 Player Local playback lookup failed | The operation couldn’t be completed. (NSURLErrorDomain error -1009.)
+06:52:48.738 Player Playback failed: global:youtube:demo0000009 | The operation couldn’t be completed. (NSURLErrorDomain error -1009.)
+06:52:48.869 Player [ExpandedPlayerWindowManager] show called, expandedWindow=false, animated=true, retryCount=0
+06:52:48.874 Player [ExpandedPlayerWindowManager] show: initialPortraitPanelVisible=true, portraitDefaultVisibility=visible
+06:52:49.217 Player [WindowScale] Captured presentingView: Optional(<UITransitionView: 0x104012f50; frame = (0 0; 430 932); autoresize = W+H; layer = <CALayer: 0x600000c515c0>>), bounds: (0.0, 0.0, 430.0, 932.0)
+06:52:49.218 Player PlayerService: playerSheetDidAppear - backend=none, playbackState=failed(Error Domain=NSURLErrorDomain Code=-1009 "(null)")
+06:52:49.218 Player PlayerService: sheetDidAppear checks - isPiPActive=false
+06:52:49.220 Player [ExpandedPlayerWindowManager] show complete
+06:52:49.232 Player [ExpandedPlayerSheet] onAppear provisional apply: visible=true, state=true, wideScreen=false
+06:52:49.385 Player [ExpandedPlayerSheet] authoritative apply: visible=true, state=true, wideScreen=false
+06:52:49.436 Player Setting Now Playing info with 12 keys: MPNowPlayingInfoPropertyPlaybackQueueIndex, MPNowPlayingInfoPropertyIsLiveStream, MPNowPlayingInfoPropertyPlaybackQueueCount, artist, title, MPNowPlayingInfoPropertyDefaultPlaybackRate, MPNowPlayingInfoPropertyMediaType, MPNowPlayingInfoPropertyPlaybackRate, artwork, MPNowPlayingInfoPropertyElapsedPlaybackTime, playbackDuration, MPNowPlayingInfoPropertyExternalContentIdentifier
+06:52:49.436 Player Updated Now Playing: global:youtube:demo0000009 - title: Say It Plain, duration: 169.0, time: 0.0, playing: false, live: false
+06:52:49.789 Player [ExpandedPlayerWindowManager] show animation complete, isPlayerWindowVisible=true
+
+== stalls
+06:51:41.615 search-results 441 ms
+06:51:42.621 search-results 855 ms
+06:51:43.527 search-results 567 ms
+06:51:44.115 search-results 211 ms
+06:51:45.123 search-results 255 ms
+06:51:46.178 search-results 307 ms
+06:51:50.193 search-results 173 ms
+06:51:51.273 search-results 160 ms
+06:51:53.577 search-results 255 ms
+06:51:54.047 search-results 160 ms
+06:51:54.269 search-results 152 ms
+06:51:54.449 search-results 127 ms
+06:51:54.608 search-results 156 ms
+06:51:54.798 search-results 135 ms
+06:51:56.612 search-results 379 ms
+06:52:00.233 search-results 254 ms
+06:52:00.656 search-results 238 ms
+06:52:01.071 search-results 110 ms
+06:52:02.082 search-results 101 ms
+06:52:03.252 search-results 182 ms
+06:52:15.064 search-results 180 ms
+06:52:20.528 search-results 349 ms
+06:52:23.190 search-results 186 ms
+06:52:23.395 search-results 252 ms
+06:52:23.738 search-results 525 ms
+06:52:26.106 search-results 124 ms
+06:52:28.936 search-results 291 ms
+06:52:33.039 artist 196 ms
+06:52:33.290 artist 106 ms
+06:52:35.299 artist 519 ms
+06:52:38.142 artist 143 ms
+06:52:38.533 artist 274 ms
+06:52:43.223 favorites 353 ms
+06:52:45.036 favorites 544 ms
+06:52:48.099 favorites 168 ms
+06:52:48.656 favorites 731 ms
+06:52:49.504 favorites 292 ms
+06:52:50.201 favorites 134 ms
+06:52:52.185 favorites 151 ms
+06:52:52.936 favorites 355 ms
