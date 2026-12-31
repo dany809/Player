@@ -8,3 +8,70 @@ Preview build prepared.
 14:04:48 phone iPhone 15 Pro Max A25ABB5A-4B01-4474-BE08-716293145EAE
 /Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 60: 24527 Terminated: 15          nohup python3 "$base/serving/server.py" art > "$base/server.log" 2>&1
 14:06:20 taps on        8 tests
+14:18:32 xcodebuild test: 65
+/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 79: 25688 Terminated: 15          ( while sleep 20; do
+    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
+done )
+Test Case '-[TapTests.VideoTests testAudioAndVideo]' passed (116.449 seconds).
+Test Case '-[TapTests.VideoTests testAwayAndBack]' passed (82.517 seconds).
+Test Case '-[TapTests.VideoTests testCrossingWhileAway]' passed (65.852 seconds).
+Test Case '-[TapTests.VideoTests testPictureThatIsGone]' passed (107.518 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:772: error: -[TapTests.VideoTests testQuickChanges] : failed - and with the sound: playing video 1280x720 at 3 s, waits for picture: 0, Paper Moon
+Test Case '-[TapTests.VideoTests testQuickChanges]' failed (55.728 seconds).
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:791: error: -[TapTests.VideoTests testSecondTapOnTheSwitch] : failed - after Show video, the song is the same: playing video 1280x720 at 0 s, waits for picture: 0, Paper Moon
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:791: error: -[TapTests.VideoTests testSecondTapOnTheSwitch] : failed - after Audio only, the song is the same: playing audio  at 9 s, waits for picture: 0, Paper Moon
+/Users/runner/work/_temp/bench/tests/Tests/VideoTests.swift:791: error: -[TapTests.VideoTests testSecondTapOnTheSwitch] : failed - after Show video, the song is the same: playing video 1280x720 at 1 s, waits for picture: 0, Rock & Roll Lullaby (Don't Stop)
+Test Case '-[TapTests.VideoTests testSecondTapOnTheSwitch]' failed (56.014 seconds).
+Test Case '-[TapTests.VideoTests testSideways]' passed (73.833 seconds).
+Test Case '-[TapTests.VideoTests testWordsOnTheVideo]' passed (59.809 seconds).
+** TEST FAILED **
+ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      Audio: playing audio  at 22 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        from Video to Audio: no sound for 0.00 s, no picture for 18.32 s, the time stood still for 0.56 s, sound and picture 0.04 s apart
+ok      Video: playing video 1280x720 at 44 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        from Audio to Video: no sound for 0.00 s, no picture for 2.86 s, the time stood still for 0.55 s, sound and picture 0.03 s apart
+ok      Audio: playing audio  at 64 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        from Video to Audio: no sound for 0.00 s, no picture for 17.90 s, the time stood still for 0.53 s, sound and picture 0.04 s apart
+ok      Video: playing video 1280x720 at 87 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        from Audio to Video: no sound for 0.00 s, no picture for 2.03 s, the time stood still for 0.38 s, sound and picture 0.05 s apart
+ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      after 2 s away the picture is back: playing video 1280x720 at 26 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        back after 2 s: no sound for 0.00 s, no picture for 0.00 s, the time stood still for 0.37 s, sound and picture 0.29 s apart
+ok      the picture never counted as standing still
+ok      after 14 s away the picture is back: playing video 1280x720 at 61 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        back after 14 s: no sound for 0.00 s, no picture for 1.45 s, the time stood still for 0.33 s, sound and picture 0.16 s apart
+ok      the picture never counted as standing still
+ok      a video plays: playing video 1280x720 at 1 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      away, the second song plays: playing audio  at 7 s, waits for picture: 1, Rick Astley - Never Gonna Give You Up (Official Video)
+        from one into the next while away: no sound for 0.00 s, no picture for 13.25 s, the time stood still for 1.89 s, sound and picture 0.10 s apart
+ok      and its picture is there: playing video 1280x720 at 2 s, waits for picture: 0, Don't You Want Me
+        back in the app: no sound for 0.00 s, no picture for 1.56 s, the time stood still for 1.02 s, sound and picture 0.26 s apart
+ok      the third song follows: playing video 1280x720 at 6 s, waits for picture: 0, Don't You Want Me
+ok      with its picture: playing video 1280x720 at 6 s, waits for picture: 0, Don't You Want Me
+ok      a video plays: playing video 1280x720 at 1 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      it goes on: playing audio  at 90 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      only the sound, and the same song: playing audio  at 90 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        there was no sound for 0.00 s
+ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      it ends with the video: playing video 1280x720 at 16 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+        to and fro: no sound for 0.00 s, no picture for 2.68 s, the time stood still for 0.58 s, sound and picture 0.18 s apart
+ok      and stays there: playing video 1280x720 at 21 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+FAILED  and with the sound: playing video 1280x720 at 3 s, waits for picture: 0, Paper Moon
+ok      a song plays: playing audio  at 6 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      there is Show video
+FAILED  after Show video, the song is the same: playing video 1280x720 at 0 s, waits for picture: 0, Paper Moon
+ok      there is Audio only
+FAILED  after Audio only, the song is the same: playing audio  at 9 s, waits for picture: 0, Paper Moon
+ok      there is Show video
+FAILED  after Show video, the song is the same: playing video 1280x720 at 1 s, waits for picture: 0, Rock & Roll Lullaby (Don't Stop)
+ok      a video plays: playing video 1280x720 at 2 s, waits for picture: 0, עומר אדם – קאקדילה (Prod. By Moshe & Ofek)
+ok      a video turns with the phone
+ok      Next while it is sideways: playing video 1280x720 at 8 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
+ok      and it stays sideways
+        sideways: no sound for 0.00 s, no picture for 0.78 s, the time stood still for 1.98 s, sound and picture 0.09 s apart
+ok      and back
+ok      a video plays: playing video 1280x720 at 60 s, waits for picture: 0, Mira Sol - Copper Sky [Official Music Video]
+ok      it turns
+ok      there is a button for them
+ok      it turns them off
+ok      and on
