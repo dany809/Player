@@ -1,4 +1,5 @@
 Test Case '-[TapTests.ScreenTests testBackupWithACode]' passed (69.807 seconds).
+Test Case '-[TapTests.ScreenTests testClosingKeepsTheQueue]' passed (43.511 seconds).
 
 ok      Settings have Backup
 ok      it can make one
@@ -23,3 +24,7 @@ ok      Low Winter Sun from Undo plays
         heard 14.45 s after the tap, more than 5.0
 ok      the queue is back ["Violet Hour", "Ember"]
 ok      in the mini player, as before
+ok      Low Winter Sun from Home plays
+        heard 1.72 s after the tap
+ok      Home plays it with its queue ["Violet Hour", "Ember"]
+ok      the video plays
