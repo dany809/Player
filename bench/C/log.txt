@@ -1,3 +1,14 @@
 13:47:47 compile plain
 Ready for Xcode 26.
 730 files changed
+13:49:50 DOES NOT COMPILE plain
+    |  `- error: module file 'build/ModuleCache.noindex/CFNetwork-BDS5A1YDQ5QEUS2RVTRCCGY25.pcm' not found: module file not found
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSURLError.h:12:2: error: module file 'build/ModuleCache.noindex/CFNetwork-BDS5A1YDQ5QEUS2RVTRCCGY25.pcm' not found: module file not found
+<unknown>:0: error: failed to emit precompiled module 'build/ModuleCache.noindex/Foundation-6TQJOX6TZZ41X2P53DK74CUCA.pcm' for module map '/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/System/Library/Frameworks/Foundation.framework/Modules/module.modulemap'
+WARN 2026-12-31 13:49:30.723 appintentsmetadataprocessor[20282:310932] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+	Building project Yattee with scheme Yattee and configuration Debug
+(2 failures)
+13:49:50 compile demo
+Ready for Xcode 26.
+Preview build prepared.
+6 files changed
