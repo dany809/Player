@@ -8,3 +8,23 @@ Preview build prepared.
 /Users/runner/work/_temp/bench/demo/app/build/Build/Products/Debug-iphonesimulator/Yattee.app: replacing existing signature
 07:12:41 phone iPhone 15 Pro Max F1AB4F4C-E4A9-4857-905E-A4E2F875FCB8
 07:12:46 taps on        2 tests
+07:13:57 xcodebuild test: 0
+/Users/runner/work/_temp/bench/fresh/bench/tools.sh: line 79: 17741 Terminated: 15          ( while sleep 20; do
+    { grep -aE "^Test Case.*(passed|failed)|error:" "$base/$name.log" | cut -c1-300 | awk '!seen[$0]++'; echo; cat "$folder/notes.txt"; } > "$out/$name-now.txt" 2> /dev/null; touch "$base/bring";
+done )
+Test Case '-[TapTests.ScreenTests testTheIslandControlsTheApp]' passed (41.790 seconds).
+Test Case '-[TapTests.ScreenTests testTheIslandOpensTheApp]' passed (19.542 seconds).
+** TEST SUCCEEDED **
+ok      it plays
+        signed as com.somebody.else
+ok      the island has a pause button
+ok      which pauses the song
+ok      and plays it again
+ok      Next plays the next song: Rick Astley - Never Gonna Give You Up (Official Video)
+ok      with the app still away
+ok      it plays
+        signed as com.somebody.else
+ok      a pull closes the player
+ok      a tap on the song opens the app
+ok      with the player open
+ok      and the music goes on
