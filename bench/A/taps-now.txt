@@ -138,3 +138,25 @@ ok      a song can be dragged to another place: ["Mira Sol - Copper Sky [Officia
 ok      Clear empties it
 ok      with a way back
 ok      Undo brings it back
+ok      Favorites open
+ok      Favorites shows Slow Harbour
+ok      Slow Harbour from Favorites plays
+        heard 0.72 s after the tap
+ok      without Shuffle the ones below it follow: ["Mira Sol - Copper Sky [Official Music Video]", "Nova Lane - Paper Moon (Official Audio)"]
+ok      with it, all the others: ["Violet Hour", "Half a World Away From the Place We Used to Call Home", "Mira Sol - Copper Sky [Official Music Video]", "Nova Lane - Paper Moon (Official Audio)", "Say It Plain", "Glass Garden (Lyric Video)", "Marigold | Official Visualizer"]
+ok      every favorite is there, and only favorites
+ok      and nothing else came: ["Violet Hour", "Half a World Away From the Place We Used to Call Home", "Mira Sol - Copper Sky [Official Music Video]", "Nova Lane - Paper Moon (Official Audio)", "Say It Plain", "Glass Garden (Lyric Video)", "Marigold | Official Visualizer"]
+ok      Next plays Violet Hour
+ok      Next plays Half a World Away From the Place We Used to Call Home
+ok      Next plays Mira Sol - Copper Sky [Official Music Video]
+ok      Next plays Nova Lane - Paper Moon (Official Audio)
+ok      Next plays Say It Plain
+ok      Next plays Glass Garden (Lyric Video)
+ok      Next plays Marigold | Official Visualizer
+ok      Next plays Violet Hour
+ok      Next plays Mira Sol - Copper Sky [Official Music Video]
+ok      after 10 songs still only favorites: ["Slow Harbour", "Violet Hour", "Half a World Away From the Place We Used to Call Home", "Mira Sol - Copper Sky [Official Music Video]", "Nova Lane - Paper Moon (Official Audio)", "Say It Plain", "Glass Garden (Lyric Video)", "Marigold | Official Visualizer", "Violet Hour", "Mira Sol - Copper Sky [Official Music Video]"]
+ok      and they begin again: ["Nova Lane - Paper Moon (Official Audio)", "Slow Harbour", "Half a World Away From the Place We Used to Call Home", "Say It Plain", "Marigold | Official Visualizer", "Glass Garden (Lyric Video)"]
+ok      Shuffle goes off again
+ok      the rest of the list follows: ["Nova Lane - Paper Moon (Official Audio)"]
+ok      a pull closes the player
