@@ -122,6 +122,7 @@ final class ScreenTests: PlayerTestCase {
         expect(queue.isEmpty && title.isEmpty, "the player is empty")
         button("Undo").tap()
         hear("Low Winter Sun", from: "Undo", limit: 5)
+        keepLog("closed-undo")
         expect(queue == waiting, "the queue is back \(queue)")
         expect(state["expanded"] as? Bool == false, "in the mini player, as before")
 
@@ -567,7 +568,7 @@ final class ScreenTests: PlayerTestCase {
         let bottom = app.frame.height - 24
         for (place, song) in queue.enumerated().dropFirst() {
             let name = String(song.split(separator: "(")[0].split(separator: "|")[0].split(separator: "-").last?.trimmingCharacters(in: .whitespaces).prefix(10) ?? "")
-            let frames: [CGRect] = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).allElementsBoundByIndex.map { $0.frame }
+            let frames: [CGRect] = rowsInPlayer(name).allElementsBoundByIndex.map { $0.frame }
             // Under the buttons that stay at the top
             guard let row = frames.first(where: { $0.height > 30 && $0.minY > bottom * 0.62 && $0.maxY < bottom }) else { continue }
             picture("up-next")
@@ -622,18 +623,17 @@ final class ScreenTests: PlayerTestCase {
         app.terminate()
 
         // The songs under the player's buttons
-        start("local-video")
+        start("local")
         guard expect(wait(30) { isPlaying && time > 1 }, "a song plays: \(summary)") else { return }
         pull(from: 0.85, to: 0.35)
-        rest(1.2)
-        picture("player-songs")
-        let song = app.staticTexts["Slow Harbour"].firstMatch
-        guard expect(song.waitForExistence(timeout: 5), "songs that go with it show") else { writeTree("player-songs"); return }
+        rest(2)
+        let song = rowsInPlayer("Marigold").firstMatch
+        guard expect(song.waitForExistence(timeout: 8) && song.frame.maxY < app.frame.height - 30, "songs that go with it show") else { writeTree("player-songs"); return }
         let before = title
         swipeFar(song, picture: "player-song-swiped")
-        expect(wait(4) { queue.first?.contains("Slow Harbour") == true }, "a swipe there plays a song next too: \(queue)")
-        rest(0.4)
+        expect(shows("Playing next", within: 3), "it says so over the player")
         picture("player-song-toast")
+        expect(wait(4) { queue.first?.contains("Marigold") == true }, "a swipe there plays a song next too: \(queue)")
         expect(title == before && isPlaying && state["expanded"] as? Bool == true, "and nothing else changes: \(summary)")
     }
 
@@ -1235,7 +1235,9 @@ final class ScreenTests: PlayerTestCase {
         expect(wait(4) { queue.isEmpty }, "Clear empties it")
         picture("queue-cleared")
         guard expect(button("Undo").waitForExistence(timeout: 4), "with a way back") else { return }
-        button("Undo").tap()
+        // At once: the message goes after some seconds
+        let undo = button("Undo").frame
+        touch(CGPoint(x: undo.midX, y: undo.midY))
         expect(wait(4) { queue == now }, "Undo brings it back")
     }
 

@@ -177,6 +177,11 @@ class PlayerTestCase: XCTestCase {
             .press(forDuration: 0.03, thenDragTo: place(CGPoint(x: width * 0.5, y: y)), withVelocity: .default, thenHoldForDuration: 0)
     }
 
+    /// Rows of the open player. The page behind it can have the same song.
+    func rowsInPlayer(_ name: String) -> XCUIElementQuery {
+        app.descendants(matching: .any)["player.expandedSheet"].firstMatch.buttons.matching(NSPredicate(format: "label CONTAINS %@", name))
+    }
+
     /// As far as a thumb goes. The picture is taken before it lets go.
     func swipeFar(_ row: XCUIElement, picture name: String = "") {
         let y = row.frame.midY, width = app.frame.width, folder = self.folder
