@@ -7,6 +7,7 @@ Test Case '-[TapTests.VideoTests testAwayAndBack]' passed (50.941 seconds).
 Test Case '-[TapTests.VideoTests testCrossing]' passed (62.425 seconds).
 Test Case '-[TapTests.VideoTests testCrossingElsewhere]' passed (54.976 seconds).
 Test Case '-[TapTests.VideoTests testCrossingWhileAway]' passed (54.047 seconds).
+Test Case '-[TapTests.VideoTests testCrossingWithACover]' passed (63.764 seconds).
 
 ok      Favorites open
 ok      with nothing on, the song plays at once: playing audio  at 0 s, waits for picture: 0, Say It Plain
@@ -99,3 +100,6 @@ ok      a video plays: playing video 1280x720 at 3 s, waits for picture: 0, עו
 ok      the next one comes in
 ok      song 2 plays: playing audio  at 16 s, waits for picture: 0, Rick Astley - Never Gonna Give You Up (Official Video)
         from a video into a cover: no sound for 0.00 s, no picture for 18.50 s, the time stood still for 1.23 s, sound and picture 0.01 s apart
+ok      the next one comes in
+ok      song 3 plays: playing video 1280x720 at 15 s, waits for picture: 0, Don't You Want Me
+        from a cover into a video: no sound for 0.00 s, no picture for 2.32 s, the time stood still for 1.59 s, sound and picture 0.15 s apart
